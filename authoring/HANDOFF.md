@@ -1,0 +1,216 @@
+# Deriva — handoff for the next session
+
+**Checkpoint:** 2026-11-30, after Part VI and the Part IV/V implementation prose revision. Parts I–VI and the Visual Laboratory are available in the course after independent review. Parts VII–VIII and the whole-course fact-check remain. Stop after each part.
+
+This file lets a new Claude Code thread, or OpenAI Codex, continue without the previous conversation. It adds no rules of its own. The guardrails below are collected from `AGENTS.md`, `PRD.md`, `authoring/SPEC.md` and decisions the owner made during the work, with their source given.
+
+## Paste this to start the next session
+
+> Read `AGENTS.md`, `PRD.md`, `PROJECT_STATUS.md`, `authoring/HANDOFF.md` and `authoring/SPEC.md` completely before doing anything. Continue the Deriva course from the checkpoint in `HANDOFF.md`, following its "Remaining work", "How to run the work" and "Review before publishing" sections. Do not commit, push or delete anything outside your own temporary directory unless I ask. Report in the format given in `AGENTS.md`. Stop after each part and give me the report before starting the next.
+
+## 1. State at this checkpoint
+
+The current figures were measured after Part VI integration. Earlier records remain in `PROJECT_STATUS.md`.
+
+| Check | Result |
+| --- | --- |
+| `cd docs && npm test` | 77 passed, 0 failed |
+| `cd docs && npm run build` | 143 HTML pages |
+| `cd docs && npm run check:links` | 25,477 links and anchors, 0 broken |
+| Final cumulative I–VI replay | 35 lessons and all verified outputs passed |
+| Apple M3 Metal | All three archived cases reproduced independently. The Part VI hardware suite verifies the cases and the safeguards. See the completion and review records |
+| Phone-width Chrome | 46 combinations clean across 19 new routes and four affected routes, in both themes |
+| Curriculum | 110 of 138 items available, with I–VI published and VII–VIII Upcoming |
+
+Environment: macOS on Apple Silicon, Rust 1.99.1, Node 24.12.0.
+
+**Not committed.** The repository has no commits and no remote. The owner's workflow requires signed commits, and no signing key is configured. Committing, pushing and signing set-up are the owner's decisions.
+
+What exists:
+
+- `docs/`: the site. The course is in `docs/course/` (Part I at `theory/`, `implementation/`, `practice/`; Parts II–VI at `part-2/` through `part-6/`). The Visual Lab is in `docs/visual-lab/` with components in `docs/.vitepress/theme/`.
+- `docs/.vitepress/curriculum.ts`: the single source for sidebar, roadmap and progress pages. An item with a `link` is available; without one it is Upcoming.
+- `docs/scripts/verify-lesson-code.mjs`: extracts every complete file from the implementation lessons, in course order, into one temporary project; runs the checks after each lesson; diffs every `Output of:` block.
+- `docs/scripts/check-links.mjs`: links, anchors and static files in a built site.
+- `research/decisions/0001–0012`: decision records.
+- Part IV evidence: `authoring/work/additions/part-4/{COMPLETION,REPORT,REVIEW,implementation-evidence,mutation-evidence,coordinator-evidence}.md` plus raw captures (git-ignored). Preserve these for the final review.
+- Part V evidence: `authoring/work/additions/part-5/` includes completion/review, runtime/mutation logs, benchmark raw/derived data and explicit source/binary provenance limitations (git-ignored). Preserve it.
+- Part VI evidence is in `authoring/work/additions/part-6/`, including the completion record, independent review, Metal reproduction logs, timing data and Part IV/V depth audit.
+- `authoring/`: everything needed to continue (below).
+- The engine itself is **not** in the repository, by the owner's decision. `Cargo.toml` and `src/lib.rs` are the original `cargo new` scaffold; the learner builds the engine from the lessons.
+
+## 2. Guardrails (all pre-existing)
+
+From the owner, during this work:
+
+1. The repository holds the **course**, not the engine. Lessons give **complete files** to paste, never fragments.
+2. **Theory** explains every concept, including what each thing is called and why, and every Rust or library primitive before use.
+3. **Implementation**, for every file: why it exists; the primitives used and why; simpler alternatives and why they were rejected; how to run it; its exact output.
+4. Each part has Theory, Implementation, Practice & Experiments, and a Checkpoint (explain, implement, debug, justify). Part VIII has research groups instead.
+5. The sidebar shows the whole roadmap; unwritten items are Upcoming. Progress is marked only by the learner and shown without percentages.
+6. Run docs with `cargo run-docs` / `cargo build-docs` from the repository root.
+
+From `AGENTS.md` and `PRD.md`:
+
+7. Never invent test results, outputs, timings, measurements or citations. Never claim a command succeeded without running it. Never present unverified code as tested.
+8. Explain every dependency before introducing it. Prefer minimal dependencies. No Rayon, GPU libraries or BLAS without a justified milestone (Parts V and VI are that milestone).
+9. Correctness before optimisation. No performance claims without measurement.
+10. Record significant decisions in `research/decisions/`. Update `PROJECT_STATUS.md` when work is completed. Report in the `AGENTS.md` completion format.
+11. Ask before irreversible architectural decisions.
+
+From `authoring/SPEC.md` (its addendum lists what went wrong in waves 1–2):
+
+12. NaN stays visible in values **and** gradients; test both.
+13. Mutation-test new code: introduce one deliberate bug at a time and check a test fails.
+14. Explicit heading ids must be unique on a page and differ from the H1's automatic slug.
+15. No timings in `Output of:` blocks. Report repeated timings with their spread.
+16. Cite only sources you checked.
+
+Operational rules from the owner:
+
+17. No commits or pushes unless asked.
+18. Do not stop or kill processes by name pattern (`pkill -f vitepress` once stopped the owner's server). Stop only processes you started.
+19. Do not delete files outside your own temporary directory.
+20. No personal data in network requests.
+
+## 3. Remaining work
+
+### 3.1 Parts VII–VIII
+
+The planned URL and title of every page is in `authoring/manifest.json` (`part`, `group`, `title`, `path`).
+
+| Part | Pages | Crate | Depends on | Notes |
+| --- | --- | --- | --- | --- |
+| VII Deep Learning Systems | 17 | possibly `deriva-engine` | IV, V, VI | |
+| VIII Research | 11 | — | everything | research methodology; its implementation experiments need VI |
+
+**Part IV is complete.** Its eight implementation lessons contain the verified source. The original neural network prototype is in a local, unpublished archive. The twenty manifest pages, 55 glossary terms, references and decision 0010 are merged. Independent review found boundary, coverage, teaching and rendering issues that the authors repaired.
+
+**Part V is complete.** Its nineteen course pages and the benchmarking workshop, 67 glossary terms, references and decision 0011 are merged. The five implementation lessons contain the verified CPU source (22 complete learner files). The original CPU prototype is in a local, unpublished archive. Runtime Rayon 1.12.0 and dev-only Criterion 0.7.0 are pinned and explained. The CPU kernels operate on plain tensors. The benchmarks are exploratory and describe a limited timing campaign.
+
+**Part VI is complete.** The six complete-file implementation lessons are the maintained source for the learner's `deriva-gpu`. The original prototypes and probe are in a local, unpublished archive. The tested path is native Metal, with checked f32 transfers and forward kernels. Part VII owns backend and training integration.
+
+**Implementation depth.** Explain the reasons for each file's primitives and libraries and give concrete trade-offs for alternatives. The 13 Part IV/V implementation lessons identified in the [depth audit](work/additions/part-6/IV-V-DEPTH-AUDIT.md) have been revised to the Part VI standard. An [independent review](work/additions/iv-v-depth-revision/REVIEW.md) checked all 66 complete-file appearances and verified all 105 fences against originals authenticated by the archived SHA-256 manifest.
+
+### 3.2 Fact-check (requested by the owner, not started)
+
+Run `/deep-research` in Claude Code, or an equivalent researched review, over the whole course. Check every factual claim, historical date, name origin and citation against primary sources, and record corrections. Known unverified items:
+
+- Rosenbrock (1960) citation in `docs/reference/bibliography.md` (written from memory).
+- Part III bibliography, name origins and historical dates (written from memory, per its author).
+- Part II's four citations were checked against Crossref by DOI, per its author. Re-check them anyway.
+
+### 3.3 Facts the remaining parts must handle
+
+Measured with the archived probe at the original checkpoint and reproduced twice for Part VI on Apple M3 Metal with wgpu 30.0.2:
+
+- GPU compute runs (Metal backend, integrated GPU). Timestamp queries and subgroups are supported. **`f64` is not supported**, so GPU results are `f32`.
+- In WGSL on this backend, **`tanh(x)` returned NaN for x = 50, 88, 100, 1e30 and infinity** (expected about 1). Implement tanh stably (for example via `exp(-2|x|)`) and test large inputs.
+- **`select(0.0, 1.0, v != v)` returned 0 for NaN**, so this shader-side predicate cannot validate NaN inputs on the tested stack. The output alone does not identify a compiler optimization. Part VI checks inputs on the CPU.
+- **`max(NaN, 0.0)` returned 0** in the shader. This is the same NaN-swallowing trap fixed in Parts II and III.
+
+Part III (`deriva-tensor`):
+
+- `Var::relu` gives a NaN gradient for NaN input, and an infinite incoming gradient on an inactive unit now gives NaN.
+- The API summary is in `authoring/reference/part-3-tensor-api.md`.
+
+The homepage has a pre-existing VitePress 1.6.4 hydration-style warning: `VPHomeContent.vue` initializes window width to 0 on the server, while the client adds `--vp-offset`. The same warning reproduces in the earlier build before the availability edits; HTTP 200 and no overflow. Part IV–VI page checks pass without warnings. This is a follow-up site issue, not an unverified lesson in these parts.
+
+### 3.4 Open issues needing an owner decision
+
+| Issue | Where | Options |
+| --- | --- | --- |
+| Decision 0007 is "Accepted (pending owner review)" | `research/decisions/0007-scalar-autograd-graph.md` | Approve, or change the autograd design (Rc nodes vs arena) |
+| `ln(x)` for x < 0: value NaN but gradient finite (e.g. −1 at −1) | Both engines: Part II `op.rs`, Part III `backward.rs` | Make the gradient NaN in both, with tests and text; affects quoted outputs and checkpoint bug counts |
+| The PRD was renamed `intial-prd.md` → `PRD.md` | repository root | Keep or revert |
+| `src/` and `Cargo.toml` were recreated from the scaffold contents after an early deletion; there was no commit to compare against | repository root | Compare with a fresh `cargo new --lib deriva` if it matters |
+| Very deep graphs overflow the stack on drop (Parts II and III, documented) | engine code | Iterative `Drop`, as a lesson or experiment |
+
+## 4. How to run the work
+
+Each part goes through one pipeline. With a single agent (Codex or one thread), run the stages in order. With parallel workers (Claude subagents), run independent parts at the same time. Every published part must pass stage C, run by someone other than its author.
+
+```text
+A. Author  ──►  B. Self-check  ──►  C. Independent review  ──►  D. Fix  ──►  E. Publish  ──►  F. Status
+                                         ▲                       │
+                                         └───── re-review ◄──────┘
+```
+
+**Order and parallelism.** VI is published. Continue with VII and report at its checkpoint before VIII. Keep standalone CPU/GPU semantics and precision policies visible while investigating integration. Hold heavy compilation, testing and site work during controlled timing windows. Primary-source checks were performed for the recent parts, and the whole-course fact-check remains open.
+
+**A. Author.** Work from `authoring/SPEC.md`, including the addendum, with this brief per part. Use the manifest entries for the part and the part-specific notes in 3.1 and 3.3. Hand-off files go to `authoring/work/additions/part-N/`, ending with `REPORT.md`.
+
+**B. Self-check (author).**
+
+```bash
+cd docs
+VERIFY_TARGET_DIR="$TMPDIR/deriva-target-partN" npm run verify:code -- --parts I,II,III,<N>
+npm test
+# one-time: playwright-core next to a copy of the page checker (ES modules ignore NODE_PATH)
+mkdir -p "$TMPDIR/pw" && (cd "$TMPDIR/pw" && npm init -y >/dev/null && npm i playwright-core@1.64.1) && cp ../authoring/tools/check-pages.mjs "$TMPDIR/pw/"
+CHECK_PAGES="$TMPDIR/pw/check-pages.mjs" ../authoring/tools/sitecheck.sh "$TMPDIR/deriva-site-partN" 4400 "<other unfinished part dirs>" <routes of your pages>
+```
+
+Mutation-test the part's code (SPEC addendum 2) and list survivors with reasons.
+
+**C. Independent review.** A different agent or session reviews; the author never reviews itself. It receives the part's pages and code, not the author's conclusions.
+
+1. Re-run `verify:code` with a **fresh** target directory. A reused target directory once served a stale binary.
+2. Mutate the derivative rules, backward pass, validation and NaN handling. Every survivor must be either equivalent (explained) or given a test.
+3. Probe edge cases: NaN, ±∞, `-0.0`, empty tensors, overflow, broadcast shapes, and gradients against finite differences on non-trivial shapes.
+4. Check claims against code: counts, test names and quoted outputs; "exact", "identical" and "faster" claims; tolerances.
+5. Run `sitecheck.sh` and look at screenshots of visual components. Check light and dark themes, phone width, and that pages without `.vp-doc` are not silently skipped.
+6. Check that the teaching matches the owner's requirements (guardrails 1–4): primitives explained before use, alternatives with reasons, complete files, how to run, exact output.
+
+Report defects to the author, with the input that reproduces each one.
+
+**D. Fix.** The author fixes, re-runs B, and states what changed. The reviewer re-checks only what changed, plus the cumulative verify.
+
+**E. Publish** (coordinator, after review passes):
+
+```bash
+python3 authoring/tools/merge_glossary.py authoring/work/additions/part-N/glossary.md
+python3 authoring/tools/publish.py <PART> <next ADR number> <slug> --dry-run   # read the plan
+python3 authoring/tools/publish.py <PART> <next ADR number> <slug>
+cd docs && node -e "import('./.vitepress/curriculum.ts')" && npm run build && npm run check:links
+```
+
+`publish.py` is **not idempotent**: run it once per part and review the diff. It refuses to re-link a part that is already published. Extra pages not in the manifest (for example Part III's `10-tensor-differentiation.md`) must be added to `curriculum.ts` by hand.
+
+**F. Status.** Update `PROJECT_STATUS.md` (checklist, evidence and known limits) and this file's section 1.
+
+### Tool notes (learned the hard way)
+
+- `verify:code` reads `VERIFY_TARGET_DIR` and `VERIFY_KEEP=1`. Use one target directory per worker, outside the repository.
+- In zsh, unquoted `$VAR` is not split into words. Run route lists through `bash` (as `sitecheck.sh` does).
+- `sitecheck.sh` fails loudly if the page checker cannot run or checks fewer pages than requested. An earlier version printed a page count even when the checker crashed, so treat any silent "pass" with suspicion.
+- Never build the site inside `docs/` while others are writing; use `sitecheck.sh`, which builds a copy.
+- VitePress shows a code-block title only inside `::: code-group`; the verifier relies on those titles.
+- Long tab titles and wide inline maths are now contained by `docs/.vitepress/theme/style.css`. Do not shorten verifier titles to avoid overflow.
+- API usage limits can stop agents mid-task. Their work up to that point is kept on disk, so check it before restarting.
+
+- Check the active Node version: starting a tool shell in `docs/` can select old Node20 even when the root shell selects24. Use the documented minimum or newer explicitly.
+- If the registry is unreachable but sources are already cached, `CARGO_NET_OFFLINE=true` avoids false DNS failures. It cannot fetch dependencies on a clean machine. A failed Cargo exit is not a mutation kill: require compiled test execution and actual named failed tests.
+- For future timing work, retain the exact compiled artifact/hash before any smoke rebuild overwrites its path. Part V preserves computational source/config/raw data but explicitly lacks the original timed-byte hash. Criterion analysis time is separate from its per-case measurement window.
+
+## 5. Definition of done for a part
+
+All of these, with evidence in the report:
+
+- [ ] Every manifest page for the part exists; extra pages are listed.
+- [ ] `verify:code --parts I,…,N` passes from a fresh target directory.
+- [ ] Mutation results reported; survivors explained or tested.
+- [ ] Independent review (stage C) done, and its defects fixed and re-checked.
+- [ ] `npm test`, the site build and `check:links` pass with the part published.
+- [ ] Every page passes `check-pages.mjs` at 375 px.
+- [ ] Glossary, references, decisions and findings merged.
+- [ ] `PROJECT_STATUS.md` updated; nothing Upcoming presented as done.
+
+## 6. End-to-end review (requested by the owner at the end)
+
+When all parts are done, the owner will ask Claude for an end-to-end review. Prepare for it by leaving:
+
+- `PROJECT_STATUS.md` with per-part evidence (commands, counts, dates);
+- every part's `REPORT.md` and review findings in `authoring/work/additions/part-N/` (git-ignored, so mention it if they were deleted);
+- a list of anything not verified and why;
+- the fact-check results and corrections.

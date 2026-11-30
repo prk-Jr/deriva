@@ -1,0 +1,183 @@
+/*
+ * Deriva design tokens.
+ *
+ * The site should read like a carefully typeset textbook: serif headings,
+ * generous line height, restrained colour. Colours used by visualizations are
+ * defined here once so every component shares the same visual language.
+ */
+
+:root {
+  /* Brand: a calm teal. */
+  --vp-c-brand-1: #1f6f78;
+  --vp-c-brand-2: #2a8a94;
+  --vp-c-brand-3: #3aa3ad;
+  --vp-c-brand-soft: rgba(31, 111, 120, 0.12);
+
+  --deriva-font-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua',
+    Georgia, serif;
+
+  /* Visualization palette (light). */
+  --deriva-viz-axis: #8a8f98;
+  --deriva-viz-grid: rgba(60, 60, 67, 0.08);
+  --deriva-viz-curve: #1f6f78;
+  --deriva-viz-point: #c2410c;
+  --deriva-viz-tangent: #7c3aed;
+  --deriva-viz-forward: #b45309;
+  --deriva-viz-central: #2563eb;
+  --deriva-viz-surface: #fbfaf7;
+
+  /* Track identity: theory and implementation are visually distinct. */
+  --deriva-theory: #7c3aed;
+  --deriva-theory-soft: rgba(124, 58, 237, 0.1);
+  --deriva-implementation: #b45309;
+  --deriva-implementation-soft: rgba(180, 83, 9, 0.1);
+}
+
+.dark {
+  --vp-c-brand-1: #5cc4cd;
+  --vp-c-brand-2: #44aeb8;
+  --vp-c-brand-3: #2f939c;
+  --vp-c-brand-soft: rgba(92, 196, 205, 0.16);
+
+  --deriva-viz-axis: #6b7079;
+  --deriva-viz-grid: rgba(235, 235, 245, 0.07);
+  --deriva-viz-curve: #5cc4cd;
+  --deriva-viz-point: #fb923c;
+  --deriva-viz-tangent: #c4b5fd;
+  --deriva-viz-forward: #fbbf24;
+  --deriva-viz-central: #93c5fd;
+  --deriva-viz-surface: #1b1b1f;
+
+  --deriva-theory: #c4b5fd;
+  --deriva-theory-soft: rgba(196, 181, 253, 0.12);
+  --deriva-implementation: #fbbf24;
+  --deriva-implementation-soft: rgba(251, 191, 36, 0.12);
+}
+
+/* Textbook typography for headings. */
+.vp-doc h1,
+.vp-doc h2,
+.vp-doc h3,
+.VPHero .name,
+.VPHero .text {
+  font-family: var(--deriva-font-serif);
+  letter-spacing: -0.01em;
+}
+
+.vp-doc h1 {
+  font-size: 2.1rem;
+  line-height: 1.2;
+}
+
+.vp-doc p,
+.vp-doc li {
+  line-height: 1.75;
+}
+
+/* Display maths should never force the page to scroll sideways. */
+.vp-doc mjx-container[display='true'] {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25rem 0;
+}
+
+/* "Definition" callout reuses the info container with a stronger accent. */
+.vp-doc .custom-block.info .custom-block-title {
+  font-family: var(--deriva-font-serif);
+}
+
+/* Home page hero accent. */
+.VPHero .name .clip {
+  background: linear-gradient(120deg, var(--vp-c-brand-1), var(--deriva-theory));
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* ---------------------------------------------------------------------
+ * Sidebar lesson status (see sidebar.ts and progress.ts)
+ * ------------------------------------------------------------------- */
+
+:root {
+  --deriva-completed: #15803d;
+  --deriva-completed-soft: rgba(21, 128, 61, 0.12);
+}
+.dark {
+  --deriva-completed: #4ade80;
+  --deriva-completed-soft: rgba(74, 222, 128, 0.14);
+}
+
+.dv-item::before {
+  content: '';
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+  vertical-align: 0.1em;
+}
+.dv-available::before {
+  background: var(--vp-c-brand-1);
+}
+.dv-upcoming {
+  color: var(--vp-c-text-3);
+  cursor: default;
+}
+.dv-upcoming::before {
+  border: 1.5px solid var(--vp-c-text-3);
+  width: 0.35rem;
+  height: 0.35rem;
+}
+.dv-legend-done::before {
+  content: '✓';
+  width: auto;
+  height: auto;
+  color: var(--deriva-completed);
+  font-weight: 700;
+}
+
+/* "Theory" / "Implementation" headings inside each part. */
+.dv-track {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--vp-c-text-2);
+}
+
+.dv-legend-title {
+  padding-top: 0.75rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--vp-c-text-2);
+}
+.dv-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.9rem;
+  padding: 0.35rem 0 0.75rem;
+  border-bottom: 1px solid var(--vp-c-divider);
+  font-size: 0.75rem;
+  color: var(--vp-c-text-2);
+}
+.dv-legend-item {
+  white-space: nowrap;
+}
+
+/* Long code-block titles (file paths, "Output of: <command>") must not push
+   the page wider than a phone screen: let the tab row scroll on its own. */
+.vp-doc .vp-code-group .tabs {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+/* Inline maths that is wider than the screen (a matrix written in a sentence)
+   scrolls on its own instead of widening the page. */
+.vp-doc mjx-container:not([display='true']) {
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  vertical-align: middle;
+}

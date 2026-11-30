@@ -1,0 +1,20 @@
+# Rust build output
+/target
+
+# Documentation site
+node_modules/
+docs/.vitepress/dist/
+docs/.vitepress/cache/
+docs/.vitepress/.temp/
+
+# Editors and OS
+.DS_Store
+.idea/
+*.swp
+
+# Developer helper (xtask) build output
+/xtask/target
+
+# Authoring hand-off files and scratch output (see authoring/HANDOFF.md)
+/authoring/work/
+/authoring/wip/

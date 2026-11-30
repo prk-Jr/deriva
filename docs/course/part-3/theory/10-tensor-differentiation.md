@@ -1,0 +1,220 @@
+---
+track: theory
+lesson: Part III · Theory lesson 10
+status: available
+prerequisites:
+  - text: Understanding Derivatives
+    link: /course/theory/02-derivatives
+  - text: Broadcasting
+    link: /course/part-3/theory/05-broadcasting
+  - text: Matrix Multiplication
+    link: /course/part-3/theory/08-matrix-multiplication
+companions:
+  - text: Tensor Autograd
+    link: /course/part-3/implementation/06-tensor-autograd
+---
+
+# Tensor Differentiation
+
+<LessonMeta />
+
+Part II, Automatic Differentiation, computes gradients one number at a time. This lesson lifts the same idea to whole tensors: one graph node per operation, one gradient tensor per value.
+
+## Learning objectives
+
+By the end of this lesson you should be able to:
+
+- Explain why a gradient has the same shape as its variable.
+- Explain why reverse mode never builds a full Jacobian.
+- Derive the backward rule of every operation Deriva supports.
+- Explain accumulation, leaves, constants and saved tensors.
+- Explain the Rust primitives behind a graph: `Rc`, `RefCell`, pointer identity.
+- Check a gradient against finite differences.
+
+## 1. The gradient of a scalar with respect to a tensor {#gradient-shape}
+
+Training asks how a scalar **loss** $L$ changes when each element of a tensor $X$ changes. There is one answer per element, so the answers form a tensor of the **same shape**:
+
+$$
+\left(\frac{\partial L}{\partial X}\right)_{i} = \frac{\partial L}{\partial X_{i}}
+$$
+
+We write $\bar X$ ("X bar") for it. For example, if $L = \sum_i X_i^2$, then $\bar X_i = 2X_i$.
+
+This same-shape rule is the most useful check in this lesson. If a gradient has another shape, something is wrong.
+
+## 2. The chain rule, for tensors {#chain-rule}
+
+Let $Y = f(X)$ be one step of a longer computation ending in $L$. Each $X_i$ may influence many $Y_j$, and the effects add:
+
+$$
+\bar X_i = \sum_j \bar Y_j \,\frac{\partial Y_j}{\partial X_i}
+$$
+
+**Reverse mode** starts with $\bar L = 1$ and works backward through the computation, turning each output's gradient into its inputs' gradients.
+
+## 3. Why we never build the Jacobian {#vjp}
+
+All the $\frac{\partial Y_j}{\partial X_i}$ together form the **Jacobian** matrix, named after Carl Jacobi. An element-wise function on a million elements has a Jacobian with $10^{12}$ entries: 8 terabytes of `f64`, nearly all zero.
+
+We only need the sum in section 2, the product of $\bar Y$ with the Jacobian. This is a **vector–Jacobian product**. For each operation there is a formula that computes it directly, usually at about the cost of the operation itself.
+
+## 4. The backward rules {#rules}
+
+$\bar Y$ is the gradient arriving at the result.
+
+| Operation | Backward rule | Reason |
+| --- | --- | --- |
+| $Y = A + B$ | $\bar A = \bar Y$, $\bar B = \bar Y$ | Slope 1 in each |
+| $Y = A - B$ | $\bar A = \bar Y$, $\bar B = -\bar Y$ | Slope $-1$ in $B$ |
+| $Y = A \odot B$ | $\bar A = \bar Y \odot B$, $\bar B = \bar Y \odot A$ | Slope of a product in one factor is the other |
+| $Y = A / B$ | $\bar A = \bar Y / B$, $\bar B = -\bar Y \odot A / B^2$ | $\frac{d}{db}\frac{a}{b} = -\frac{a}{b^2}$ |
+| $Y = A + c$ | $\bar A = \bar Y$ | Constants do not matter |
+| $Y = cA$ | $\bar A = c\bar Y$ | Slope $c$ |
+| $Y = e^A$ | $\bar A = \bar Y \odot Y$ | $e^x$ is its own derivative |
+| $Y = \ln A$ | $\bar A = \bar Y / A$ | Derivative $1/x$ |
+| $Y = \tanh A$ | $\bar A = \bar Y \odot (1 - Y^2)$ | Derivative $1 - \tanh^2 x$ |
+| $Y = \operatorname{relu} A$ | $\bar A = \bar Y \odot s$, where $s$ is 1 where $A > 0$, NaN where $A$ is NaN, else 0 | [Slope 1 or 0; NaN stays visible](#relu-nan) |
+| $Y = AB$ (matrix) | $\bar A = \bar Y B^\top$, $\bar B = A^\top \bar Y$ | [Derived here](/course/part-3/theory/08-matrix-multiplication#gradients) |
+| Sum | Broadcast $\bar Y$ to $A$'s shape | [Every element has slope 1](/course/part-3/theory/07-reductions#gradients) |
+| Reshape | Reshape $\bar Y$ back | Same elements, moved |
+| Transpose | Transpose $\bar Y$ back | Same elements, moved |
+| Broadcast | Sum $\bar Y$ over the stretched axes | [Many uses add](/course/part-3/theory/05-broadcasting#gradient) |
+
+Element-wise rules work per element because $Y_j$ depends only on $X_j$: the sum in section 2 has one term.
+
+### Relu must not hide NaN {#relu-nan}
+
+The comparison `x > 0.0` is false for NaN, so a rule written as "1 if positive, else 0" gives gradient 0. The forward pass would show NaN, while the backward pass would look like a merely inactive unit. No number is right, so the slope is NaN. For the same reason the rule *multiplies* by the slope instead of writing 0 outright: $\text{NaN} \times 0$ is NaN, so a NaN arriving from later operations is not hidden either. (An infinite gradient times 0 is also NaN: again a visible failure.)
+
+### Rules under broadcasting {#broadcast-rule}
+
+For a **binary operation that broadcasts**, apply the plain rule at the result's shape, then sum each operand's gradient back to that operand's shape. One line handles every combination. Forgetting it is the classic tensor-autograd bug.
+
+## 5. A worked example {#worked-example}
+
+One example, two inputs, one output: $X = [[1, 2]]$, $W = \begin{bmatrix} 3 \\ 4 \end{bmatrix}$, $b = [5]$, target $T = [[10]]$, and $L = \sum (XW + b - T)^2$.
+
+**Forward:** $P = XW = [[11]]$, $Q = P + b = [[16]]$, $E = Q - T = [[6]]$, $L = 36$.
+
+**Backward:**
+
+1. $\bar L = 1$.
+2. $L = \sum E \odot E$. Both factors are $E$, so it receives two contributions: $\bar E = E + E = [[12]]$.
+3. $E = Q - T$: $\bar Q = [[12]]$.
+4. $Q = P + b$: $\bar P = [[12]]$. $b$ was stretched from `[1]` to `[1, 1]`, so sum over axis 0: $\bar b = [12]$.
+5. $P = XW$: $\bar W = X^\top \bar P = \begin{bmatrix} 1 \\ 2 \end{bmatrix}[[12]] = \begin{bmatrix} 12 \\ 24 \end{bmatrix}$.
+
+$\bar W$ has $W$'s shape, as it must.
+
+## 6. The graph {#graph}
+
+Each operation records a **node**: the result, the operation, and its **parents** (inputs). The terms are those of Part II:
+
+- A **leaf** was created directly rather than computed. Parameters are leaves.
+- A **constant** is a leaf whose gradient nobody needs, such as the data. Results that depend only on constants need no history.
+- A **saved tensor** is a value a backward rule will need, such as $B$ for $\bar A = \bar Y \odot B$. Saving must capture the value *as it was*. Since tensors are immutable and cheap to clone, the node simply keeps a clone.
+- **Topological order** lists each node after its parents. Backward goes through it in reverse, so that a node's gradient is complete before it is passed on.
+- **Gradient accumulation.** A value used twice receives two contributions, which are added.
+
+**Two accumulations.** Contributions add up *within* a backward pass, because the chain rule says so. Across passes, gradients also add to what is stored until `zero_grad` clears them. The second is a convention, shared with PyTorch, that lets you split a large batch into pieces. Forgetting to clear is a common training bug.
+
+**Why $L$ must be a scalar.** Starting with $\bar L = 1$ assumes one output. For a matrix output there would be no single question to answer.
+
+## 7. Rust: building the graph {#rust-graph}
+
+### `Rc`: nodes with several owners
+
+A parameter feeds several operations, each of which must keep it alive. `Rc` ([theory 4](/course/part-3/theory/04-contiguous-vs-non-contiguous-memory#rc)) provides that. Parents are owned by children and never the reverse, so there are no reference cycles, and nothing leaks. Were we to store child pointers too, we would need `Weak`, a pointer that does not keep its target alive.
+
+We use `Rc` and not `Arc` because a graph is built and walked by one thread. The compiler enforces that, as you will see.
+
+### `RefCell`: changing what is shared {#refcell}
+
+An `Rc` gives read-only access, but gradients must be written. `RefCell<T>` allows changing its contents through a shared reference. It moves Rust's borrowing rule, *either many readers or one writer*, from compile time to run time:
+
+- `borrow()` gives read access, `borrow_mut()` write access, `replace(v)` swaps in a new value;
+- breaking the rule **panics**.
+
+We keep every borrow to a single expression, so none can overlap.
+
+*Alternative:* a **tape**, also called an **arena**: all nodes live in one `Vec`, and variables are indices into it. That avoids `Rc` and `RefCell` in nodes and makes topological order automatic, since nodes are created in order. The cost is that every operation needs access to the tape, and its lifetime must be managed. It is a good design; we prefer variables that behave like ordinary values.
+
+### `enum` for operations {#op-enum}
+
+The operation is an `enum` whose variants hold their saved tensors. A `match` over it must cover every variant, so adding an operation without a backward rule does not compile. *Alternative:* storing a closure `Box<dyn Fn(&Tensor) -> Vec<Tensor>>` in each node. That lets outside code add operations, but closures cannot be inspected or printed.
+
+### Node identity {#identity}
+
+Two nodes can hold equal values and still be different nodes. `Rc::as_ptr` gives a node's address as a **raw pointer**, `*const Node`. Comparing or hashing a raw pointer is safe; only reading through one needs `unsafe`, and we never do. The address is unique while the node is alive, which it is throughout a pass.
+
+`HashSet` (a set) records visited nodes, and `HashMap` (a lookup table) holds the gradients of the current pass. Both find an entry in roughly constant time.
+
+### An explicit stack
+
+A depth-first walk is naturally recursive, but each call uses stack memory, and deep graphs would overflow it. We keep our own stack in a `Vec`. (Dropping a very deep graph still recurses, because each node drops its parents. We measure that limit in the [experiments](/course/part-3/practice/experiments#deep-graphs).)
+
+## 8. Gradient checking {#gradient-checking}
+
+Is a rule right? Compare it with finite differences ([Derivatives §6](/course/theory/02-derivatives#_6-approximating-derivatives-with-a-computer)), element by element:
+
+$$
+\bar X_i \approx \frac{L(X_i + h) - L(X_i - h)}{2h}
+$$
+
+This needs two evaluations per element, which is too slow for training but ideal for tests. Three details matter:
+
+- **Weight the outputs.** If $L$ is a plain sum, $\bar Y$ is all ones, and mistakes such as a missing transpose can cancel. Give each output a different weight.
+- **Avoid kinks** such as relu at 0.
+- **Choose $h$** by balancing truncation and rounding; we use $10^{-5}$ with central differences.
+
+## Common misconceptions
+
+- **"The gradient of a matrix is a Jacobian."** The gradient of a *scalar* with respect to a matrix is a matrix of that shape.
+- **"Backward recomputes the forward pass."** It uses saved tensors.
+- **"Gradients are replaced on each backward."** They accumulate until cleared.
+- **"A passing gradient check proves the rule."** It supports it at the tested points and shapes.
+
+## Knowledge check
+
+**Conceptual**
+
+1. Why must backward visit nodes in reverse topological order?
+2. Why does a constant need no gradient, but an intermediate result does?
+
+**Mathematical**
+
+3. $L = \sum (A \odot A)$. Use the product rule and accumulation to find $\bar A$.
+4. $Y = \operatorname{mean}(X)$ for $X$ of shape `[2, 3]`. Find $\bar X$ when $\bar Y = 1$.
+5. $A$ is `[2, 3]` and $b$ is `[2, 1]`. In $Y = A + b$, what is done to $\bar Y$ to obtain $\bar b$?
+
+**Programming**
+
+6. Why would storing only references to parents, and reading their values during backward, be wrong once parameters can be updated?
+
+**Investigation**
+
+7. Write the backward rule for $Y = \sqrt{A}$ and test it by hand at $A = 4$.
+
+::: details Answers
+1. A node must have received contributions from everything that uses it before it passes its own gradient on.
+2. Nobody needs the gradient of the data, but an intermediate result's gradient is needed to reach the parameters behind it.
+3. Each factor contributes $A$; together $\bar A = 2A$.
+4. $\frac16$ in every position.
+5. Sum over axis 1, keeping it: `[2, 3]` becomes `[2, 1]`.
+6. The values might have changed since the forward pass; the rule needs the old ones.
+7. $\bar A = \bar Y / (2Y)$. At $A = 4$, $Y = 2$, slope $\frac14$. Compare $\frac{\sqrt{4.01} - \sqrt{3.99}}{0.02} \approx 0.25$.
+:::
+
+## Completion criteria
+
+- [ ] You can derive the backward rule of any operation in the table.
+- [ ] You can work the example in section 5 without notes.
+- [ ] You can explain the two kinds of accumulation.
+- [ ] You can explain why nodes use `Rc` and `RefCell`, and name an alternative.
+
+## Next
+
+Build it: [Tensor Autograd](/course/part-3/implementation/06-tensor-autograd).
+
+New terms from this lesson: [Jacobian](/glossary/#jacobian), [vector–Jacobian product](/glossary/#vector-jacobian-product), [saved tensor](/glossary/#saved-tensor), [gradient checking](/glossary/#gradient-checking), [tape](/glossary/#tape), [raw pointer](/glossary/#raw-pointer).

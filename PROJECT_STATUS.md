@@ -1,0 +1,137 @@
+# Project Status
+
+**Last updated:** 2026-11-30 (Part IV/V review and GitHub Pages preparation)
+**Continue from:** [`authoring/HANDOFF.md`](authoring/HANDOFF.md)
+
+## Scope of this repository
+
+This repository holds the **course**. The Rust engine is not stored here: the learner builds it from the implementation lessons, which print every file in full. The Rust side of the repository is the original `cargo new --lib` scaffold.
+
+## Course content
+
+| Part | Status | Pages | Crate the lessons build |
+| --- | --- | --- | --- |
+| I · Mathematical & Programming Foundations | **Published** | 8 theory, 3 implementation, exercises, experiments, checkpoint | `deriva-core` (finite differences, numerical gradients, gradient descent) |
+| II · Automatic Differentiation | **Published** | 9 theory, 7 implementation, exercises, experiments, checkpoint | `deriva-autograd` (scalar reverse-mode engine, graph snapshots) |
+| III · Tensor Computing | **Published** | 10 theory (one beyond the plan), 6 implementation, exercises, experiments, checkpoint | `deriva-tensor` (strided views, broadcasting, reductions, matmul, tensor autograd) |
+| IV · Neural Networks | **Published** | 9 theory, 8 implementation, exercises, experiments, checkpoint | `deriva-nn` (layers, activations, losses, optimizers, training and evaluation) |
+| V · CPU & Parallelism | **Published** | 11 theory, 5 implementation, exercises, experiments, checkpoint; benchmarking workshop | `deriva-cpu` (sequential/scoped/Rayon kernels, fixed reductions, six matrix methods and benchmarks) |
+| VI · GPU Computing | **Published** | 10 theory, 6 implementation, exercises, experiments, checkpoint | `deriva-gpu` (native Metal compute, explicit transfers, bounded f32 kernels and CPU comparison) |
+| VII · Deep Learning Systems | Not written | — | — |
+| VIII · Research & Advanced Topics | Not written | — | — |
+
+Also published:
+- **Visual Laboratory:** all eight planned instruments (Function, Derivative and Gradient explorers; Computational Graph Inspector; Backpropagation Animator; Tensor Explorer; Neural Network Playground; CPU/GPU Execution Inspector).
+- **Learning Journey:** start, how-to-use, roadmap and progress pages, with opt-in, browser-local completion tracking and no percentages.
+- **Engineering Workshop:** every planned page, including Benchmarking, is published.
+- **Reference Library:** glossary of 357 terms, notation, Rust concepts, algorithms, technology decisions, bibliography.
+- **Research Journal:** questions, experiments, findings, future investigations.
+- **Decision records:** 0001–0013.
+
+Curriculum: **110 of 138** planned items are available.
+
+## Earlier verification record (Parts I–III checkpoint)
+
+Environment: macOS on Apple Silicon, Rust 1.99.1, Node.js 24.12.0.
+
+| Check | Result |
+| --- | --- |
+| `npm run verify:code` from a clean target directory | All 16 implementation lessons of Parts I–III pass cumulatively, and every `Output of:` block is identical |
+| `npm test` | 77 passed, 0 failed |
+| `npm run build` | Builds. One expected warning: large chunks from MathJax-heavy pages |
+| `npm run check:links` | 9,840 internal links and anchors across 84 pages, 0 broken |
+| Headless Chrome at 375 px | 83 pages: no horizontal overflow, console errors or unrendered maths |
+| Independent review per part | Done for Parts I–III and the Lab. Defects found and fixed: NaN swallowed by `relu`/`pow` (Part II) and by the `relu` gradient (Part III); an untested seed-accumulation path; the Lab's `pow` rule at exponent 0; a duplicate heading id that broke the build; overflowing code-tab titles and wide inline maths |
+| Mutation testing (by the reviewer) | Part II: 14 deliberate code bugs, all caught (a 15th edit hit a comment, so tested nothing). Part III: 17, all caught except 2 that do not change behaviour (one a no-op, one only adds work). Authors ran their own sets as well |
+
+## Part IV verification record (2026-11-30)
+
+All twenty manifest pages are published. The eight implementation lessons create 34 complete learner files, including eight runnable examples; no engine crate was added to this repository. The checkpoint has a separate complete reference file.
+
+| Check | Result |
+| --- | --- |
+| `npm run verify:code -- --parts I,II,III,IV` | Author and independent reviewer each replayed all 24 implementation lessons with fresh target directories; every exact stdout block matched |
+| Final extracted `cargo test -p deriva-nn` | 8 unit + 69 integration + 1 doc test passed (78 total) |
+| Checkpoint `cargo test -p deriva-nn --test nn_checkpoint` | 3 passed; independent coordinator and reviewer re-executed the corrected reference |
+| `npm test` after publication | 77 passed, 0 failed |
+| `npm run build` after publication | Builds; 104 generated HTML pages |
+| `npm run check:links` after publication | 14,362 internal links and anchors across 104 pages, 0 broken |
+| Final Chrome checks, 375 px | All 20 Part IV pages in light and dark (40 combinations), plus architecture, roadmap and progress in both themes (6 combinations): HTTP 200, no overflow, console errors/warnings, raw maths/containers or duplicate heading ids |
+| Independent review | Specification/teaching and mathematical/code quality approved; 19 distinct rule mutations and 3 checkpoint debug mutations detected after regression fixes; extra boundary and noncontiguous-input gradient probes pass |
+| Author mutation checks | 23/24 initially detected; targeted stale-gradient regression catches the survivor. Added activation regressions also catch both inherited ReLU mutation survivors |
+| Existing Neural Network Playground | Light/dark interaction and screenshots inspected: 100 steps advances loss from 0.78239 to 0.05185; Reset reproduces initialization |
+
+Merged 55 glossary terms, notation, Rust concepts, algorithms, bibliography, technology decisions, findings and [decision 0010](research/decisions/0010-neural-networks.md). README, homepage, architecture and footer now describe Parts I–IV accurately; the curriculum expands Part IV and keeps V–VIII Upcoming.
+
+Detailed author report, independent review, mutation history and raw captures remain in `authoring/work/additions/part-4/` (git-ignored): `REPORT.md`, `REVIEW.md`, `implementation-evidence.md`, `mutation-evidence.md`, `coordinator-evidence.md` and `COMPLETION.md`. No unresolved Part IV verification failure remains; earlier deliberate failing tests and repaired build/container failures are recorded rather than hidden.
+
+## Part V verification record (2026-11-30)
+
+All nineteen Part V manifest pages plus the benchmarking workshop are published. The five implementation lessons provide 22 complete learner files, four deterministic examples and a Criterion target; checkpoint code is a separate complete file. No engine crate or computation code was added to the repository scaffold.
+
+| Check | Result |
+| --- | --- |
+| Final independent `CARGO_NET_OFFLINE=true npm run verify:code -- --parts I,II,III,IV,V` | Fresh target 3 replayed all 29 lessons and every exact output, including the 40-line Criterion smoke test |
+| Author cumulative and final delta | Fresh offline 29-lesson replay passed; two later test-only packing cases were explicitly installed and full workspace checks plus all five outputs passed again |
+| Final extracted `cargo test -p deriva-cpu` | 19 unit + 51 integration + 1 doc test passed (71 total) |
+| Checkpoint and independent probes | Checkpoint 2 tests pass; reviewer 8 boundary/probe tests pass; both intentionally broken checkpoint variants fail as documented |
+| Author / independent mutations | Author 17 distinct bugs caught after 2 coverage repairs; independent 36 runtime bugs caught after 5 initial survivors were repaired and rechecked on fresh targets. Registry/build failures are not counted as kills |
+| Benchmark audit | 18 cases × 3 precompiled runs in an exclusive team window; reviewer checked all 54 raw timing intervals and all published estimates/medians/spreads |
+| `npm test` after publication | 77 passed, 0 failed |
+| `npm run build` / `npm run check:links` | Builds 124 pages; 19693 internal links and anchors, 0 broken |
+| Final Chrome checks at 375 px | All 20 new routes in light/dark plus architecture, roadmap, progress, inspector and Part IV transition checkpoint: 50/50 combinations clean, with correct completion controls and theory-companion metadata |
+| Learner progress / visual behavior | Both themes: new theory mark persists and clears manually; implementation remains independent; Part V written counts are 11 theory / 5 implementation. Inspector playback, reset, balanced chunks, output values and reduction 55 checked; light/dark screenshots inspected |
+
+Merged 67 glossary terms, reference/bibliography/findings and [decision 0011](research/decisions/0011-cpu-execution.md). Navigation, workshop link, current part, availability descriptions, adopted/deferred references and the Part IV→V transition are updated. Runtime dependency Rayon is pinned to 1.12.0; Criterion 0.7.0 is dev-only with defaults disabled, each explained before use. Declared crate Rust minimums were checked; execution was on Rust 1.99.1, not Rust 1.85.
+
+Benchmark values retain wide intervals and run-to-run variation; they establish neither an optimal dispatch threshold nor a universal speedup. The original timed executable hash was not retained before a documentation/test rebuild; raw data, source/configuration, Cargo.lock and explicitly labelled later provenance are preserved. No exact timed-byte identity or independent statistical speedup replication is claimed.
+
+Evidence, exact commands, historical infrastructure failures, mutation repairs and limitations are in `authoring/work/additions/part-5/` (git-ignored), especially `COMPLETION.md`, `REPORT.md`, `REVIEW.md`, `implementation-evidence.md`, `mutation-evidence.md`, `coordinator-evidence.md`, benchmark records and raw captures. No unresolved Part V verification failure remains.
+
+## Part VI verification record (2026-11-30)
+
+All nineteen manifest pages are available. The six implementation lessons provide complete learner files for native Metal initialization, logical tensor transfers, element-wise kernels, multi-pass sums, tiled rank-two matrix multiplication and CPU/GPU comparison. The independent reviewer verified the final cumulative extraction and executed the hardware suite on Apple M3 Metal. Hardware tests are explicitly opt-in. See the [completion record](authoring/work/additions/part-6/COMPLETION.md) and the independent review in the same directory.
+
+| Check | Result |
+| --- | --- |
+| Final independent cumulative I–VI replay | All 35 implementation lessons and verified outputs passed |
+| Metal reproductions | Built-in tanh returned NaN at 50, 88, 100, 1e30 and positive infinity. The shader's `v != v` flag was zero for NaN and `max(NaN, 0.0)` returned zero. Both the archived probe and the Part VI test reproduced the observations |
+| Metal safeguards | The hardware suite checks host non-finite rejection, stable tanh for large finite inputs, device ownership, readback, boundary shapes and CPU comparison |
+| Timing study | Three release runs with five repetitions for each of three lengths. CPU and GPU paths use different precision. Raw observations, medians, ranges, timing boundaries and executable/source provenance are retained |
+| `npm test` | 77 passed, 0 failed |
+| `npm run build` and `npm run check:links` | 143 pages, 25,477 internal links and anchors, zero broken |
+| Chrome at 375 px in light and dark | 46 page/theme checks passed, covering 19 new routes and four affected routes. The GPU inspector also passed playback and reset checks |
+
+The learner crate uses wgpu 30.0.2 and pollster 1.0.1. The crate declares Rust 1.87 based on the pinned wgpu requirement. The complete course was executed on Rust 1.99.1. See [decision 0012](research/decisions/0012-gpu-execution.md) for the memory and numerical policies. The [Part IV/V depth audit](authoring/work/additions/part-6/IV-V-DEPTH-AUDIT.md) records the original file-level explanation gaps.
+
+## Parts IV and V implementation depth revision
+
+Revised the prose in all 13 audited lessons. The independent review covered all 66 complete-file appearances. Each original document matched the archived full-document SHA-256. All 105 fences matched byte for byte, including the 13 `Output of:` fences. Independent cumulative I–VI replay passed 35 lessons and 32 stdout comparisons. The revision build and link check passed across 143 pages and 25,522 links and anchors. Chrome passed all 26 light and dark combinations at 375 px. The local evidence directory `authoring/work/additions/iv-v-depth-revision/` holds `REVIEW.md` and `block-hashes.json`.
+
+## GitHub Pages preparation
+
+The project site URL pattern is `https://<owner>.github.io/deriva/`. The [Pages workflow](.github/workflows/docs.yml) uses Node 22 and builds with `DOCS_BASE=/deriva/`. Deployment awaits the owner's selection of **Settings → Pages → Source → GitHub Actions**. For the local root preview, run `cd docs && npm run dev` and open `http://localhost:5173/`. For a production-style preview, set `DOCS_BASE=/deriva/` for `npm run build` and `npm run preview` in `docs/`, then open `http://localhost:4173/deriva/`. [Decision 0013](research/decisions/0013-github-pages.md)
+
+| Check | Result |
+| --- | --- |
+| Node 22.23.5 clean offline install and `npm test` | 85 tests passed |
+| `npm run build` and `npm run check:links` at `/` and `/deriva/` | Each build has 143 pages and 26,806 checked URLs, with zero problems |
+| Chrome at 375 px on each base | Checked lesson persisted through reload in the checkbox, sidebar and Learning Progress page. Both bases passed JSON download, valid merge and invalid import rejection |
+| `actionlint .github/workflows/docs.yml` | Passed |
+
+## Known limitations and open decisions
+
+- **Not committed:** no commits, no remote, commit signing not configured.
+- **Whole-course fact-check not run:** some citations, dates and name origins were written from memory (listed in the handoff).
+- **Owner decisions pending:** decision 0007 review; the `ln` NaN-gradient gap in both engines; keep or revert the PRD rename. See the handoff, §3.4.
+- **Known engine limits:** deep graphs overflow the stack on drop (Parts II and III, documented).
+- **Part IV limits:** distinct untied parameter handles; rank-based weight-decay policy; parameter-only early-stop restoration; evaluation still creates a transient graph; biased finite-bit index sampling; platform-dependent transcendental rounding. Small synthetic successes do not establish broader generalization.
+- **Pre-existing homepage warning:** the VitePress 1.6.4 `VPHomeContent.vue` wrapper emits a Vue hydration-style warning (`--vp-offset`). Reproduced in the earlier prepublication build as well as the updated homepage. HTTP 200, no overflow; all Part IV pages are clean. No dependency or theme workaround was introduced.
+- **Part V limits:** standalone plain-tensor CPU operations do not replace autograd or accelerate the trainer automatically; pure deterministic closures are a numerical precondition; fixed trees are build/platform policies, not exact-real or NaN-payload guarantees. Benchmark constants are teaching choices and the short four-worker campaign is exploratory; original timed-byte hash is unavailable.
+- **Part VI limits:** native Metal and bounded f32 operations over plain tensors. Other platforms, GPU autograd and integration with training require later work. Timing observations cover this hardware and these boundaries. The shader probe does not identify which compiler lowering produced the observed NaN behavior.
+- **Hosted deployment pending.** The Pages workflow runs Node checks and publication. The cumulative Rust replay and opt-in Metal suite run separately.
+- **Dev-server advisories:** `npm audit` reports advisories that affect only the local dev server (VitePress 1.6.4).
+
+## Next milestone
+
+Part VII — Deep Learning Systems, then Part VIII and the whole-course fact-check. Part VII remains Upcoming.

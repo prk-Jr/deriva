@@ -1,0 +1,812 @@
+[
+ {
+  "part": "I",
+  "group": "Theory",
+  "title": "The Chain Rule",
+  "path": "/course/theory/03-the-chain-rule"
+ },
+ {
+  "part": "I",
+  "group": "Theory",
+  "title": "Partial Derivatives",
+  "path": "/course/theory/04-partial-derivatives"
+ },
+ {
+  "part": "I",
+  "group": "Theory",
+  "title": "Gradients",
+  "path": "/course/theory/05-gradients"
+ },
+ {
+  "part": "I",
+  "group": "Implementation",
+  "title": "Numerical Gradients",
+  "path": "/course/implementation/02-numerical-gradients"
+ },
+ {
+  "part": "I",
+  "group": "Implementation",
+  "title": "Gradient Descent",
+  "path": "/course/implementation/03-gradient-descent"
+ },
+ {
+  "part": "II",
+  "group": "Theory",
+  "title": "What Is Automatic Differentiation?",
+  "path": "/course/part-2/theory/01-what-is-automatic-differentiation"
+ },
+ {
+  "part": "II",
+  "group": "Theory",
+  "title": "Numerical vs Symbolic vs Automatic Differentiation",
+  "path": "/course/part-2/theory/02-numerical-vs-symbolic-vs-automatic-differentiation"
+ },
+ {
+  "part": "II",
+  "group": "Theory",
+  "title": "Computational Graphs",
+  "path": "/course/part-2/theory/03-computational-graphs"
+ },
+ {
+  "part": "II",
+  "group": "Theory",
+  "title": "Forward-Mode Differentiation",
+  "path": "/course/part-2/theory/04-forward-mode-differentiation"
+ },
+ {
+  "part": "II",
+  "group": "Theory",
+  "title": "Reverse-Mode Differentiation",
+  "path": "/course/part-2/theory/05-reverse-mode-differentiation"
+ },
+ {
+  "part": "II",
+  "group": "Theory",
+  "title": "The Chain Rule in Computational Graphs",
+  "path": "/course/part-2/theory/06-the-chain-rule-in-computational-graphs"
+ },
+ {
+  "part": "II",
+  "group": "Theory",
+  "title": "Backpropagation",
+  "path": "/course/part-2/theory/07-backpropagation"
+ },
+ {
+  "part": "II",
+  "group": "Theory",
+  "title": "Topological Sorting",
+  "path": "/course/part-2/theory/08-topological-sorting"
+ },
+ {
+  "part": "II",
+  "group": "Theory",
+  "title": "Gradient Accumulation",
+  "path": "/course/part-2/theory/09-gradient-accumulation"
+ },
+ {
+  "part": "II",
+  "group": "Implementation",
+  "title": "Building a Scalar Value",
+  "path": "/course/part-2/implementation/01-building-a-scalar-value"
+ },
+ {
+  "part": "II",
+  "group": "Implementation",
+  "title": "Representing Operations as Nodes",
+  "path": "/course/part-2/implementation/02-representing-operations-as-nodes"
+ },
+ {
+  "part": "II",
+  "group": "Implementation",
+  "title": "Building a Computational Graph",
+  "path": "/course/part-2/implementation/03-building-a-computational-graph"
+ },
+ {
+  "part": "II",
+  "group": "Implementation",
+  "title": "Implementing Topological Traversal",
+  "path": "/course/part-2/implementation/04-implementing-topological-traversal"
+ },
+ {
+  "part": "II",
+  "group": "Implementation",
+  "title": "Implementing Backward Propagation",
+  "path": "/course/part-2/implementation/05-implementing-backward-propagation"
+ },
+ {
+  "part": "II",
+  "group": "Implementation",
+  "title": "Building the Scalar Autograd Engine",
+  "path": "/course/part-2/implementation/06-building-the-scalar-autograd-engine"
+ },
+ {
+  "part": "II",
+  "group": "Implementation",
+  "title": "Micrograd-Style Experiments",
+  "path": "/course/part-2/implementation/07-micrograd-style-experiments"
+ },
+ {
+  "part": "II",
+  "group": "Practice & Experiments",
+  "title": "Autograd Exercises",
+  "path": "/course/part-2/practice/exercises"
+ },
+ {
+  "part": "II",
+  "group": "Practice & Experiments",
+  "title": "Gradient Checking Experiments",
+  "path": "/course/part-2/practice/experiments"
+ },
+ {
+  "part": "II",
+  "group": "Checkpoint",
+  "title": "Part II Checkpoint",
+  "path": "/course/part-2/practice/checkpoint"
+ },
+ {
+  "part": "III",
+  "group": "Theory",
+  "title": "Scalars, Vectors, Matrices and Tensors",
+  "path": "/course/part-3/theory/01-scalars-vectors-matrices-and-tensors"
+ },
+ {
+  "part": "III",
+  "group": "Theory",
+  "title": "Tensor Shapes and Dimensions",
+  "path": "/course/part-3/theory/02-tensor-shapes-and-dimensions"
+ },
+ {
+  "part": "III",
+  "group": "Theory",
+  "title": "Memory Layout and Strides",
+  "path": "/course/part-3/theory/03-memory-layout-and-strides"
+ },
+ {
+  "part": "III",
+  "group": "Theory",
+  "title": "Contiguous vs Non-contiguous Memory",
+  "path": "/course/part-3/theory/04-contiguous-vs-non-contiguous-memory"
+ },
+ {
+  "part": "III",
+  "group": "Theory",
+  "title": "Broadcasting",
+  "path": "/course/part-3/theory/05-broadcasting"
+ },
+ {
+  "part": "III",
+  "group": "Theory",
+  "title": "Element-wise Operations",
+  "path": "/course/part-3/theory/06-element-wise-operations"
+ },
+ {
+  "part": "III",
+  "group": "Theory",
+  "title": "Reductions",
+  "path": "/course/part-3/theory/07-reductions"
+ },
+ {
+  "part": "III",
+  "group": "Theory",
+  "title": "Matrix Multiplication",
+  "path": "/course/part-3/theory/08-matrix-multiplication"
+ },
+ {
+  "part": "III",
+  "group": "Theory",
+  "title": "Numerical Precision in Tensor Computing",
+  "path": "/course/part-3/theory/09-numerical-precision-in-tensor-computing"
+ },
+ {
+  "part": "III",
+  "group": "Implementation",
+  "title": "Building a Tensor Type",
+  "path": "/course/part-3/implementation/01-building-a-tensor-type"
+ },
+ {
+  "part": "III",
+  "group": "Implementation",
+  "title": "Tensor Indexing",
+  "path": "/course/part-3/implementation/02-tensor-indexing"
+ },
+ {
+  "part": "III",
+  "group": "Implementation",
+  "title": "Tensor Operations",
+  "path": "/course/part-3/implementation/03-tensor-operations"
+ },
+ {
+  "part": "III",
+  "group": "Implementation",
+  "title": "Broadcasting Engine",
+  "path": "/course/part-3/implementation/04-broadcasting-engine"
+ },
+ {
+  "part": "III",
+  "group": "Implementation",
+  "title": "Matrix Multiplication",
+  "path": "/course/part-3/implementation/05-matrix-multiplication"
+ },
+ {
+  "part": "III",
+  "group": "Implementation",
+  "title": "Tensor Autograd",
+  "path": "/course/part-3/implementation/06-tensor-autograd"
+ },
+ {
+  "part": "III",
+  "group": "Practice & Experiments",
+  "title": "Tensor Exercises",
+  "path": "/course/part-3/practice/exercises"
+ },
+ {
+  "part": "III",
+  "group": "Practice & Experiments",
+  "title": "Memory Layout Experiments",
+  "path": "/course/part-3/practice/experiments"
+ },
+ {
+  "part": "III",
+  "group": "Checkpoint",
+  "title": "Part III Checkpoint",
+  "path": "/course/part-3/practice/checkpoint"
+ },
+ {
+  "part": "IV",
+  "group": "Theory",
+  "title": "What Is a Neuron?",
+  "path": "/course/part-4/theory/01-what-is-a-neuron"
+ },
+ {
+  "part": "IV",
+  "group": "Theory",
+  "title": "Weights and Biases",
+  "path": "/course/part-4/theory/02-weights-and-biases"
+ },
+ {
+  "part": "IV",
+  "group": "Theory",
+  "title": "Activation Functions",
+  "path": "/course/part-4/theory/03-activation-functions"
+ },
+ {
+  "part": "IV",
+  "group": "Theory",
+  "title": "Layers and Networks",
+  "path": "/course/part-4/theory/04-layers-and-networks"
+ },
+ {
+  "part": "IV",
+  "group": "Theory",
+  "title": "Loss Functions",
+  "path": "/course/part-4/theory/05-loss-functions"
+ },
+ {
+  "part": "IV",
+  "group": "Theory",
+  "title": "Optimizers",
+  "path": "/course/part-4/theory/06-optimizers"
+ },
+ {
+  "part": "IV",
+  "group": "Theory",
+  "title": "Training and Evaluation",
+  "path": "/course/part-4/theory/07-training-and-evaluation"
+ },
+ {
+  "part": "IV",
+  "group": "Theory",
+  "title": "Overfitting and Regularization",
+  "path": "/course/part-4/theory/08-overfitting-and-regularization"
+ },
+ {
+  "part": "IV",
+  "group": "Theory",
+  "title": "Weight Initialization",
+  "path": "/course/part-4/theory/09-weight-initialization"
+ },
+ {
+  "part": "IV",
+  "group": "Implementation",
+  "title": "Linear Layer",
+  "path": "/course/part-4/implementation/01-linear-layer"
+ },
+ {
+  "part": "IV",
+  "group": "Implementation",
+  "title": "Activation Functions",
+  "path": "/course/part-4/implementation/02-activation-functions"
+ },
+ {
+  "part": "IV",
+  "group": "Implementation",
+  "title": "Multilayer Perceptron",
+  "path": "/course/part-4/implementation/03-multilayer-perceptron"
+ },
+ {
+  "part": "IV",
+  "group": "Implementation",
+  "title": "Loss Functions",
+  "path": "/course/part-4/implementation/04-loss-functions"
+ },
+ {
+  "part": "IV",
+  "group": "Implementation",
+  "title": "Optimizers",
+  "path": "/course/part-4/implementation/05-optimizers"
+ },
+ {
+  "part": "IV",
+  "group": "Implementation",
+  "title": "Training Loop",
+  "path": "/course/part-4/implementation/06-training-loop"
+ },
+ {
+  "part": "IV",
+  "group": "Implementation",
+  "title": "XOR Experiment",
+  "path": "/course/part-4/implementation/07-xor-experiment"
+ },
+ {
+  "part": "IV",
+  "group": "Implementation",
+  "title": "First Classification Model",
+  "path": "/course/part-4/implementation/08-first-classification-model"
+ },
+ {
+  "part": "IV",
+  "group": "Practice & Experiments",
+  "title": "Neural Network Exercises",
+  "path": "/course/part-4/practice/exercises"
+ },
+ {
+  "part": "IV",
+  "group": "Practice & Experiments",
+  "title": "Training Experiments",
+  "path": "/course/part-4/practice/experiments"
+ },
+ {
+  "part": "IV",
+  "group": "Checkpoint",
+  "title": "Part IV Checkpoint",
+  "path": "/course/part-4/practice/checkpoint"
+ },
+ {
+  "part": "V",
+  "group": "Theory",
+  "title": "How a CPU Works",
+  "path": "/course/part-5/theory/01-how-a-cpu-works"
+ },
+ {
+  "part": "V",
+  "group": "Theory",
+  "title": "Cores and Threads",
+  "path": "/course/part-5/theory/02-cores-and-threads"
+ },
+ {
+  "part": "V",
+  "group": "Theory",
+  "title": "Cache Hierarchy",
+  "path": "/course/part-5/theory/03-cache-hierarchy"
+ },
+ {
+  "part": "V",
+  "group": "Theory",
+  "title": "Memory Bandwidth",
+  "path": "/course/part-5/theory/04-memory-bandwidth"
+ },
+ {
+  "part": "V",
+  "group": "Theory",
+  "title": "SIMD",
+  "path": "/course/part-5/theory/05-simd"
+ },
+ {
+  "part": "V",
+  "group": "Theory",
+  "title": "Parallelism vs Concurrency",
+  "path": "/course/part-5/theory/06-parallelism-vs-concurrency"
+ },
+ {
+  "part": "V",
+  "group": "Theory",
+  "title": "Data Parallelism",
+  "path": "/course/part-5/theory/07-data-parallelism"
+ },
+ {
+  "part": "V",
+  "group": "Theory",
+  "title": "Work Partitioning",
+  "path": "/course/part-5/theory/08-work-partitioning"
+ },
+ {
+  "part": "V",
+  "group": "Theory",
+  "title": "Synchronization",
+  "path": "/course/part-5/theory/09-synchronization"
+ },
+ {
+  "part": "V",
+  "group": "Theory",
+  "title": "Rayon",
+  "path": "/course/part-5/theory/10-rayon"
+ },
+ {
+  "part": "V",
+  "group": "Theory",
+  "title": "BLAS",
+  "path": "/course/part-5/theory/11-blas"
+ },
+ {
+  "part": "V",
+  "group": "Implementation",
+  "title": "Sequential Tensor Operations",
+  "path": "/course/part-5/implementation/01-sequential-tensor-operations"
+ },
+ {
+  "part": "V",
+  "group": "Implementation",
+  "title": "Parallel Tensor Operations",
+  "path": "/course/part-5/implementation/02-parallel-tensor-operations"
+ },
+ {
+  "part": "V",
+  "group": "Implementation",
+  "title": "Parallel Reductions",
+  "path": "/course/part-5/implementation/03-parallel-reductions"
+ },
+ {
+  "part": "V",
+  "group": "Implementation",
+  "title": "Optimized Matrix Multiplication",
+  "path": "/course/part-5/implementation/04-optimized-matrix-multiplication"
+ },
+ {
+  "part": "V",
+  "group": "Implementation",
+  "title": "Benchmarking CPU Execution",
+  "path": "/course/part-5/implementation/05-benchmarking-cpu-execution"
+ },
+ {
+  "part": "V",
+  "group": "Practice & Experiments",
+  "title": "Parallelism Exercises",
+  "path": "/course/part-5/practice/exercises"
+ },
+ {
+  "part": "V",
+  "group": "Practice & Experiments",
+  "title": "Sequential vs Parallel Experiments",
+  "path": "/course/part-5/practice/experiments"
+ },
+ {
+  "part": "V",
+  "group": "Checkpoint",
+  "title": "Part V Checkpoint",
+  "path": "/course/part-5/practice/checkpoint"
+ },
+ {
+  "part": "VI",
+  "group": "Theory",
+  "title": "CPU vs GPU Architecture",
+  "path": "/course/part-6/theory/01-cpu-vs-gpu-architecture"
+ },
+ {
+  "part": "VI",
+  "group": "Theory",
+  "title": "GPU Execution Model",
+  "path": "/course/part-6/theory/02-gpu-execution-model"
+ },
+ {
+  "part": "VI",
+  "group": "Theory",
+  "title": "Threads and Thread Blocks",
+  "path": "/course/part-6/theory/03-threads-and-thread-blocks"
+ },
+ {
+  "part": "VI",
+  "group": "Theory",
+  "title": "GPU Memory Hierarchy",
+  "path": "/course/part-6/theory/04-gpu-memory-hierarchy"
+ },
+ {
+  "part": "VI",
+  "group": "Theory",
+  "title": "Host and Device Memory",
+  "path": "/course/part-6/theory/05-host-and-device-memory"
+ },
+ {
+  "part": "VI",
+  "group": "Theory",
+  "title": "GPU Kernels",
+  "path": "/course/part-6/theory/06-gpu-kernels"
+ },
+ {
+  "part": "VI",
+  "group": "Theory",
+  "title": "Parallel Reductions",
+  "path": "/course/part-6/theory/07-parallel-reductions"
+ },
+ {
+  "part": "VI",
+  "group": "Theory",
+  "title": "GPU Matrix Multiplication",
+  "path": "/course/part-6/theory/08-gpu-matrix-multiplication"
+ },
+ {
+  "part": "VI",
+  "group": "Theory",
+  "title": "GPU Synchronization",
+  "path": "/course/part-6/theory/09-gpu-synchronization"
+ },
+ {
+  "part": "VI",
+  "group": "Theory",
+  "title": "GPU Profiling",
+  "path": "/course/part-6/theory/10-gpu-profiling"
+ },
+ {
+  "part": "VI",
+  "group": "Implementation",
+  "title": "GPU Device Initialization",
+  "path": "/course/part-6/implementation/01-gpu-device-initialization"
+ },
+ {
+  "part": "VI",
+  "group": "Implementation",
+  "title": "Memory Transfers",
+  "path": "/course/part-6/implementation/02-memory-transfers"
+ },
+ {
+  "part": "VI",
+  "group": "Implementation",
+  "title": "Element-wise GPU Operations",
+  "path": "/course/part-6/implementation/03-element-wise-gpu-operations"
+ },
+ {
+  "part": "VI",
+  "group": "Implementation",
+  "title": "Reduction Kernels",
+  "path": "/course/part-6/implementation/04-reduction-kernels"
+ },
+ {
+  "part": "VI",
+  "group": "Implementation",
+  "title": "Matrix Multiplication Kernel",
+  "path": "/course/part-6/implementation/05-matrix-multiplication-kernel"
+ },
+ {
+  "part": "VI",
+  "group": "Implementation",
+  "title": "CPU/GPU Backend Comparison",
+  "path": "/course/part-6/implementation/06-cpu-gpu-backend-comparison"
+ },
+ {
+  "part": "VI",
+  "group": "Practice & Experiments",
+  "title": "GPU Exercises",
+  "path": "/course/part-6/practice/exercises"
+ },
+ {
+  "part": "VI",
+  "group": "Practice & Experiments",
+  "title": "Transfer Overhead Experiments",
+  "path": "/course/part-6/practice/experiments"
+ },
+ {
+  "part": "VI",
+  "group": "Checkpoint",
+  "title": "Part VI Checkpoint",
+  "path": "/course/part-6/practice/checkpoint"
+ },
+ {
+  "part": "VII",
+  "group": "Theory",
+  "title": "Execution Engines",
+  "path": "/course/part-7/theory/01-execution-engines"
+ },
+ {
+  "part": "VII",
+  "group": "Theory",
+  "title": "Dynamic vs Static Computational Graphs",
+  "path": "/course/part-7/theory/02-dynamic-vs-static-computational-graphs"
+ },
+ {
+  "part": "VII",
+  "group": "Theory",
+  "title": "Graph Optimization",
+  "path": "/course/part-7/theory/03-graph-optimization"
+ },
+ {
+  "part": "VII",
+  "group": "Theory",
+  "title": "Operator Fusion",
+  "path": "/course/part-7/theory/04-operator-fusion"
+ },
+ {
+  "part": "VII",
+  "group": "Theory",
+  "title": "Memory Planning",
+  "path": "/course/part-7/theory/05-memory-planning"
+ },
+ {
+  "part": "VII",
+  "group": "Theory",
+  "title": "Kernel Selection",
+  "path": "/course/part-7/theory/06-kernel-selection"
+ },
+ {
+  "part": "VII",
+  "group": "Theory",
+  "title": "Mixed Precision",
+  "path": "/course/part-7/theory/07-mixed-precision"
+ },
+ {
+  "part": "VII",
+  "group": "Theory",
+  "title": "Serialization",
+  "path": "/course/part-7/theory/08-serialization"
+ },
+ {
+  "part": "VII",
+  "group": "Implementation",
+  "title": "Execution Backend Abstraction",
+  "path": "/course/part-7/implementation/01-execution-backend-abstraction"
+ },
+ {
+  "part": "VII",
+  "group": "Implementation",
+  "title": "Graph Execution",
+  "path": "/course/part-7/implementation/02-graph-execution"
+ },
+ {
+  "part": "VII",
+  "group": "Implementation",
+  "title": "Operator Fusion Experiments",
+  "path": "/course/part-7/implementation/03-operator-fusion-experiments"
+ },
+ {
+  "part": "VII",
+  "group": "Implementation",
+  "title": "Memory Optimization",
+  "path": "/course/part-7/implementation/04-memory-optimization"
+ },
+ {
+  "part": "VII",
+  "group": "Implementation",
+  "title": "Model Serialization",
+  "path": "/course/part-7/implementation/05-model-serialization"
+ },
+ {
+  "part": "VII",
+  "group": "Implementation",
+  "title": "Integrated Training Engine",
+  "path": "/course/part-7/implementation/06-integrated-training-engine"
+ },
+ {
+  "part": "VII",
+  "group": "Practice & Experiments",
+  "title": "Systems Exercises",
+  "path": "/course/part-7/practice/exercises"
+ },
+ {
+  "part": "VII",
+  "group": "Practice & Experiments",
+  "title": "Operator Fusion Experiments",
+  "path": "/course/part-7/practice/experiments"
+ },
+ {
+  "part": "VII",
+  "group": "Checkpoint",
+  "title": "Part VII Checkpoint",
+  "path": "/course/part-7/practice/checkpoint"
+ },
+ {
+  "part": "VIII",
+  "group": "Research Foundations",
+  "title": "Reading Research Papers",
+  "path": "/course/part-8/research-foundations/reading-research-papers"
+ },
+ {
+  "part": "VIII",
+  "group": "Research Foundations",
+  "title": "Designing Experiments",
+  "path": "/course/part-8/research-foundations/designing-experiments"
+ },
+ {
+  "part": "VIII",
+  "group": "Research Foundations",
+  "title": "Reproducible Measurements",
+  "path": "/course/part-8/research-foundations/reproducible-measurements"
+ },
+ {
+  "part": "VIII",
+  "group": "Advanced Theory",
+  "title": "Higher-Order Differentiation",
+  "path": "/course/part-8/advanced-theory/higher-order-differentiation"
+ },
+ {
+  "part": "VIII",
+  "group": "Advanced Theory",
+  "title": "Sparse Tensors",
+  "path": "/course/part-8/advanced-theory/sparse-tensors"
+ },
+ {
+  "part": "VIII",
+  "group": "Advanced Theory",
+  "title": "Quantization",
+  "path": "/course/part-8/advanced-theory/quantization"
+ },
+ {
+  "part": "VIII",
+  "group": "Advanced Theory",
+  "title": "Graph Compilation",
+  "path": "/course/part-8/advanced-theory/graph-compilation"
+ },
+ {
+  "part": "VIII",
+  "group": "Advanced Theory",
+  "title": "Distributed Training",
+  "path": "/course/part-8/advanced-theory/distributed-training"
+ },
+ {
+  "part": "VIII",
+  "group": "Implementation Experiments",
+  "title": "Custom GPU Kernels",
+  "path": "/course/part-8/implementation-experiments/custom-gpu-kernels"
+ },
+ {
+  "part": "VIII",
+  "group": "Implementation Experiments",
+  "title": "Automatic Kernel Selection",
+  "path": "/course/part-8/implementation-experiments/automatic-kernel-selection"
+ },
+ {
+  "part": "VIII",
+  "group": "Research Projects",
+  "title": "Independent Research Projects",
+  "path": "/course/part-8/research-projects/independent-research-projects"
+ },
+ {
+  "part": "Lab",
+  "group": "Visual Laboratory",
+  "title": "Gradient Explorer",
+  "path": "/visual-lab/gradient-explorer"
+ },
+ {
+  "part": "Lab",
+  "group": "Visual Laboratory",
+  "title": "Computational Graph Inspector",
+  "path": "/visual-lab/computational-graph-inspector"
+ },
+ {
+  "part": "Lab",
+  "group": "Visual Laboratory",
+  "title": "Backpropagation Animator",
+  "path": "/visual-lab/backpropagation-animator"
+ },
+ {
+  "part": "Lab",
+  "group": "Visual Laboratory",
+  "title": "Tensor Explorer",
+  "path": "/visual-lab/tensor-explorer"
+ },
+ {
+  "part": "Lab",
+  "group": "Visual Laboratory",
+  "title": "Neural Network Playground",
+  "path": "/visual-lab/neural-network-playground"
+ },
+ {
+  "part": "Lab",
+  "group": "Visual Laboratory",
+  "title": "CPU/GPU Execution Inspector",
+  "path": "/visual-lab/cpu-gpu-execution-inspector"
+ },
+ {
+  "part": "Workshop",
+  "group": "Engineering Workshop",
+  "title": "Benchmarking",
+  "path": "/workshop/benchmarking"
+ }
+]

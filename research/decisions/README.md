@@ -1,0 +1,21 @@
+# Decision records
+
+Each significant technical decision gets a numbered record: its context, the decision, the alternatives considered and the consequences. Records are never rewritten to describe later reality. A changed decision gets a new record that supersedes the old one.
+
+| # | Decision | Status |
+| --- | --- | --- |
+| [0001](0001-workspace-layout.md) | Workspace layout and initial crate set | Accepted |
+| [0002](0002-numerical-differentiation-api.md) | Numerical differentiation API | Accepted |
+| [0003](0003-documentation-stack.md) | Documentation and visualization stack | Accepted |
+| [0004](0004-information-architecture.md) | Information architecture and learner progress | Accepted |
+| [0005](0005-graph-snapshots.md) | Visual Laboratory instruments read validated graph snapshots | Accepted |
+| [0006](0006-gradients-and-descent.md) | Numerical gradients and gradient descent API | Accepted |
+| [0007](0007-scalar-autograd-graph.md) | Scalar autograd graph representation | Accepted |
+| [0008](0008-tensor-design.md) | Tensor storage and views | Accepted |
+| [0009](0009-tensor-design-2.md) | Tensor autograd representation | Accepted |
+| [0010](0010-neural-networks.md) | Neural-network composition and first-order training | Accepted |
+| [0011](0011-cpu-execution.md) | Inspectable CPU kernels and controlled parallel comparisons | Accepted |
+| [0012](0012-gpu-execution.md) | Native GPU compute and a bounded single-precision tensor boundary | Accepted |
+| [0013](0013-github-pages.md) | GitHub Pages project deployment and browser-local progress | Accepted |
+
+The documentation site includes these files on its [Decision records](../../docs/architecture/decisions.md) page.

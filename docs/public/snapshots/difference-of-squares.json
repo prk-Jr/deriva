@@ -1,0 +1,23 @@
+{
+  "format": "deriva-graph-snapshot",
+  "version": 1,
+  "graph_id": "e = (a + b) * (a - b)",
+  "stage": "backward",
+  "nodes": [
+    {"id":"a","op":"input","label":"a","inputs":[],"value":3,"grad":6},
+    {"id":"b","op":"input","label":"b","inputs":[],"value":2,"grad":-4},
+    {"id":"n0","op":"add","label":"+","inputs":["a","b"],"value":5,"grad":1},
+    {"id":"n1","op":"sub","label":"−","inputs":["a","b"],"value":1,"grad":5},
+    {"id":"e","op":"mul","label":"×","inputs":["n0","n1"],"value":5,"grad":1}
+  ],
+  "steps": [
+    {"kind":"seed","node":"e","grad_after":1,"note":"de/de = 1"},
+    {"kind":"propagate","node":"e","target":"n0","local_derivative":1,"contribution":1,"grad_after":1},
+    {"kind":"propagate","node":"e","target":"n1","local_derivative":5,"contribution":5,"grad_after":5},
+    {"kind":"propagate","node":"n1","target":"a","local_derivative":1,"contribution":5,"grad_after":5},
+    {"kind":"propagate","node":"n1","target":"b","local_derivative":-1,"contribution":-5,"grad_after":-5},
+    {"kind":"propagate","node":"n0","target":"a","local_derivative":1,"contribution":1,"grad_after":6,"note":"accumulates: 5 + 1"},
+    {"kind":"propagate","node":"n0","target":"b","local_derivative":1,"contribution":1,"grad_after":-4,"note":"accumulates: -5 + 1"}
+  ],
+  "metadata": { "source": "predefined example" }
+}

@@ -1,0 +1,91 @@
+import { defineConfig } from 'vitepress'
+
+import { buildSidebar } from './sidebar'
+
+const base = (process.env.DOCS_BASE || '/').replace(/([^/])$/, '$1/')
+
+export default defineConfig({
+  base,
+  title: 'Deriva',
+  description:
+    'Understand, visualize, implement and experiment: a deep-learning engine built from first principles in Rust.',
+  lang: 'en-US',
+  cleanUrls: true,
+  lastUpdated: false,
+  // Fail the build on links to pages that do not exist.
+  ignoreDeadLinks: false,
+
+  head: [
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}logo.svg` }],
+    ['meta', { name: 'theme-color', content: '#1f6f78' }],
+  ],
+
+  markdown: {
+    math: true,
+    lineNumbers: false,
+  },
+
+  themeConfig: {
+    // The default theme's VPImage applies withBase to this path.
+    logo: { src: '/logo.svg', alt: '' },
+    nav: [
+      {
+        text: 'Learning Journey',
+        activeMatch: '^/course/(how-to-use|roadmap|progress)?$',
+        items: [
+          { text: 'Start Here', link: '/course/' },
+          { text: 'How to Use This Course', link: '/course/how-to-use' },
+          { text: 'Complete Roadmap', link: '/course/roadmap' },
+          { text: 'Learning Progress', link: '/course/progress' },
+        ],
+      },
+      { text: 'Theory', link: '/course/theory/01-functions', activeMatch: '/course/theory/' },
+      {
+        text: 'Implementation',
+        link: '/course/implementation/01-numerical-derivatives',
+        activeMatch: '/course/implementation/',
+      },
+      { text: 'Practice', link: '/course/practice/foundations-exercises', activeMatch: '/course/practice/' },
+      { text: 'Visual Lab', link: '/visual-lab/', activeMatch: '/visual-lab/' },
+      { text: 'Workshop', link: '/architecture/', activeMatch: '/(workshop|architecture)/' },
+      {
+        text: 'Reference',
+        activeMatch: '/(glossary|reference|research-notes)/',
+        items: [
+          {
+            text: 'Reference Library',
+            items: [
+              { text: 'Glossary', link: '/glossary/' },
+              { text: 'Mathematical Notation', link: '/reference/notation' },
+              { text: 'Rust Concepts', link: '/reference/rust-concepts' },
+              { text: 'Algorithms & Data Structures', link: '/reference/algorithms' },
+              { text: 'Technology Decisions', link: '/reference/technology-decisions' },
+              { text: 'Bibliography', link: '/reference/bibliography' },
+            ],
+          },
+          {
+            text: 'Research Journal',
+            items: [
+              { text: 'Research Questions', link: '/research-notes/questions' },
+              { text: 'Experiments', link: '/research-notes/' },
+              { text: 'Observations & Findings', link: '/research-notes/findings' },
+              { text: 'Future Investigations', link: '/research-notes/future' },
+            ],
+          },
+        ],
+      },
+    ],
+
+    // One sidebar for every page: the complete curriculum, generated from
+    // curriculum.ts so it always matches the Complete Roadmap page.
+    sidebar: buildSidebar(),
+
+    outline: { level: [2, 3], label: 'On this page' },
+    docFooter: { prev: 'Previous', next: 'Next' },
+    search: { provider: 'local' },
+    footer: {
+      message: 'Deriva · Parts I–VI available',
+      copyright: 'Educational and research project',
+    },
+  },
+})

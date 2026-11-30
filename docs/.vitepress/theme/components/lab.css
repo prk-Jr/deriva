@@ -1,0 +1,55 @@
+/* Shared look of the Visual Laboratory instruments. Colours come from the
+ * tokens in ../style.css so both themes work; only roles are named here. */
+.lab {
+  --lab-forward: var(--deriva-viz-curve);
+  --lab-backward: var(--deriva-viz-tangent);
+  --lab-active: var(--deriva-viz-point);
+  --lab-class1: var(--deriva-viz-curve);
+  --lab-class0: var(--deriva-viz-point);
+  margin: 1.5rem 0;
+  padding: 1rem;
+  min-width: 0;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 12px;
+  background: var(--vp-c-bg-soft);
+  font-size: 0.875rem;
+}
+.lab-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr)); gap: 0.75rem 1rem; align-items: end; margin-bottom: 0.75rem; }
+.lab-field { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; color: var(--vp-c-text-2); }
+.lab-field output, .lab-mono { font-family: var(--vp-font-family-mono); color: var(--vp-c-text-1); }
+.lab-field select, .lab-field input[type='text'], .lab-field input[type='number'], .lab-field input[type='file'] {
+  width: 100%; min-width: 0; padding: 0.35rem 0.5rem; border: 1px solid var(--vp-c-divider); border-radius: 6px;
+  background: var(--vp-c-bg); color: var(--vp-c-text-1);
+}
+.lab input[type='range'] { width: 100%; accent-color: var(--vp-c-brand-1); }
+.lab-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.75rem 0; }
+.lab-button { padding: 0.3rem 0.8rem; border: 1px solid var(--vp-c-divider); border-radius: 6px; background: var(--vp-c-bg); color: var(--vp-c-text-1); }
+.lab-button:hover:not(:disabled) { border-color: var(--vp-c-brand-1); }
+.lab-button:disabled { opacity: 0.45; cursor: not-allowed; }
+.lab-button[aria-pressed='true'] { border-color: var(--vp-c-brand-1); background: var(--vp-c-brand-soft); font-weight: 600; }
+.lab :focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 1px; }
+.lab-scroll { overflow-x: auto; max-width: 100%; }
+.lab svg { display: block; width: 100%; height: auto; }
+.lab-bg { fill: var(--deriva-viz-surface); }
+.lab svg text { fill: var(--vp-c-text-1); font-family: var(--vp-font-family-mono); font-size: 13px; }
+.lab svg text.lab-muted { fill: var(--vp-c-text-2); }
+.lab-panel { margin: 0.75rem 0; padding: 0.6rem 0.8rem; border-left: 3px solid var(--vp-c-brand-1); background: var(--vp-c-bg); overflow-wrap: anywhere; }
+.lab-panel p { margin: 0.2rem 0 !important; line-height: 1.55 !important; }
+.lab-error { color: var(--vp-c-danger-1); overflow-wrap: anywhere; }
+.lab-heading { margin: 1rem 0 0.35rem; font-weight: 600; }
+.lab table { display: table; width: 100%; margin: 0.5rem 0 0; border-collapse: collapse; }
+.lab tr { background: transparent !important; border: 0; }
+.lab th, .lab td { padding: 0.3rem 0.45rem; border: 0; border-top: 1px solid var(--vp-c-divider); text-align: left; background: transparent; }
+.lab td { font-family: var(--vp-font-family-mono); overflow-wrap: anywhere; }
+.lab figcaption { margin-top: 0.75rem; font-size: 0.8rem; color: var(--vp-c-text-2); }
+.lab-legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin: 0.5rem 0; font-size: 0.8rem; color: var(--vp-c-text-2); }
+.lab-legend span::before { content: ''; display: inline-block; width: 0.8rem; height: 0.8rem; margin-right: 0.35rem; vertical-align: -0.1em; border-radius: 3px; background: var(--key); }
+.lab-split { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 1rem; }
+.lab-split > * { min-width: 0; }
+@media (max-width: 520px) {
+  .lab { padding: 0.75rem; }
+  .lab-plot text { font-size: 22px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lab *, .lab *::before { transition: none !important; animation: none !important; }
+}

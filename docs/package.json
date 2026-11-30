@@ -1,0 +1,23 @@
+{
+  "name": "deriva-docs",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Deriva course, visual laboratory and research notes.",
+  "type": "module",
+  "scripts": {
+    "dev": "vitepress dev",
+    "build": "vitepress build",
+    "preview": "vitepress preview",
+    "test": "node --test \".vitepress/theme/lib/*.test.ts\"",
+    "verify:code": "node scripts/verify-lesson-code.mjs",
+    "check:links": "node scripts/check-links.mjs"
+  },
+  "devDependencies": {
+    "markdown-it-mathjax3": "4.3.2",
+    "vitepress": "1.6.4",
+    "vue": "3.5.45"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}

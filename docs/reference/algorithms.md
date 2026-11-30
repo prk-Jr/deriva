@@ -1,0 +1,92 @@
+# Algorithms & Data Structures
+
+Every algorithm and data structure the course implements, with its cost, accuracy and where it is taught. Upcoming entries show what later parts will add.
+
+## Implemented so far
+
+| Algorithm | Formula | Function evaluations | Error order | Taught in |
+| --- | --- | --- | --- | --- |
+| Forward difference | $\frac{f(x+h) - f(x)}{h}$ | 2 | $O(h)$ truncation, $O(\varepsilon/h)$ rounding | [Derivatives §6](/course/theory/02-derivatives#_6-approximating-derivatives-with-a-computer), [implementation step 4](/course/implementation/01-numerical-derivatives#step-4-—-the-implementation-differentiation-rs) |
+| Central difference | $\frac{f(x+h) - f(x-h)}{2h}$ | 2 | $O(h^2)$ truncation, $O(\varepsilon/h)$ rounding | Same |
+| Backward difference (exercise) | $\frac{f(x) - f(x-h)}{h}$ | 2 | $O(h)$ | [Part I Checkpoint](/course/practice/part-1-checkpoint#_2-implement-independently) |
+| Forward gradient | Forward difference per input | $2n$ here; $n + 1$ if $f(\mathbf{x})$ is reused | $O(h)$ truncation, $O(\varepsilon/h)$ rounding | [Numerical Gradients](/course/implementation/02-numerical-gradients) |
+| Central gradient | Central difference per input | $2n$ | $O(h^2)$ truncation, $O(\varepsilon/h)$ rounding | Same |
+| Gradient descent | $\mathbf{x} \leftarrow \mathbf{x} - \eta\nabla f(\mathbf{x})$ | One value and one gradient per step | On $\frac{c}{2}x^2$, error factor $1 - \eta c$ per step | [Gradient Descent](/course/implementation/03-gradient-descent) |
+
+**Reading the error column.** $O(h)$, "big-O of h", means the error is at most a constant times $h$ when $h$ is small. Halving $h$ roughly halves an $O(h)$ error and quarters an $O(h^2)$ one. The best step balances truncation against rounding ([Precision §2](/course/theory/07-floating-point-precision#_2-why-the-best-step-is-where-it-is)):
+
+| Method | Best step near $x = 1$ (order of magnitude) | Best error (`sin` at 1, measured) |
+| --- | --- | --- |
+| Forward | about $\sqrt{\varepsilon} \approx 10^{-8}$ | `1.41e-8` |
+| Central | about $\sqrt[3]{\varepsilon} \approx 10^{-5}$ | `1.11e-11` |
+
+**Data structures so far:** none beyond `f64` values and closures. The finite-difference functions are stateless.
+
+## Part II algorithms
+
+| Algorithm or structure | Cost | Taught in |
+| --- | --- | --- |
+| Computational graph (DAG) of `Rc` nodes | One allocation per node plus its input list | [Graphs](/course/part-2/theory/03-computational-graphs) |
+| Reachable nodes (stack-based traversal) | $O(V+E)$ | [Graph building](/course/part-2/implementation/03-building-a-computational-graph) |
+| Topological order (recursive DFS post-order) | $O(V+E)$ time; recursion depth = graph depth | [Topological sorting](/course/part-2/theory/08-topological-sorting#dfs) |
+| Topological order (iterative; checkpoint) | $O(V+E)$, no recursion | [Checkpoint](/course/part-2/practice/checkpoint) |
+| Reverse accumulation (backpropagation) | Each edge once, all gradients of one output | [Backpropagation](/course/part-2/theory/07-backpropagation#algorithm) |
+| Forward mode with dual numbers (theory, checkpoint) | One pass per input | [Forward mode](/course/part-2/theory/04-forward-mode-differentiation) |
+| Gradient checking | $2n$ evaluations for $n$ inputs | [Three methods](/course/part-2/theory/02-numerical-vs-symbolic-vs-automatic-differentiation#gradient-checking) |
+| 64-bit linear congruential generator | One multiply and add; not for statistics or security | [Micrograd](/course/part-2/implementation/07-micrograd-style-experiments) |
+
+## Part III algorithms
+
+| Algorithm | Cost | Accuracy | Taught in |
+| --- | --- | --- | --- |
+| Row-major strides | $O(r)$ | exact | [Strides §4](/course/part-3/theory/03-memory-layout-and-strides#deriving-strides) |
+| Odometer iteration | $O(rN)$ as written | exact | [Strides §5](/course/part-3/theory/03-memory-layout-and-strides#odometer) |
+| Broadcasting by stride 0 | $O(r)$ per view | exact | [Broadcasting §3](/course/part-3/theory/05-broadcasting#stride-zero) |
+| Naive / pairwise / Kahan summation | $n-1$ / $n-1$ / about $4n$ additions | bounds $(n-1)u$, $u\log_2 n$, $2u$, each times $\sum\lvert x_i\rvert$ (approx.) | [Precision](/course/part-3/theory/09-numerical-precision-in-tensor-computing#naive) |
+| Matrix product, order i, p, j | $2mnk$ flops | naive sums | [Matrix Multiplication §6](/course/part-3/theory/08-matrix-multiplication#loop-orders) |
+| Reverse-mode tensor autograd | about a constant multiple of forward | rounding only | [Differentiation §4](/course/part-3/theory/10-tensor-differentiation#rules) |
+
+Data structure: strided n-dimensional array (`Arc<[f64]>`, shape, strides, offset).
+
+## Part IV algorithms
+
+| Algorithm or structure | Rule and limits | Taught in |
+| --- | --- | --- |
+| Dense affine layer | $Z=XW+b$; positive input and output widths, batched row convention | [Weights](/course/part-4/theory/02-weights-and-biases#shapes), [implementation](/course/part-4/implementation/01-linear-layer) |
+| Sequential MLP | Nonlinearity between affine maps; final layer returns logits | [Networks](/course/part-4/theory/04-layers-and-networks#shape-trace), [implementation](/course/part-4/implementation/03-multilayer-perceptron) |
+| MSE | Mean over every tensor element; equal target shape required | [Loss](/course/part-4/theory/05-loss-functions#mean-squared-error) |
+| Shifted log-softmax cross-entropy | Subtract constant row maximum before exponentiation; reject non-finite shifted values | [Stability](/course/part-4/theory/05-loss-functions#stability), [implementation](/course/part-4/implementation/04-loss-functions) |
+| SGD with momentum | Velocity $v\leftarrow\mu v+g+\lambda W$ on matrices, then parameter update; decay excluded on bias vectors | [Momentum](/course/part-4/theory/06-optimizers#momentum) |
+| Adam | First and squared-gradient averages, bias correction, per-element scaling; no AdamW here | [Adam](/course/part-4/theory/06-optimizers#adam) |
+| Mini-batch training | Fresh graph, clear gradients, backward, update; weight epoch trace by actual batch sizes | [Training](/course/part-4/theory/07-training-and-evaluation#training-loop) |
+| Standardization | Training-only mean and population variance; validate finite derived statistics | [Preprocessing](/course/part-4/theory/07-training-and-evaluation#standardization) |
+| Early stopping | Restore best validation epoch's parameters; does not restore optimizer state | [Stopping](/course/part-4/theory/08-overfitting-and-regularization#early-stopping) |
+| Seeded SplitMix64 and normal transform | Modular integer state, 53-bit uniform grid, Box–Muller normal samples; approximate finite-bit sampling, not cryptographic | [Initialization](/course/part-4/theory/09-weight-initialization#randomness) |
+
+## Part V algorithms
+
+| Algorithm | Idea and contract | Cost / limitation | Lesson |
+| --- | --- | --- | --- |
+| Scoped output chunks | Ceiling-sized contiguous chunks own exclusive output regions | Thread start/join per call; differs from balanced visual-model partition | [Partitioning](/course/part-5/theory/08-work-partitioning#partitions) |
+| Parallel map and broadcast zip | Share immutable materialized logical inputs; assign each output once | O(N) arithmetic plus allocation/materialization and scheduler overhead | [Data parallelism](/course/part-5/theory/07-data-parallelism#map-and-zip) |
+| Fixed chunk/tree sum | Pairwise sum inside fixed chunks; indexed partial collection; same pairwise combine in reference and parallel paths | O(N) work and partial storage; tree fixed for build/platform, not exact real summation | [Reduction policy](/course/part-5/theory/07-data-parallelism#reductions) |
+| Ordered maximum | NaN-aware chunk maximum, ordered partials and first-equal final fold | Preserve first signed-zero tie; classify NaNs, do not promise payloads | [Reduction policy](/course/part-5/theory/07-data-parallelism#reduction-policy) |
+| Axis lane reduction | Independent output lanes gather values into reused job scratch before pairwise sum | Strided-lane copies and scratch storage; no shared result mutation | [Axis](/course/part-5/theory/07-data-parallelism#axis) |
+| Eight independent accumulators | Separate recurrence chains and process full groups plus tail | Different arithmetic grouping; no guarantee of SIMD instructions | [SIMD](/course/part-5/theory/05-simd#accumulators) |
+| Blocked and packed matmul | Reorder interleaving for locality; pack panels for a 4 by 8 output tile | Copying/padding overhead, checked extents and remainder writeback | [Packing](/course/part-5/theory/11-blas#packing) |
+| Parallel output-row matmul | Assign disjoint rows/row blocks while keeping increasing depth order per output | Limited by output task count; no depth-split reduction tree | [Matmul contract](/course/part-5/theory/11-blas#numerical-contract) |
+
+## Part VI algorithms
+
+| Algorithm | Key choice | Lesson |
+| --- | --- | --- |
+| GPU element-wise map | One guarded invocation per result, with ceil-divided groups | [GPU Kernels](/course/part-6/theory/06-gpu-kernels#elementwise) |
+| Stable GPU tanh | Evaluate only a nonpositive exponential and recover the original sign | [GPU Kernels](/course/part-6/theory/06-gpu-kernels#stable-tanh) |
+| Multipass resident sum | Group-local 64-lane trees followed by queued dispatches until one value remains | [Parallel Reductions](/course/part-6/theory/07-parallel-reductions#algorithms) |
+| Tiled GPU matrix multiplication | Share two eight-by-eight input tiles per depth strip, with barriers before use and reuse | [GPU Matrix Multiplication](/course/part-6/theory/08-gpu-matrix-multiplication#tile) |
+
+## Upcoming
+
+| Algorithm or structure | Purpose | Part |
+| --- | --- | --- |
+| Operator fusion | Combine compatible operations into one execution unit | VII |

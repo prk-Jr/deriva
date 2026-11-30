@@ -1,0 +1,15 @@
+# Developer helper behind the aliases in .cargo/config.toml.
+# It is not part of the Deriva engine.
+[package]
+name = "xtask"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+
+# An empty [workspace] table makes this package its own workspace. It then
+# builds whether the repository root is a single package (the original
+# scaffold) or a workspace (after step 1 of the implementation lesson), and
+# without having to be listed in the root `members`.
+[workspace]

@@ -1,0 +1,88 @@
+---
+track: theory
+lesson: Part V · Theory lesson 7
+status: available
+prerequisites:
+  - text: Parallelism vs Concurrency
+    link: /course/part-5/theory/06-parallelism-vs-concurrency
+companions:
+  - text: Implementation companion
+    link: /course/part-5/implementation/03-parallel-reductions
+---
+
+# Data Parallelism
+
+<LessonMeta />
+
+The mathematical expression tells us what depends on what. When every output reads only immutable inputs, assigning different outputs to different workers is straightforward. When all inputs contribute to one output, we need an explicit combination rule.
+
+## Learning objectives
+
+- Separate independent output mapping from dependent reductions.
+- Explain broadcasting before parallel arithmetic.
+- Specify reduction order and nonfinite behavior explicitly.
+
+## 1. Map and zip independent positions {#map-and-zip}
+
+**Data parallelism** applies one operation to different data regions. A map computes $y_i=f(x_i)$. A zipped binary map computes $z_i=f(x_i,y_i)$. With immutable inputs and distinct output slots, no iteration needs another iteration's output. This is the useful independence, not the fact that the loop syntax looks simple.
+
+For $x=[1,2,3]$ and $f(x)=x^2$, the outputs are $[1,4,9]$. Any assignment order gives those values if `f` depends only on its argument. A closure that reads an atomic counter can be thread-safe yet give different values depending on scheduling. We require pure deterministic closures for element-wise equivalence claims; `Fn + Sync` alone proves neither property.
+
+Tensor broadcasting happens before matching flat positions. For shapes `[2, 1]` and `[1, 3]`, broadcast shape is `[2, 3]`. Values `[[10], [20]]` and `[[1, 2, 3]]` add to `[[11,12,13],[21,22,23]]`. A broadcast view may use zero strides: several logical positions read the same physical input. Shared reads are fine. A writable broadcast output would be a different problem because logical positions could alias the same location. We allocate distinct output positions.
+
+## 2. Reductions introduce a tree {#reductions}
+
+A **reduction** combines a collection, such as $S=\sum_{i=0}^{N-1}x_i$. Each worker can compute a private partial, then a final stage combines partials. Real addition is associative, meaning regrouping does not change the mathematical sum. Floating-point addition rounds and is not associative: $(10^{16}+(-10^{16}))+1$ gives 1 in `f64`, while $10^{16}+((-10^{16})+1)$ gives 0.
+
+Consequently a fast parallel `sum` with an unspecified reduction tree need not match a sequential fold. This part defines fixed contiguous chunk boundaries, applies the existing pairwise summation routine inside each chunk, collects partials in chunk order, and applies that same pairwise routine to the partials. Both sequential and parallel implementations use this two-stage definition. Worker scheduling chooses who computes a node; it does not choose the tree.
+
+**Deterministic reduction** here means a stable arithmetic grouping for a fixed input, build and platform. It does not mean exact real arithmetic, cross-platform transcendental reproducibility, or equality with Part III's differently grouped whole-array sum. Changing chunk length is a numerical-policy change as well as a performance setting. Small whole-number tests alone cannot expose all grouping defects; use mixed magnitudes and cancellation cases.
+
+## 3. Identities, errors and nonfinite values {#reduction-policy}
+
+An empty sum is 0, the additive identity. An empty mean has no denominator and is an error. This course also reports an error for an empty public maximum rather than pretending there was a largest input. An internal maximum fold can use negative infinity as an identity while its wrapper checks emptiness.
+
+NaN must remain visible. Explicitly test `is_nan()` rather than using a maximum operation that can choose the non-NaN operand. Infinities follow the arithmetic: a sum containing both positive and negative infinity becomes NaN. NaN classification is part of the contract; NaN payload bits and their precise propagation are not.
+
+Positive and negative zero compare equal numerically. For the maximum policy, equal values retain the first logical occurrence, so `[-0.0, +0.0]` returns negative zero. An arbitrary tree can reorder equal candidates. Ordered partial collection followed by a left-to-right maximum fold preserves this policy across chunks. Use `to_bits` or sign checks when testing this distinction; `assert_eq!(-0.0, 0.0)` cannot detect it. Sum zero signs follow its stated arithmetic grouping rather than a separate first-occurrence policy.
+
+## 4. Axis reductions preserve position {#axis}
+
+For a `[2,3]` matrix, summing axis 1 gives one result per row, shape `[2]`; summing axis 0 gives one per column, shape `[3]`. Each output lane is independent, but each lane's internal additions must follow the selected order. A scratch `Vec<f64>` gathers strided lane values before the pairwise routine. This trades a copy for reuse of a clear reference algorithm. A direct strided reducer could avoid that copy but would need its own order and validation proof.
+
+## 5. Reveal partials progressively {#inspect}
+
+In the [inspector](/visual-lab/cpu-gpu-execution-inspector), first map ten elements with four CPU workers and check that outputs are disjoint. Then switch to reduction, retaining inputs and watching private partials before combination. Its balanced 3,3,2,2 assignment is a schematic example, not the fixed chunk tree of our Rust implementation. Replace small integers on paper with mixed-magnitude values to see why the grouping policy matters. The [reduction implementation](../implementation/03-parallel-reductions) makes that policy executable.
+
+## Common misconceptions
+
+- Thread-safe closures are necessarily pure. Atomics and locks allow observable side effects.
+- All sum implementations must match bit for bit. The grouping is part of the numerical algorithm.
+- Equal zeros cannot matter. Their signs can be observable even though equality says true.
+
+## Knowledge check
+
+**Conceptual.** Why are maps easier to partition than reductions?
+
+**Mathematical.** Explain the two sums of `[1e16,-1e16,1]` with different parentheses.
+
+**Programming.** How do ordered partials preserve a first-equal maximum policy?
+
+**Investigation.** Why do exact sums of small positive integers provide weak reduction-order tests?
+
+::: details Answers
+
+A map has independent outputs; a reduction needs a combine stage. The groupings yield 1 and 0 because rounding can lose the 1. Retaining logical chunk order and folding with first-equal wins keeps the earliest equal candidate. Small integer sums may be exactly representable in every tree, hiding a change that mixed magnitudes reveal.
+:::
+
+## Completion criteria
+
+- [ ] I can separate independent output mapping from dependent reductions.
+- [ ] I can explain broadcasting before parallel arithmetic.
+- [ ] I can specify reduction order and nonfinite behavior explicitly.
+
+## Next
+
+[Work Partitioning](/course/part-5/theory/08-work-partitioning) continues the theory. [The implementation companion](/course/part-5/implementation/03-parallel-reductions) makes these contracts executable.
+
+New terms from this lesson: [data parallelism](/glossary/#data-parallelism), [deterministic reduction](/glossary/#deterministic-reduction).

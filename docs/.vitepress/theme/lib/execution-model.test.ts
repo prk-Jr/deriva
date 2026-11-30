@@ -1,0 +1,79 @@
+/** Tests for the CPU/GPU execution model. */
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
+import { buildTimeline, partition, type Frame, type ModelConfig } from './execution-model.ts'
+
+const texts = (frame: Frame, label: RegExp): string[] =>
+  (frame.rows.find((r) => label.test(r.label))?.cells ?? []).map((c) => c.text)
+const last = (frames: Frame[]): Frame => frames[frames.length - 1]
+
+describe('partition', () => {
+  it('covers the range once with sizes differing by at most one', () => {
+    for (let n = 1; n <= 30; n += 1) {
+      for (let w = 1; w <= 8; w += 1) {
+        const ranges = partition(n, w)
+        assert.deepEqual(ranges.flatMap(([s, e]) => Array.from({ length: e - s }, (_, k) => s + k)), Array.from({ length: n }, (_, i) => i))
+        const sizes = ranges.map(([s, e]) => e - s)
+        assert.ok(Math.max(...sizes) - Math.min(...sizes) <= 1)
+      }
+    }
+  })
+  it('gives the first chunks the extra elements', () => {
+    assert.deepEqual(partition(10, 4), [[0, 3], [3, 6], [6, 8], [8, 10]])
+  })
+})
+
+describe('timelines', () => {
+  it('process every element exactly once and end with the right result', () => {
+    for (const device of ['cpu', 'gpu'] as const) {
+      for (const operation of ['elementwise', 'reduction'] as const) {
+        for (const elements of [1, 8, 10, 16]) {
+          for (const workers of [1, 2, 4, 8]) {
+            const c: ModelConfig = { device, operation, elements, workers }
+            const frames = buildTimeline(c)
+            const name = JSON.stringify(c)
+            assert.deepEqual(frames.flatMap((f) => f.processed).sort((a, b) => a - b), Array.from({ length: elements }, (_, i) => i), name)
+            const expected = operation === 'reduction'
+              ? [String((elements * (elements + 1)) / 2)]
+              : Array.from({ length: elements }, (_, i) => String(2 * (i + 1)))
+            const label = operation === 'reduction' ? /result$/ : device === 'cpu' ? /Memory: output/ : /Host memory: output/
+            assert.deepEqual(texts(last(frames), label), expected, name)
+          }
+        }
+      }
+    }
+  })
+
+  it('only the GPU model has transfers, one in each direction', () => {
+    const count = (device: 'cpu' | 'gpu'): number =>
+      buildTimeline({ device, operation: 'elementwise', elements: 10, workers: 4 }).filter((f) => f.phase === 'transfer').length
+    assert.equal(count('cpu'), 0)
+    assert.equal(count('gpu'), 2)
+  })
+
+  it('a block of 8 sums with 3 tree steps and the last block idles its spare threads', () => {
+    const frames = buildTimeline({ device: 'gpu', operation: 'reduction', elements: 10, workers: 8 })
+    const steps = frames.filter((f) => f.title.startsWith('Tree step'))
+    assert.deepEqual(steps.map((f) => f.title), ['Tree step: stride 4', 'Tree step: stride 2', 'Tree step: stride 1'])
+    assert.deepEqual(texts(steps[0], /^Block 0/), ['6', '8', '10', '12', '', '', '', ''])
+    const load = frames.find((f) => f.title.startsWith('Load')) as Frame
+    assert.equal(load.rows.flatMap((r) => r.cells).filter((c) => c.state === 'idle').length, 6)
+    assert.deepEqual(texts(last(frames), /Host memory: block sums/), ['36', '19'])
+  })
+
+  it('earlier frames are not changed by later ones', () => {
+    const frames = buildTimeline({ device: 'gpu', operation: 'elementwise', elements: 4, workers: 2 })
+    assert.deepEqual(texts(frames[0], /Device memory: input/), ['', '', '', ''])
+    assert.deepEqual(texts(frames[1], /Device memory: input/), ['1', '2', '3', '4'])
+  })
+
+  it('rejects impossible configurations', () => {
+    const bad = (c: Partial<ModelConfig>): void => {
+      assert.throws(() => buildTimeline({ device: 'gpu', operation: 'reduction', elements: 8, workers: 4, ...c }), RangeError)
+    }
+    bad({ workers: 3 })
+    bad({ workers: 0 })
+    bad({ elements: 0 })
+    bad({ elements: 1.5 })
+  })
+})

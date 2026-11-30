@@ -1,0 +1,126 @@
+---
+track: theory
+lesson: Part V · Workshop
+status: available
+prerequisites:
+  - text: Memory Bandwidth
+    link: /course/part-5/theory/04-memory-bandwidth
+  - text: Rayon
+    link: /course/part-5/theory/10-rayon
+companions:
+  - text: Benchmarking CPU Execution
+    link: /course/part-5/implementation/05-benchmarking-cpu-execution
+---
+
+# Benchmarking
+
+<LessonMeta />
+
+A benchmark is an experiment with a timing boundary. Before asking which implementation is faster, decide what work belongs inside that boundary and what conclusion the result can support. Correctness tests establish that the variants solve the same problem; timing does not replace them.
+
+## Learning objectives
+
+- Design a fair sequential/parallel comparison with explicit timing boundaries.
+- Explain warm-up, sampling, confidence intervals and independent repeats.
+- Interpret throughput and speedup without claiming a universal winner.
+- Reproduce the Part V benchmark and distinguish preparation costs from kernel costs.
+
+## 1. Write the question first {#question}
+
+“Is Rayon faster?” is incomplete. A testable question names an operation, input size and layout, arithmetic, worker count and boundary. For example: “For this contiguous input and pure expensive mapping closure, how does a reusable-output map compare on one versus four pool workers?” This asks about a kernel with an already-created pool. A separate question asks what an allocating tensor caller pays.
+
+| Comparison | Hold fixed | Include and disclose |
+| --- | --- | --- |
+| Reusable slice map | Input, mapping function, output length | Dispatch, scheduling and arithmetic; buffer allocation outside timing |
+| Tensor map | Tensor shape/layout and function | Output allocation and any materialization inside the call |
+| Fixed-tree sum | Values, chunk size and final combine | Partial buffers and fixed reduction policy |
+| Six matrix methods | Input matrices and rank-two output contract | Complete calls, including output allocation and packing |
+| Packing investigation | Same panel layout and dimensions | Fresh buffers versus retained capacity, clearly named separately |
+
+A cheap multiply and a transcendental-heavy map are different workloads. A non-contiguous view and a contiguous input can also have different preparation costs. Keep them as separate named cases. Validate results outside timing, including shape, remainder, NaN and numerical-policy tests. Do not benchmark an incorrect shortcut and call its lower time an improvement.
+
+## 2. Why Criterion? {#criterion}
+
+Criterion is a Rust microbenchmark harness: it runs small selected computations repeatedly and analyzes elapsed measurements. Part V uses exact dev dependency `criterion = "=0.7.0"` with `default-features = false`. The dependency belongs in the CPU crate's development tools, not the runtime tensor interface. Disabling defaults avoids optional plotting and Criterion's own Rayon-backed statistics in this teaching setup; it does not remove Rayon's use by the kernels. The [0.7.0 crate API](https://docs.rs/criterion/0.7.0/criterion/) documents the harness types.
+
+A single `Instant` interval is simpler and useful for an initial probe, but cannot by itself characterize variability. A custom repeated timer can be valid if it documents warm-up, iteration batching, repetitions and analysis. Criterion supplies a maintained implementation of those mechanics while leaving benchmark design our responsibility. It cannot detect that two functions do different work or that a background build distorted results.
+
+`[[bench]]` in Cargo declares a benchmark target. `harness = false` lets Criterion provide its own entry point. `criterion_group!` groups benchmark functions; `criterion_main!` creates that entry point. A `BenchmarkGroup` names related cases, `BenchmarkId` identifies a case and input, and `Bencher::iter` repeatedly invokes its closure. `Duration::from_millis(n)` represents a time span of n milliseconds for warm-up and measurement settings; it is not itself a timer. `Throughput::Elements(n)` declares the logical work count used to turn time into elements per second. Inputs created outside `iter` are setup; work inside the closure is timed. A returned value's destructor can be included in the loop, so allocation and dropping should be described together where relevant. [Criterion's timing-loop guide](https://bheisler.github.io/criterion.rs/book/user_guide/timing_loops.html) explains the alternatives for setup and destruction.
+
+The harness stores its cheap mapping closure and `f64::tanh` in one array by converting both to `fn(f64) -> f64`: a function pointer taking one `f64` and returning one `f64`. The noncapturing closure can coerce to this pointer type because it needs no captured environment; a closure that captures a local setting cannot use this representation. Unlike the generic `F: Fn(f64) -> f64` kernel interface, the pointer gives the array one common concrete type and fixed call signature. Separate generic benchmark calls could instead retain each closure's own type and allow specialization, at the cost of repeating the benchmark setup. A pointer call may involve indirect dispatch, and compiler optimization or inlining is not guaranteed either way. Both schedules in each measured comparison receive the same pointer-valued `f`; their timings do not establish the performance of every separately monomorphized closure. [Rust's function-pointer reference](https://doc.rust-lang.org/reference/types/function-pointer.html) specifies function-item and noncapturing-closure coercions.
+
+`std::hint::black_box` returns its argument while discouraging the optimizer from assuming too much about its use. Apply it to inputs and observable outputs as appropriate so the benchmark retains intended work. It is a best-effort optimization hint, not a guarantee against every transformation, a timing primitive or a correctness mechanism. [Rust's black_box documentation](https://doc.rust-lang.org/std/hint/fn.black_box.html) states those limits.
+
+## 3. Warm-up is preparation, not a best-case selection {#sampling}
+
+A cold first call can include lazy pool initialization, page faults and allocation setup. **Warm-up** runs preliminary work before collecting the samples used for steady-state analysis. It helps define a steady-state question; it does not make thermal state, cache residency or operating-system noise perfectly controlled. If first-call latency matters, measure it separately and label it as such.
+
+A **sample** may time a batch of many iterations so timer overhead is small relative to useful work. Sample count and iteration count are different. Thirty samples do not imply thirty total kernel calls. Longer measurement time or more samples can improve precision at a cost; neither fixes biased boundaries or a changing environment. Criterion's [analysis process](https://bheisler.github.io/criterion.rs/book/analysis.html) distinguishes warm-up, measurement and analysis.
+
+A **confidence interval** summarizes uncertainty in an estimated statistic under the sampling procedure. A 95% interval is not a range containing 95% of individual call times, nor a guarantee that 95% of future machines will agree. Repeated intervals constructed by the method are intended to cover the target quantity at the stated rate under its assumptions. Correlated noise, thermal drift or a systematic setup error can limit that interpretation.
+
+Criterion's statistical comparison to a saved baseline concerns its configured test and noise thresholds. A statistically detectable difference need not matter to an application. Conversely, a wide interval or overlapping intervals is not proof of equality. Report effect size and practical context; do not use one smallest observed time as the result. [Advanced configuration](https://bheisler.github.io/criterion.rs/book/user_guide/advanced_configuration.html) documents confidence, sample and measurement settings.
+
+## 4. Run the same experiment more than once {#protocol}
+
+Use the [complete benchmark lesson](/course/part-5/implementation/05-benchmarking-cpu-execution) to create the harness in the learner's engine workspace. Follow its exact target command and recorded settings. Cargo's `bench` profile is optimized; an ordinary debug `cargo run` is not a fair substitute. The lesson's executed timing results are the measurement record; all toy numbers below are derived examples only.
+
+1. Run the correctness suite first. Record toolchain, target, dependency versions and optimization flags.
+2. Prepare input data and explicit pools outside the timed loop for reusable-pool experiments. Precompile the target before collecting controlled repeats.
+3. Keep power configuration and foreground workload stable. Run one heavy benchmark process at a time; pause site builds and compilation. Record unavoidable background activity.
+4. Use the same worker count, dimensions, inputs, warm-up and sampling settings across repeats. Save full output instead of copying only a favorable case.
+5. Perform several separate process runs and report the spread of their estimates alongside within-run intervals. When feasible, alternate variant order to investigate drift.
+6. Interpret variation before changing constants. If the apparent gain is smaller than run-to-run variation, collect more evidence or state the uncertainty.
+
+A local pool's `install` call is part of the dispatch boundary if it appears inside the timed loop. Pool construction is a different startup cost. Multiple pools or a threaded native library can oversubscribe the CPU. Fix and disclose pool sizes; “default threads” is insufficient for a controlled worker-count comparison. See [pool configuration](/course/part-5/theory/10-rayon#pools).
+
+Repeated access to the same buffers may make data cache-resident. That is a valid workload when labelled, but does not establish cold-memory performance or main-memory bandwidth. A cache-capacity experiment requires deliberate input sizes and a separate protocol; do not infer it from the inspector's animation.
+
+## 5. Read ratios and units {#interpretation}
+
+Let $T_s$ and $T_p$ be comparable sequential and parallel times. Speedup is $T_s/T_p$. In a hypothetical case with $T_s=12$ milliseconds and $T_p=8$ milliseconds, speedup is 1.5. This is a worked calculation, not a Part V measurement. A speedup less than 1 says the parallel version was slower for that case.
+
+Throughput for $N$ elements in $t$ seconds is $N/t$ elements per second. For a map, $16N/t$ *logical bytes/s* counts one `f64` read and one write per output; it does not measure actual DRAM traffic. For an $m\times k$ by $k\times n$ matrix product, the conventional approximate work count is $2mkn$ flops. If one chooses the exact mathematical dot-product count, a nonempty dot product has $k$ multiplies and $k-1$ additions. State which convention is used. Counting flops does not establish that all instructions are floating-point arithmetic.
+
+Report the environment and shapes with every speed claim. A narrow conclusion is “in these repeated runs, method A's reported central estimate was lower than B's at this size.” That does not establish universal superiority, an optimal tile size or causation by caches or SIMD. Those explanations need additional evidence. The [memory-bandwidth lesson](/course/part-5/theory/04-memory-bandwidth#measurement) separates traffic models from measurements.
+
+## 6. Keep an experiment journal {#journal}
+
+Record date, processor/OS, memory, Rust/LLVM versions, build flags, exact command, revision or saved source snapshot, input generation, shape/layout, pool size, timing boundary, warm-up/sample settings and independent repeat results. State whether allocations, packing, buffer reuse, output destruction and `install` dispatch are timed. Record failed correctness checks too; omit their timings from speed claims.
+
+For this milestone, actual controlled measurements are maintained in [Benchmarking CPU Execution](/course/part-5/implementation/05-benchmarking-cpu-execution). The [sequential/parallel experiments](/course/part-5/practice/experiments) ask you to reproduce and extend them. This workshop makes no substitute timing claims. Stop after recording Part V observations; GPU comparisons need a separately implemented and verified GPU backend.
+
+## Common misconceptions
+
+- **The lowest time is the truest result.** Selecting minima hides noise and changing conditions.
+- **A confidence interval proves the implementation is correct.** It describes a timing estimate, not mathematical behavior.
+- **Parallel is always faster above one fixed length.** Operation cost, layout, machine and environment change the crossover.
+- **Kernel-only timing is end-to-end timing.** Allocation, packing and dispatch boundaries must be explicit.
+
+## Knowledge check
+
+**Conceptual.** Why repeat whole benchmark processes in addition to collecting samples inside one run?
+
+**Mathematical.** A hypothetical fixed workload takes 20 ms sequentially and 25 ms in parallel. Compute speedup. Did parallel execution help?
+
+**Programming.** Which costs change when creating a Rayon pool inside `iter` instead of once outside it?
+
+**Investigation.** Compare cheap and expensive mapping closures with reusable output, then compare allocating tensor maps. Predict which boundaries may explain different ratios before running.
+
+::: details Answers
+
+Process repeats can expose drift and setup variation that a within-run interval misses. Speedup is 0.8, so the parallel variant was slower for that hypothetical case. Per-iteration pool creation adds worker startup and teardown rather than measuring only steady-state dispatch and computation. Expensive maps can amortize scheduling differently; allocating maps additionally include result storage and possible layout conversion. Those are hypotheses to test, not promised results.
+:::
+
+## Completion criteria
+
+- [ ] I can define a benchmark's included and excluded costs.
+- [ ] I can explain sample batching, confidence intervals and independent repeats.
+- [ ] I can report speedup and throughput with declared units and assumptions.
+- [ ] I can reproduce the implementation lesson and record variation without selecting favorable runs.
+
+## Next
+
+[Benchmarking CPU Execution](/course/part-5/implementation/05-benchmarking-cpu-execution) provides the complete harness and measured record. [Part V experiments](/course/part-5/practice/experiments) change one factor at a time.
+
+New terms from this lesson: [benchmark](/glossary/#benchmark), [warm-up](/glossary/#warm-up), [sample](/glossary/#sample), [confidence interval](/glossary/#confidence-interval).

@@ -1,0 +1,90 @@
+---
+track: theory
+lesson: Part V · Theory lesson 10
+status: available
+prerequisites:
+  - text: Synchronization
+    link: /course/part-5/theory/09-synchronization
+companions:
+  - text: Implementation companion
+    link: /course/part-5/implementation/02-parallel-tensor-operations
+---
+
+# Rayon
+
+<LessonMeta />
+
+Creating and joining operating-system threads for each map makes lifetimes tangible, but repeated thread startup can dominate small operations. Rayon supplies reusable worker pools and safe data-parallel iterators so the program describes independent work while the library schedules it.
+
+## Learning objectives
+
+- Explain Rayon's pool and work-stealing model.
+- Distinguish iterator position from task completion order.
+- Use grain hints and per-job scratch state without assuming worker identity.
+
+## 1. A scheduler for independent work {#work-stealing}
+
+Rayon is a Rust data-parallelism library, used here at version 1.12.0. A **thread pool** retains workers to execute many jobs. With **work stealing**, an idle worker can take pending work associated with another worker. This supports nested parallel computations without asking the caller to assign each chunk to a specific worker. It is a scheduling strategy, not a promise of fair assignment, task order or speedup.
+
+The dependency is justified at this CPU milestone because we now need repeated parallel loops and controlled worker-count experiments. The standard library remains a simpler dependency-free way to demonstrate explicit scopes, but leaves repeated scheduling and balancing to us. A hand-written persistent pool would teach queueing and shutdown machinery before it taught numerical kernels. An async executor targets suspendable tasks and is not a direct substitute for these parallel iterators.
+
+`use rayon::prelude::*` imports extension traits that make `.par_iter()`, `.par_chunks()` and related methods available. A parallel iterator describes data that can be split and processed concurrently. `.for_each` performs actions on items; `.map` produces transformed items; `.collect()` builds a collection. Trait imports add methods at compile time; they do not start workers by themselves.
+
+## 2. Index order differs from completion order {#indexed-order}
+
+An `IndexedParallelIterator` knows its exact length and can split at an exact position. Slices and ranges provide useful indexed iterators. `enumerate` retains logical indices; `zip` pairs corresponding indexed items. Ordered collection into a vector preserves the sequence's positions, although jobs may finish in any order. This is why a fixed chunk sum can gather partials in input-chunk order before applying its final tree. [IndexedParallelIterator](https://docs.rs/rayon/1.12.0/rayon/iter/trait.IndexedParallelIterator.html) documents splitting and ordering-related adapters.
+
+This guarantee is about the result collection, not side effects. Printing inside `.map` can print in an unpredictable order. `for_each` need not run index 0 first. General `.reduce(identity, combine)` may regroup partials, so its existence does not give floating-point reproducibility. For sums we use explicitly positioned partials and a separate fixed combine; for a first-equal maximum, we fold the ordered partials.
+
+`par_chunks_mut(c)` yields disjoint output slices; matching `par_chunks(c)` supplies immutable inputs. Kernels check lengths and reject chunk size zero. The parallel wrapper can also choose a sequential fallback below a documented policy threshold. That threshold is a starting policy, not a universal crossover derived from Rayon's API.
+
+## 3. Control the pool deliberately {#pools}
+
+`ThreadPoolBuilder::new()` creates a configuration builder; `.num_threads(p)` requests a pool size; `.build()` returns a `Result<ThreadPool, ThreadPoolBuildError>`. Pool creation can fail. `pool.install(|| computation())` executes the closure within that pool's context so nested parallel iterator operations use it. It does not pin one task per core. [ThreadPoolBuilder](https://docs.rs/rayon/1.12.0/rayon/struct.ThreadPoolBuilder.html) describes explicit and global pool configuration.
+
+Build a custom pool once outside a timed steady-state loop when measuring reusable-pool kernel work. Include its construction only in a separately labelled end-to-end question that requires it. The global pool is convenient for ordinary calls but is initialized once; repeatedly calling `build_global` is not a way to change worker count between measurements. Separate local pools make worker-count experiments explicit.
+
+**Oversubscription** occurs when more runnable workers compete for resources than the workload can effectively use. Multiple custom pools, concurrent benchmarks or a threaded BLAS called from Rayon can create it. More threads can increase scheduling and contention costs rather than throughput. This milestone does not run multiple heavy benchmark processes concurrently.
+
+## 4. Reuse scratch without assuming one buffer per thread {#scratch-buffers}
+
+`map_init(init, operation)` initializes mutable state for groups of iterator work, then passes `&mut state` to operations. `for_each_init` does the same for side effects. Axis reductions use this to reuse a `Vec<f64>` lane buffer; packed matmul uses it for an A-panel buffer. `Vec::clear()` removes elements while retaining capacity; resizing or extending can reuse that storage. Reuse avoids allocating a fresh vector for every lane or block.
+
+The state is per job's work grouping, not a stable thread-local object. Rayon may invoke initialization multiple times; do not expect exactly one buffer per worker or assign persistent worker IDs through it. `with_min_len(n)` on an indexed iterator requests a minimum split length in *iterator items*, not bytes or worker count. On a lane-index iterator those items are lanes; on chunk iterators they are chunks. This influences granularity without promising a particular schedule. [ParallelIterator's initialization adapters](https://docs.rs/rayon/1.12.0/rayon/iter/trait.ParallelIterator.html#method.map_init) describe the state model.
+
+## 5. Keep the visualization honest {#inspect}
+
+The [inspector](/visual-lab/cpu-gpu-execution-inspector) uses fixed worker labels to explain assignments. Real Rayon work can be stolen and executed by different workers; its labels are not Rayon thread identities. Predict output positions and partial order, then run the [parallel lesson](../implementation/02-parallel-tensor-operations). Correct outputs must not depend on which worker did each chunk.
+
+## Common misconceptions
+
+- Rayon assigns one fixed chunk to each thread. Work is dynamically scheduled.
+- Ordered collect means ordered side effects. Completion and side-effect order remain unspecified.
+- map_init creates exactly one buffer per worker. Initialization follows job grouping, not persistent identity.
+
+## Knowledge check
+
+**Conceptual.** Why reuse a worker pool?
+
+**Mathematical.** If an iterator item is a lane of 32 values, what does a minimum length of 4 count?
+
+**Programming.** Why use `install` on an explicitly built pool?
+
+**Investigation.** Print indices in parallel, then collect indexed results. Which order may change?
+
+::: details Answers
+
+Reusing workers amortizes thread startup. The hint counts 4 lanes, representing 128 values in this example; it is not an exact job-size guarantee. `install` selects the pool context for nested Rayon work. Printed side effects may be interleaved while indexed vector results retain logical position.
+:::
+
+## Completion criteria
+
+- [ ] I can explain Rayon's pool and work-stealing model.
+- [ ] I can distinguish iterator position from task completion order.
+- [ ] I can use grain hints and per-job scratch state without assuming worker identity.
+
+## Next
+
+[BLAS](/course/part-5/theory/11-blas) continues the theory. [The implementation companion](/course/part-5/implementation/02-parallel-tensor-operations) makes these contracts executable.
+
+New terms from this lesson: [rayon](/glossary/#rayon), [thread pool](/glossary/#thread-pool), [work stealing](/glossary/#work-stealing), [indexed parallel iterator](/glossary/#indexed-parallel-iterator), [oversubscription](/glossary/#oversubscription), [scratch buffer](/glossary/#scratch-buffer).

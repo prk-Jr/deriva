@@ -1,0 +1,118 @@
+---
+track: theory
+lesson: Part VI · Theory lesson 6
+status: available
+prerequisites:
+  - text: Host and Device Memory
+    link: /course/part-6/theory/05-host-and-device-memory
+companions:
+  - text: Element-wise GPU Operations
+    link: /course/part-6/implementation/03-element-wise-gpu-operations
+---
+
+# GPU Kernels
+
+<LessonMeta />
+
+A kernel turns an invocation ID into a concrete operation on tensor elements. For an element-wise calculation, there is one writer for each result and no reason for one invocation to wait for another. Numerical behavior still depends on what the shader language promises.
+
+## Learning objectives
+
+- Connect a WGSL compute entry point to its host buffers.
+- Distinguish a mathematical function from a shader's finite-precision evaluation.
+- Explain the three reproduced Metal probe cases and the corresponding mitigations.
+
+## 1. WGSL building blocks {#wgsl-primitives}
+
+A shader function starts with `fn`. An entry point has `@compute` and a workgroup size so it can be dispatched. `@builtin(global_invocation_id)` supplies a `vec3<u32>`. A vector has named components `.x`, `.y` and `.z`. The suffix in `64u` selects an unsigned `u32` value. `let` binds an immutable value, `var` allows assignment, and `const` can name a compile-time expression. Function arguments use name-then-type syntax and a return type follows `->` when a result is returned.
+
+`array<f32>` at the end of storage describes an array sized by the bound range. A fixed-size array such as `array<f32, 64>` is useful for a workgroup tile. A `struct` collects named fields, for instance the count and padding words in a parameter packet. A `for` loop's initializer, condition and increment behave like a C-style counted loop. `if` controls which statements execute. `select(a, b, test)` selects the value of `b` when the boolean is true and `a` otherwise. Evaluate expressions passed as arguments before calling it, so an `if` is required when the alternative involves an invalid memory access. `abs`, `max` and `exp` are shader built-ins. [WGSL language and built-in functions](https://www.w3.org/TR/WGSL/#builtin-functions).
+
+## 2. Match host bindings {#bindings}
+
+A **bind group** connects numbered shader resource declarations to concrete resources. A `@group(0) @binding(0)` parameter declaration corresponds to an entry for binding 0 in group 0. A `BindGroupEntry` specifies a number and resource. The layout inferred from the chosen entry point states which bindings are present and how they are used. If host and shader layouts diverge, the command cannot name the right input or output. Explicit layouts are convenient for groups shared among pipelines. Inferred layouts are compact for a small set of kernels and can be inspected with `get_bind_group_layout`.
+
+Rust's `include_str!` embeds a shader file as a static string when compiling the host crate. A separately loaded runtime file would make editing faster but needs deployment paths and error handling. A shader module can have several entry points. The course uses one entry point named `main` per file, which lets the host use the source itself as the cache key. Multiple entry points would require distinguishing the selected entry in that key. Helpers that borrow parameter or buffer references use lifetimes to tie those references to the duration of command construction. [wgpu compute pipelines](https://docs.rs/wgpu/30.0.2/wgpu/struct.ComputePipeline.html).
+
+## 3. One output per invocation {#elementwise}
+
+For tensors with the same shape, let $a_i$ and $b_i$ be the two values at logical position $i$. Addition sets $y_i=a_i+b_i$. Multiplication sets $y_i=a_i b_i$. Let $n$ be the logical length. ReLU sets $y_i=\max(a_i,0)$. A tail guard ensures $i<n$ before reading or writing. Every valid $i$ is written exactly once. An empty tensor requires no scalar evaluation. One shader entry point selects the operation using a uniform tag. WGSL's `switch` selects a matching case, with a default case for otherwise unmatched tags. The Rust `#[repr(u32)]` enum specifies the tag representation, and WGSL compares the encoded tag with the corresponding case. Passing the same input handle in both read-only slots for a unary operation keeps a common layout. Individual entry points could specialize the pipeline at the cost of more pipeline objects and resource layouts to track.
+
+The CPU tensor API already supports broadcasting. This stage keeps the GPU inputs compact and the binary shapes equal so the indexing and correctness argument remain visible. Implementing broadcasting in the kernel would need shape/stride parameters or separate broadcast materialization. In-place writes would introduce operand aliasing and lifetime questions for little teaching benefit.
+
+## 4. Shader floating-point contract {#float-contract}
+
+WGSL core uses `f32`, with `f16` available as an optional extension. Wider formatting or storing an output in Rust's `f64` does not change a shader operation's precision. The **finite math assumption** allows implementations to assume that overflow, NaN and infinity are absent during shader execution. A runtime expression that overflows or yields NaN or infinity can produce an indeterminate value. Constant and pipeline override expressions that fail in these ways produce errors during creation. The specification also allows certain arithmetic inputs or outputs to flush subnormals to zero, and allows the sign of zero to be ignored. [WGSL floating point evaluation](https://www.w3.org/TR/WGSL/#floating-point-evaluation).
+
+A host Rust check such as `is_finite` belongs before conversion and dispatch. A post-readback finite check can catch an invalid returned value, but a finite returned value does not prove that every shader intermediate was valid. A shader comparison such as `x != x` cannot substitute for validating the original input in Rust. Exact float equality is appropriate for selected exactly representable fixtures, while other tests need a stated tolerance.
+
+## 5. Conservative magnitude bounds {#range-validation}
+
+Let $a$ and $b$ be conservative bounds on the magnitudes of two inputs. Then the exact magnitude of a sum is bounded by $a+b$ and a product by $ab$. A computation with at most $n$ terms of magnitude $a$ has every exact partial sum bounded by $na$, even when cancellation makes the final sum much smaller. Put headroom around these real-arithmetic bounds before storing an estimate for chained work. A symmetric maximum is easy to inspect, and deliberately loses correlation such as one tensor being the negation of another.
+
+The teaching backend caps uploads at magnitude $2^{100}$ and logical tensor length $2^{20}$. The arithmetic kernels use a stricter operand guard of $2^{49}$ on the carried magnitude estimate. Thus each exact product can be at most $2^{98}$, and a dot product over at most $2^{20}$ terms has exact partial magnitude at most $2^{118}$. The single-precision maximum is just below $2^{128}$. The rounding reserve puts the maximum carried dot-product estimate at about $2^{120}$. Sum and element-wise operations have smaller worst-case scales. A resident output can thus exceed the upload cap. It can be downloaded while finite, but it must meet the stricter guard again before becoming an operand of another bounded arithmetic kernel.
+
+WGSL specifies correctly rounded addition and multiplication. An exactly representable result stays exact unless a permitted subnormal flush or signed-zero change applies. For an inexact result, either neighboring representable value is allowed. Progress through zero padding in the reduction or the tile adds no new normal rounding error because adding a zero to a representable value leaves it representable. A relative allowance of $u=2^{-23}$ covers that spacing. Over at most $2^{20}$ accumulation steps, the factor $(1+u)^{2^{20}}$ is less than $e^{1/8}$, hence less than two. A factor of two also covers normal product rounding. Flush-to-zero reduces the magnitude of affected inputs or results. A subnormal rounding step can instead increase magnitude by at most about $2^{-149}$, the spacing in that range. With at most two potentially inexact operations per nonpadding term and the accumulation factor below two, the aggregate additive allowance fits within $S=2^{-126}$. See [WGSL floating-point accuracy](https://www.w3.org/TR/WGSL/#floating-point-accuracy).
+
+The stored estimates are $2(a+b)+S$ for add, $2ab+S$ for multiply, $2na+S$ for a sum of $n$ terms, and $4kab+S$ for a dot product of depth $k$. These limits leave room for rounding and can conservatively reject a later operation whose actual values would have been safe.
+
+A per-element preflight for every output could admit more cases but would duplicate work or force readback. Silently clamping large inputs would change mathematical values at the interface. Keeping failures as typed errors makes it possible to distinguish a numeric policy failure from a device setup or mapping failure.
+
+## 6. Evaluate tanh without positive exponentials {#stable-tanh}
+
+Write $\tanh(x)=(e^x-e^{-x})/(e^x+e^{-x})$. If $x$ is nonnegative, divide numerator and denominator by $e^x$ to give $(1-e^{-2x})/(1+e^{-2x})$. For any finite $x$ define $t=e^{-2|x|}$, where $|x|$ is absolute value. Compute $y=(1-t)/(1+t)$, then restore the sign. The exponential argument is at most zero. Its magnitude is within range for accepted uploads and for the largest bounded resident intermediates. In exact arithmetic $t$ is between zero and one, and the denominator lies between one and two.
+
+WGSL expresses the approximation error of `exp(v)`, for an argument $v$, in units in the last place (ULPs), which measure the spacing near the exact result. The allowance is $3+2|v|$ ULPs for `f32`. For $-100$ through $0$, the allowance is at most 203 ULPs, each no greater than $2^{-23}$ because the result is at most one. Below $-100$, the exact result is subnormal, so the spacing is $2^{-149}$. Even $|v|<2^{122}$, a conservative cap with the largest resident bounds above, gives error below $2^{-25}$ in that region. This leaves ample room between a rounded denominator and zero, even with approximate evaluation.
+
+When $|x|$ is large, $t$ is tiny and the result approaches magnitude one. The Metal mitigation tests check the saturated result at the given fixtures. Underflow of $t$ does not destroy a small difference needed for the saturated answer. Close to zero, the numerator subtracts two nearby numbers. If the exponential rounds to one for a tiny nonzero input, the numerator becomes zero. Relative error can grow while absolute error stays small. The byte encoding preserves both zero signs. Shader arithmetic may ignore the sign, so the output comparison treats the two zeros as equal. Tests near zero use absolute tolerance. More accurate near-zero evaluation could use a dedicated approximation or an `expm1`-style formulation, but WGSL has no standard `expm1` built-in. The chosen formula addresses the large finite inputs that triggered the original device observation.
+
+## 7. Three observations on Apple M3 Metal {#metal-probe}
+
+The archived probe used wgpu 30.0.2 with Metal on a physical Apple M3 adapter. The host uploaded runtime values and read the output bytes after polling. The following rows summarize distinct observations from that probe.
+
+| Input and shader expression | Observed readback |
+| --- | --- |
+| Built-in `tanh(50.0)`, `tanh(88.0)`, `tanh(100.0)` | NaN for these positive finite inputs. The same probe returned `-1` for `tanh(-100.0)`. |
+| NaN supplied as `x` to `max(x, 0.0)` | `0`. |
+| NaN supplied as `x` to `select(0.0, 1.0, x != x)` | The flag was `0`, corresponding to false. |
+
+A separate `exp(100.0)` control returned positive infinity. The real exponential is about $2.69\times10^{43}$, beyond single-precision range.
+
+The result establishes the behavior of these inputs on the recorded stack. The WGSL contract explains why portable program correctness cannot depend on propagation in these cases. WGSL specifies a tanh accuracy allowance that includes behavior inherited from a sinh/cosh expression. Both pieces grow exponentially at large positive inputs. That fact illustrates the numerical risk, while the readback leaves the individual lowering and optimization steps undetermined. Part VI omits an unguarded exponential operation, validates non-finite inputs on the host, and checks large finite tanh values with the bounded formula.
+
+## 8. Compare like with like {#comparison}
+
+Use an independent CPU computation to check coordinates and mathematical results. A practical approximate comparison accepts $|g-r|\le A+R|r|$, where $g$ is the GPU value, $r$ a reference value, $A$ the absolute tolerance and $R$ the relative tolerance. Check finiteness first. Absolute tolerance covers small values and cancellation near zero. Relative tolerance scales with result magnitude. Also assert shape and exercise adversarial cases where feasible. If you want to isolate kernel arithmetic from input conversion, use a reference built from the already rounded singles widened back to doubles.
+
+## Common misconceptions
+
+- The shader performs ordinary Rust `f32` operations with exactly the same exception behavior.
+- A finite final answer implies that its computation used only finite intermediates.
+- A NaN readback reveals which pass of the shader compiler was responsible.
+
+## Knowledge check
+
+**Conceptual.** Why is host-side rejection of NaN stronger than a shader's `x != x` branch?
+
+**Mathematical.** For $|x|=100$, why is the stable tanh calculation finite and very close to magnitude one?
+
+**Programming.** How do you validate the resource layout and test the last logical element in a map?
+
+**Investigation.** Explain what additional evidence would help distinguish an approximate built-in from a transformation by a later compiler or driver stage.
+
+::: details Answers
+
+The host check runs before data enters shader semantics. The exponential uses $-200$, making $t$ extremely small, and the denominator stays at least one. Match resource slots to the entry-point layout and run a case with 65 elements and a 64-wide group. Source-to-shader intermediate output, the actual translated backend shader or compiler diagnostics, and controlled comparisons with modified shader code would narrow the explanation. The original output alone only establishes observed behavior.
+:::
+
+## Completion criteria
+
+- [ ] I can identify the entry point and bind each needed input and output.
+- [ ] I can connect each probe observation to a mitigation and to the limits of the evidence.
+- [ ] I can derive the stable tanh formula and explain a meaningful comparison tolerance.
+
+## Next
+
+[Parallel Reductions](/course/part-6/theory/07-parallel-reductions) continues the course.
+
+New terms from this lesson: [Shader](/glossary/#shader), [Bind group](/glossary/#bind-group), [Finite math assumption](/glossary/#finite-math-assumption), [Subnormal](/glossary/#subnormal).

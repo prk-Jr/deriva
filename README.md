@@ -1,0 +1,74 @@
+# Deriva
+
+**Understand. Visualize. Implement. Experiment.**
+
+Deriva is an educational and research project for building a deep-learning engine from first principles in Rust. This repository holds the **course**: theory lessons, implementation lessons, an interactive visual laboratory, a glossary and a research journal. You write the Rust engine yourself by following the implementation lessons, which give every file in full.
+
+> **Course status: Parts I–VI are available.** Mathematical foundations, scalar autograd, tensor computing, neural networks, CPU computing and GPU computing include theory, complete-file implementation lessons, practice and checkpoints. The Visual Laboratory has eight instruments and the benchmarking workshop is available. Parts VII–VIII remain Upcoming. See [PROJECT_STATUS.md](PROJECT_STATUS.md).
+
+## Quick start
+
+The course website needs Node.js 22.18 or newer.
+
+```bash
+cargo run-docs   # installs docs dependencies if needed, then serves http://localhost:5173
+```
+
+The same thing without Cargo: `cd docs && npm install && npm run dev`. `cargo build-docs` builds the static site. Both aliases live in `.cargo/config.toml` and run a small helper in `xtask/`; run them from the repository root.
+
+Then open **Learning Journey** and follow the lessons in order.
+
+To build the engine as you go, you need Rust 1.85 or newer, installed with [rustup](https://rustup.rs/). The repository still contains the original `cargo new` scaffold (`Cargo.toml`, `src/lib.rs`); step 1 of the first implementation lesson turns it into a workspace.
+
+## Where to start
+
+1. [Learning Journey](docs/course/index.md): the map of the course.
+2. Theory: start with [Functions](docs/course/theory/01-functions.md) and [Derivatives](docs/course/theory/02-derivatives.md), then follow the Part I sidebar through the chain rule, partial derivatives, gradients, floating-point arithmetic and Rust building blocks.
+3. Implementation: [Numerical Derivatives in Rust](docs/course/implementation/01-numerical-derivatives.md).
+4. Practice: [exercises](docs/course/practice/foundations-exercises.md), [experiments](docs/course/practice/numerical-accuracy-experiments.md) and the [Part I Checkpoint](docs/course/practice/part-1-checkpoint.md).
+
+The site's sidebar shows the complete roadmap (Parts I–VIII, Visual Laboratory, Engineering Workshop, Reference Library, Research Journal), marking each item Available, Upcoming or Completed. You record completion yourself; the Learning Progress page summarises it.
+
+## Documentation commands
+
+```bash
+cd docs
+npm test              # visual-lab maths, progress and link-check tests
+npm run build         # static site in docs/.vitepress/dist
+npm run verify:code   # builds and tests the Rust code printed in the lessons (needs cargo)
+npm run check:links   # after a build: every internal link and #anchor resolves
+```
+
+`scripts/build-docs.sh` runs `npm ci`, `npm test` and `npm run build` in one step.
+
+## GitHub Pages
+
+The course project site will use `https://<owner>.github.io/deriva/`. In the GitHub repository, set **Settings → Pages → Source** to **GitHub Actions**. The workflow builds and checks the site from `main` and can also be run manually.
+
+Use `cd docs && npm run dev` for the usual root-path preview at `http://localhost:5173/`. To preview a Pages build from `docs/`, run:
+
+```bash
+export DOCS_BASE=/deriva/
+npm run build
+npm run check:links
+npm run preview
+```
+
+Open `http://localhost:4173/deriva/` and use `unset DOCS_BASE` to return to the root-path default. Lesson completion is saved in this browser only. The Learning Progress page can export and import completion marks as a JSON file.
+
+## Repository layout
+
+| Path | Contents |
+| --- | --- |
+| `docs/` | VitePress site: course, visual lab, glossary, architecture, research notes |
+| `docs/scripts/verify-lesson-code.mjs` | Extracts the lessons' Rust files into a temporary project and checks them |
+| `research/decisions/` | Technical decision records |
+| `research/experiments/` | Research journal entries |
+| `Cargo.toml`, `src/` | The original `cargo new` scaffold, where you start building |
+| `.cargo/config.toml`, `xtask/` | `cargo run-docs` / `cargo build-docs` aliases and the helper they run (not part of the engine) |
+| `PRD.md` | Product requirements and long-term roadmap |
+| `AGENTS.md` | Working instructions for coding agents |
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).

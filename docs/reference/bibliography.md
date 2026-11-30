@@ -1,0 +1,77 @@
+# Bibliography
+
+Sources behind the course, with what each is useful for. Entries are added as lessons draw on them.
+
+## Floating-point arithmetic (Part I)
+
+- **David Goldberg (1991). "What Every Computer Scientist Should Know About Floating-Point Arithmetic."** *ACM Computing Surveys* 23(1), 5–48. The classic introduction to rounding, cancellation and IEEE arithmetic. Background for [Numbers Inside a Computer](/course/theory/06-numbers-inside-a-computer) and [Floating-Point Precision](/course/theory/07-floating-point-precision).
+- **IEEE Std 754-2019. *IEEE Standard for Floating-Point Arithmetic.*** The standard that defines `f64`, NaN, infinities and correct rounding.
+- **Nicholas J. Higham (2002). *Accuracy and Stability of Numerical Algorithms*, 2nd edition.** SIAM. A thorough reference on rounding-error analysis, including finite differences.
+
+## Rust (Part I onward)
+
+- **Steve Klabnik and Carol Nichols. *The Rust Programming Language*.** Free online at [doc.rust-lang.org/book](https://doc.rust-lang.org/book/). Chapters on closures, traits, generics, error handling and testing complement [Rust Building Blocks](/course/theory/08-rust-building-blocks).
+- **The Rust Reference and standard library documentation** at [doc.rust-lang.org](https://doc.rust-lang.org/). Authoritative details of `f64`, `Fn` traits and `Result`.
+
+## Optimization (Part I)
+
+- **H. H. Rosenbrock (1960). "An Automatic Method for Finding the Greatest or Least Value of a Function."** *The Computer Journal* 3(3), 175–184. The origin of the Rosenbrock test function used in [Gradient Descent](/course/implementation/03-gradient-descent).
+
+## Automatic differentiation (Part II)
+
+- **Atılım Güneş Baydin, Barak A. Pearlmutter, Alexey Andreyevich Radul and Jeffrey Mark Siskind (2018). "Automatic Differentiation in Machine Learning: a Survey."** *Journal of Machine Learning Research* 18(153), 1–43. Forward and reverse mode, and how they compare with numerical and symbolic differentiation.
+- **Andrej Karpathy. *micrograd*.** [github.com/karpathy/micrograd](https://github.com/karpathy/micrograd). A tiny scalar autograd engine; the teaching style that inspired Deriva's approach.
+
+## Part II sources
+
+Checked against Crossref by DOI (title, authors, volume, pages):
+
+- **R. E. Wengert (1964). "A simple automatic derivative evaluation program."** *Communications of the ACM* 7(8), 463–464. doi:10.1145/355586.364791. The evaluation trace.
+- **A. B. Kahn (1962). "Topological sorting of large networks."** *Communications of the ACM* 5(11), 558–562. doi:10.1145/368996.369025.
+- **D. E. Rumelhart, G. E. Hinton and R. J. Williams (1986). "Learning representations by back-propagating errors."** *Nature* 323, 533–536. doi:10.1038/323533a0.
+- **A. Griewank and A. Walther (2008). *Evaluating Derivatives*, 2nd edition.** SIAM. doi:10.1137/1.9780898717761. Background reference on automatic differentiation.
+
+## Part III sources
+
+- **William Kahan (1965). "Further remarks on reducing truncation errors."** *Communications of the ACM* 8(1), 40. Compensated summation.
+- **Nicholas J. Higham (1993). "The Accuracy of Floating Point Summation."** *SIAM Journal on Scientific Computing* 14(4), 783–799. Error bounds for summation methods.
+- **Volker Strassen (1969). "Gaussian Elimination is not Optimal."** *Numerische Mathematik* 13, 354–356. Matrix multiplication below cubic cost.
+- **Charles R. Harris et al. (2020). "Array programming with NumPy."** *Nature* 585, 357–362. Shapes, strides, views and broadcasting in practice.
+
+## Part IV sources
+
+Primary sources opened and checked on 2026-11-30; these checks cover Part IV additions, not the outstanding whole-course fact-check.
+
+- **Xavier Glorot and Yoshua Bengio (2010). "Understanding the difficulty of training deep feedforward neural networks."** *Proceedings of AISTATS*, PMLR 9, 249–256. [Publisher record](https://proceedings.mlr.press/v9/glorot10a.html), [paper](https://proceedings.mlr.press/v9/glorot10a/glorot10a.pdf), equation 16. The original normalized sampler is uniform; [our initialization lesson](/course/part-4/theory/09-weight-initialization#xavier-he) uses a normal variant with the same variance.
+- **Kaiming He, Xiangyu Zhang, Shaoqing Ren and Jian Sun (2015). "Delving Deep into Rectifiers: Surpassing Human-Level Performance on ImageNet Classification."** [Author paper](https://arxiv.org/pdf/1502.01852), section 2.2. Checked the fan-in normal scale and the role of ReLU's second moment. Our course does not reproduce or generalize the paper's benchmark claims.
+- **Diederik P. Kingma and Jimmy Ba. "Adam: A Method for Stochastic Optimization."** [Paper](https://arxiv.org/pdf/1412.6980), Algorithm 1; [author record](https://arxiv.org/abs/1412.6980) identifies the initial 2014 submission and ICLR 2015 publication. Source for [Adam's recurrences and bias correction](/course/part-4/theory/06-optimizers#adam), not a guarantee that Adam converges on arbitrary networks.
+- **Sebastiano Vigna. Fixed-increment SplitMix reference implementation.** [Source code](https://prng.di.unimi.it/splitmix.c). Checked the state increment, mixing constants and shifts against the generator used in [initialization](/course/part-4/theory/09-weight-initialization#randomness). Its source explains the relation to Java's SplittableRandom; our finite-bit sampling limitations are stated separately.
+- **The Rust Programming Language. "Using Trait Objects to Abstract over Shared Behavior."** [Official chapter](https://doc.rust-lang.org/book/ch18-02-trait-objects.html). Background for [boxed heterogeneous layer sequences](/course/part-4/theory/04-layers-and-networks#rust-layers).
+
+## Part V sources
+
+Primary API/specification pages opened and checked on 2026-11-30. These checks cover the Part V additions only; the outstanding whole-course fact-check remains separate. Rust's live documentation identified itself as 1.100.1 while the recorded local toolchain is 1.99.1; the APIs taught here are older stable APIs, and runnable compatibility is established by the implementation verification rather than by the live header.
+
+- **Rust standard library: scoped threads and joining.** [scope](https://doc.rust-lang.org/std/thread/fn.scope.html), sections Panics and Lifetimes; [JoinHandle::join](https://doc.rust-lang.org/std/thread/struct.JoinHandle.html#method.join). Checked bounded borrowing, automatic joins, unwinding panic propagation and completion visibility. Supports [scoped threads](/course/part-5/theory/02-cores-and-threads#scoped-threads).
+- **Rust standard library: sharing and synchronization.** [Arc, Thread Safety](https://doc.rust-lang.org/std/sync/struct.Arc.html#thread-safety); [Sync](https://doc.rust-lang.org/std/marker/trait.Sync.html); [Mutex, Poisoning](https://doc.rust-lang.org/std/sync/struct.Mutex.html#poisoning); [atomic Ordering](https://doc.rust-lang.org/std/sync/atomic/enum.Ordering.html). Checked the difference between reference-count safety and contained-data safety, the `&T: Send` relationship, guard/poisoning semantics and ordering variants. Supports [thread safety](/course/part-5/theory/02-cores-and-threads#thread-safety) and [synchronization](/course/part-5/theory/09-synchronization).
+- **Rust standard library: numeric test and measurement helpers.** [f64::to_bits](https://doc.rust-lang.org/std/primitive.f64.html#method.to_bits), [catch_unwind](https://doc.rust-lang.org/std/panic/fn.catch_unwind.html), [black_box](https://doc.rust-lang.org/std/hint/fn.black_box.html). Checked representation conversion, unwind-only capture and best-effort optimizer hints. Supports [test primitives](/course/part-5/theory/01-how-a-cpu-works#test-primitives) and [benchmark boundaries](/workshop/benchmarking#criterion).
+- **Rayon 1.12.0 API documentation.** [IndexedParallelIterator](https://docs.rs/rayon/1.12.0/rayon/iter/trait.IndexedParallelIterator.html), including positional splitting and `with_min_len`; [ParallelIterator::map_init](https://docs.rs/rayon/1.12.0/rayon/iter/trait.ParallelIterator.html#method.map_init), including per-job initialized state and reduction caveats; [ThreadPoolBuilder](https://docs.rs/rayon/1.12.0/rayon/struct.ThreadPoolBuilder.html); [ThreadPool::install](https://docs.rs/rayon/1.12.0/rayon/struct.ThreadPool.html#method.install). Checked the APIs and their limits rather than assuming a fixed task-to-worker assignment. Supports [Rayon](/course/part-5/theory/10-rayon).
+- **Criterion.rs 0.7.0 API and official guide.** [Crate](https://docs.rs/criterion/0.7.0/criterion/), [Criterion configuration](https://docs.rs/criterion/0.7.0/criterion/struct.Criterion.html), [analysis process](https://bheisler.github.io/criterion.rs/book/analysis.html), [timing loops](https://bheisler.github.io/criterion.rs/book/user_guide/timing_loops.html), [advanced configuration](https://bheisler.github.io/criterion.rs/book/user_guide/advanced_configuration.html), [throughput with inputs](https://bheisler.github.io/criterion.rs/book/user_guide/benchmarking_with_inputs.html). Checked warm-up, samples/iteration batching, confidence configuration, destruction/setup boundaries and declared throughput. Supports [Benchmarking](/workshop/benchmarking).
+- **LLVM project. Auto-Vectorization in LLVM.** [Official guide](https://llvm.org/docs/Vectorizers.html), loop/SLP vectorizers, reductions and cost-model discussions. Checked that legality, floating-point grouping and cost decisions constrain vectorization; the course makes no assembly claim for its scalar source. Supports [SIMD](/course/part-5/theory/05-simd#auto-vectorization).
+- **Netlib BLAS specification.** [BLAS overview](https://netlib.org/blas/), three operation levels; [DGEMM reference source specification](https://netlib.org/blas/dgemm.f), Purpose and Arguments. Checked the acronym, operation families, double-precision GEMM contract, transpose flags and leading dimensions. Supports [BLAS](/course/part-5/theory/11-blas#blas-levels); no native library is linked by this milestone.
+- **Intel. Intel 64 and IA-32 Architectures Software Developer Manuals.** [Official manual catalogue](https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html), architecture/programming environment versus instruction and optimization manuals. Checked catalogue scope; it is background for [CPU instruction terminology](/course/part-5/theory/01-how-a-cpu-works#instructions), not evidence of a specific Apple processor's cache sizes, timing or SIMD behavior.
+
+The implementation author checked the published manifests with `cargo info` and the registry. Rayon 1.12.0 was published on 2026-04-14 and Criterion 0.7.0 on 2025-07-25. Both declared Rust 1.80 and were unyanked when checked. The theory author independently checked the API documentation for the same versions. [Rayon registry entry](https://crates.io/crates/rayon/1.12.0) · [Criterion registry entry](https://crates.io/crates/criterion/0.7.0)
+
+- **Rust Reference: Function pointer types.** [Official reference](https://doc.rust-lang.org/reference/types/function-pointer.html), Introduction and Coercion, checked 2026-11-30. Defines the `fn` pointer representation and coercions from function items and noncapturing non-async closures; supports the [benchmark callable explanation](/workshop/benchmarking#criterion).
+
+## Part VI sources
+
+Primary sources checked for the Part VI additions on 2026-11-30.
+
+- **W3C GPU for the Web Working Group. WebGPU Shading Language.** Checked [floating-point evaluation](https://www.w3.org/TR/2026/CRD-WGSL-20261128/#floating-point-evaluation), [uniformity](https://www.w3.org/TR/2026/CRD-WGSL-20261128/#uniformity) and [synchronization built-ins](https://www.w3.org/TR/2026/CRD-WGSL-20261128/#sync-builtin-functions). These define the relevant language guarantees, while Metal probe outputs are local observations.
+- **W3C GPU for the Web Working Group. WebGPU.** Checked [programming model](https://www.w3.org/TR/2026/CRD-webgpu-20261116/#programming-model) and [timestamp queries](https://www.w3.org/TR/2026/CRD-webgpu-20261116/#timestamp-query). Native timestamp conversion is defined separately by wgpu.
+- **wgpu 30.0.2 Rust API documentation.** Checked the [crate and feature flags](https://docs.rs/wgpu/30.0.2/wgpu/), [buffer access and mapping](https://docs.rs/wgpu/30.0.2/wgpu/struct.Buffer.html#mapping-buffers), and [queue writes and timestamp period](https://docs.rs/wgpu/30.0.2/wgpu/struct.Queue.html). Supports the host execution, synchronization and native timestamp descriptions.
+- **pollster 1.0.1 Rust API documentation.** Checked [future polling and runtime limitations](https://docs.rs/pollster/1.0.1/pollster/).
+- **Apple Metal documentation.** Checked [Calculating threadgroup and grid sizes](https://developer.apple.com/documentation/metal/calculating-threadgroup-and-grid-sizes) and [Choosing a resource storage mode for Apple GPUs](https://developer.apple.com/documentation/metal/choosing-a-resource-storage-mode-for-apple-gpus). Apple execution grouping and unified memory are background for the measured platform.
+- **Rust language and standard-library documentation.** Checked [numeric casts](https://doc.rust-lang.org/reference/expressions/operator-expr.html#numeric-cast), [mpsc channel](https://doc.rust-lang.org/std/sync/mpsc/fn.channel.html), [Barrier](https://doc.rust-lang.org/std/sync/struct.Barrier.html) and [Instant](https://doc.rust-lang.org/std/time/struct.Instant.html). Supports input narrowing, map-result delivery, concurrent readback tests and wall-clock timing.

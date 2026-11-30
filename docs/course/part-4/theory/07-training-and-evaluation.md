@@ -1,0 +1,149 @@
+---
+track: theory
+lesson: Part IV · Theory lesson 7
+status: available
+prerequisites:
+  - text: Optimizers
+    link: /course/part-4/theory/06-optimizers
+companions:
+  - text: Training Loop
+    link: /course/part-4/implementation/06-training-loop
+---
+
+# Training and Evaluation
+
+<LessonMeta />
+
+A training loop is short, but its order matters. A convincing experiment also needs data that was not used for updates. This lesson separates the mechanics of fitting parameters from the evidence used to judge a fitted model.
+
+## Learning objectives
+
+- State the order of forward, loss, gradient clearing, backward and update.
+- Distinguish batches, updates and epochs, including a smaller final batch.
+- Separate training, validation and test data without leaking preprocessing information.
+- Explain standardization, dataset ownership and deterministic comparisons.
+- Distinguish an epoch's changing-model loss from evaluation of one fixed model.
+
+## 1. One update and one epoch {#training-loop}
+
+A **batch** is the set of examples used for one update. A **mini-batch** is smaller than the full training set. An **epoch** visits the training examples once; one epoch can contain many parameter updates.
+
+For each batch, the implementation does:
+
+1. Put the batch features in a constant `Var`; parameters remain trainable leaves.
+2. Call the model's forward pass to compute logits.
+3. Build a scalar loss from logits and target labels; check that its value is finite.
+4. Clear the parameter gradients with `zero_grad`.
+5. Run `backward` on the scalar loss.
+6. Ask the optimizer to `step`.
+7. Keep scalar measurements, then let the temporary graph go out of scope.
+
+Clearing can also happen before forward; it must happen before the backward call whose gradients should stand alone. It must not happen between that backward call and the update. The next batch needs a fresh forward graph because the parameters have changed.
+
+If a non-finite loss is discovered before backward, the current batch does not update parameters. Earlier batches in the same epoch may already have updated them; an epoch is not an all-or-nothing transaction. Likewise, an error is evidence to diagnose, not an instruction to replace NaN with zero.
+
+## 2. Shuffling and the final batch {#batching}
+
+With 10 examples and batch size 4, an epoch has batches of sizes 4, 4 and 2: three updates, not two. Dropping the last batch would omit examples. Shuffling the row indices before dividing into batches changes which examples contribute together and reduces dependence on a fixed ordering. A seeded generator makes that order reproducible for a fixed sequence of calls.
+
+A mean loss from each batch must be weighted by its number of examples when reporting an epoch average. If batch losses are $\ell_1,\ell_2,\ell_3$, the average is
+
+$$(4\ell_1+4\ell_2+2\ell_3)/10,$$
+
+not $(\ell_1+\ell_2+\ell_3)/3$. Here $\ell_k$ is the mean scalar loss reported for batch $k$.
+
+There is another distinction: each batch's loss was measured **before its own update**, with different parameter values across the epoch. This training average is a useful trace, but is not the loss of the final epoch model on the full training set. To measure that, run evaluation after the epoch with one fixed model.
+
+## 3. Three data roles {#data-splits}
+
+**Training data** supplies the gradients. **Validation data** informs model choices, such as width, learning rate and stopping time. **Test data** is reserved for a final assessment after those choices. Validation affects the experiment indirectly even though no backward pass runs on it.
+
+A **data leak** occurs when information that should be unavailable during learning influences fitting or model selection. Splitting after fitting preprocessing on all examples leaks information. Tuning repeatedly against the test score makes that test set another validation set.
+
+For synthetic independent examples, a seeded random row split is a useful teaching method. It is not universally appropriate. If rows come from the same person, group or time sequence, related rows may need to stay together or time order may need preserving. Our small synthetic experiments do not settle those application-specific choices.
+
+A split's sizes describe how many examples to take. Their sum must not exceed the available rows, and counts must be checked for integer overflow before slicing. Empty datasets and empty requested subsets are errors in this part, because a mean loss and accuracy need examples. Labels must identify valid classes. A dataset with shape $[N,0]$ is allowed as a container with no features, but cannot be passed to our positive-input-width linear layers.
+
+## 4. Standardize from training statistics only {#standardization}
+
+A feature measured in thousands and another measured in fractions can create very different gradient scales. **Standardization** recenters and rescales each input column using statistics fitted on training data.
+
+For feature $j$ across $N$ training examples, define its mean $\mu_j$ and population variance $s_j^2$ by
+
+$$\mu_j=\frac1N\sum_{r=1}^{N}X_{rj},\qquad
+s_j^2=\frac1N\sum_{r=1}^{N}(X_{rj}-\mu_j)^2.$$
+
+The positive square root $s_j$ is the standard deviation. Transform an entry to $X'_{rj}=(X_{rj}-\mu_j)/s_j$. The prime means "transformed", not a derivative in this notation.
+
+For a constant or numerically negligible-spread feature, dividing by zero or a tiny number is unhelpful. The implementation replaces such a scale with 1, leaving a constant column centered at zero. Its threshold is a numerical policy stated in the code, not a universal definition of constant data.
+
+Fit these statistics once on the training subset and apply them unchanged to training, validation and test subsets. The validation mean after transformation need not be zero; only the training statistics define the transformation. A feature-width mismatch must report an error rather than broadcast accidentally.
+
+Even finite raw inputs can overflow while calculating means or squared deviations. The implementation rejects non-finite derived statistics, so they cannot silently turn huge inputs into reassuring zeros. For data with truly extreme ranges, a more robust statistics algorithm would be a separate milestone.
+
+## 5. Evaluate a fixed model {#evaluation}
+
+`evaluate` computes cross-entropy and accuracy without calling backward or the optimizer. **Accuracy** is the number of correct class predictions divided by the number of examples. An accuracy of 1 means all examples in that set were classified correctly, not that every future example will be correct.
+
+Prediction chooses a largest class logit. Ties require a deterministic policy; neither tied class has a numerically higher score. The metrics implementation documents which index it chooses. The standalone prediction helper rejects NaN because it has no meaningful score ordering. It permits ordered infinities, which can determine an argmax but are not valid training logits: the cross-entropy called by training and evaluation rejects non-finite shifted logits. A valid class decision alone therefore does not establish a numerically valid loss.
+
+Our `evaluate` still creates a transient autograd graph because the layer's parameters require gradients. No backward call means it leaves parameter gradient buffers unchanged, but is not the same as a dedicated `no_grad` execution mode. The graph is dropped when local handles are released. This bounded implementation favors reusing one forward path over adding an execution context now.
+
+Model selection records validation loss after each epoch. [Early stopping](./08-overfitting-and-regularization#early-stopping) can restore the best parameter snapshot. Test data stays outside that loop. Report both loss and accuracy: confidence and class decisions answer different questions.
+
+## 6. Rust data and comparison primitives {#rust-data}
+
+`Dataset` owns a feature `Tensor` and a `Vec<usize>` of class labels. A label is an index, so `usize` matches indexing; it is not a differentiable floating-point input. Construction checks matrix rank, nonempty examples, label count, label range and finite features. It permits a zero-width feature matrix as a container; the linear layers require positive widths. `Result` propagates validation failures; the `NnError` enum distinguishes invalid settings, shapes and data instead of collapsing them into a string. Tensor errors retain the underlying cause through the error conversion.
+
+`&[usize]` is a borrowed list of row indices. `subset` uses it to gather matching rows and labels into a new dataset. This copy keeps the example clear: a shuffled batch is not generally one contiguous range, and tensor views alone cannot express an arbitrary list of rows. A lazy batch iterator would reduce repeated allocation but introduce another abstraction.
+
+`chunks(batch_size)` borrows successive groups of indices, including the final short group. `windows(2)` in the MLP constructor instead visits overlapping adjacent width pairs: $[2,8,3]$ yields $[2,8]$ then $[8,3]$. Both are standard slice methods; they express different grouping rules.
+
+An `Option<usize>` such as early-stopping patience distinguishes `None` (disabled) from `Some(n)` (configured). Zero patience is rejected; it is not the disabled setting. A `Vec<EpochRecord>` stores small numeric records rather than full loss graphs.
+
+Floating-point values do not have an ordinary total order because NaN is unordered. `partial_cmp` therefore returns an `Option<Ordering>`; `total_cmp` gives a deterministic ordering over all bit-level cases, including NaN and signed zeros. A comparison such as `min_by` needs an `Ordering`, so examples can use `total_cmp` for recorded finite losses. This does **not** make NaN a valid model score. Validate numerical health before interpreting an ordered minimum. `Ordering` is the standard enum with `Less`, `Equal` and `Greater` cases.
+
+The XOR experiment reads a controlled variant from `std::env::args()`, an iterator of owned `String` values. Position 0 is conventionally the executable name; `nth(1)` skips it and returns the next argument as `Option<String>`. `unwrap_or_else` supplies a fallback only for `None`: the closure `|| "tanh".into()` takes no arguments and converts the borrowed string literal into an owned `String` through `Into`. This keeps the default run repeatable while permitting the documented `identity` and `zeros` experiment variants. A full command-line parser is unnecessary for these few controlled choices.
+
+An iterator's `min_by` returns an `Option`, because an empty sequence has no minimum. The classification example uses `unwrap` only after a fixed positive epoch count and a successful `fit` guarantee a nonempty history. In a general tool with user-selected zero epochs, handle `None` explicitly instead.
+
+## 7. Reproducible does not mean universal {#reproducibility}
+
+Record model widths, activation, initialization, random seeds, data split, batch size, optimizer settings, stopping rule and software versions. Changing the order of random calls can change initialization or shuffling even when the seed is unchanged. Separate generators for data, splitting and model initialization make experiments easier to compare.
+
+A deterministic tiny example is a regression check, not a universal learning result. Compare multiple seeds for broader claims; report the distribution of outcomes and any failures. The [browser playground](/visual-lab/neural-network-playground) trains on all its displayed points and has no separate test set. It demonstrates fitting and architecture, not held-out generalization.
+
+## Common misconceptions
+
+- **One epoch means one update.** It does only when the full dataset forms one batch.
+- **Validation data is untouched because it has no gradient.** It influences model selection.
+- **The last batch can be ignored in the average.** Its examples deserve the same per-example weight.
+- **Evaluation automatically disables autograd.** Our implementation avoids backward but still constructs a temporary graph.
+
+## Knowledge check
+
+**Conceptual.** Why must test data remain outside early-stopping decisions?
+
+**Mathematical.** Two batches have sizes 3 and 1 with mean losses 2 and 6. What is the example-weighted mean, and how many updates occur?
+
+**Programming.** Why store `f64` losses in history rather than `Var` losses? Does `total_cmp` validate a loss?
+
+**Investigation.** Fit a standardizer on training data, then transform validation data. Predict whether each validation column must have mean zero. Check before deciding that a nonzero mean is a preprocessing bug.
+
+::: details Answers
+
+Stopping time is a model choice; consulting test data for it leaks evaluation information. The average is $(3\cdot2+1\cdot6)/4=3$ and there are two updates. Scalar records avoid retaining old graphs. `total_cmp` only defines ordering, including for NaN; it does not validate the values. Validation columns need not have mean zero because they use the training subset's mean and scale, not statistics fitted on themselves.
+:::
+
+## Completion criteria
+
+- [ ] I can write the training-step order and locate gradient clearing.
+- [ ] I can count updates and weight a final short batch correctly.
+- [ ] I can explain data leakage and training-only preprocessing.
+- [ ] I can distinguish changing-model training averages from fixed-model evaluation.
+
+## Next
+
+[Overfitting and Regularization](./08-overfitting-and-regularization) explains why fitting the training set is insufficient. [Training Loop](../implementation/06-training-loop) implements the mechanics; [First Classification Model](../implementation/08-first-classification-model) uses separate datasets.
+
+New terms from this lesson: [epoch](/glossary/#epoch), [mini-batch](/glossary/#mini-batch), [training set](/glossary/#training-set), [validation set](/glossary/#validation-set), [test set](/glossary/#test-set), [data leakage](/glossary/#data-leakage), [standardization](/glossary/#standardization).

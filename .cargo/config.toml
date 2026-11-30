@@ -1,0 +1,8 @@
+# Cargo aliases for working on the course website.
+#
+# Cargo aliases can only expand to other cargo arguments, so each alias runs
+# the small `xtask` helper program, which then calls npm in docs/.
+# Run these from the repository root.
+[alias]
+run-docs = "run --quiet --manifest-path xtask/Cargo.toml -- dev"
+build-docs = "run --quiet --manifest-path xtask/Cargo.toml -- build"

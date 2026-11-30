@@ -1,0 +1,85 @@
+---
+layout: home
+
+hero:
+  name: Deriva
+  text: Build a deep-learning engine from first principles.
+  tagline: Understand the mathematics. See it move. Implement it in Rust. Run the experiment yourself.
+  image:
+    src: /logo.svg
+    alt: A curve with a tangent line touching it at one point
+  actions:
+    - theme: brand
+      text: Start the learning journey
+      link: /course/
+    - theme: alt
+      text: Open the derivative explorer
+      link: /visual-lab/derivative-explorer
+
+features:
+  - title: Theory first
+    details: Every idea starts with intuition, then notation. No mathematical background is assumed beyond arithmetic.
+    link: /course/theory/01-functions
+    linkText: Understanding Functions
+  - title: See it move
+    details: Interactive visualizations reveal one concept at a time, in step with the lessons.
+    link: /visual-lab/
+    linkText: Visual Laboratory
+  - title: Implement in Rust
+    details: You build each concept yourself from complete files, with the reasoning behind every choice. All lesson code is checked automatically.
+    link: /course/implementation/01-numerical-derivatives
+    linkText: Numerical Derivatives in Rust
+  - title: Experiment and record
+    details: Change the inputs, observe, and write down what you learn in the research journal.
+    link: /research-notes/
+    linkText: Research Notes
+---
+
+<div class="vp-doc home-body">
+
+## The Deriva learning cycle
+
+Every topic in Deriva follows the same eight steps, so you always know what comes next.
+
+1. **Theory.** The mathematics, terminology and motivation.
+2. **Visual exploration.** Interactive graphs and diagrams.
+3. **Technology decisions.** Which tools we need, why, and what the alternatives are.
+4. **Implementation.** Build it incrementally in Rust.
+5. **Execution.** Run real programs with documented commands.
+6. **Testing.** Check mathematical correctness and software behaviour.
+7. **Inspection.** Look at what the implementation actually computed.
+8. **Experimentation.** Change things, observe, and record results.
+
+## What exists today
+
+Parts I–VI are available, each with theory, complete-file implementation lessons, practice and a checkpoint:
+
+- **Mathematical foundations:** [numerical derivatives](/course/implementation/01-numerical-derivatives), gradients and gradient descent.
+- **Automatic differentiation:** [scalar autograd](/course/part-2/implementation/01-building-a-scalar-value), backward propagation and graph snapshots.
+- **Tensor computing:** [tensor representation](/course/part-3/implementation/01-building-a-tensor-type), broadcasting, matrix multiplication and tensor autograd.
+- **Neural networks:** [linear layers](/course/part-4/implementation/01-linear-layer), activations, losses, optimizers and training experiments.
+- **CPU computing:** [sequential and parallel kernels](/course/part-5/implementation/01-sequential-tensor-operations), reductions, matrix experiments and [benchmarking](/workshop/benchmarking). These are explicit CPU operations; integration into the training engine comes later.
+- **GPU computing:** [compute shaders on Metal](/course/part-6/implementation/01-gpu-device-initialization), device transfers, element-wise operations, reductions and matrix multiplication.
+- **Visual Laboratory:** [eight interactive instruments](/visual-lab/), from functions and derivatives to networks and execution models.
+
+Parts VII–VIII, integrated systems and advanced research, remain **Upcoming**. The [Complete Roadmap](/course/roadmap) shows every part and marks what is available. The learner builds the Rust engine from the lessons; this repository holds the course.
+
+</div>
+
+<style scoped>
+.home-body {
+  max-width: 1152px;
+  margin: 3rem auto 0;
+  padding: 0 24px;
+}
+@media (min-width: 640px) {
+  .home-body {
+    padding: 0 48px;
+  }
+}
+@media (min-width: 960px) {
+  .home-body {
+    padding: 0 64px;
+  }
+}
+</style>

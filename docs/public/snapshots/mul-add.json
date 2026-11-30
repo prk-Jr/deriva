@@ -1,0 +1,20 @@
+{
+  "format": "deriva-graph-snapshot",
+  "version": 1,
+  "graph_id": "d = (a * b) + a",
+  "stage": "backward",
+  "nodes": [
+    {"id":"a","op":"input","label":"a","inputs":[],"value":2,"grad":4},
+    {"id":"b","op":"input","label":"b","inputs":[],"value":3,"grad":2},
+    {"id":"n0","op":"mul","label":"×","inputs":["a","b"],"value":6,"grad":1},
+    {"id":"d","op":"add","label":"+","inputs":["n0","a"],"value":8,"grad":1}
+  ],
+  "steps": [
+    {"kind":"seed","node":"d","grad_after":1,"note":"dd/dd = 1"},
+    {"kind":"propagate","node":"d","target":"n0","local_derivative":1,"contribution":1,"grad_after":1},
+    {"kind":"propagate","node":"d","target":"a","local_derivative":1,"contribution":1,"grad_after":1},
+    {"kind":"propagate","node":"n0","target":"a","local_derivative":3,"contribution":3,"grad_after":4,"note":"accumulates: 1 + 3"},
+    {"kind":"propagate","node":"n0","target":"b","local_derivative":2,"contribution":2,"grad_after":2}
+  ],
+  "metadata": { "source": "predefined example" }
+}

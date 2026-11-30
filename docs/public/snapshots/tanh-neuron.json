@@ -1,0 +1,31 @@
+{
+  "format": "deriva-graph-snapshot",
+  "version": 1,
+  "graph_id": "o = tanh(x1*w1 + x2*w2 + b)",
+  "stage": "backward",
+  "nodes": [
+    {"id":"x1","op":"input","label":"x1","inputs":[],"value":1,"grad":0.3932238664829637},
+    {"id":"w1","op":"input","label":"w1","inputs":[],"value":0.5,"grad":0.7864477329659274},
+    {"id":"x2","op":"input","label":"x2","inputs":[],"value":-2,"grad":0.19661193324148185},
+    {"id":"w2","op":"input","label":"w2","inputs":[],"value":0.25,"grad":-1.5728954659318548},
+    {"id":"b","op":"input","label":"b","inputs":[],"value":0.5,"grad":0.7864477329659274},
+    {"id":"n0","op":"mul","label":"×","inputs":["x1","w1"],"value":0.5,"grad":0.7864477329659274},
+    {"id":"n1","op":"mul","label":"×","inputs":["x2","w2"],"value":-0.5,"grad":0.7864477329659274},
+    {"id":"n2","op":"add","label":"+","inputs":["n0","n1"],"value":0,"grad":0.7864477329659274},
+    {"id":"n3","op":"add","label":"+","inputs":["n2","b"],"value":0.5,"grad":0.7864477329659274},
+    {"id":"o","op":"tanh","label":"tanh","inputs":["n3"],"value":0.46211715726000974,"grad":1}
+  ],
+  "steps": [
+    {"kind":"seed","node":"o","grad_after":1,"note":"do/do = 1"},
+    {"kind":"propagate","node":"o","target":"n3","local_derivative":0.7864477329659274,"contribution":0.7864477329659274,"grad_after":0.7864477329659274},
+    {"kind":"propagate","node":"n3","target":"n2","local_derivative":1,"contribution":0.7864477329659274,"grad_after":0.7864477329659274},
+    {"kind":"propagate","node":"n3","target":"b","local_derivative":1,"contribution":0.7864477329659274,"grad_after":0.7864477329659274},
+    {"kind":"propagate","node":"n2","target":"n0","local_derivative":1,"contribution":0.7864477329659274,"grad_after":0.7864477329659274},
+    {"kind":"propagate","node":"n2","target":"n1","local_derivative":1,"contribution":0.7864477329659274,"grad_after":0.7864477329659274},
+    {"kind":"propagate","node":"n1","target":"x2","local_derivative":0.25,"contribution":0.19661193324148185,"grad_after":0.19661193324148185},
+    {"kind":"propagate","node":"n1","target":"w2","local_derivative":-2,"contribution":-1.5728954659318548,"grad_after":-1.5728954659318548},
+    {"kind":"propagate","node":"n0","target":"x1","local_derivative":0.5,"contribution":0.3932238664829637,"grad_after":0.3932238664829637},
+    {"kind":"propagate","node":"n0","target":"w1","local_derivative":1,"contribution":0.7864477329659274,"grad_after":0.7864477329659274}
+  ],
+  "metadata": { "source": "predefined example" }
+}

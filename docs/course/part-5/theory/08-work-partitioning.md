@@ -1,0 +1,90 @@
+---
+track: theory
+lesson: Part V · Theory lesson 8
+status: available
+prerequisites:
+  - text: Data Parallelism
+    link: /course/part-5/theory/07-data-parallelism
+companions:
+  - text: Implementation companion
+    link: /course/part-5/implementation/02-parallel-tensor-operations
+---
+
+# Work Partitioning
+
+<LessonMeta />
+
+A parallel loop needs more than a worker count. It needs a rule assigning every output exactly once. Good partitioning is both a correctness argument and a performance choice.
+
+## Learning objectives
+
+- Compute balanced partitions and ceiling-sized chunks.
+- Use mutable slice borrowing to prove unique output ownership.
+- Distinguish chunk size, task size and worker count.
+
+## 1. Cover the work without overlap {#partitions}
+
+Let $N$ be the element count and $P>0$ the requested workers. A balanced partition uses quotient $q=\lfloor N/P\rfloor$ and remainder $r=N\bmod P$. The floor means round down; the remainder is what remains after dividing into equal integer groups. Give $q+1$ elements to the first $r$ workers and $q$ to the rest. For $N=10,P=4$, $q=2,r=2$, producing lengths 3,3,2,2.
+
+Another valid strategy chooses chunk size $c=\max(1,\lceil N/P\rceil)$, where the ceiling rounds up. Consecutive chunks then have at most $c$ elements: 10 elements with 4 requested workers give lengths 3,3,3,1. The scoped Rust lesson uses this simpler slice-chunk strategy. The visual lab uses balanced lengths. Both cover positions 0 through 9 once; they are different partition algorithms, so do not use the diagram as a trace of that function.
+
+For $N=0$ there are no nonempty chunks. The `.max(1)` prevents a zero chunk argument because slice chunk iterators reject size zero; it does not invent an output element. With fewer elements than workers, launching only nonempty chunks avoids workers with nothing to do.
+
+## 2. Borrow disjoint outputs {#disjoint-slices}
+
+Rust allows many shared references to input data or one exclusive mutable reference to a particular output region. `split_at_mut(mid)` safely partitions a mutable slice into two non-overlapping regions. `chunks_mut(c)` generalizes this into consecutive non-overlapping pieces, with a shorter last piece when needed. The references borrow existing memory rather than copy it.
+
+Moving one chunk reference into each scoped closure gives each worker its own `&mut [f64]`. Workers share only read-only input slices and `&f`. This is a static ownership proof: there is no need for one output mutex or a lock per element. Index arithmetic over one shared mutable vector would obscure the proof, and raw pointers would introduce avoidable unsafe reasoning.
+
+In Rayon's `par_chunks_mut(c)`, the iterator provides the same disjoint-region contract while its scheduler decides how chunks become jobs. For paired input/output chunks, validate full lengths first; even indexed `zip` is correspondence, not necessarily a full-length assertion. `chunks_exact_mut` excludes a remainder; use it only when divisibility is proven or process the remainder separately.
+
+## 3. Grain size controls overhead {#grain-size}
+
+**Grain size** describes useful work per scheduled unit. A chunk is a data region; a task is schedulable work; a worker executes tasks. One worker can execute many chunks, and one Rayon job may process multiple iterator items. Setting chunk length to 4096 does not request 4096 threads.
+
+Tiny tasks make scheduling and synchronization a large fraction of time. Very large tasks can leave workers idle when one expensive chunk remains. **Load balance** concerns equal work, not just equal element counts: a mapping closure with input-dependent cost can make equal-sized chunks unequal in time. Work stealing helps only while enough independent tasks remain.
+
+A simplified model is $T\approx W/P+Kh+T_{\text{tail}}$, where $W$ is useful one-worker work, $K$ task count, $h$ average task overhead and $T_{\text{tail}}$ time lost to imbalance and other residual work. These are explanatory quantities, not measured constants. Increasing $K$ can improve balance while increasing $Kh$.
+
+## 4. Partition by outputs in matrix products {#matrix-rows}
+
+Different output rows can be computed independently while sharing inputs. Assigning contiguous row blocks limits shared writes and supports reusable packed inputs. Splitting one output dot product among workers instead requires partial sums and a merge, changing its addition tree. The [matrix lesson](./11-blas#numerical-contract) chooses output-row tasks to preserve increasing depth order within each dot product.
+
+`usize` counts sizes and indices. Arithmetic for buffer sizes must use checked operations where overflow would invalidate allocation or slicing. Saturating work estimates can be appropriate only for a dispatch comparison: if an estimate exceeds representable size, treating it as huge still selects the large-work branch. Saturation must not replace checked allocation sizes.
+
+## 5. Predict before revealing {#inspect}
+
+In the [inspector](/visual-lab/cpu-gpu-execution-inspector), predict the balanced lengths for 11 elements and 4 CPU workers before stepping. Then compute the ceiling-chunk assignment separately. Mark each interval as half-open, such as `[0,3)`: it includes 0,1,2 and excludes 3. Both constructions should form a complete, non-overlapping cover. Their execution order remains unspecified.
+
+## Common misconceptions
+
+- Chunk size is worker count. Chunks describe data; workers execute jobs.
+- Equal elements guarantee equal time. Per-element cost may vary.
+- A correct division formula makes overflow irrelevant. Allocation and indexing still need validated arithmetic.
+
+## Knowledge check
+
+**Conceptual.** What two properties must output partitions satisfy?
+
+**Mathematical.** Partition 11 elements over 4 workers using both rules.
+
+**Programming.** Why is `chunks_mut` useful for safe parallel writes?
+
+**Investigation.** Test lengths just below, at and above a chunk boundary. What defects can those expose?
+
+::: details Answers
+
+Partitions must cover all outputs and not overlap. Balanced sizes are 3,3,3,2; ceiling chunks also give 3,3,3,2 for this case, although 10 elements distinguish the rules. `chunks_mut` supplies disjoint exclusive borrows. Boundary tests expose lost tails, duplicate writes and zero-size mistakes; include 0 and worker counts larger than length as well.
+:::
+
+## Completion criteria
+
+- [ ] I can compute balanced partitions and ceiling-sized chunks.
+- [ ] I can use mutable slice borrowing to prove unique output ownership.
+- [ ] I can distinguish chunk size, task size and worker count.
+
+## Next
+
+[Synchronization](/course/part-5/theory/09-synchronization) continues the theory. [The implementation companion](/course/part-5/implementation/02-parallel-tensor-operations) makes these contracts executable.
+
+New terms from this lesson: [work partitioning](/glossary/#work-partitioning), [grain size](/glossary/#grain-size), [load balance](/glossary/#load-balance).
