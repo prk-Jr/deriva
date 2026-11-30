@@ -2,6 +2,7 @@
   "name": "deriva-docs",
   "private": true,
   "version": "0.1.0",
+  "license": "MIT OR Apache-2.0",
   "description": "Deriva course, visual laboratory and research notes.",
   "type": "module",
   "scripts": {
