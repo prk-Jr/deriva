@@ -52,17 +52,18 @@ Every topic in Deriva follows the same eight steps, so you always know what come
 
 ## What exists today
 
-Parts I–VI are available, each with theory, complete-file implementation lessons, practice and a checkpoint:
+Parts I–VII are available. Each includes theory, complete-file implementation lessons, practice and a checkpoint.
 
 - **Mathematical foundations:** [numerical derivatives](/course/implementation/01-numerical-derivatives), gradients and gradient descent.
 - **Automatic differentiation:** [scalar autograd](/course/part-2/implementation/01-building-a-scalar-value), backward propagation and graph snapshots.
 - **Tensor computing:** [tensor representation](/course/part-3/implementation/01-building-a-tensor-type), broadcasting, matrix multiplication and tensor autograd.
 - **Neural networks:** [linear layers](/course/part-4/implementation/01-linear-layer), activations, losses, optimizers and training experiments.
-- **CPU computing:** [sequential and parallel kernels](/course/part-5/implementation/01-sequential-tensor-operations), reductions, matrix experiments and [benchmarking](/workshop/benchmarking). These are explicit CPU operations; integration into the training engine comes later.
+- **CPU computing:** [sequential and parallel kernels](/course/part-5/implementation/01-sequential-tensor-operations), reductions, matrix experiments and [benchmarking](/workshop/benchmarking).
 - **GPU computing:** [compute shaders on Metal](/course/part-6/implementation/01-gpu-device-initialization), device transfers, element-wise operations, reductions and matrix multiplication.
+- **Deep learning systems:** [forward graph execution](/course/part-7/implementation/02-graph-execution), loop fusion, last-use planning, model serialization and CPU matmul selection in training.
 - **Visual Laboratory:** [eight interactive instruments](/visual-lab/), from functions and derivatives to networks and execution models.
 
-Parts VII–VIII, integrated systems and advanced research, remain **Upcoming**. The [Complete Roadmap](/course/roadmap) shows every part and marks what is available. The learner builds the Rust engine from the lessons; this repository holds the course.
+Part VIII, Research & Advanced Topics, remains **Upcoming**. The [Complete Roadmap](/course/roadmap) shows every part and marks what is available. The learner builds the Rust engine from the lessons; this repository holds the course.
 
 </div>
 

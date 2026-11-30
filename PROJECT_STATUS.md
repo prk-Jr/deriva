@@ -1,6 +1,6 @@
 # Project Status
 
-**Last updated:** 2026-11-30 (GitHub Pages publication verified)
+**Last updated:** 2026-11-30 (Part VII release)
 **Continue from:** [`authoring/HANDOFF.md`](authoring/HANDOFF.md)
 
 ## Scope of this repository
@@ -17,7 +17,7 @@ This repository holds the **course**. The Rust engine is not stored here: the le
 | IV · Neural Networks | **Published** | 9 theory, 8 implementation, exercises, experiments, checkpoint | `deriva-nn` (layers, activations, losses, optimizers, training and evaluation) |
 | V · CPU & Parallelism | **Published** | 11 theory, 5 implementation, exercises, experiments, checkpoint; benchmarking workshop | `deriva-cpu` (sequential/scoped/Rayon kernels, fixed reductions, six matrix methods and benchmarks) |
 | VI · GPU Computing | **Published** | 10 theory, 6 implementation, exercises, experiments, checkpoint | `deriva-gpu` (native Metal compute, explicit transfers, bounded f32 kernels and CPU comparison) |
-| VII · Deep Learning Systems | Not written | — | — |
+| VII · Deep Learning Systems | **Published** | 8 theory, 6 implementation, exercises, experiments, checkpoint | `deriva-engine` (forward backends, loop fusion, last-use release, model archives and CPU matmul dispatch) |
 | VIII · Research & Advanced Topics | Not written | — | — |
 
 Also published:
@@ -26,9 +26,9 @@ Also published:
 - **Engineering Workshop:** every planned page, including Benchmarking, is published.
 - **Reference Library:** glossary of 357 terms, notation, Rust concepts, algorithms, technology decisions, bibliography.
 - **Research Journal:** questions, experiments, findings, future investigations.
-- **Decision records:** 0001–0013.
+- **Decision records:** 0001–0014.
 
-Curriculum: **110 of 138** planned items are available.
+Curriculum: **127 of 138** planned items are available.
 
 ## Earlier verification record (Parts I–III checkpoint)
 
@@ -121,6 +121,20 @@ The course is live at [prk-jr.github.io/deriva](https://prk-jr.github.io/deriva/
 | Learner workspace licence change | All 35 Parts I–VI lessons replayed and all 32 deterministic outputs matched |
 | `actionlint .github/workflows/docs.yml` | Passed |
 
+## Part VII verification record (2026-11-30)
+
+All 17 manifest pages are in the curriculum. The six implementation lessons provide 29 complete file appearances. The two practice examples add two learner files. Part VII supplies complete replacements for the learner's `autograd.rs` and `backward.rs`. All 99 earlier course files match their pre-Part VII hashes. The learner crate uses existing workspace dependencies. [Decision 0014](research/decisions/0014-systems-execution.md)
+
+| Check | Result |
+| --- | --- |
+| Two fresh `npm run verify:code -- --parts I,II,III,IV,V,VI,VII` runs | 41 lessons passed and 38 deterministic outputs matched in both the coordinator and independent runs |
+| Physical Apple M3 Metal | Combined Part VI and VII run passed 51 tests, including both new opt-in Metal tests and the Part VI checkpoint. Independent Metal run passed 49 library and integration tests and six additional edge probes separately |
+| Training and numerical correctness | Fixed-seed losses and final parameter bits matched across the reference and six Part V methods. Tests verified centered finite differences, NaN propagation into the affected gradients and fresh Adam divergence after loading |
+| Mutations | The author and coordinator detected 47 deliberate changes across forward execution, training, archive validation and the checkpoint. The review added a scratch trace that caught two substitutions of the CPU method, including a hardwired reference that passed the ordinary suite |
+| `npm test`, Pages build and phone-width site check | 85 Node tests passed. The `/deriva/` build contains 160 pages. Link validation and the 17 Part VII page checks passed. Independent Chrome checks covered both themes at 375 px |
+
+The forward executor supports a small set of operations and exposes shape and device errors. It uses the CPU `f64` reference as the correctness source and compares Metal `f32` values with a justified tolerance. Fusion is CPU-only. The memory measurement counts live values. Training dispatch is limited to the existing CPU `f64` matmul forward and two backward products. Model files store bounded, versioned dense architectures and finite `f64` parameters. Restoring a model starts with fresh optimizer state. The 21 paired CPU timing intervals describe one workload and device. Author and independent evidence is retained in the local, ignored Part VII work directory.
+
 ## Known limitations and open decisions
 
 - **Whole-course fact-check not run:** some citations, dates and name origins were written from memory (listed in the handoff).
@@ -135,4 +149,4 @@ The course is live at [prk-jr.github.io/deriva](https://prk-jr.github.io/deriva/
 
 ## Next milestone
 
-Part VII — Deep Learning Systems, then Part VIII and the whole-course fact-check. Part VII remains Upcoming.
+Part VIII — Research & Advanced Topics, followed by the whole-course fact-check. Part VIII remains Upcoming.

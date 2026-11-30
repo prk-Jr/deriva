@@ -51,7 +51,7 @@ export interface Section {
 }
 
 /** The part the current release is about. It is expanded in the sidebar. */
-export const CURRENT_PART = 'VI'
+export const CURRENT_PART = 'VII'
 
 const upcoming = (...titles: string[]): Item[] => titles.map((title) => ({ title }))
 
@@ -268,30 +268,26 @@ export const parts: readonly Part[] = [
     goal: 'Bring the engine together into a coherent system.',
     groups: [
       theory(
-        ...upcoming(
-          'Execution Engines',
-          'Dynamic vs Static Computational Graphs',
-          'Graph Optimization',
-          'Operator Fusion',
-          'Memory Planning',
-          'Kernel Selection',
-          'Mixed Precision',
-          'Serialization',
-        ),
+          { title: 'Execution Engines', link: '/course/part-7/theory/01-execution-engines' },
+          { title: 'Dynamic vs Static Computational Graphs', link: '/course/part-7/theory/02-dynamic-vs-static-computational-graphs' },
+          { title: 'Graph Optimization', link: '/course/part-7/theory/03-graph-optimization' },
+          { title: 'Operator Fusion', link: '/course/part-7/theory/04-operator-fusion' },
+          { title: 'Memory Planning', link: '/course/part-7/theory/05-memory-planning' },
+          { title: 'Kernel Selection', link: '/course/part-7/theory/06-kernel-selection' },
+          { title: 'Mixed Precision', link: '/course/part-7/theory/07-mixed-precision' },
+          { title: 'Serialization', link: '/course/part-7/theory/08-serialization' },
       ),
       implementation(
-        ...upcoming(
-          'Execution Backend Abstraction',
-          'Graph Execution',
-          'Operator Fusion Experiments',
-          'Memory Optimization',
-          'Model Serialization',
-          'Integrated Training Engine',
-        ),
+          { title: 'Execution Backend Abstraction', link: '/course/part-7/implementation/01-execution-backend-abstraction' },
+          { title: 'Graph Execution', link: '/course/part-7/implementation/02-graph-execution' },
+          { title: 'Operator Fusion Experiments', link: '/course/part-7/implementation/03-operator-fusion-experiments' },
+          { title: 'Memory Optimization', link: '/course/part-7/implementation/04-memory-optimization' },
+          { title: 'Model Serialization', link: '/course/part-7/implementation/05-model-serialization' },
+          { title: 'Integrated Training Engine', link: '/course/part-7/implementation/06-integrated-training-engine' },
       ),
-      practice(exercises('Systems Exercises'), experiments('Operator Fusion Experiments')),
+      practice(exercises('Systems Exercises', '/course/part-7/practice/exercises'), experiments('Operator Fusion Experiments', '/course/part-7/practice/experiments')),
     ],
-    checkpoint: { title: 'Part VII Checkpoint' },
+    checkpoint: { title: 'Part VII Checkpoint', link: '/course/part-7/practice/checkpoint' },
   },
   {
     id: 'VIII',

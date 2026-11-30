@@ -23,7 +23,7 @@ Every technology the course uses or has considered, its status, and the reason. 
 | `thiserror` | Generated error boilerplate | Not needed: about 20 lines written by hand, which also teaches what the macro generates | If error types multiply |
 | `approx` | Float comparison macros | Not needed: `(a - b).abs() < tol` is clearer while learning | — |
 | `proptest` | Property-based testing | Deferred | Tensor shapes (Part III) |
-| `num-traits` | Code generic over `f32`/`f64` | Deferred | Mixed precision (Part VII) |
+| `num-traits` | Code generic over `f32`/`f64` | Deferred. Part VII uses explicit CPU and Metal precision boundaries | A later generic precision experiment |
 | Mermaid | Static diagrams in docs | Deferred: no lesson needs a static diagram yet | First architecture diagram |
 | `ndarray` | Multidimensional arrays | Candidate; we build our own tensor first, to learn | Part III |
 | BLAS | Optimized linear algebra | Not linked in Part V; safe inspectable methods teach the mechanisms first | A separately controlled native-library comparison |
@@ -84,5 +84,13 @@ Adopted: Rust standard library only for `deriva-autograd`; `deriva-core` as a de
 | Explicit resident `f32` tensor and checked CPU transfer | Preserve the existing CPU tensor API and make conversion, device binding and numerical guards visible | A common device interface would first need shared layout, precision and error policy | [Host and Device Memory](/course/part-6/theory/05-host-and-device-memory#resident-tensors) |
 | Bounded arithmetic and stable tanh | WGSL permits finite-math assumptions. The host rejects non-finite inputs before packing and reserves arithmetic headroom. | In-shader NaN detection cannot replace host validation. Broader domain support needs separate numerical evidence. | [GPU Kernels](/course/part-6/theory/06-gpu-kernels#range-validation) |
 | Native staging buffer with callback and poll | A synchronous readback keeps CPU ownership and the completion event observable | Reused pools or an async service API require additional lifetime and completion machinery | [GPU Synchronization](/course/part-6/theory/09-gpu-synchronization#host-synchronization) |
+
+## Part VII decisions
+
+| Choice | Why here | Alternatives and cost | Lesson |
+| --- | --- | --- | --- |
+| Forward backend with an associated value type | Keep CPU and Metal representations private while sharing a graph executor | An erased common value type would move representation checks to runtime | [Execution Engines](/course/part-7/theory/01-execution-engines#dispatch-in-rust) |
+| Matmul kernel capture on CPU autograd nodes | Apply the chosen f64 routine to the forward and both backward products | A device-aware gradient system would require placement and precision contracts for saved values and gradients | [Kernel Selection](/course/part-7/theory/06-kernel-selection#training-kernel) |
+| Versioned model-only bytes | Save finite f64 parameters and model description for inference and fresh training | Full optimizer checkpoints need more versioned state and continuity tests | [Serialization](/course/part-7/theory/08-serialization#model-only) |
 
 Candidates are not commitments. Each will get its own theory section explaining what it does, how it works, what it costs and what the alternatives are, before any lesson depends on it.

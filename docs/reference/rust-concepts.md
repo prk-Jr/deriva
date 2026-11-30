@@ -75,7 +75,11 @@ A quick reference for every Rust feature the course uses: what it is, where it i
 | `f32::to_le_bytes`, `f32::from_le_bytes`, `f64::from` | Encode and read binary32 buffer words, then widen without an additional rounding step | [Byte primitives](/course/part-6/theory/05-host-and-device-memory#rust-bytes) | [Memory Transfers](/course/part-6/implementation/02-memory-transfers) |
 | `mpsc::channel`, `move` closure, `Device::poll` | Deliver mapping status after driving device completion on the native host | [Synchronization](/course/part-6/theory/09-gpu-synchronization#rust-concurrency) | [Memory Transfers](/course/part-6/implementation/02-memory-transfers) |
 | `include_str!`, `HashMap::entry` | Embed shader source and create one compiled pipeline per cache key | [Bindings](/course/part-6/theory/06-gpu-kernels#bindings), [pipeline cache](/course/part-6/theory/02-gpu-execution-model#pipeline-cache) | [Element-wise GPU Operations](/course/part-6/implementation/03-element-wise-gpu-operations) |
+| Trait associated value type | Lets a runner express the dependency between a backend implementation and its resident value type | [Backend dispatch](/course/part-7/theory/01-execution-engines#dispatch-in-rust) | [Execution Backend Abstraction](/course/part-7/implementation/01-execution-backend-abstraction) |
+| `thread_local!`, `Cell`, `Drop` | Scope a CPU function pointer to the current caller and restore the previous choice on exit | [Kernel scope](/course/part-7/theory/01-execution-engines#kernel-scope) | [Integrated Training Engine](/course/part-7/implementation/06-integrated-training-engine) |
+| `Option::take` and optional slots | Retain stable node indices while ending ownership of dead values | [Memory planning](/course/part-7/theory/05-memory-planning#rust-slots) | [Memory Optimization](/course/part-7/implementation/04-memory-optimization) |
+| `f64::to_le_bytes` and `f64::from_le_bytes` | Give exact finite parameters a declared eight-byte representation | [Model format](/course/part-7/theory/08-serialization#rust-encoding) | [Model Serialization](/course/part-7/implementation/05-model-serialization) |
 
 ## Upcoming
 
-Part VI covers GPU device, buffer and synchronization APIs. Part VII will cover the Rust interfaces used to integrate the backends, see the [complete roadmap](/course/roadmap) for later milestones.
+Part VI covers GPU device, buffer and synchronization APIs. Part VII covers forward backend interfaces, scoped kernel selection and model byte encoding. See the [complete roadmap](/course/roadmap) for Part VIII.

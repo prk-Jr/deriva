@@ -1,6 +1,6 @@
 # Deriva — handoff for the next session
 
-**Checkpoint:** 2026-11-30, after public deployment of Parts I–VI, the Part IV/V implementation prose revision and the Visual Laboratory. The verified course is live at [prk-jr.github.io/deriva](https://prk-jr.github.io/deriva/). Parts VII–VIII and the whole-course fact-check remain. Wait for the owner before starting Part VII.
+**Checkpoint:** 2026-11-30, after the Part VII release. Parts I–VII and the Visual Laboratory are available at [prk-jr.github.io/deriva](https://prk-jr.github.io/deriva/). Part VIII and the whole-course fact-check remain. Wait for the owner before starting Part VIII.
 
 This file lets a new Claude Code thread, or OpenAI Codex, continue without the previous conversation. It adds no rules of its own. The guardrails below are collected from `AGENTS.md`, `PRD.md`, `authoring/SPEC.md` and decisions the owner made during the work, with their source given.
 
@@ -10,32 +10,32 @@ This file lets a new Claude Code thread, or OpenAI Codex, continue without the p
 
 ## 1. State at this checkpoint
 
-The current figures were measured after Part VI integration. Earlier records remain in `PROJECT_STATUS.md`.
+The current figures were measured after Part VII integration. Earlier records remain in `PROJECT_STATUS.md`.
 
 | Check | Result |
 | --- | --- |
-| `cd docs && npm test` | 77 passed, 0 failed |
-| `cd docs && npm run build` | 143 HTML pages |
-| `cd docs && npm run check:links` | 25,477 links and anchors, 0 broken |
-| Final cumulative I–VI replay | 35 lessons and all verified outputs passed |
-| Apple M3 Metal | All three archived cases reproduced independently. The Part VI hardware suite verifies the cases and the safeguards. See the completion and review records |
-| Phone-width Chrome | 46 combinations clean across 19 new routes and four affected routes, in both themes |
-| Curriculum | 110 of 138 items available, with I–VI published and VII–VIII Upcoming |
+| `cd docs && npm test` | 85 passed, 0 failed |
+| Pages build and link check with `DOCS_BASE=/deriva/` | 160 HTML pages, zero link problems |
+| Final cumulative I–VII replay | 41 lessons passed, 38 outputs matched |
+| Apple M3 Metal | 51 combined tests passed, including both Part VII forward hardware tests and the Part VI checkpoint |
+| Phone-width Chrome | All 17 Part VII routes passed at 375 px. Independent review checked light and dark mode |
+| Curriculum | 127 of 138 items available, with I–VII published and VIII Upcoming |
 
-Environment: macOS on Apple Silicon, Rust 1.99.1, Node 24.12.0.
+Environment: macOS on Apple Silicon, Rust 1.99.1, Node 22.23.5.
 
-The publication commits are signed on the public repository's `main` branch. The [first Pages workflow](https://github.com/prk-Jr/deriva/actions/runs/46464564835) built and deployed the course. The publication authorization covered this release only.
+The release commits are signed on the public repository's `main` branch. Part VII release authorization covers this milestone.
 
 What exists:
 
-- `docs/`: the site. The course is in `docs/course/` (Part I at `theory/`, `implementation/`, `practice/`; Parts II–VI at `part-2/` through `part-6/`). The Visual Lab is in `docs/visual-lab/` with components in `docs/.vitepress/theme/`.
+- `docs/`: the site. The course is in `docs/course/` (Part I at `theory/`, `implementation/`, `practice/`; Parts II–VII at `part-2/` through `part-7/`). The Visual Lab is in `docs/visual-lab/` with components in `docs/.vitepress/theme/`.
 - `docs/.vitepress/curriculum.ts`: the single source for sidebar, roadmap and progress pages. An item with a `link` is available; without one it is Upcoming.
 - `docs/scripts/verify-lesson-code.mjs`: extracts every complete file from the implementation lessons, in course order, into one temporary project; runs the checks after each lesson; diffs every `Output of:` block.
 - `docs/scripts/check-links.mjs`: links, anchors and static files in a built site.
-- `research/decisions/0001–0012`: decision records.
+- `research/decisions/0001–0014`: decision records.
 - Part IV evidence: `authoring/work/additions/part-4/{COMPLETION,REPORT,REVIEW,implementation-evidence,mutation-evidence,coordinator-evidence}.md` plus raw captures (git-ignored). Preserve these for the final review.
 - Part V evidence: `authoring/work/additions/part-5/` includes completion/review, runtime/mutation logs, benchmark raw/derived data and explicit source/binary provenance limitations (git-ignored). Preserve it.
 - Part VI evidence is retained locally in the ignored authoring scratch directory. The public findings page records the tested Metal stack and measured results.
+- Part VII author, reviewer, timing and checkpoint evidence is retained locally in the ignored authoring scratch directory.
 - `authoring/`: everything needed to continue (below).
 - The engine itself is **not** in the repository, by the owner's decision. `Cargo.toml` and `src/lib.rs` are the original `cargo new` scaffold; the learner builds the engine from the lessons.
 
@@ -75,20 +75,21 @@ Operational rules from the owner:
 
 ## 3. Remaining work
 
-### 3.1 Parts VII–VIII
+### 3.1 Part VIII
 
 The planned URL and title of every page is in `authoring/manifest.json` (`part`, `group`, `title`, `path`).
 
 | Part | Pages | Crate | Depends on | Notes |
 | --- | --- | --- | --- | --- |
-| VII Deep Learning Systems | 17 | possibly `deriva-engine` | IV, V, VI | |
 | VIII Research | 11 | — | everything | research methodology; its implementation experiments need VI |
 
 **Part IV is complete.** Its eight implementation lessons contain the verified source. The original neural network prototype is in a local, unpublished archive. The twenty manifest pages, 55 glossary terms, references and decision 0010 are merged. Independent review found boundary, coverage, teaching and rendering issues that the authors repaired.
 
 **Part V is complete.** Its nineteen course pages and the benchmarking workshop, 67 glossary terms, references and decision 0011 are merged. The five implementation lessons contain the verified CPU source (22 complete learner files). The original CPU prototype is in a local, unpublished archive. Runtime Rayon 1.12.0 and dev-only Criterion 0.7.0 are pinned and explained. The CPU kernels operate on plain tensors. The benchmarks are exploratory and describe a limited timing campaign.
 
-**Part VI is complete.** The six complete-file implementation lessons are the maintained source for the learner's `deriva-gpu`. The original prototypes and probe are in a local, unpublished archive. The tested path is native Metal, with checked f32 transfers and forward kernels. Part VII owns backend and training integration.
+**Part VI is complete.** The six complete-file implementation lessons are the maintained source for the learner's `deriva-gpu`. The original prototypes and probe are in a local, unpublished archive. The tested path is native Metal, with checked f32 transfers and forward kernels.
+
+**Part VII is complete.** The forward graph runs supported operations over the CPU reference, Part V kernels or checked Metal `f32` kernels. CPU `f64` training dispatch selects only the forward matmul and both backward products. Model archives contain the architecture and parameters. A fresh optimizer starts a different continuation in the demonstrated Adam fixture. See [decision 0014](../research/decisions/0014-systems-execution.md).
 
 **Implementation depth.** Explain the reasons for each file's primitives and libraries and give concrete trade-offs for alternatives. The 13 audited Part IV/V implementation lessons have been revised to the Part VI standard. The independent review checked all 66 complete-file appearances and verified all 105 fences against originals authenticated by the archived SHA-256 manifest.
 
@@ -136,7 +137,7 @@ A. Author  ──►  B. Self-check  ──►  C. Independent review  ──►
                                          └───── re-review ◄──────┘
 ```
 
-**Order and parallelism.** VI is published. Continue with VII and report at its checkpoint before VIII. Keep standalone CPU/GPU semantics and precision policies visible while investigating integration. Hold heavy compilation, testing and site work during controlled timing windows. Primary-source checks were performed for the recent parts, and the whole-course fact-check remains open.
+**Order and parallelism.** VII is published. Continue with VIII only when the owner asks. Keep CPU and GPU numerical policies explicit. Hold heavy compilation, testing and site work during controlled timing windows. Primary-source checks were performed for the recent parts. The whole-course fact-check remains open.
 
 **A. Author.** Work from `authoring/SPEC.md`, including the addendum, with this brief per part. Use the manifest entries for the part and the part-specific notes in 3.1 and 3.3. Hand-off files go to `authoring/work/additions/part-N/`, ending with `REPORT.md`.
 

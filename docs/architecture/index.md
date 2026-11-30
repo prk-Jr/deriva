@@ -4,10 +4,10 @@ Deriva has four parts that evolve together in one repository but stay independen
 
 | Part | Technology | Location | Status |
 | --- | --- | --- | --- |
-| **Course** | VitePress, Markdown | `docs/course/`, `docs/glossary/` | Parts I–VI available |
+| **Course** | VitePress, Markdown | `docs/course/`, `docs/glossary/` | Parts I–VII available |
 | **Visual Laboratory** | Vue 3, SVG | `docs/visual-lab/`, `docs/.vitepress/theme/` | Eight instruments available |
 | **Research Lab** | Markdown | `research/`, `docs/research-notes/` | Journal started |
-| **Rust Engine** | Rust (stable) | `crates/`, created by the learner | Core, scalar autograd, tensor, neural-network, CPU and GPU crates taught in Parts I–VI; not stored in this repository |
+| **Rust Engine** | Rust (stable) | `crates/`, created by the learner | Numerical, autograd, tensor, neural-network, CPU, GPU and systems crates taught in Parts I–VII |
 
 ## Boundaries
 
@@ -16,7 +16,7 @@ Deriva has four parts that evolve together in one repository but stay independen
 - **Lesson code is verified, not stored.** `npm run verify:code` builds and tests the files printed in the implementation lessons in a temporary directory.
 - **Snapshots bridge execution and inspection.** The [scalar autograd lesson](/course/part-2/implementation/06-building-the-scalar-autograd-engine) exports version-1 JSON graph snapshots that the [graph inspector](/visual-lab/computational-graph-inspector) validates and displays. The exchange format stays independent of the frontend.
 
-CPU kernels are explicit alternatives over plain tensors. They do not replace Part III's autograd operations or automatically accelerate Part IV's trainer. Backend integration remains Part VII work.
+Part VII adds a [forward executor](/course/part-7/implementation/02-graph-execution) over the CPU reference, Part V CPU kernels and checked Metal `f32` kernels. The [training wrapper](/course/part-7/implementation/06-integrated-training-engine) scopes CPU `f64` dispatch to the forward matmul and its two gradient products. Model serialization stores architecture and parameters. A loaded model starts with fresh optimizer state when used for training.
 
 ## Rust workspace
 
@@ -30,7 +30,8 @@ crates/
 ├── deriva-tensor/         Part III: tensors and tensor autograd
 ├── deriva-nn/             Part IV: layers, losses, optimizers and training
 ├── deriva-cpu/            Part V: explicit sequential and parallel CPU kernels
-└── deriva-gpu/            Part VI: f32 compute kernels on Metal
+├── deriva-gpu/            Part VI: f32 compute kernels on Metal
+└── deriva-engine/         Part VII: execution, model loading and CPU training dispatch
 examples/                  Part I examples package
 ```
 
@@ -44,6 +45,7 @@ Later parts put runnable examples inside each crate's `examples/` directory. Com
 | `deriva-nn` | Layers, losses, optimizers and training | Part IV available |
 | `deriva-cpu` | CPU execution kernels and parallelism | Part V available |
 | `deriva-gpu` | Explicit GPU transfers, element-wise operations, reductions and matrix multiplication | Part VI available |
+| `deriva-engine` | Forward graphs, CPU fusion, last-use release, model serialization and CPU matmul selection for training | Part VII available |
 
 Future crate boundaries remain subject to evidence from implementation. The [decision records](/architecture/decisions) explain the choices made so far.
 

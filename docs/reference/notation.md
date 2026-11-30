@@ -121,6 +121,15 @@ Every symbol used in the available lessons, how to read it aloud, what it means,
 | $a$, $b$ as bounds | Maximum absolute input magnitudes used to bound intermediate shader arithmetic | [GPU Kernels](/course/part-6/theory/06-gpu-kernels#range-validation) |
 | $q_0$, $q_1$, $p$ | Two device timestamp readings and the nanoseconds represented by one tick | [GPU Profiling](/course/part-6/theory/10-gpu-profiling#timestamps) |
 
+## Part VII notation
+
+| Symbol or expression | Meaning in Part VII | Lesson |
+| --- | --- | --- |
+| $A$, $B$, $G$ | Matmul's left and right inputs and the gradient arriving at its output | [Execution Engines](/course/part-7/theory/01-execution-engines#cpu-training-dispatch) |
+| $u_i$ | Number of operand references to the value at node $i$ | [Graph Optimization](/course/part-7/theory/03-graph-optimization#use-counts) |
+| $T_\mathrm{seq}/T_\mathrm{par}$ | Sequential training time divided by parallel training time for the same workload | [Kernel Selection](/course/part-7/theory/06-kernel-selection#training-performance) |
+| $\lvert g-r\rvert\le a+b\lvert r\rvert$ | Comparison of a finite GPU value with the CPU reference using absolute and relative allowances | [Mixed Precision](/course/part-7/theory/07-mixed-precision#gpu-tolerance) |
+
 ## Reading tips
 
 - Mathematicians use single letters for brevity. Programmers would write `step` where maths writes $h$. Translating each symbol into words is the fastest way to read a formula.

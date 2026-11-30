@@ -25,3 +25,5 @@ Every significant technology or design decision is written down with its context
 <!--@include: ../../research/decisions/0011-cpu-execution.md-->
 
 <!--@include: ../../research/decisions/0012-gpu-execution.md-->
+
+<!--@include: ../../research/decisions/0014-systems-execution.md-->

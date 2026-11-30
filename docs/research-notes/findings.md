@@ -117,3 +117,17 @@ The results apply to this source and stack. The finite math assumption describes
 ### Follow-up investigations
 
 Trace the shader translation and backend compilation stages under controlled source changes to isolate the observed built-in behavior. Test distinct backends on their native hardware. When studying performance, vary shape and resident reuse separately and distinguish host completion timings from optional device timestamps.
+
+## Part VII findings
+
+### What does a second consumer change?
+
+In the Part VII [fusion experiment](/course/part-7/practice/experiments#change-product-use), the reference, fused and last-use executors produced `[7.0, 1.0, -2.0]` for the chain. One pair was eligible for fusion. Adding a second consumer produced `[15.0, -5.0, -6.0]` with no eligible pair. Both planned schedules peaked at four retained logical values. The two checks measure distinct effects. Sharing blocks a rewrite even when it does not increase this particular peak.
+
+### What changed in the CPU training comparison?
+
+The [training experiment](/course/part-7/implementation/06-integrated-training-engine) compared the same fixed model and dataset with the sequential tensor reference and Part V ParallelPacked. Across 21 paired trials on Apple M3 with four Rayon workers, the medians were 12.119 ms and 8.912 ms. The respective measured ranges were 11.844–15.227 ms and 8.655–11.032 ms. Every timed pair matched for loss bits and saved model bytes. ParallelPacked combines differences in packing, traversal and scheduling. The intervals characterize the complete measured training and evaluation call for this workload.
+
+### Future investigations
+
+Measure the three products separately to distinguish packing from scheduling costs. Compare the measured retained-slot count with actual resident allocations for graphs with aliased inputs. Add deliberately varied shape and cancellation cases before generalizing the Metal comparison tolerance.

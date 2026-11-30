@@ -17,5 +17,6 @@ Each significant technical decision gets a numbered record: its context, the dec
 | [0011](0011-cpu-execution.md) | Inspectable CPU kernels and controlled parallel comparisons | Accepted |
 | [0012](0012-gpu-execution.md) | Native GPU compute and a bounded single-precision tensor boundary | Accepted |
 | [0013](0013-github-pages.md) | GitHub Pages project deployment and browser-local progress | Accepted |
+| [0014](0014-systems-execution.md) | Separate forward execution and CPU training dispatch | Accepted |
 
 The documentation site includes these files on its [Decision records](../../docs/architecture/decisions.md) page.

@@ -4,7 +4,7 @@
 
 Deriva is an educational and research project for building a deep-learning engine from first principles in Rust. This repository holds the **course**: theory lessons, implementation lessons, an interactive visual laboratory, a glossary and a research journal. You write the Rust engine yourself by following the implementation lessons, which give every file in full.
 
-> **Course status: Parts I–VI are available.** Mathematical foundations, scalar autograd, tensor computing, neural networks, CPU computing and GPU computing include theory, complete-file implementation lessons, practice and checkpoints. The Visual Laboratory has eight instruments and the benchmarking workshop is available. Parts VII–VIII remain Upcoming. See [PROJECT_STATUS.md](PROJECT_STATUS.md).
+> **Course status: Parts I–VII are available.** Mathematical foundations, scalar autograd, tensor computing, neural networks, CPU computing, GPU computing and deep learning systems include theory, complete-file implementation lessons, practice and checkpoints. Part VII covers forward execution across CPU and Metal, CPU matmul dispatch in training and model serialization. The Visual Laboratory has eight instruments and the benchmarking workshop is available. Part VIII remains Upcoming. See [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
 ## Quick start
 

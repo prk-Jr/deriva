@@ -85,8 +85,15 @@ Data structure: strided n-dimensional array (`Arc<[f64]>`, shape, strides, offse
 | Multipass resident sum | Group-local 64-lane trees followed by queued dispatches until one value remains | [Parallel Reductions](/course/part-6/theory/07-parallel-reductions#algorithms) |
 | Tiled GPU matrix multiplication | Share two eight-by-eight input tiles per depth strip, with barriers before use and reuse | [GPU Matrix Multiplication](/course/part-6/theory/08-gpu-matrix-multiplication#tile) |
 
+## Part VII algorithms
+
+| Algorithm | Key choice | Lesson |
+| --- | --- | --- |
+| Ordered DAG execution | Validate each dependency against the current index, then dispatch nodes in list order | [Dynamic vs Static Computational Graphs](/course/part-7/theory/02-dynamic-vs-static-computational-graphs#ordered-plan) |
+| Single-consumer CPU multiply/add fusion | Keep operand order and separate rounding while avoiding the intermediate tensor | [Operator Fusion](/course/part-7/theory/04-operator-fusion#single-consumer) |
+| Last-use release | Count operand edges, protect the output and release at the last read | [Memory Planning](/course/part-7/theory/05-memory-planning#last-use) |
+| Model decoding | Validate version, compute checked sizes and reconstruct finite f64 parameters | [Serialization](/course/part-7/theory/08-serialization#format-validation) |
+
 ## Upcoming
 
-| Algorithm or structure | Purpose | Part |
-| --- | --- | --- |
-| Operator fusion | Combine compatible operations into one execution unit | VII |
+See [the roadmap](/course/roadmap) for Part VIII research and implementation experiments.

@@ -4,6 +4,14 @@ Every important term introduced in the course, in alphabetical order. Each entry
 
 ## A–C
 
+### Absolute tolerance
+
+- **Definition.** A fixed allowance on the magnitude of a numerical difference.
+- **Intuition.** A comparison near zero still has some room for rounding.
+- **Programming.** The test $|g-r|\le a+b|r|$ uses absolute allowance $a$.
+- **Related.** [Relative tolerance](#relative-tolerance).
+- **Introduced in.** [Part VII theory](/course/part-7/theory/07-mixed-precision#gpu-tolerance).
+
 ### Absorption
 
 - **Definition.** A small addend having no effect because it is below the spacing of the large one.
@@ -683,6 +691,14 @@ Every important term introduced in the course, in alphabetical order. Each entry
 - **Related.** [Logical race](#logical-race).
 - **Introduced in.** [Part V](/course/part-5/theory/09-synchronization#races).
 
+### Dead-code elimination
+
+- **Definition.** Removes work whose removal cannot change the promised observable behavior of a program.
+- **Intuition.** A computed value can be unused while its error is observable.
+- **Programming.** Part VII's forward runner preserves the errors of all declared nodes.
+- **Related.** [Graph rewrite](#graph-rewrite).
+- **Introduced in.** [Part VII theory](/course/part-7/theory/03-graph-optimization#safe-rewrite).
+
 ### Deadlock
 
 - **Definition.** A waiting dependency cycle that prevents progress.
@@ -780,6 +796,14 @@ Every important term introduced in the course, in alphabetical order. Each entry
 - **Related.** [Invocation](#invocation), [compute pass](#compute-pass).
 - **Introduced in.** [Threads and Thread Blocks](/course/part-6/theory/03-threads-and-thread-blocks#dispatch-arithmetic).
 
+### Dispatch instrumentation
+
+- **Definition.** Observes which calls reach a particular implementation.
+- **Intuition.** Measure whether the configured kernel was actually called.
+- **Programming.** A test kernel records forward and both gradient products, independently of checking their values.
+- **Related.** [Kernel selection](#kernel-selection).
+- **Introduced in.** [Part VII theory](/course/part-7/theory/06-kernel-selection#training-kernel).
+
 ### Divergence
 
 - **Definition.** In an iterative method, moving ever farther from a solution.
@@ -841,6 +865,14 @@ Every important term introduced in the course, in alphabetical order. Each entry
 - **Programming.** `Vec<Box<dyn Layer>>` stores differently typed owned layers.
 - **Related.** [Trait object](#trait-object).
 - **Introduced in.** [Part IV theory](/course/part-4/theory/04-layers-and-networks#rust-layers).
+
+### Eager execution
+
+- **Definition.** Computes the result of an operation when the operation is called.
+- **Intuition.** The caller immediately gets a value for the executed operation.
+- **Programming.** Part III's Var operations compute values while constructing dynamic differentiation nodes.
+- **Related.** [Computational graph](#computational-graph).
+- **Introduced in.** [Part VII theory](/course/part-7/theory/02-dynamic-vs-static-computational-graphs#dynamic-recording).
 
 ### Early stopping
 
@@ -916,6 +948,14 @@ Every important term introduced in the course, in alphabetical order. Each entry
 - **Intuition.** A log of the arithmetic.
 - **Related.** [Primitive operation](#primitive-operation), [Tape](#tape).
 - **Introduced in.** [What Is Automatic Differentiation?](/course/part-2/theory/01-what-is-automatic-differentiation).
+
+### Execution engine
+
+- **Definition.** Organizes operations, dependencies and values into calls that produce a result.
+- **Intuition.** Choose when an operation runs and which backend receives it.
+- **Programming.** An ordered runner calls a backend for each node, then returns the selected value.
+- **Related.** [Backend](#backend).
+- **Introduced in.** [Part VII theory](/course/part-7/theory/01-execution-engines#engine-roles).
 
 ### Exploding gradient
 
@@ -1066,6 +1106,14 @@ Every important term introduced in the course, in alphabetical order. Each entry
 - **Related.** [Closure](#closure), [trait object](#trait-object).
 - **Introduced in.** [Numerical Derivatives in Rust, step 5](/course/implementation/01-numerical-derivatives#step-5-—-integration-tests).
 
+### Fused multiply-add
+
+- **Definition.** Computes a product plus an addend with one final rounding.
+- **Intuition.** Round the whole expression once.
+- **Programming.** Rust's f64::mul_add can differ from separately rounded multiplication and addition.
+- **Related.** [Operator fusion](#operator-fusion).
+- **Introduced in.** [Part VII theory](/course/part-7/theory/04-operator-fusion#rounding-order).
+
 ### Future
 
 - **Definition.** A Rust value that can be polled to make progress toward an eventual result.
@@ -1168,6 +1216,14 @@ Every important term introduced in the course, in alphabetical order. Each entry
 - **Intuition.** A picture of the function. The horizontal position is the input and the height is the output.
 - **Related.** [Function](#function), [slope](#slope).
 - **Introduced in.** [Understanding Functions §4](/course/theory/01-functions#_4-graphs-seeing-a-function).
+
+### Graph rewrite
+
+- **Definition.** Substitutes a new graph or execution instruction for an existing pattern under a stated contract.
+- **Intuition.** Change the implementation while preserving the promised observations.
+- **Programming.** A local match and global use counts support recognition of an eligible CPU fusion.
+- **Related.** [Operator fusion](#operator-fusion).
+- **Introduced in.** [Part VII theory](/course/part-7/theory/03-graph-optimization#safe-rewrite).
 
 ### Graph snapshot
 
@@ -1371,6 +1427,14 @@ Every important term introduced in the course, in alphabetical order. Each entry
 - **Related.** [Element-wise operation](#element-wise-operation).
 - **Introduced in.** [Part V](/course/part-5/theory/01-how-a-cpu-works#rust-kernels).
 
+### Kernel selection
+
+- **Definition.** Chooses a concrete arithmetic routine for an operation.
+- **Intuition.** One matrix product can use a reference loop, packing or row parallelism.
+- **Programming.** Match a CPU choice to a function pointer and retain the selection for backward.
+- **Related.** [Backend](#backend).
+- **Introduced in.** [Part VII theory](/course/part-7/theory/06-kernel-selection#cpu-selection).
+
 ### L2 penalty
 
 - **Definition.** An objective term proportional to the squared Euclidean norm of chosen weights.
@@ -1387,6 +1451,14 @@ Every important term introduced in the course, in alphabetical order. Each entry
 - **Programming.** The argument of the function in `reduce_axis`.
 - **Related.** [Reduction](#reduction), [axis](#axis).
 - **Introduced in.** [Reductions](/course/part-3/theory/07-reductions#axis).
+
+### Last-use release
+
+- **Definition.** Gives up the executor's ownership of a value after its final required read.
+- **Intuition.** An empty slot can keep its index after its value is gone.
+- **Programming.** Rust Option slots let the runner move out a handle and end its ownership.
+- **Related.** [Memory planning](#memory-planning).
+- **Introduced in.** [Part VII theory](/course/part-7/theory/05-memory-planning#rust-slots).
 
 ### Latency
 
@@ -1517,6 +1589,22 @@ Every important term introduced in the course, in alphabetical order. Each entry
 - **Related.** [Floating-point number](#floating-point-number), [rounding error](#rounding-error).
 - **Introduced in.** [Numbers Inside a Computer §4](/course/theory/06-numbers-inside-a-computer#_4-spacing-and-machine-epsilon).
 
+### Magic number
+
+- **Definition.** A fixed signature identifying a file or message type.
+- **Intuition.** Recognize the expected format before reading its fields.
+- **Programming.** Check the initial bytes before decoding a version. A matching signature does not authenticate authorship.
+- **Related.** [Wire format](#wire-format).
+- **Introduced in.** [Part VII theory](/course/part-7/theory/08-serialization#wire-format).
+
+### Master weights
+
+- **Definition.** A retained higher-precision copy of model parameters used for updates in a mixed-precision system.
+- **Intuition.** Keep more bits for successive optimizer updates.
+- **Programming.** Part VII training uses only f64 and does not need a separate lower-precision parameter copy.
+- **Related.** [Mixed precision](#mixed-precision).
+- **Introduced in.** [Part VII theory](/course/part-7/theory/07-mixed-precision#training-precision-policy).
+
 ### Matrix
 
 - **Definition.** A rectangular table of numbers: a tensor of rank 2.
@@ -1577,6 +1665,14 @@ Every important term introduced in the course, in alphabetical order. Each entry
 - **Related.** [Atomic operation](#atomic-operation).
 - **Introduced in.** [Part V](/course/part-5/theory/09-synchronization#atomics).
 
+### Memory planning
+
+- **Definition.** Decides which values and storage an execution keeps over its lifetime.
+- **Intuition.** Keep a result through the steps that still need it.
+- **Programming.** A forward plan can release owned slots after the final operand use.
+- **Related.** [Value liveness](#value-liveness).
+- **Introduced in.** [Part VII theory](/course/part-7/theory/05-memory-planning#last-use).
+
 ### Microarchitecture
 
 - **Definition.** A particular internal implementation of an instruction set architecture.
@@ -1603,6 +1699,22 @@ Every important term introduced in the course, in alphabetical order. Each entry
 - **Programming.** The last chunk may be shorter and must be weighted by its actual size in reports.
 - **Related.** [Batch](#batch).
 - **Introduced in.** [Part IV theory](/course/part-4/theory/07-training-and-evaluation#training-loop).
+
+### Mixed precision
+
+- **Definition.** Uses different numerical precisions in parts of one computation.
+- **Intuition.** Decide which parts can work with narrower numbers and which retain more bits.
+- **Programming.** Specify the stored representation, executed operations and accumulator precision separately.
+- **Related.** [Rounding error](#rounding-error).
+- **Introduced in.** [Part VII theory](/course/part-7/theory/07-mixed-precision#precision-and-range).
+
+### Model-only file
+
+- **Definition.** Stores a model description and parameters for inference or fresh training.
+- **Intuition.** The same predictions can be restored even when an optimizer starts its history again.
+- **Programming.** The versioned Part VII file stores dense widths, activation and finite f64 parameters.
+- **Related.** [Training checkpoint](#training-checkpoint).
+- **Introduced in.** [Part VII theory](/course/part-7/theory/08-serialization#model-only).
 
 ### Module
 
@@ -1760,6 +1872,14 @@ Every important term introduced in the course, in alphabetical order. Each entry
 - **Related.** [Classification](#classification).
 - **Introduced in.** [Part IV theory](/course/part-4/theory/05-loss-functions#cross-entropy).
 
+### Operator fusion
+
+- **Definition.** Combines work from multiple operations into one execution step.
+- **Intuition.** Compute a temporary scalar when the next operation needs it.
+- **Programming.** One CPU loop can evaluate an element-wise product and following add without a product tensor.
+- **Related.** [Fused multiply-add](#fused-multiply-add).
+- **Introduced in.** [Part VII theory](/course/part-7/theory/04-operator-fusion#intermediate-traffic).
+
 ### Operator overloading
 
 - **Definition.** Defining what `+`, `*` and other operators mean for a type.
@@ -1784,6 +1904,14 @@ Every important term introduced in the course, in alphabetical order. Each entry
 - **Programming.** Checked by the `*_order_accurate` integration tests.
 - **Related.** [Truncation error](#truncation-error).
 - **Introduced in.** [Understanding Derivatives §6](/course/theory/02-derivatives#why-the-central-difference-is-usually-better).
+
+### Ordered execution plan
+
+- **Definition.** A list in which each operation refers only to predecessor results.
+- **Intuition.** List each producer before its consumers.
+- **Programming.** A vector index identifies a node. For a use by node $i$ of node $j$, require $j<i$.
+- **Related.** [Directed acyclic graph](#directed-acyclic-graph).
+- **Introduced in.** [Part VII theory](/course/part-7/theory/02-dynamic-vs-static-computational-graphs#ordered-plan).
 
 ### Output
 
@@ -2111,6 +2239,14 @@ Every important term introduced in the course, in alphabetical order. Each entry
 - **Related.** [Overfitting](#overfitting).
 - **Introduced in.** [Part IV theory](/course/part-4/theory/08-overfitting-and-regularization#alternatives).
 
+### Relative tolerance
+
+- **Definition.** An allowance that grows with the magnitude of a reference value.
+- **Intuition.** Larger values can admit a larger absolute difference.
+- **Programming.** The factor $b$ in $|g-r|\le a+b|r|$ scales the reference magnitude $|r|$.
+- **Related.** [Absolute tolerance](#absolute-tolerance).
+- **Introduced in.** [Part VII theory](/course/part-7/theory/07-mixed-precision#gpu-tolerance).
+
 ### ReLU
 
 - **Definition.** Rectified linear unit: a number if positive, otherwise zero.
@@ -2237,6 +2373,14 @@ Every important term introduced in the course, in alphabetical order. Each entry
 - **Related.** [Vector](#vector).
 - **Introduced in.** [Gradients](/course/theory/05-gradients#vectors).
 
+### Scoped kernel selection
+
+- **Definition.** A temporary choice of kernel confined to a Rust call scope.
+- **Intuition.** Remember the previous choice while evaluating one training call.
+- **Programming.** A thread-local cell holds the current pointer. A guard restores its previous value on exit.
+- **Related.** [Kernel selection](#kernel-selection).
+- **Introduced in.** [Part VII theory](/course/part-7/theory/01-execution-engines#kernel-scope).
+
 ### Scoped thread
 
 - **Definition.** A thread whose lifetime is bounded by a scope that joins it.
@@ -2288,6 +2432,14 @@ Every important term introduced in the course, in alphabetical order. Each entry
 - **Related.** [Sync](#sync).
 - **Introduced in.** [Part V](/course/part-5/theory/02-cores-and-threads#thread-safety).
 
+### Serialization
+
+- **Definition.** Encodes a value using a specified byte representation.
+- **Intuition.** Save enough information to rebuild the value later.
+- **Programming.** The dense model format uses a version, architecture fields and little-endian f64 parameters.
+- **Related.** [Wire format](#wire-format).
+- **Introduced in.** [Part VII theory](/course/part-7/theory/08-serialization#model-only).
+
 ### Shader
 
 - **Definition.** A program for GPU execution.
@@ -2337,6 +2489,14 @@ Every important term introduced in the course, in alphabetical order. Each entry
 - **Programming.** Reported logical parallelism does not uniquely specify core topology.
 - **Related.** [Core](#core).
 - **Introduced in.** [Part V](/course/part-5/theory/02-cores-and-threads#cores).
+
+### Single-consumer intermediate
+
+- **Definition.** A result read by one later operation.
+- **Intuition.** Only one operation depends on keeping the temporary available.
+- **Programming.** Part VII additionally counts operand occurrences and requires one edge before removing the temporary.
+- **Related.** [Use count](#use-count).
+- **Introduced in.** [Part VII theory](/course/part-7/theory/04-operator-fusion#single-consumer).
 
 ### Slice
 
@@ -2436,6 +2596,14 @@ Every important term introduced in the course, in alphabetical order. Each entry
 - **Programming.** Fit Standardizer once on training data and apply it unchanged to other splits.
 - **Related.** [Data leakage](#data-leakage).
 - **Introduced in.** [Part IV theory](/course/part-4/theory/07-training-and-evaluation#standardization).
+
+### Static graph
+
+- **Definition.** A graph whose operation structure is described before it executes on given data.
+- **Intuition.** Keep the plan and change the supplied values.
+- **Programming.** Part VII can validate a list of operations before inspecting operand contents.
+- **Related.** [Ordered execution plan](#ordered-execution-plan).
+- **Introduced in.** [Part VII theory](/course/part-7/theory/02-dynamic-vs-static-computational-graphs#ordered-plan).
 
 ### Steepest ascent
 
@@ -2685,6 +2853,14 @@ Every important term introduced in the course, in alphabetical order. Each entry
 - **Related.** [Post-order](#post-order), [Directed acyclic graph](#directed-acyclic-graph).
 - **Introduced in.** [Topological Sorting](/course/part-2/theory/08-topological-sorting#definition).
 
+### Training checkpoint
+
+- **Definition.** Saved state intended to continue a training process from a particular point.
+- **Intuition.** Resuming the same update sequence needs more than model parameters.
+- **Programming.** A faithful continuation may require optimizer buffers, current step and randomness or data-order state.
+- **Related.** [Model-only file](#model-only-file).
+- **Introduced in.** [Part VII theory](/course/part-7/theory/08-serialization#fresh-optimizer).
+
 ### Training set
 
 - **Definition.** Examples used to compute gradients and fit parameters.
@@ -2802,6 +2978,14 @@ Every important term introduced in the course, in alphabetical order. Each entry
 - **Related.** [Adjoint](#adjoint).
 - **Introduced in.** [The Chain Rule in Computational Graphs](/course/part-2/theory/06-the-chain-rule-in-computational-graphs#local-derivative).
 
+### Use count
+
+- **Definition.** The number of operand edges that read a value, optionally tracked as a remaining number during execution.
+- **Intuition.** Count the reads rather than the number of distinct readers.
+- **Programming.** The expression $q=p+p$ contributes two uses of $p$.
+- **Related.** [Value liveness](#value-liveness).
+- **Introduced in.** [Part VII theory](/course/part-7/theory/03-graph-optimization#use-counts).
+
 ### Validation set
 
 - **Definition.** Held-out examples used for model selection rather than gradient updates.
@@ -2810,6 +2994,14 @@ Every important term introduced in the course, in alphabetical order. Each entry
 - **Programming.** fit measures validation loss after each epoch.
 - **Related.** [Test set](#test-set).
 - **Introduced in.** [Part IV theory](/course/part-4/theory/07-training-and-evaluation#data-splits).
+
+### Value liveness
+
+- **Definition.** The interval in which an execution still needs a value.
+- **Intuition.** A result stays available for a future consumer or return.
+- **Programming.** Track remaining operand uses and protect the selected output.
+- **Related.** [Use count](#use-count).
+- **Introduced in.** [Part VII theory](/course/part-7/theory/05-memory-planning#last-use).
 
 ### Vanishing gradient
 
@@ -2916,6 +3108,14 @@ Every important term introduced in the course, in alphabetical order. Each entry
 - **Programming.** A WGSL module can define one or more entry points.
 - **Related.** [Shader](#shader), [WebGPU](#webgpu).
 - **Introduced in.** [GPU Execution Model](/course/part-6/theory/02-gpu-execution-model#wgpu-stack).
+
+### Wire format
+
+- **Definition.** A shared interpretation of the fields and byte encodings used to exchange data.
+- **Intuition.** The writer and reader agree on the order and width of each field.
+- **Programming.** The model payload uses widths to derive the number and shape of fixed-size floating-point words.
+- **Related.** [Serialization](#serialization).
+- **Introduced in.** [Part VII theory](/course/part-7/theory/08-serialization#wire-format).
 
 ### Work partitioning
 
