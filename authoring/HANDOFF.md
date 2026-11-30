@@ -1,6 +1,6 @@
 # Deriva — handoff for the next session
 
-**Checkpoint:** 2026-11-30, after Part VI and the Part IV/V implementation prose revision. Parts I–VI and the Visual Laboratory are available in the course after independent review. Parts VII–VIII and the whole-course fact-check remain. Stop after each part.
+**Checkpoint:** 2026-11-30, after public deployment of Parts I–VI, the Part IV/V implementation prose revision and the Visual Laboratory. The verified course is live at [prk-jr.github.io/deriva](https://prk-jr.github.io/deriva/). Parts VII–VIII and the whole-course fact-check remain. Wait for the owner before starting Part VII.
 
 This file lets a new Claude Code thread, or OpenAI Codex, continue without the previous conversation. It adds no rules of its own. The guardrails below are collected from `AGENTS.md`, `PRD.md`, `authoring/SPEC.md` and decisions the owner made during the work, with their source given.
 
@@ -24,7 +24,7 @@ The current figures were measured after Part VI integration. Earlier records rem
 
 Environment: macOS on Apple Silicon, Rust 1.99.1, Node 24.12.0.
 
-**Not committed.** The repository has no commits and no remote. The owner's workflow requires signed commits, and no signing key is configured. Committing, pushing and signing set-up are the owner's decisions.
+The publication commits are signed on the public repository's `main` branch. The [first Pages workflow](https://github.com/prk-Jr/deriva/actions/runs/46464564835) built and deployed the course. The publication authorization covered this release only.
 
 What exists:
 
@@ -35,7 +35,7 @@ What exists:
 - `research/decisions/0001–0012`: decision records.
 - Part IV evidence: `authoring/work/additions/part-4/{COMPLETION,REPORT,REVIEW,implementation-evidence,mutation-evidence,coordinator-evidence}.md` plus raw captures (git-ignored). Preserve these for the final review.
 - Part V evidence: `authoring/work/additions/part-5/` includes completion/review, runtime/mutation logs, benchmark raw/derived data and explicit source/binary provenance limitations (git-ignored). Preserve it.
-- Part VI evidence is in `authoring/work/additions/part-6/`, including the completion record, independent review, Metal reproduction logs, timing data and Part IV/V depth audit.
+- Part VI evidence is retained locally in the ignored authoring scratch directory. The public findings page records the tested Metal stack and measured results.
 - `authoring/`: everything needed to continue (below).
 - The engine itself is **not** in the repository, by the owner's decision. `Cargo.toml` and `src/lib.rs` are the original `cargo new` scaffold; the learner builds the engine from the lessons.
 
@@ -90,7 +90,7 @@ The planned URL and title of every page is in `authoring/manifest.json` (`part`,
 
 **Part VI is complete.** The six complete-file implementation lessons are the maintained source for the learner's `deriva-gpu`. The original prototypes and probe are in a local, unpublished archive. The tested path is native Metal, with checked f32 transfers and forward kernels. Part VII owns backend and training integration.
 
-**Implementation depth.** Explain the reasons for each file's primitives and libraries and give concrete trade-offs for alternatives. The 13 Part IV/V implementation lessons identified in the [depth audit](work/additions/part-6/IV-V-DEPTH-AUDIT.md) have been revised to the Part VI standard. An [independent review](work/additions/iv-v-depth-revision/REVIEW.md) checked all 66 complete-file appearances and verified all 105 fences against originals authenticated by the archived SHA-256 manifest.
+**Implementation depth.** Explain the reasons for each file's primitives and libraries and give concrete trade-offs for alternatives. The 13 audited Part IV/V implementation lessons have been revised to the Part VI standard. The independent review checked all 66 complete-file appearances and verified all 105 fences against originals authenticated by the archived SHA-256 manifest.
 
 ### 3.2 Fact-check (requested by the owner, not started)
 

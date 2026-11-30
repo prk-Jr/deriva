@@ -1,6 +1,6 @@
 # Project Status
 
-**Last updated:** 2026-11-30 (Part IV/V review and GitHub Pages preparation)
+**Last updated:** 2026-11-30 (GitHub Pages publication verified)
 **Continue from:** [`authoring/HANDOFF.md`](authoring/HANDOFF.md)
 
 ## Scope of this repository
@@ -108,20 +108,21 @@ The learner crate uses wgpu 30.0.2 and pollster 1.0.1. The crate declares Rust 1
 
 Revised the prose in all 13 audited lessons. The independent review covered all 66 complete-file appearances. Each original document matched the archived full-document SHA-256. All 105 fences matched byte for byte, including the 13 `Output of:` fences. Independent cumulative I–VI replay passed 35 lessons and 32 stdout comparisons. The revision build and link check passed across 143 pages and 25,522 links and anchors. Chrome passed all 26 light and dark combinations at 375 px. The local evidence directory `authoring/work/additions/iv-v-depth-revision/` holds `REVIEW.md` and `block-hashes.json`.
 
-## GitHub Pages preparation
+## GitHub Pages publication
 
-The project site URL pattern is `https://<owner>.github.io/deriva/`. The [Pages workflow](.github/workflows/docs.yml) uses Node 22 and builds with `DOCS_BASE=/deriva/`. Deployment awaits the owner's selection of **Settings → Pages → Source → GitHub Actions**. For the local root preview, run `cd docs && npm run dev` and open `http://localhost:5173/`. For a production-style preview, set `DOCS_BASE=/deriva/` for `npm run build` and `npm run preview` in `docs/`, then open `http://localhost:4173/deriva/`. [Decision 0013](research/decisions/0013-github-pages.md)
+The course is live at [prk-jr.github.io/deriva](https://prk-jr.github.io/deriva/) from the public repository's `main` branch. The [Pages workflow](.github/workflows/docs.yml) uses Node 22 and builds with `DOCS_BASE=/deriva/`. Both jobs passed in the [initial deployment](https://github.com/prk-Jr/deriva/actions/runs/46464564835). For the local root preview, run `cd docs && npm run dev` and open `http://localhost:5173/`. For a production-style preview, set `DOCS_BASE=/deriva/` for `npm run build` and `npm run preview` in `docs/`, then open `http://localhost:4173/deriva/`. [Decision 0013](research/decisions/0013-github-pages.md)
 
 | Check | Result |
 | --- | --- |
 | Node 22.23.5 clean offline install and `npm test` | 85 tests passed |
 | `npm run build` and `npm run check:links` at `/` and `/deriva/` | Each build has 143 pages and 26,806 checked URLs, with zero problems |
 | Chrome at 375 px on each base | Checked lesson persisted through reload in the checkbox, sidebar and Learning Progress page. Both bases passed JSON download, valid merge and invalid import rejection |
+| Live GitHub Pages and Chrome at 375 px | All 14 requested routes returned HTTP 200. The 13 HTML pages rendered without overflow, console messages or raw markup. The snapshot parsed as version 1 JSON. Chrome loaded CSS, JavaScript, the logo and fonts from `/deriva/`, persisted a completion through reload, cleared it on untick and opened a search result |
+| Learner workspace licence change | All 35 Parts I–VI lessons replayed and all 32 deterministic outputs matched |
 | `actionlint .github/workflows/docs.yml` | Passed |
 
 ## Known limitations and open decisions
 
-- **Not committed:** no commits, no remote, commit signing not configured.
 - **Whole-course fact-check not run:** some citations, dates and name origins were written from memory (listed in the handoff).
 - **Owner decisions pending:** decision 0007 review; the `ln` NaN-gradient gap in both engines; keep or revert the PRD rename. See the handoff, §3.4.
 - **Known engine limits:** deep graphs overflow the stack on drop (Parts II and III, documented).
@@ -129,7 +130,7 @@ The project site URL pattern is `https://<owner>.github.io/deriva/`. The [Pages 
 - **Pre-existing homepage warning:** the VitePress 1.6.4 `VPHomeContent.vue` wrapper emits a Vue hydration-style warning (`--vp-offset`). Reproduced in the earlier prepublication build as well as the updated homepage. HTTP 200, no overflow; all Part IV pages are clean. No dependency or theme workaround was introduced.
 - **Part V limits:** standalone plain-tensor CPU operations do not replace autograd or accelerate the trainer automatically; pure deterministic closures are a numerical precondition; fixed trees are build/platform policies, not exact-real or NaN-payload guarantees. Benchmark constants are teaching choices and the short four-worker campaign is exploratory; original timed-byte hash is unavailable.
 - **Part VI limits:** native Metal and bounded f32 operations over plain tensors. Other platforms, GPU autograd and integration with training require later work. Timing observations cover this hardware and these boundaries. The shader probe does not identify which compiler lowering produced the observed NaN behavior.
-- **Hosted deployment pending.** The Pages workflow runs Node checks and publication. The cumulative Rust replay and opt-in Metal suite run separately.
+- **Pages CI scope:** Node tests, static build, link check and deployment. The cumulative Rust replay and opt-in Metal suite run separately.
 - **Dev-server advisories:** `npm audit` reports advisories that affect only the local dev server (VitePress 1.6.4).
 
 ## Next milestone

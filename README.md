@@ -43,7 +43,7 @@ npm run check:links   # after a build: every internal link and #anchor resolves
 
 ## GitHub Pages
 
-The course project site will use `https://<owner>.github.io/deriva/`. In the GitHub repository, set **Settings → Pages → Source** to **GitHub Actions**. The workflow builds and checks the site from `main` and can also be run manually.
+Read the course at [prk-jr.github.io/deriva](https://prk-jr.github.io/deriva/). GitHub Pages uses GitHub Actions as its source. The workflow builds, checks and deploys the site from `main` and can also be run manually.
 
 Use `cd docs && npm run dev` for the usual root-path preview at `http://localhost:5173/`. To preview a Pages build from `docs/`, run:
 
