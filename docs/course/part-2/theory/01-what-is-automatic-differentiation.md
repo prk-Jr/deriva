@@ -46,7 +46,7 @@ For two inputs you can do this by hand. A network has thousands or billions.
 
 ## 2. The observation that solves it
 
-A computer never evaluates $ab + a$ in one go. It performs **primitive operations**, each simple enough to differentiate on sight:
+For the trace below, we represent $ab + a$ as two elementary operations. Each is simple enough to differentiate on sight:
 
 | Step | Operation | Value | Derivatives of this step alone |
 | --- | --- | --- | --- |
@@ -55,7 +55,7 @@ A computer never evaluates $ab + a$ in one go. It performs **primitive operation
 | $v_3$ | $v_1 \times v_2$ | $6$ | $\frac{\partial v_3}{\partial v_1} = v_2 = 3$, $\frac{\partial v_3}{\partial v_2} = v_1 = 2$ |
 | $v_4$ | $v_3 + v_1$ | $8$ | $\frac{\partial v_4}{\partial v_3} = 1$, $\frac{\partial v_4}{\partial v_1} = 1$ |
 
-This table is an **evaluation trace**, also called a *Wengert list* after R. E. Wengert, who described the technique in 1964. The subscripts just number the steps.
+This table is an **evaluation trace**, also called a *Wengert list*. [R. E. Wengert’s 1964 paper](https://www.cs.princeton.edu/courses/archive/fall19/cos597C/files/wengert1964.pdf#page=1) shows how to decompose the function into elementary steps and differentiate those steps. The subscripts just number the steps.
 
 However long the program, it is built from a small menu of primitives: $+$, $-$, $\times$, $\div$, powers, $\exp$, $\log$, $\tanh$ and a few more. If we know the derivative of each item on the menu, only one thing is missing: a rule for **combining** them.
 
@@ -81,7 +81,7 @@ $$
 **Automatic differentiation** (AD, or *autodiff*) computes derivatives of a program by applying the chain rule to the elementary operations the program performs, using numbers rather than formulas.
 :::
 
-**Why the name.** *Automatic* because it is mechanical: no insight about the formula is needed. An **autograd engine** is a program that does it. "Autograd" is short for *automatic gradient*.
+**Why the name.** *Automatic* because it is mechanical: no insight about the formula is needed. This course calls a program that computes gradients this way an **autograd engine**.
 
 ## 4. Two directions
 

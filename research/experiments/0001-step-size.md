@@ -24,7 +24,7 @@ Estimate $\frac{d}{dx}\sin x$ at $x = 1$ with both methods for $h = 10^{-1}, 10^
 cargo run --example numerical_derivative   # after building the example in step 6 of the lesson
 ```
 
-**Environment:** macOS on Apple Silicon (arm64), Rust 1.99.1, debug build. `f64::sin` is provided by the platform maths library, so the last digits may differ on other systems.
+**Environment:** macOS on Apple Silicon (arm64), Rust 1.99.1, debug build. Rust specifies no fixed precision for `f64::sin`, so its result can vary across platforms and Rust versions.
 
 ## Observations
 
@@ -48,7 +48,7 @@ Absolute errors, copied from the program output:
 1. From `1e-1` to `1e-7`, each tenfold reduction of $h$ reduced the forward error by a factor close to 10 (4.29e-2 → 4.22e-3 → 4.21e-4 …).
 2. From `1e-1` to `1e-4`, each tenfold reduction reduced the central error by a factor close to 100 (9.00e-4 → 9.00e-6 → 9.01e-8 → 9.00e-10).
 3. The forward error was smallest at $h = 10^{-8}$ (1.41e-8). The central error was smallest at $h = 10^{-5}$ (1.11e-11), about 1,270 times smaller.
-4. Below those steps both errors grew. At $h = 10^{-12}$ the forward error (4.32e-5) was about 3,000 times worse than its best value.
+4. All smaller sampled steps gave errors above each method’s minimum. The central error was the same at two successive steps at the displayed precision. At $h = 10^{-12}$ the forward error (4.32e-5) was about 3,000 times worse than its best value.
 5. At $h = 10^{-10}$ and $10^{-11}$ the two methods printed *identical* estimates. At those steps rounding noise dominates both, and the method's mathematical advantage no longer shows.
 
 A related check is covered by the integration tests: halving $h$ from `1e-2` to `5e-3` divides the forward error by a factor in `[1.8, 2.2]` and the central error by a factor in `[3.8, 4.2]` (`forward_difference_is_first_order_accurate`, `central_difference_is_second_order_accurate`).
@@ -60,7 +60,7 @@ While building the Visual Laboratory, the same central-difference formula at $x 
 - Rust (`f64::sin`): `0.540302215817745`
 - Node.js / V8 (`Math.sin`): `0.540302215817690`
 
-The formulas are identical and both languages use IEEE-754 doubles. The difference therefore comes from the sine implementations, which are not required to round identically in the last bit. Subtracting two nearly equal sine values and dividing by $2h = 0.002$ magnified a last-bit difference into the 13th significant digit. The Visual Laboratory test compares to a tolerance (`1e-11`) for this reason.
+The formulas are identical and both languages use IEEE-754 doubles. The observed difference is consistent with differences in the sine implementations. Rust gives `f64::sin` unspecified precision, and ECMAScript allows implementations to approximate `Math.sin`. This run did not isolate the intermediate sine evaluations. Subtracting two nearly equal sine values and dividing by $2h = 0.002$ magnified a last-bit difference into the 13th significant digit. The Visual Laboratory test compares to a tolerance (`1e-11`) for this reason.
 
 ## Conclusion
 
@@ -72,4 +72,4 @@ A second lesson: numerical results that depend on transcendental functions such 
 
 - How does the best $h$ move for $x = 100$? The spacing of `f64` values grows with $|x|$, so the best step should grow too.
 - Does dividing by the realised step `(x + h) - x` instead of `h` reduce the rounding error? (Experiment 6 in the implementation lesson.)
-- Does a release build (`--release`) change any digit? It should not, because Rust does not reorder floating-point operations by default.
+- Does a release build (`--release`) change any digit? Compare the results on the same toolchain and platform. Even a fixed expression order does not give a bitwise guarantee for `f64::sin`.

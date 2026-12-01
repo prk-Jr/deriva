@@ -55,7 +55,7 @@ $$
 
 ## 3. Why we never build the Jacobian {#vjp}
 
-All the $\frac{\partial Y_j}{\partial X_i}$ together form the **Jacobian** matrix, named after Carl Jacobi. An element-wise function on a million elements has a Jacobian with $10^{12}$ entries: 8 terabytes of `f64`, nearly all zero.
+All the $\frac{\partial Y_j}{\partial X_i}$ together form the **Jacobian** matrix. An element-wise function from a million inputs to a million outputs has a diagonal Jacobian. Storing all $10^{12}$ entries densely takes 8 terabytes with `f64`. [Forward-Mode Differentiation](/course/part-2/theory/04-forward-mode-differentiation) introduces the Jacobian.
 
 We only need the sum in section 2, the product of $\bar Y$ with the Jacobian. This is a **vector–Jacobian product**. For each operation there is a formula that computes it directly, usually at about the cost of the operation itself.
 

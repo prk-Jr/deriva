@@ -57,7 +57,7 @@ Both partial derivatives, $4$ and $2$, came from **one** backward sweep.
 
 ## 3. Why values must be stored {#why-store}
 
-The local derivatives of $\times$ are $b$ and $a$: values from the forward sweep. Going backwards, we need them after the program has finished. So reverse mode must remember the computation, which is exactly what the graph is for.
+The local derivatives of $\times$ are $b$ and $a$. Backward rules need those forward values. This implementation saves them in the graph. An implementation can also recompute some values during the backward pass to save memory.
 
 That is the fundamental trade: reverse mode **spends memory to save time**.
 
@@ -67,7 +67,7 @@ That is the fundamental trade: reverse mode **spends memory to save time**.
 | --- | --- | --- |
 | One sweep gives | All outputs, for one input | All inputs, for one output |
 | Sweeps for a gradient of $n$ inputs | $n$ | $1$ (plus the forward sweep) |
-| Memory | Almost none extra | Every intermediate value needed later |
+| Memory in the implementation shown | One extra tangent per value in use | The graph and the forward values its derivative rules need |
 | Order | Same as the program | Reverse of the program |
 
 For the 17-parameter network of [Micrograd-Style Experiments](/course/part-2/implementation/07-micrograd-style-experiments): forward mode takes 17 passes, central differences take 34 evaluations, reverse mode takes one forward and one backward sweep.

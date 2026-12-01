@@ -1,6 +1,6 @@
 # Project Status
 
-**Last updated:** 2026-12-01 (Part VIII release)
+**Last updated:** 2026-12-01 (whole-course fact-check)
 **Continue from:** [`authoring/HANDOFF.md`](authoring/HANDOFF.md)
 
 ## Scope of this repository
@@ -153,9 +153,16 @@ The Part VII follow-up added a learner-visible trace of the actual Part V method
 
 Author, timing and independent review records are retained in the local ignored work directory.
 
+## Whole-course fact-check (2026-12-01)
+
+The fact-check covered Parts I–VIII, the Reference Library, Research Journal, Visual Laboratory and the workshop and architecture pages. The ledger records 3,590 claims: 3,263 confirmed, 187 corrected, 139 softened and 1 removed. Independent reviewers rechecked all 327 changed-claim rows and 336 of the final confirmed rows using seed `20261201`.
+
+The bibliography now links the checked Rosenbrock and Part III publications and the four Part II DOIs. The corrections clarify historical attributions, version-specific API contracts, floating-point guarantees and the scope of the recorded experiments. The owner approved two comment-only corrections in Parts I and II. The fresh I–VIII replay passed 43 lessons and matched 40 recorded outputs. All 42 recorded-output fences and 506 explicit heading IDs matched the baseline.
+
+The ledger, correction list, review and verification evidence are retained locally under the ignored `authoring/work/fact-check/` directory.
+
 ## Known limitations and open decisions
 
-- **Whole-course fact-check not run:** some citations, dates and name origins were written from memory (listed in the handoff).
 - **Owner decisions pending:** decision 0007 review; the `ln` NaN-gradient gap in both engines; keep or revert the PRD rename. See the handoff, §3.4.
 - **Known engine limits:** deep graphs overflow the stack on drop (Parts II and III, documented).
 - **Part IV limits:** distinct untied parameter handles; rank-based weight-decay policy; parameter-only early-stop restoration; evaluation still creates a transient graph; biased finite-bit index sampling; platform-dependent transcendental rounding. Small synthetic successes do not establish broader generalization.
@@ -163,8 +170,8 @@ Author, timing and independent review records are retained in the local ignored 
 - **Part V limits:** standalone plain-tensor CPU operations do not replace autograd or accelerate the trainer automatically; pure deterministic closures are a numerical precondition; fixed trees are build/platform policies, not exact-real or NaN-payload guarantees. Benchmark constants are teaching choices and the short four-worker campaign is exploratory; original timed-byte hash is unavailable.
 - **Part VI limits:** native Metal and bounded f32 operations over plain tensors. Other platforms, GPU autograd and integration with training require later work. Timing observations cover this hardware and these boundaries. The shader probe does not identify which compiler lowering produced the observed NaN behavior.
 - **Pages CI scope:** Node tests, static build, link check and deployment. The cumulative Rust replay and opt-in Metal suite run separately.
-- **Dev-server advisories:** `npm audit` reports advisories that affect only the local dev server (VitePress 1.6.4).
+- **Development dependency:** the course lockfile includes esbuild 0.21.5. The upstream advisory concerns esbuild’s own development server. GitHub Pages serves the static build. See [decision 0003](research/decisions/0003-documentation-stack.md).
 
 ## Next milestone
 
-The owner will schedule the whole-course fact-check and the subsequent end-to-end review.
+The owner will schedule the end-to-end review.

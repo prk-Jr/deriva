@@ -97,9 +97,9 @@ This order is defined by the *shape* alone. It is the same whatever the strides 
 
 ## 6. Why layout affects speed {#cache}
 
-A processor is much faster than main memory, so it keeps recently used data in small, fast memories called **caches**. Data moves in fixed blocks called **cache lines**. On the Apple M3 used for this course, `sysctl hw.cachelinesize` reports 128 bytes, which is 16 `f64`s; many x86 processors use 64 bytes, or 8 `f64`s.
+A processor can fetch recently used data from a cache faster than from main memory. Caches group bytes into blocks called **cache lines**. On the Apple M3 used for this course, `sysctl hw.cachelinesize` reports 128 bytes, enough room for 16 `f64` values.
 
-Reading one element loads its whole line. If the next reads are its neighbours, they are already in the cache. This is **spatial locality**. A loop that moves by a large stride touches a new line every time and wastes most of each one. Processors also **prefetch**: they notice regular patterns and load ahead, which hides some of the cost.
+Reading one element can bring its whole cache line into cache. Reading nearby elements can reuse that line. This is **spatial locality**. If a stride is large enough that every access lands on a different line, the loop can use only a small part of each line.
 
 [Memory Layout Experiments](/course/part-3/practice/experiments) measures the effect. Part V explains caches in depth.
 
@@ -119,7 +119,7 @@ A `Vec<f64>` or `[f64]` guarantees its elements are consecutive, so it is the na
 
 - **"A stride is the size of an axis."** It is the distance between neighbours. Shape `[2, 3]` has strides `[3, 1]`.
 - **"Row-major means rows are more important."** It only says which index varies fastest in memory.
-- **"The last stride is always 1."** Only for row-major storage. A transposed view has another.
+- **"The last stride is always 1."** The course’s row-major layout assigns stride 1 to the last axis. A transposed or stepped view can have a different last stride.
 - **"Layout changes the results."** It changes where elements are, and the speed, not their values.
 
 ## Knowledge check

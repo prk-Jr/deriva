@@ -72,7 +72,7 @@ Trace for $d = n + a$, $n = a \times b$:
 
 ## 4. The visited set: `HashSet` {#hash-set}
 
-A **set** stores distinct items and answers "is this in it?". Rust's `HashSet<T>` computes a **hash** of each item, a number that looks random but is always the same for equal items, and uses it to choose a storage slot. Lookups and insertions take constant time on average, however large the set. `insert` returns `true` if the item was new, so one call both tests and marks.
+A **set** stores distinct items and answers whether an item is present. Rust’s `HashSet<T>` uses a hash to help locate items. Equal items must give the same hash under the same hasher. Lookups and insertions have expected constant cost, apart from resizing and the cost of hashing and comparing items. `insert` returns `true` if the item was new.
 
 We store node **ids**, not values: two different nodes may hold equal numbers, and `f64` cannot be hashed anyway, because it is not `Eq`. `HashMap<K, V>` is the same idea with a value attached to each key. The snapshot exporter uses one.
 

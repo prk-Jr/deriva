@@ -22,7 +22,7 @@ Use the limit definition $f'(x) = \lim_{h \to 0} \frac{f(x+h) - f(x)}{h}$ ([Deri
 4. Using the [table of derivatives](/course/theory/02-derivatives#a-few-derivatives-worth-knowing), find the slope of $x^3 - 2x$ at $x = 1$.
 
 ::: details Answers
-1. $\frac{5(x+h) - 3 - (5x - 3)}{h} = \frac{5h}{h} = 5$, for every $h$, so the limit is $5$.
+1. $\frac{5(x+h) - 3 - (5x - 3)}{h} = \frac{5h}{h} = 5$ for every nonzero $h$, so the limit is $5$.
 2. $\frac{(x+h)^2 + (x+h) - x^2 - x}{h} = \frac{2xh + h^2 + h}{h} = 2x + h + 1 \to 2x + 1$.
 3. $\frac{1}{x+h} - \frac{1}{x} = \frac{x - (x+h)}{x(x+h)} = \frac{-h}{x(x+h)}$. Dividing by $h$ gives $\frac{-1}{x(x+h)} \to -\frac{1}{x^2}$.
 4. $f'(x) = 3x^2 - 2$, so $f'(1) = 1$.

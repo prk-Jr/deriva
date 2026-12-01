@@ -31,9 +31,9 @@ By the end of this lesson you should be able to:
 **Broadcasting** combines tensors of different shapes by repeating the smaller one along the axes where it has size 1 or no axis at all.
 :::
 
-The name comes from radio: one sender, many receivers. One value is sent to many positions.
+Think of a radio broadcast: one sender, many receivers. In a broadcasted calculation, several positions can use the same input value.
 
-Without it, $X + \mathbf{b}$ with `[100, 3]` and `[3]` would need a `[100, 3]` copy of $\mathbf{b}$. Broadcasting gives the same result without the copy.
+With shapes `[100, 3]` and `[3]`, a loop could add the same bias to each row. Broadcasting lets you write $X + \mathbf{b}$ and reuse the bias values without allocating a `[100, 3]` copy of them.
 
 ## 2. The rule {#rule}
 
@@ -66,7 +66,7 @@ $$
 \text{position} = o + i_0 \cdot 0 + i_1 \cdot 1
 $$
 
-`[3]` with strides `[1]` becomes a view of shape `[100, 3]` with strides `[0, 1]`. Three numbers appear as 300. No memory is copied, whatever the size.
+`[3]` with strides `[1]` becomes a view of shape `[100, 3]` with strides `[0, 1]`. Three data values appear at 300 logical positions. Deriva shares the data storage and creates new shape and stride metadata.
 
 The result is never contiguous when a stretched axis has more than one position (and there are elements), so a loop over it uses the general iterator. Explore it in the [Tensor Explorer](/visual-lab/tensor-explorer).
 

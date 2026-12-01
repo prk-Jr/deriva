@@ -6,7 +6,7 @@ Everything you need installed, and the commands you will use daily.
 
 | Tool | Version | Used for | Install |
 | --- | --- | --- | --- |
-| Rust (via `rustup`) | 1.85 or newer, stable | Building the engine | [rustup.rs](https://rustup.rs/) |
+| Rust (via `rustup`) | Current stable. The learner workspace declares Rust 1.85 for the early crates and 1.87 for the GPU and engine crates. | Building the engine | [rustup.rs](https://rustup.rs/) |
 | `rustfmt`, `clippy` | Ship with Rust | Formatting and linting | `rustup component add rustfmt clippy` (the lesson's `rust-toolchain.toml` does this automatically) |
 | Node.js | 22.18 or newer | The course website | [nodejs.org](https://nodejs.org/) |
 | npm | Ships with Node.js | Website dependencies | — |
@@ -54,4 +54,4 @@ Any editor with **rust-analyzer** works well: it shows types, errors and documen
 
 ## Known issue: dev-server advisories
 
-`npm audit` reports advisories in the development server used by VitePress 1.6.4 (through esbuild and vite). They affect only `npm run dev`, which listens on `localhost` by default. Do not start it with `--host` on an untrusted network. Details: [decision 0003](/architecture/decisions#_0003-documentation-and-visualization-stack).
+The course lockfile resolves VitePress 1.6.4 through Vite 5.4.21 to esbuild 0.21.5. The [upstream advisory](https://github.com/evanw/esbuild/security/advisories/GHSA-67mh-4wv8-2f99) covers esbuild’s own development server, including when it binds to loopback. GitHub Pages serves the static build. See [decision 0003](/architecture/decisions#_0003-documentation-and-visualization-stack).

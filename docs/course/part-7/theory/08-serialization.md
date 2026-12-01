@@ -38,7 +38,7 @@ Let $m$ and $n$ be adjacent input and output widths. The layer stores $mn$ weigh
 
 ## 3. Verify declarations before construction {#format-validation}
 
-Check the signature and version before interpreting type-specific data. Reject unknown activation codes. Check that the declared count and widths are in the supported domain. Compute expected weight, bias and total sizes with checked arithmetic before allocation or tensor construction. An attacker or malformed file may declare very large widths and carry only a short payload. A valid version-one encoding has exactly its expected length, which exposes truncated and trailing data.
+Check the signature and version before interpreting type-specific data. Reject unknown activation codes. Check that the declared count and widths are in the supported domain. After reading the bounded list of widths, use checked arithmetic to count parameters. Verify the expected payload length before allocating parameter buffers or constructing tensors. An attacker or malformed file may declare very large widths and carry only a short payload. A valid version-one encoding has exactly its expected length, which exposes truncated and trailing data.
 
 The format accepts between two and seventeen widths and limits the total parameter count to $2^{20}$. It accepts finite values and preserves their exact representation, including the sign of zero. A Tensor containing NaN or infinity is rejected for serialization or loading so the error stays visible. A successful input byte check does not authenticate who wrote the file. If the caller reads from an untrusted stream, it should bound the input read before supplying a byte slice.
 

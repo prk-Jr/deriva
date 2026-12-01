@@ -29,7 +29,7 @@ By the end of this lesson you should be able to:
 
 ## 1. Carry the derivative along
 
-Pick one input, say $a$. Beside each value, carry one extra number: its derivative with respect to $a$. Call it the **tangent** and mark it with a dot: $\dot v = \frac{\partial v}{\partial a}$ ("v dot"). It is named after the tangent line, whose slope it is.
+Pick one input, say $a$. Beside each value, carry one extra number: its derivative with respect to $a$. Call it the **tangent** and mark it with a dot: $\dot v = \frac{\partial v}{\partial a}$ ("v dot"). In this scalar example, it is the slope of the tangent line to $v$ as a function of $a$.
 
 Start by stating what we are asking: $\dot a = 1$ ("a moves at unit rate") and $\dot b = 0$ ("b stays still"). These starting tangents are the **seed**.
 
@@ -95,7 +95,7 @@ Each operation does a little extra work for the tangent, so one pass costs a sma
 
 ## 4. The general statement
 
-With $n$ inputs and $m$ outputs, all the partial derivatives form a table with $m$ rows and $n$ columns called the **Jacobian** (after the mathematician Carl Jacobi). Forward mode computes it one **column** (one input) at a time. Reverse mode computes it one **row** (one output) at a time. Training has $m = 1$ row and millions of columns.
+With $n$ inputs and $m$ outputs, all the partial derivatives form a table with $m$ rows and $n$ columns called the **Jacobian**. The related determinant for a square table appears in [Carl Jacobi’s 1841 paper on functional determinants](https://www.degruyterbrill.com/document/doi/10.1515/crll.1841.22.319/html). Forward mode seeded with an input basis vector computes one **column**. Reverse mode seeded with an output basis vector computes one **row**. A scalar training loss has $m = 1$.
 
 ## 5. When forward mode wins
 
@@ -107,7 +107,7 @@ It also combines with reverse mode to compute second derivatives efficiently (Pa
 
 ## 6. Relation to other lessons
 
-Forward mode applies the chain rule from the input end, in the same order the program runs. [Reverse-Mode Differentiation](/course/part-2/theory/05-reverse-mode-differentiation) applies it from the output end, which requires remembering the program first. That is why only reverse mode needs a graph.
+Forward mode applies the chain rule from the input end, while the program runs. [Reverse-Mode Differentiation](/course/part-2/theory/05-reverse-mode-differentiation) applies it from the output end. Deriva records the graph to recover the dependencies and values its backward rules need. The forward example carries tangents alongside the values.
 
 ## Common misconceptions
 

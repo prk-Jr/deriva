@@ -77,7 +77,7 @@ t.narrow(axis, start, len)?   t.select(axis, index)?
 
 *Alternatives not chosen:*
 
-- **`Index` (`t[[i, j]]`).** It must return a *reference* and can only panic on bad input. `get` returns a value and an error.
+**`Index` (`t[[i, j]]`).** Rust’s `Index` method returns a reference to its output. With `Output = f64`, this implementation returns a reference to an element and panics if the index is invalid. `get` gives the caller a `Result` instead.
 - **Negative strides**, used by NumPy to reverse an axis. They require signed arithmetic for little benefit here.
 - **Computing the position afresh from a flat counter** with `/` and `%`. Simpler state, but divisions are slow. An incremental iterator that updates the position would be faster still; ours recomputes the sum and is easier to verify.
 

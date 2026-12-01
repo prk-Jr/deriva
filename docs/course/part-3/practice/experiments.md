@@ -22,7 +22,7 @@ cargo run --release --example tensor_layout_timing
 
 **Question.** Does adding a row-major matrix's elements column by column cost more?
 
-**Predict.** For `128 × 128` (128 KiB), `1024 × 1024` (8 MiB) and `4096 × 4096` (128 MiB), write down a ratio. Compare the sizes with the machine's caches: `sysctl hw.perflevel0.l1dcachesize` reports 128 KiB of first-level data cache on this M3.
+**Predict.** For `128 × 128` (128 KiB), `1024 × 1024` (8 MiB) and `4096 × 4096` (128 MiB), write down a ratio. On the Apple M3 used here, `sysctl hw.perflevel0.l1dcachesize` reports 128 KiB for the L1 data cache at performance level 0.
 
 ::: details Reference results
 Milliseconds, median of seven; two runs of the program.
@@ -52,7 +52,7 @@ Milliseconds, median of seven; two runs.
 | Add, contiguous + contiguous | 0.33 | 0.39 |
 | Add, contiguous + transposed | 5.59 | 6.04 |
 
-About 16 times slower to copy and 16 times slower to add. **Two causes are mixed** here: scattered memory access, and our general iterator, which recomputes the whole position for every element. Experiment 1 found little difference from access order alone at this size, so most of the cost probably comes from the iterator. To separate them, time `contiguous.iter().sum::<f64>()` against `to_vec`, and improve the iterator.
+The transposed cases took about 16 times as long in these runs. They combine a scattered access pattern with a general iterator that computes each storage position. Experiment 1 and this experiment time different loops. To isolate the iterator cost, compare iterator and flat-slice traversal on the same contiguous data and run separate trials that change only access order.
 :::
 
 ## Experiment 3 — Loop order {#loop-order}

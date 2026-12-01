@@ -5,31 +5,37 @@ What experiments have established, each with its evidence. A finding records wha
 ## F1 — Shrinking the step stops helping at a predictable point
 
 - **Evidence:** [experiment 0001](/research-notes/0001-step-size); macOS (Apple Silicon), Rust 1.99.1.
-- **Finding:** for $\sin$ at $x = 1$, the forward error was smallest at $h = 10^{-8}$ (`1.41e-8`) and the central error at $h = 10^{-5}$ (`1.11e-11`). Below those steps both errors grew.
+- **Finding:** for $\sin$ at $x = 1$, the forward error was smallest at $h = 10^{-8}$ (`1.41e-8`) and the central error at $h = 10^{-5}$ (`1.11e-11`). At every smaller sampled step, each method had a larger error than its own minimum.
 - **Consistent with theory:** the best steps match $\sqrt{\varepsilon}$ and $\sqrt[3]{\varepsilon}$ ([Precision §2](/course/theory/07-floating-point-precision#_2-why-the-best-step-is-where-it-is)).
 - **Limits:** one function at one point; decade steps only.
 
-## F2 — The central difference is first choice away from domain edges
+<span id="f2-—-the-central-difference-is-first-choice-away-from-domain-edges"></span>
+
+## F2 — The central difference was more accurate on the tested smooth functions
 
 - **Evidence:** experiment 0001; the integration tests `central_difference_beats_forward_difference_at_the_same_step` and the order-of-accuracy tests.
-- **Finding:** at the same $h$ the central difference was more accurate for every test function, and its best error was about 1,270 times smaller than the forward difference's.
+- **Finding:** At the step used by the integration test, the central difference was more accurate for each test function. In the separate sine sweep, the ratio of the minimum forward error to the minimum central error was about 1,270.
 - **Limits:** the central difference needs $x - h$ inside the domain, which fails at $\sqrt{x}$ when $x = 0$.
 
-## F3 — The best step grows like $\sqrt{|x|}$, not like $|x|$
+<span id="f3-—-the-best-step-grows-like-not-like"></span>
+
+## F3 — The best observed forward step increased across three sine inputs
 
 - **Evidence:** [practice experiment 2](/course/practice/numerical-accuracy-experiments#experiment-2).
-- **Finding:** for $\sin$, the best forward step was `1e-8`, `1e-7` and `1e-6` at $x = 1$, $100$ and $10000$. That matches $\sqrt{\varepsilon |x|}$, the balance between truncation and the rounding of `x + h`.
+- **Finding:** for $\sin$, the best forward step was `1e-8`, `1e-7` and `1e-6` at $x = 1$, $100$ and $10000$. These three sampled minima are consistent with a square-root scaling heuristic. The local derivatives and the rounding of both the perturbed input and the function evaluations can change where the minimum occurs.
 - **Limits:** decade steps only, one function. The common rule $\sqrt{\varepsilon}\max(1, |x|)$ is more conservative.
 
 ## F4 — Correcting the denominator is not a fix
 
 - **Evidence:** [practice experiment 5](/course/practice/numerical-accuracy-experiments#experiment-5-—-does-dividing-by-the-realised-step-help).
-- **Finding:** dividing by `(x + h) - x` instead of `h` was better at some steps and worse at others. Cancellation in the numerator dominates.
+- **Finding:** dividing by `(x + h) - x` instead of `h` was better at some steps and worse at others. Both formulas still subtract nearby rounded function values. This comparison did not isolate the contributions of cancellation and input rounding.
 
-## F5 — Transcendental functions differ across platforms in the last bit
+<span id="f5-—-transcendental-functions-differ-across-platforms-in-the-last-bit"></span>
+
+## F5 — Different sine implementations can give different derivative estimates
 
 - **Evidence:** the same central difference printed `0.540302215817745` in Rust on macOS and `0.540302215817690` in Node.js (V8).
-- **Finding:** `sin` implementations are not required to be correctly rounded, and cancellation magnifies last-bit differences into visible digits ([Precision §3](/course/theory/07-floating-point-precision#_3-why-different-machines-print-different-last-digits)).
+- **Finding:** Rust gives `f64::sin` unspecified precision, and ECMAScript allows an implementation-approximated `Math.sin` result. Subtraction followed by division by a small step can amplify differences in the evaluated sine values ([Precision §3](/course/theory/07-floating-point-precision#_3-why-different-machines-print-different-last-digits)).
 - **Consequence:** cross-platform comparisons of numerical results use tolerances. The visualization tests do exactly that.
 
 ## Part II findings
@@ -61,7 +67,7 @@ Apple M3, Rust 1.99.1, release build, other programs running. Full tables: `/cou
 - **Views.** Copying or adding a transposed 1024×1024 view took about 16 times as long; iterator overhead and access order are not separated.
 - **Summation.** n = 10^7 copies of 0.1: naive 1.61e-4, pairwise 2.33e-10, Kahan 0.
 - **Gradient-check step.** Best at h = 1e-5 (4.78e-11) for sum(x tanh x).
-- **Test quality.** 21 of 21 hand-made mutations were detected, six by only one test. An independent review still found a defect no test covered (relu's gradient at NaN), now fixed.
+- **Test quality.** The recorded Part III campaign detected all 21 of its hand-made mutations. An independent review still found a defect no test covered (relu's gradient at NaN), now fixed.
 
 Future: incremental strided iterator; power-of-two sizes; iterative `Drop`.
 
@@ -90,9 +96,9 @@ Future investigations: a dedicated numerically accurate sigmoid operator for ext
 
 ### Measured evidence boundary
 
-The theory author ran no heavy benchmarks and quotes no invented timing. The implementation author performed three controlled precompiled process runs after the coordinator stopped new heavy work. Actual commands, environment, warm-up, ten-sample/100-ms/200-ms target configuration, raw logs and spread are retained beside this file and in [the benchmark lesson](/course/part-5/implementation/05-benchmarking-cpu-execution). The separate synchronization demonstration is not a retained performance comparison because its workloads were inequivalent.
+Three benchmark processes ran a precompiled executable after other heavy work was paused. The [benchmark lesson](/course/part-5/implementation/05-benchmarking-cpu-execution) records the commands, environment, ten samples per case, 100 ms warm-up target, 200 ms measurement target and observed spread. The synchronization demonstration used different workloads, so it is excluded from the performance comparison.
 
-The saved `benchmark-summary.json` shows substantial variation: `sum/rayon4` point estimates span 60.395 to 618.02 microseconds across the three runs; the corresponding sequential estimates span 86.607 to 108.61 microseconds. These are observed summary entries, not a new run by this author. The spread prevents a universal parallel-sum speed claim. The packed matrix and map rows likewise require their boundaries and variation to remain visible. The workshop links the full measured record instead of replacing it with selected favorable numbers.
+The recorded benchmark summaries show substantial variation: `sum/rayon4` point estimates span 60.395 to 618.02 microseconds across the three runs; the corresponding sequential estimates span 86.607 to 108.61 microseconds. These are observed summary entries, not a new run by this author. The spread prevents a universal parallel-sum speed claim. The packed matrix and map rows likewise require their boundaries and variation to remain visible. The workshop links the full measured record instead of replacing it with selected favorable numbers.
 
 ### Derived examples, not measurements
 
@@ -104,7 +110,7 @@ The saved `benchmark-summary.json` shows substantial variation: `sum/rayon4` poi
 
 ### Remaining investigations
 
-Longer and more varied timing campaigns are needed before tuning chunk/dispatch/tile policies. Assembly inspection could establish what a particular compiler/target emitted. Hardware counters could test a cache explanation. Cold versus reused inputs, input-dependent work, other worker counts and other machines are separate experiments. Native BLAS comparisons require an explicit linking and nested-thread policy. GPU measurements and integrated backend dispatch remain later milestones. This file does not alter earlier pending owner decisions or claim completion of the whole-course fact-check.
+Longer and more varied timing campaigns are needed before tuning chunk/dispatch/tile policies. Assembly inspection could establish what a particular compiler/target emitted. Hardware counters could test a cache explanation. Cold versus reused inputs, input-dependent work, other worker counts and other machines are separate experiments. Native BLAS comparisons require an explicit linking and nested-thread policy. Parts VI–VIII give separate GPU and backend-dispatch experiments. They do not extend the scope of this CPU timing campaign.
 
 ## Part VI findings
 

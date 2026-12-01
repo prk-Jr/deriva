@@ -44,7 +44,7 @@ b = 3 ────►  n = 6
 
 | Term | Meaning | Here |
 | --- | --- | --- |
-| **Node** | One value and the operation that produced it. From Latin *nodus*, knot: where lines meet | `a`, `b`, `n`, `d` |
+| **Node** | One value and the operation that produced it, at a point where edges meet | `a`, `b`, `n`, `d` |
 | **Edge** | A link from an input to the operation that uses it | 4 edges |
 | **Leaf** | A node with no inputs: a supplied number | `a`, `b` |
 | **Root** | The node we start the backward pass from, usually the loss | `d` |
@@ -140,7 +140,7 @@ A `String` is not `Copy`, so `Cell<String>` has no usable `get`. `RefCell<T>` ha
 RefCell already borrowed
 ```
 
-A guard is active until it is dropped, so keep guards short. Costs: the counter (a `RefCell<f64>` is 16 bytes, measured) and a check per borrow.
+A guard is active until it is dropped, so keep guards short. The runtime borrow check uses extra state. For example, a `RefCell<f64>` occupied 16 bytes on the course machine.
 
 | | `Cell` | `RefCell` | `Mutex` (Part V) |
 | --- | --- | --- | --- |

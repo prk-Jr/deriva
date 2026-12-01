@@ -20,7 +20,7 @@ companions:
 
 <LessonMeta />
 
-There are three ways to make a computer produce a derivative. They are easy to confuse, and knowing exactly how they differ explains why every deep-learning system chose the third.
+There are three ways to make a computer produce a derivative. Learning how they differ explains why automatic differentiation is used to compute gradients in deep learning.
 
 ## Learning objectives
 
@@ -63,9 +63,9 @@ Swell comes from writing shared pieces out again and again. A system that names 
 
 ## 4. Automatic: numbers, with sharing {#automatic}
 
-AD computes each intermediate value **once**, stores it, and reuses it. The cost depends on the number of operations that ran, not on the size of any formula.
+In the reverse-mode implementation taught here, the forward pass evaluates each graph node once. It saves the values needed by the backward pass. The cost depends on the operations that run and the cost of their local rules.
 
-For reverse mode, each operation is visited once on the way forward and once on the way back, and each visit does a small, fixed amount of work. So **the whole gradient costs a small constant multiple of evaluating the function**, however many inputs there are. The price is memory: intermediate values must be kept until the backward sweep has used them.
+For a scalar result and elementary operations with bounded local derivative costs, reverse mode visits each operation once on the way forward and once on the way back. The work of building the full gradient is then a constant multiple of the forward work, plus the cost of storing the input gradients. This course keeps the required intermediate values until the backward sweep reads them.
 
 ## 5. Side by side {#comparison}
 
@@ -74,9 +74,9 @@ For reverse mode, each operation is visited once on the way forward and once on 
 | Produces | An approximate number | A formula | A number |
 | Error | Truncation and rounding | None until evaluated | Rounding only |
 | Needs | Any function you can call | A formula | Known primitives |
-| Gradient of $n$ inputs | $2n$ evaluations | Depends on swell | Constant multiple of one evaluation |
+| Gradient of $n$ inputs | $2n$ evaluations | Depends on swell | Constant multiple of forward work for bounded-cost scalar primitives, plus writing the gradient |
 | Loops and branches | Yes | Awkward | Yes (the path taken) |
-| Extra memory | Almost none | The formula | Every intermediate value |
+| Extra memory | A few values per sampled direction, plus the gradient | The formula | Values needed by backward rules in this implementation |
 | Used for | Checking, black boxes | Algebra systems, insight | Training networks |
 
 *Alternatives not used in Deriva:* a symbolic engine would need a formula language, simplification rules and a compiler. Numerical gradients would work for tiny networks, and we use them as the referee.

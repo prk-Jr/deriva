@@ -23,16 +23,17 @@ The repository itself ships with the original `cargo new` scaffold; [step 1](/co
 
 ## The planned crates
 
-The PRD proposes these boundaries. **Only `deriva-core` exists so far.** Each crate is created by the lesson that first needs it, and the boundaries will be revisited when real code shows where they belong.
+Each crate below is created in the learner workspace by the lesson that first needs it. The dependencies are the ones used in the published implementation lessons.
 
-| Crate | Responsibility | Expected dependencies (not decided) | Arrives in |
+| Crate | Responsibility | Learner engine’s runtime dependencies | Arrives in |
 | --- | --- | --- | --- |
 | `deriva-core` | Foundational numerical utilities | — | Part I |
-| `deriva-autograd` | Scalar values, computational graphs, automatic differentiation | `deriva-core` | Part II |
-| `deriva-tensor` | Tensors: shapes, strides, operations | `deriva-core` | Part III |
-| `deriva-nn` | Layers, losses, optimizers, training | `deriva-autograd`, `deriva-tensor` | Part IV |
-| `deriva-cpu` | CPU backend and parallelism | `deriva-tensor` | Part V |
-| `deriva-gpu` | GPU backend | `deriva-tensor` | Part VI |
+| `deriva-autograd` | Scalar values, computational graphs, automatic differentiation | Rust standard library only | Part II |
+| `deriva-tensor` | Tensors: shapes, strides, operations and tensor autograd | Rust standard library only | Part III |
+| `deriva-nn` | Layers, losses, optimizers, training | `deriva-tensor` | Part IV |
+| `deriva-cpu` | CPU backend and parallelism | `deriva-tensor`, Rayon | Part V |
+| `deriva-gpu` | GPU backend | `deriva-tensor`, wgpu, pollster | Part VI |
+| `deriva-engine` | Forward graph execution, training dispatch and model archives | `deriva-tensor`, `deriva-cpu`, `deriva-gpu`, `deriva-nn` | Part VII |
 
 ## Rules for crate boundaries
 
@@ -48,5 +49,5 @@ The PRD proposes these boundaries. **Only `deriva-core` exists so far.** Each cr
 | A new numerical routine | a module in the crate that owns that responsibility |
 | Tests of private helpers | a `#[cfg(test)] mod tests` block in the same file |
 | Tests through the public API | `crates/<crate>/tests/` |
-| A runnable learning example | `examples/<NN-part>/` plus an `[[example]]` entry in `examples/Cargo.toml` |
+| A runnable learning example | The Part I examples use the standalone `examples/` package. Later examples live in the relevant crate’s `examples/` directory. |
 | A developer tool, such as the docs helper | its own workspace, like `xtask/` |

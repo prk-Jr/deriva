@@ -2,7 +2,7 @@
 
 Deriva takes you from basic mathematical intuition to a working deep-learning engine you have written yourself in Rust. Each piece is explained before it is built.
 
-The sidebar shows the **whole journey**, eight parts from functions and derivatives to GPU kernels and deep-learning systems, so you can always see where you are heading. Lessons are written incrementally: Part I is where you start, and later parts appear as they are written.
+The sidebar shows the **whole journey**, eight parts from functions and derivatives to GPU kernels and deep-learning systems, so you can always see where you are heading. All eight parts are available, starting with mathematical foundations in Part I.
 
 ::: tip Who this is for
 Programmers who are comfortable reading code but whose mathematics is rusty or was never formal. Every symbol is introduced before it is used, and every new term is collected in the [glossary](/glossary/).
@@ -10,7 +10,7 @@ Programmers who are comfortable reading code but whose mathematics is rusty or w
 
 ## What to do first
 
-Release 0.1 gives you a complete first module. Work through it in this order:
+Begin Part I in this order:
 
 1. [Understanding Functions](/course/theory/01-functions). Try the explorer embedded in the lesson.
 2. [Understanding Derivatives](/course/theory/02-derivatives). Answer its knowledge checks.
@@ -32,5 +32,5 @@ After the first implementation, read [The Chain Rule](/course/theory/03-the-chai
 Read [How to Use This Course](/course/how-to-use) for the learning cycle, lesson statuses and progress tracking. See the [Complete Roadmap](/course/roadmap) for every part and lesson.
 
 ::: info You write the code
-The repository does not contain the Rust engine. You build it from the implementation lessons, which give every file in full along with the reasoning behind each choice. The lesson code is checked automatically, so what you paste is known to compile, pass its tests and produce the output shown.
+The repository does not contain the Rust engine. You build it from the implementation lessons, which give every file in full along with the reasoning behind each choice. The lesson replay compiles the complete files, runs their portable tests and compares recorded deterministic outputs. The GPU lessons give separate commands for the opt-in Metal tests and identify the hardware used for their observations.
 :::

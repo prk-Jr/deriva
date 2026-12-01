@@ -30,7 +30,7 @@ This suits experimentation and training code written with ordinary control flow.
 
 ## 2. An ordered plan {#ordered-plan}
 
-A **static graph** fixes its operation nodes before the runner evaluates the named inputs. A **topological order** puts each producer before every operation that uses it. Part VII represents an already ordered directed acyclic graph as a zero-based list. An argument is a node index. The output is a separate selected index.
+A **static graph** fixes its operation nodes before the runner evaluates the named inputs. A **topological order** puts each producer before every operation that uses it. Part VII represents an already ordered directed acyclic graph as a zero-based list. An arithmetic operand names an earlier node by index. The output is a separate selected index.
 
 | Index | Operation | Values read |
 | --- | --- | --- |

@@ -6,7 +6,7 @@ Questions and ideas that need code or knowledge from a later part. Each will bec
 
 - **Automatic step selection.** Would a helper that picks $h$ from $x$ (for example $\sqrt{\varepsilon |x|}$, from finding F3) beat a fixed step across many functions? This needs a benchmark set of functions with known derivatives.
 - **Richardson extrapolation.** Combining estimates at $h$ and $h/2$ can cancel more error terms. How far can it push accuracy before rounding wins?
-- **`f32` versus `f64`.** The theory predicts a best forward step of about $3.5 \times 10^{-4}$ in `f32`. Confirming it needs the code to be generic over the float type.
+- **`f32` versus `f64`.** An order-of-magnitude estimate near unit scale is $\sqrt{\varepsilon_{32}}\approx3.5\times10^{-4}$. The best step also depends on the function and point. Confirming it needs the code to be generic over the float type.
 
 ## For later parts
 

@@ -56,7 +56,7 @@ $h$ is the hidden activation vector; $z$ is the final score vector. A nonlinear 
 | $(1,0)$ | 1 |
 | $(1,1)$ | 0 |
 
-One affine score with a threshold cannot separate these diagonal pairs. To see why, suppose its score is $ax_1+bx_2+c$, and require positive scores for class 1 and negative scores for class 0. The positive cases require $a+c>0$ and $b+c>0$, so $a+b+2c>0$. The negative cases require $c<0$ and $a+b+c<0$, so their sum gives $a+b+2c<0$. Both cannot hold.
+One affine score with a threshold cannot separate these diagonal pairs. Absorb the threshold into $c$ and write the score as $ax_1+bx_2+c$. If a zero score counts as class 0, the class-1 cases require $a+c>0$ and $b+c>0$, so $a+b+2c>0$. The class-0 cases require $c\le0$ and $a+b+c\le0$, so their sum gives $a+b+2c\le0$. If zero counts as class 1, reverse which pair of inequalities is strict and the contradiction still holds.
 
 A hidden nonlinear layer can create different intermediate features for the corners. The [XOR implementation](../implementation/07-xor-experiment) tests learning such a mapping. Learning these four points is a correctness demonstration, not evidence about generalization to a large unseen dataset.
 

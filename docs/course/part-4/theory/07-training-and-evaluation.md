@@ -73,7 +73,7 @@ For feature $j$ across $N$ training examples, define its mean $\mu_j$ and popula
 $$\mu_j=\frac1N\sum_{r=1}^{N}X_{rj},\qquad
 s_j^2=\frac1N\sum_{r=1}^{N}(X_{rj}-\mu_j)^2.$$
 
-The positive square root $s_j$ is the standard deviation. Transform an entry to $X'_{rj}=(X_{rj}-\mu_j)/s_j$. The prime means "transformed", not a derivative in this notation.
+The nonnegative square root $s_j$ is the standard deviation. It is zero when all values in that column are identical in exact arithmetic. Transform an entry to $X'_{rj}=(X_{rj}-\mu_j)/s_j$. The prime means "transformed", not a derivative in this notation.
 
 For a constant or numerically negligible-spread feature, dividing by zero or a tiny number is unhelpful. The implementation replaces such a scale with 1, leaving a constant column centered at zero. Its threshold is a numerical policy stated in the code, not a universal definition of constant data.
 
@@ -85,7 +85,7 @@ Even finite raw inputs can overflow while calculating means or squared deviation
 
 `evaluate` computes cross-entropy and accuracy without calling backward or the optimizer. **Accuracy** is the number of correct class predictions divided by the number of examples. An accuracy of 1 means all examples in that set were classified correctly, not that every future example will be correct.
 
-Prediction chooses a largest class logit. Ties require a deterministic policy; neither tied class has a numerically higher score. The metrics implementation documents which index it chooses. The standalone prediction helper rejects NaN because it has no meaningful score ordering. It permits ordered infinities, which can determine an argmax but are not valid training logits: the cross-entropy called by training and evaluation rejects non-finite shifted logits. A valid class decision alone therefore does not establish a numerically valid loss.
+Prediction chooses a largest class logit. Ties require a deterministic policy; neither tied class has a numerically higher score. The metrics implementation documents which index it chooses. The standalone prediction helper rejects NaN because it has no meaningful score ordering. It permits ordered infinities, which can determine an argmax but are not valid training logits: the cross-entropy called by training and evaluation rejects non-finite input logits and non-finite results produced by shifting. A valid class decision alone therefore does not establish a numerically valid loss.
 
 Our `evaluate` still creates a transient autograd graph because the layer's parameters require gradients. No backward call means it leaves parameter gradient buffers unchanged, but is not the same as a dedicated `no_grad` execution mode. The graph is dropped when local handles are released. This bounded implementation favors reusing one forward path over adding an execution context now.
 

@@ -22,7 +22,7 @@ Every symbol used in the available lessons, how to read it aloud, what it means,
 | --- | --- | --- | --- |
 | $h$ | "h" | A small step in the input | [Derivatives §2](/course/theory/02-derivatives#_2-curves-change-steepness) |
 | $\frac{f(x+h) - f(x)}{h}$ | "f of x plus h minus f of x, over h" | Average rate of change; slope of a secant line | [Derivatives §2](/course/theory/02-derivatives#_2-curves-change-steepness) |
-| $\lim_{h \to 0}$ | "the limit as h goes to zero" | The value approached as $h$ gets arbitrarily close to $0$ | [Derivatives §3](/course/theory/02-derivatives#_3-shrinking-the-step-the-tangent-line) |
+| $\lim_{h \to 0}$ | "the limit as h goes to zero" | The value approached by the expression as $h$ tends to $0$, if the limit exists | [Derivatives §3](/course/theory/02-derivatives#_3-shrinking-the-step-the-tangent-line) |
 | $f'(x)$ | "f prime of x" | The derivative of $f$ at $x$ | [Derivatives §4](/course/theory/02-derivatives#_4-the-derivative) |
 | $\frac{df}{dx}$, $\frac{dy}{dx}$ | "d f d x", "d y d x" | The derivative, emphasising the input being changed. One symbol, not a fraction. | [Derivatives §4](/course/theory/02-derivatives#other-notations) |
 | $\frac{d}{dx}\,x^2$ | "d by d x of x squared" | Apply differentiation to an expression | [Derivatives §4](/course/theory/02-derivatives#other-notations) |
@@ -38,7 +38,7 @@ Every symbol used in the available lessons, how to read it aloud, what it means,
 | $\frac{\partial f}{\partial x}$ | "partial f, partial x" | Derivative with the other inputs held fixed | [Partial Derivatives §3](/course/theory/04-partial-derivatives#definition) |
 | $\mathbb{R}^n$ | "R n" | All lists of $n$ real numbers | [Partial Derivatives §1](/course/theory/04-partial-derivatives#_1-functions-of-several-inputs) |
 | $\mathbf{v}$, $v_i$ | "v", "v i" | A vector and its component $i$ | [Gradients §1](/course/theory/05-gradients#vectors) |
-| $\lVert\mathbf{v}\rVert$ | "norm of v" | Euclidean length | [Gradients §1](/course/theory/05-gradients#vectors) |
+| $\lVert\mathbf{v}\rVert$ | "norm of v" | Euclidean length in this lesson | [Gradients §1](/course/theory/05-gradients#vectors) |
 | $\mathbf{a}\cdot\mathbf{b}$ | "a dot b" | Dot product | [Gradients §1](/course/theory/05-gradients#vectors) |
 | $\nabla f$ | "grad f" | The gradient | [Gradients §2](/course/theory/05-gradients#the-gradient) |
 | $\theta$ | "theta" | An angle | [Gradients §1](/course/theory/05-gradients#vectors) |
@@ -64,7 +64,7 @@ Every symbol used in the available lessons, how to read it aloud, what it means,
 | $\bar v$ | "v bar" | Adjoint: derivative of the output with respect to $v$ | [Reverse mode](/course/part-2/theory/05-reverse-mode-differentiation#adjoint) |
 | $\eta$ | "eta" | Learning rate | [Backpropagation](/course/part-2/theory/07-backpropagation) |
 | $p \leftarrow \dots$ | "p becomes" | Assignment | [Backpropagation](/course/part-2/theory/07-backpropagation) |
-| $O(V + E)$ | "order V plus E" | Work proportional to nodes plus edges | [Topological sorting](/course/part-2/theory/08-topological-sorting#dfs) |
+| $O(V + E)$ | "order V plus E" | An asymptotic upper bound proportional to the number of vertices plus edges | [Topological sorting](/course/part-2/theory/08-topological-sorting#dfs) |
 
 ## Part III notation
 
@@ -78,7 +78,7 @@ Every symbol used in the available lessons, how to read it aloud, what it means,
 | $A \odot B$ | "A Hadamard B" | Element-by-element product | [Element-wise §2](/course/part-3/theory/06-element-wise-operations#hadamard) |
 | $\sum_i$ | "sum over i" | Add for every value of $i$ | [Reductions §1](/course/part-3/theory/07-reductions#reduction) |
 | $AB$, $A^\top$ | "A B", "A transpose" | Matrix product; rows and columns exchanged | [Matrix Multiplication §3](/course/part-3/theory/08-matrix-multiplication#laws) |
-| $O(n^3)$ | "order n cubed" | Work grows like $n^3$ | [Matrix Multiplication §5](/course/part-3/theory/08-matrix-multiplication#cost) |
+| $O(n^3)$ | "order n cubed" | Work is bounded above by a constant times $n^3$ for sufficiently large $n$ | [Matrix Multiplication §5](/course/part-3/theory/08-matrix-multiplication#cost) |
 | $\operatorname{fl}(\cdot)$, $u$ | "float of", "unit roundoff" | Computed in floating point; $u = \varepsilon/2$ | [Precision §1](/course/part-3/theory/09-numerical-precision-in-tensor-computing#_1-every-addition-rounds) |
 | $\bar X$ | "X bar" | The gradient of the loss with respect to $X$ | [Tensor Differentiation §1](/course/part-3/theory/10-tensor-differentiation#gradient-shape) |
 
@@ -134,7 +134,7 @@ Every symbol used in the available lessons, how to read it aloud, what it means,
 
 | Symbol or expression | Meaning in Part VIII | Lesson |
 | --- | --- | --- |
-| $H_{ij}$, $H(x)v$ | Change of gradient component $i$ with coordinate $j$, and the gradient change along direction $v$ | [Higher-Order Differentiation](/course/part-8/advanced-theory/higher-order-differentiation#hessian-vector-product) |
+| $H_{ij}$, $H(x)v$ | Derivative of gradient component $i$ with respect to coordinate $j$, and the directional derivative of the gradient along $v$ | [Higher-Order Differentiation](/course/part-8/advanced-theory/higher-order-differentiation#hessian-vector-product) |
 | $q$, $s$, $z$, $\hat x$ | Integer code, positive quantization scale, zero point and reconstructed value | [Quantization](/course/part-8/advanced-theory/quantization#affine-encoding) |
 | $8mn$, $12k+4(m+1)$ | Dense and CSR array bytes for $m$ rows, $n$ columns and $k$ stored entries under the stated widths | [Sparse Tensors](/course/part-8/advanced-theory/sparse-tensors#csr-example) |
 | $NT_d$, $C+NT_c$ | Totals after $N$ direct and prepared calls, including one-time preparation $C$ only on the second path | [Graph Compilation](/course/part-8/advanced-theory/graph-compilation#specialization) |

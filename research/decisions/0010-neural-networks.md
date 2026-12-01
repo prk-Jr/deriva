@@ -16,7 +16,7 @@ Losses include equal-shape mean squared error and logits-based cross-entropy bui
 
 Explicit seeded generator arguments control initialization and shuffling. The generator and finite-bit scaling are small teaching implementations with documented bias and platform-dependent normal-sample rounding; they are not a production statistical-quality guarantee. Synthetic data keeps examples local and inspectable.
 
-Training, validation and test roles remain separate. Standardization fits training statistics only. Evaluation reuses forward, creating a transient graph without backward. Early stopping restores model parameter snapshots, not optimizer or random state; resumed training needs fresh optimizer state unless a complete training checkpoint is separately supplied.
+Training, validation and test roles remain separate. Standardization fits training statistics only. Evaluation reuses forward, creating a transient graph without backward. Early stopping restores model parameters only. A fresh optimizer begins a new run from those parameters. Replaying the earlier trajectory would require the matching optimizer and random state.
 
 ### Alternatives considered
 
@@ -32,4 +32,4 @@ Training, validation and test roles remain separate. Standardization fits traini
 
 ### Consequences
 
-The learner can inspect every operation using existing tensor primitives. Each update rebuilds a graph; history records scalar values. There is allocation and dynamic-dispatch overhead, and this part makes no speed claim. Models are small, CPU-only `f64` examples. Broader backend integration, checkpoint serialization and production sampling remain later work. This decision leaves the pending scalar graph-design decision unchanged.
+The learner can inspect every operation using existing tensor primitives. Each training batch builds a new graph of tensor operations. There is allocation and dynamic-dispatch overhead, and this part makes no speed claim. Models are small, CPU-only `f64` examples. Broader backend integration, checkpoint serialization and production sampling remain later work. This decision leaves the pending scalar graph-design decision unchanged.

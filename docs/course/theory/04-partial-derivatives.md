@@ -123,7 +123,7 @@ $$
 f(1.01, 2.02) - 10 = 10.303010 - 10 = 0.303010
 $$
 
-The $0.00301$ mismatch is made of second-order terms, products of two small changes. It shrinks quadratically: halve both changes and it roughly quarters. This is the same truncation effect you met in [Derivatives §6](/course/theory/02-derivatives#why-the-central-difference-is-usually-better).
+The $0.00301$ mismatch comes from quadratic and cubic terms. When both nudges are halved, the quadratic terms fall to one quarter and the cubic terms to one eighth. Here the quadratic terms dominate.
 
 Having partial derivatives at a point is not quite enough to guarantee this approximation. If the partials exist near the point and are **continuous** there (they have no sudden jumps), it holds, and $f$ is called *differentiable* at that point. Every function in this lesson satisfies that.
 
@@ -159,7 +159,7 @@ $$
 \frac{\partial f}{\partial x_i} \approx \frac{f(x_1, \dots, x_i + h, \dots, x_n) - f(x_1, \dots, x_i - h, \dots, x_n)}{2h}
 $$
 
-At $(1, 2)$ with $h = 0.1$ on $x^2 y + y^3$: in $x$ it gives exactly $4$, because the slice is quadratic. In $y$ the slice is cubic, and it gives $13.01$, with error $h^2 = 0.01$, as lesson 2 predicts.
+At $(1, 2)$ with $h = 0.1$ on $x^2 y + y^3$, the central difference in $x$ gives $4$ in exact arithmetic because the slice is quadratic. In $y$ the slice is cubic, so it gives $13.01$, with truncation error $h^2 = 0.01$, as lesson 2 predicts.
 
 **In Rust**, "freeze the others" is a closure:
 

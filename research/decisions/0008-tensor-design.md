@@ -18,10 +18,10 @@ Transposes, slices, broadcasting and saved values should not copy data. Part V w
 | --- | --- |
 | Owned contiguous `Vec<f64>`, copy on transpose | Simplest, but hides views and copies saved tensors |
 | Borrowed views | Lifetimes are awkward in a stored graph |
-| `Rc<[f64]>` | Not `Send`; about 2 ns cheaper per clone (measured) |
+| `Rc<[f64]>` | Lacks `Send`. The [Part III experiment](/course/part-3/practice/experiments) measured about 2 ns less per clone-and-drop on one thread. |
 | Shared mutable storage | Aliasing |
 | `ndarray` | Building it is the goal |
 
 ### Consequences
 
-Clones are cheap; a small view keeps all its storage alive; every operation allocates; kernels should use `as_slice` and fall back to `to_vec`.
+Clones share backing storage. A small view can keep its whole backing allocation alive. Numeric maps can allocate a result, while views can share the existing backing storage. Kernels can use `as_slice` for a contiguous view and materialize other layouts with `to_vec`.

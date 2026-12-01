@@ -28,7 +28,7 @@ Part V used thread joins and synchronization to make one CPU worker's results vi
 
 ## 2. Reach it in uniform control flow {#uniformity}
 
-A control-flow location is **uniform** for this purpose when every invocation in the workgroup executes it together in the algorithm. There can be lane-specific operations before the barrier. For example, only the first half of the lanes write sums, then all lanes reach the barrier after the branch. A loop over a shared strip count is uniform; a loop that exits when a specific lane's index stops being valid could leave a later barrier unmatched.
+For a workgroup barrier, **uniform control flow** means every invocation in the workgroup executes that barrier, with the same sequence of barrier instances across loop iterations. Invocations can reach the rendezvous at different times. There can be lane-specific operations before the barrier. For example, only the first half of the lanes write sums, then all lanes reach the barrier after the branch. A loop over a shared strip count is uniform; a loop that exits when a specific lane's index stops being valid could leave a later barrier unmatched.
 
 Avoid an early return for an out-of-range lane in a cooperative kernel. For a reduction, substitute zero for its input. For a matrix tile, guard each load separately and guard the store after the group work. WGSL validates that synchronization calls occur in uniform flow. A dynamic out-of-bounds error can still break the program's assumptions. A shader that passes validation still needs correct numerical bounds and indexing. [WGSL uniformity analysis](https://www.w3.org/TR/WGSL/#uniformity).
 

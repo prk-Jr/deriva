@@ -50,9 +50,9 @@ Rust's build tool and package manager is **Cargo**. Its vocabulary:
 | **Edition** | A version of the Rust *language rules* (2015, 2018, 2021, 2024). Not the compiler version. | `edition = "2024"` |
 | **Toolchain** | A compiler version plus tools (`rustfmt`, `clippy`), selected by `rustup` | `rust-toolchain.toml` picks *stable* |
 
-The word "crate" just means a box of code. A crate is to Rust roughly what a library is to C.
+Think of a crate as a box of code that rustc compiles as a unit. The crate can be a library or a program.
 
-**Why a workspace, when a single package would work today?** `cargo new` gives you one package with `src/lib.rs`, and that would hold this release's code fine. But the roadmap adds crates for automatic differentiation, tensors and neural networks, each depending on the earlier ones. Starting as a workspace costs one extra `Cargo.toml` now and avoids moving files around later. *Alternative not chosen:* one big crate with many modules. It is simpler at first, but every change recompiles everything, and nothing stops the GPU code from reaching into autograd internals.
+**Why a workspace, when a single package would work today?** A package made with `cargo new --lib` would hold this part’s code. Later parts add crates for automatic differentiation, tensors and neural networks. A workspace shares build settings and keeps separate crate APIs. A single crate with modules could also enforce boundaries through module visibility, but would give us a different package layout.
 
 ## 2. Closures: functions you write inline
 
@@ -64,7 +64,7 @@ let square = |x: f64| x * x;        // parameters between the bars, then the bod
 let y = square(3.0);                // 9.0
 ```
 
-The name comes from the fact that the function "closes over" its surroundings: it can **capture** variables from where it is written.
+A closure can **capture** variables from its surroundings. You can think of it as a function with access to the values it closes over.
 
 ```rust
 // Illustration
@@ -82,13 +82,13 @@ A closure can use its captured variables in three ways. Rust describes each with
 
 | Trait | The closure may… | Can be called |
 | --- | --- | --- |
-| `FnOnce` | consume (move out of) captured values | once (the only guarantee `FnOnce` alone gives) |
-| `FnMut` | modify captured values | many times, but not from two places at once |
-| `Fn` | only read captured values | many times, from anywhere |
+| `FnOnce` | use ownership of the callable, including moving values out of captures | at least once if only this trait is known |
+| `FnMut` | use a mutable reference to the callable | repeatedly through exclusive mutable access |
+| `Fn` | use a shared reference to the callable | repeatedly through shared access. Calling it across threads needs the usual thread-safety bounds. |
 
 Every `Fn` closure is also `FnMut`, and every `FnMut` is also `FnOnce`. Named functions such as `f64::sin` implement all three.
 
-**Why the implementation requires `Fn`.** A finite difference calls `f` several times and treats each call as an independent sample. Requiring `Fn` means a closure that *modifies* captured variables is rejected at compile time:
+**Why the implementation requires `Fn`.** A finite difference calls `f` several times and treats each call as an independent sample. A closure that changes an ordinary captured variable through a mutable borrow cannot satisfy that `Fn` bound:
 
 ```rust
 // Illustration: does NOT compile
@@ -116,7 +116,7 @@ let counting = |x: f64| { calls.set(calls.get() + 1); x * x };
 // apply(&counting, 2.0) and apply(&counting, 3.0) print: 4 9 calls = 2
 ```
 
-So purity ([Functions §5](/course/theory/01-functions#_5-functions-in-programs-vs-functions-in-mathematics)) remains *the caller's responsibility*. `Fn` is the strongest promise the type system can give cheaply, and it rules out the most common mistake.
+So purity ([Functions §5](/course/theory/01-functions#_5-functions-in-programs-vs-functions-in-mathematics)) remains *the caller’s responsibility*. The `Fn` bound requires that the closure be callable through a shared reference.
 :::
 
 *Alternatives not chosen:* `FnMut` would accept the counting closure above, which is unnecessary. `FnOnce` would allow only a single call, and a finite difference needs two.
@@ -143,7 +143,7 @@ where
 
 ### How generics are compiled: monomorphization
 
-For each concrete type you call `apply` with, the compiler generates a separate copy of the function specialised to that type. This is called **monomorphization** (from Greek: "making into one form"). Every closure has its own unique type, so `apply(|x| x * x, 2.0)` gets its own copy, in which the call to `f` can be **inlined**. The closure's body is pasted straight in, so there is no function-call overhead.
+Rust specialises the generic `apply` for the concrete type of `f`. This is called **monomorphization**. Each closure expression has its own type, so the compiler knows the callee in `apply(|x| x * x, 2.0)`. It can **inline** the call by substituting the closure body at the call site, although inlining is an optimizer decision.
 
 ### The alternative: trait objects (`dyn Fn`)
 
@@ -159,16 +159,16 @@ fn apply_dyn(f: &dyn Fn(f64) -> f64, x: f64) -> f64 {
 let fs: Vec<Box<dyn Fn(f64) -> f64>> = vec![Box::new(f64::sin), Box::new(|x| x * x)];
 ```
 
-`dyn Fn` is a **trait object**: a pointer to the function plus a table of methods (a *vtable*). Calls go through the table, which is called **dynamic dispatch**.
+A reference `&dyn Fn` points to a callable value and carries a pointer to a table of methods (a *vtable*). The method selected through that table depends on the underlying type. This is called **dynamic dispatch**.
 
 | | Generic `F: Fn` | `&dyn Fn` |
 | --- | --- | --- |
 | Compiled copies | One per closure type | One |
-| Call cost | Can be inlined (zero overhead) | One indirect call |
+| Call cost | Known concrete type allows inlining | Indirect table lookup unless the optimizer can resolve it |
 | Store different closures in one `Vec` | No | Yes |
 | Signature readability | Needs a type parameter | Simple |
 
-**Why we chose generics.** The caller passes one function per call and nothing is stored, so generics are the idiomatic default and cost nothing. `dyn Fn` would also be a correct choice here, and the speed difference would be negligible for this release. We will reach for trait objects when we need to store a collection of different operations, as an automatic-differentiation graph does.
+**Why we chose generics.** Each call uses one callable, and we want the compiler to know its concrete type. A trait object would also work. It is useful when a collection must store callables of different concrete types. Part II considers closures and uses an operation enum for this course’s graph.
 
 `impl Fn(f64) -> f64` in argument position (`fn apply(f: impl Fn(f64) -> f64, ...)`) is shorthand for the generic version.
 
@@ -179,9 +179,9 @@ Some inputs make a derivative estimate meaningless: `h = 0`, `x = NaN`, a functi
 | Option | What happens | Problem |
 | --- | --- | --- |
 | Return `NaN` | The caller gets a "number" | NaN spreads silently; nobody is told what went wrong |
-| `panic!` | The program crashes with a message | A library should not decide to crash its caller's program |
+| `panic!` | Starts unwinding the current thread or aborts, depending on the panic strategy | An invalid sample can be a routine error the caller wants to handle |
 | Return `Option<f64>` | `Some(value)` or `None` | The caller learns *that* it failed, not *why* |
-| **Return `Result<f64, E>`** | `Ok(value)` or `Err(reason)` | The caller must handle it, and learns why. **Chosen.** |
+| **Return `Result<f64, E>`** | `Ok(value)` or `Err(reason)` | The caller has the reason and can handle it explicitly. **Chosen.** |
 
 `Result` is an **enum**: a type whose value is exactly one of several **variants**. Rust's enums can carry data in each variant:
 
@@ -193,9 +193,9 @@ enum DerivativeError {
 }
 ```
 
-The name comes from "enumeration": you list every possibility. `match` on an enum must handle every variant, so adding a new error variant later makes the compiler point at every place that needs updating.
+An enum enumerates the kinds of values the type can hold. A `match` must cover every variant, either by naming it or through a pattern such as `_`. Adding a variant can expose matches that need a new arm.
 
-The **`?` operator** means "if this is an `Err`, return it from the current function now; otherwise unwrap the `Ok` value":
+Applied to a `Result`, the **`?` operator** yields the value from `Ok`. For `Err`, it returns early with the error converted to the caller’s error type:
 
 ```rust
 // Illustration
@@ -205,7 +205,7 @@ validate(x, h)?;            // returns early with the error if validation fails
 *Alternatives for the error type:*
 
 - **`String` errors** (`Result<f64, String>`) are quick to write, but the caller cannot `match` on the kind of failure.
-- **`Box<dyn Error>`** can hold any error type. That flexibility is useful in applications, but the error stops being part of the API.
+- **`Box<dyn Error>`** can hold errors of different types behind a trait object. The return type still signals errors, while callers see the trait interface instead of a concrete error enum.
 - **The `thiserror` crate** generates the `Display` and `Error` implementations from attributes. It saves about 20 lines. We write them by hand so you can see what such a macro generates, and because each dependency must be justified (PRD §6.6).
 
 ## 6. `derive`, and why `f64` is not `Eq`
@@ -225,16 +225,16 @@ Why not also derive `Eq`? `Eq` promises that every value equals itself. `f64` ca
 error[E0277]: the trait bound `f64: Eq` is not satisfied
 ```
 
-That is why it is called *Partial*Eq: equality that is not guaranteed for every value.
+That is the meaning of *Partial*Eq here: equality need not be reflexive. For example, a NaN does not compare equal to itself.
 
 Two more traits make a type a proper Rust error:
 
-- **`Display`** is the human-readable message (`{}` formatting). You write it by hand.
+- **`Display`** supplies a human-readable message for `{}` formatting. This lesson implements it by hand.
 - **`std::error::Error`** is the standard "this is an error" trait. It lets your error work with `Box<dyn Error>`, logging libraries and the `?` operator in applications.
 
 ## 7. Visibility and documentation
 
-Everything in Rust is **private** by default: usable only inside its own module. `pub` makes an item part of the public API. The implementation keeps its validation helpers private, so they can change freely without breaking users.
+Items such as these validation helpers are private by default. The declaring module and its descendants can use them. An item declared `pub` is accessible through a public path or public re-export. The implementation keeps its validation helpers private so they can change without breaking callers.
 
 `pub use` **re-exports** an item under a shorter path. `pub use differentiation::forward_difference;` in `lib.rs` lets users write `deriva_core::forward_difference`.
 
@@ -243,7 +243,7 @@ Documentation comments are part of the language:
 - `///` documents the item that follows.
 - `//!` documents the enclosing module or crate (written at the top of the file).
 
-`cargo doc --open` turns these comments into a website. The workspace lint `missing_docs = "warn"` makes the compiler warn about any public item without documentation.
+`cargo doc --open` renders these comments and opens the generated documentation. The workspace lint `missing_docs = "warn"` warns about undocumented items in the public API.
 
 ## 8. Three kinds of tests
 
@@ -274,9 +274,9 @@ You may have seen these in Rust code about machine learning. **None of them is u
 | --- | --- | --- | --- |
 | `Box<T>` | A value stored on the heap with a single owner | Recursive types and trait objects need a fixed-size handle | Possibly Release 0.4 |
 | `Rc<T>` | "Reference counted": shared ownership within one thread | Several owners keep a value alive; it is freed when the last owner goes away | Release 0.4: one graph node can feed several later nodes |
-| `RefCell<T>` | Interior mutability with borrow rules checked at run time | Lets you modify data through a shared reference, panicking if borrows overlap | Release 0.4: the backward pass updates gradients in nodes that are shared |
+| `RefCell<T>` | Interior mutability with borrow rules checked at run time | Allows several shared borrows or one exclusive borrow. `borrow` and `borrow_mut` panic when that rule would be broken. | Release 0.4: the scalar engine stores an optional node name in a `RefCell`. Part III uses a `RefCell` for a tensor gradient. |
 | `Weak<T>` | A non-owning pointer to an `Rc` value | Breaks reference cycles that would otherwise leak memory | If graphs need back-pointers |
-| `Arc<T>` | "Atomically reference counted": `Rc` that is safe across threads | Sharing data between threads | Release 0.8, CPU parallelism |
+| `Arc<T>` | Shared ownership with an atomic reference count | Allows sharing across threads when `T` implements `Send` and `Sync` | Release 0.8, CPU parallelism |
 | `Mutex<T>` | A lock: one thread at a time may access the value | Safe shared mutation across threads | Release 0.8, if shared mutable state is unavoidable |
 | Rayon | A library for data parallelism (`par_iter()`) using a *work-stealing* thread pool | Turns loops into parallel loops with little code | Release 0.8 |
 
@@ -284,9 +284,9 @@ Even in Release 0.4, `Rc<RefCell<Node>>` is not the only design. Many autograd e
 
 ## 10. Common misconceptions
 
-- **"A closure is just a lambda without captures."** Capturing its environment is what makes it a closure.
-- **"`Fn` means pure."** It means "does not directly modify its captures". See the warning in §3.
-- **"Generics are slower because they are flexible."** Monomorphization makes them as fast as hand-written code; trait objects are what add an indirect call.
+- **"A closure is just a lambda without captures."** Rust closures are anonymous function expressions. A closure can capture variables from its surroundings, and a closure with no captures is still a closure.
+- **"`Fn` means pure."** It means the callable takes a shared reference to itself. Side effects are still possible. See the warning in §3.
+- **"Generics are slower because they are flexible."** A generic function can be specialised to a concrete type, with a known callee. A trait-object call dispatches through the vtable unless the optimizer can resolve it.
 - **"`Result` is just for I/O."** It is the standard way any Rust function reports a failure the caller should handle.
 - **"The edition is the compiler version."** An edition selects language rules; many compiler versions support the same edition.
 
@@ -299,9 +299,9 @@ Even in Release 0.4, `Rc<RefCell<Node>>` is not the only design. Many autograd e
 3. Give one advantage of `&dyn Fn` over a generic `F: Fn`.
 
 ::: details Answers
-1. A crate is one compilation unit (a library or binary). A package is a folder with a `Cargo.toml` that builds one or more crates.
+1. A crate is a unit of Rust compilation. A Cargo package has a `Cargo.toml` manifest and one or more build targets.
 2. A finite difference calls `f` several times and treats each call as an independent sample of the same function. `Fn` rejects closures that directly modify captured state.
-3. Trait objects of different underlying types can be stored together (for example in a `Vec`), and only one copy of the function is compiled.
+3. A collection can store trait objects that wrap different underlying types. A function accepting them needs no separate generic instantiation for each such type.
 :::
 
 **Programming**

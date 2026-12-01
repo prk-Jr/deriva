@@ -39,7 +39,7 @@ The Part VII forward plan accepts host tensors and returns the selected output a
 | What represents an intermediate? | The existing `f64` `Tensor` | A device-associated `f32` buffer handle |
 | How do inputs enter? | A tensor handle can share storage | Upload checks logical elements and converts them |
 | What comparison justifies a result? | Reference semantics | A bound justified for the tested input and operation |
-| What happens for a non-finite input? | The existing arithmetic exposes NaN or infinity | The host returns an error before submitting that input |
+| What happens for a non-finite input? | The existing operations handle non-finite values individually. For example, ReLU propagates NaN and maps negative infinity to zero. | The host returns an error before submitting that input |
 
 This interface is forward-only. It can organize inference and reproducible experiments while the Metal implementation retains its device and numerical guards. Compare [the Part VI transfer contract](/course/part-6/theory/05-host-and-device-memory#resident-tensors) and [Part VII precision boundaries](./07-mixed-precision#precision-boundary).
 

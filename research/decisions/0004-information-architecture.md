@@ -10,13 +10,13 @@ The project owner asked for the site to work as a structured university course c
 
 ### Decision
 
-- **One data file, `docs/.vitepress/curriculum.ts`,** holds the whole structure. The sidebar, the Complete Roadmap page and the Learning Progress page are all generated from it, so they cannot disagree.
+- **One data file, `docs/.vitepress/curriculum.ts`,** holds the whole structure. The sidebar, the Complete Roadmap page and the Learning Progress page share that data source.
 - **Sidebar sections:** Learning Journey; Parts I–VIII; Visual Laboratory; Engineering Workshop; Reference Library; Research Journal. Parts I–VII each have Theory, Implementation and Practice & Experiments groups plus a Part Checkpoint. Part VIII has Research Foundations, Advanced Theory, Implementation Experiments and Research Projects.
 - **Item status:** an item with a page is *Available* (a link). An item without one is *Upcoming* (non-clickable text). *Completed* is set only by the learner.
 - **Default expansion:** Learning Journey, the current part (`CURRENT_PART`, Part I for Release 0.1) and the Visual Laboratory are expanded; all other sections are visible but collapsed. "Current part" means the part of the current release, a static setting, not one inferred from the learner's progress.
 - **Progress tracking:** a "Mark complete" checkbox at the end of every lesson, exercise set, experiment set and checkpoint, stored in the browser's `localStorage`. The Learning Progress page shows counts (never percentages) by kind and by part, the next theory and next implementation lesson independently, completed experiments, checkpoint status and the current milestone (the first part with available work not yet marked complete).
 - **Sidebar ✓ marks** come from a generated stylesheet keyed on each item's `data-lesson` attribute, so they survive VitePress re-rendering the sidebar without DOM observers.
-- **Checkpoints sit after each part's groups,** as a sibling item rather than inside Practice & Experiments, so every part has the same shape.
+- **Checkpoints for Parts I–VII sit after their groups,** as siblings of Practice & Experiments. Part VIII uses the research groups listed above.
 
 ### Alternatives considered
 
@@ -31,5 +31,5 @@ The project owner asked for the site to work as a structured university course c
 ### Consequences
 
 - Publishing a lesson means writing its page and adding its `link` in `curriculum.ts`.
-- Progress does not follow the learner across browsers or devices, and clearing site data removes it. The pages say so.
+- Marks are stored in the current browser. Use the Learning Progress page to export or import them across browsers, or clear the site’s data to remove local marks.
 - Upcoming titles are a plan and may change; published URLs should not.

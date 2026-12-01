@@ -123,7 +123,7 @@ As in lesson 1, the crate does not compile until the next step supplies the file
 
 **The result is a new `Vec<f64>`.** A gradient is a fresh result the caller usually wants to keep, and its length is known only at run time.
 
-**A copy for every evaluation.** `with_coordinate` allocates a new vector each time `f` is called: `2n` calls copying `n` numbers each, so about $2n^2$ numbers copied per gradient. That is wasteful for large $n$. It is also impossible to get wrong: the caller's point is never modified, and nothing has to be restored afterwards.
+**A copy for every evaluation.** `with_coordinate` allocates a new vector for each sample. A gradient with $n$ coordinates uses $2n$ calls and copies $n$ numbers per call, for $2n^2$ numbers copied. The caller’s point can stay borrowed immutably, so there is no need to restore a coordinate after the call.
 
 **`2n` evaluations, even for the forward scheme.** `forward_difference` evaluates $f(\mathbf{x})$ itself every time, although that value is the same for every input. A specialised version needs only `n + 1` evaluations. We pay the difference to keep a single copy of the formula. Either way numerical gradients are for *checking* other gradients, not for training large models.
 

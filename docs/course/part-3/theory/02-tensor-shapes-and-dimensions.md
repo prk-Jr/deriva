@@ -79,9 +79,9 @@ Write the shape next to each variable when you read or write tensor code.
 
 ## 5. Rust: `usize`, and why sizes can overflow {#usize}
 
-**What it is.** `usize` is the unsigned integer type Rust uses for lengths and positions. Its name means "size, unsigned"; it is as wide as a memory address, 64 bits on current desktop machines.
+**What it is.** `usize` is Rust’s pointer-sized unsigned integer. Rust uses it for slice indexes and lengths. It is 64 bits on a 64-bit target and 32 bits on a 32-bit target.
 
-**Why it needs care.** Multiplying two `usize` values can exceed the largest one. In debug builds that panics. In release builds, by default, it **wraps around** to a small number. A shape such as `[usize::MAX, 2]` would silently appear to need far less memory than it does.
+**Why it needs care.** A product can exceed `usize::MAX`. With default development settings this panics. In the default release profile it wraps modulo one more than `usize::MAX`. The unchecked element count for `[usize::MAX, 2]` would be `usize::MAX - 1`, less than its actual count.
 
 **What we use.** `checked_mul` returns `Option`: `Some(product)` or `None` on overflow. `try_fold` runs through a list, carrying a running value, and stops at the first `None`:
 
@@ -94,7 +94,7 @@ let count = shape.iter().try_fold(1_usize, |n, &d| n.checked_mul(d));
 
 ## 6. Rust: `Vec`, slices and borrowing {#vec-and-slices}
 
-**`Vec<T>`** is a growable list. It owns a block of memory on the **heap** (memory requested at run time) and consists of a pointer, a length and a capacity. "Vec" is short for vector, in the sense of list.
+**`Vec<T>`** is a growable list, called a vector in the standard library. It stores a pointer, a length and a capacity. When it owns an allocation, its elements are in a contiguous region of heap memory.
 
 **`&[T]`**, a **slice**, is a borrowed view of consecutive values someone else owns: a pointer and a length. It is called a slice because it can be a piece of a larger list.
 

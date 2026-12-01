@@ -10,10 +10,10 @@ Everything below is an educational model. It contains no timings, and you cannot
 
 ## The terms
 
-- A **thread** is one sequence of instructions. CPU threads share the same memory.
+- A **thread** is one sequence of execution. CPU threads in the same process can share memory.
 - A **kernel** is the function a GPU runs, once per GPU thread.
 - A **block** is a group of GPU threads that can share a small memory and wait for each other. CUDA says *thread block*; WebGPU says *workgroup*.
-- **Host** memory belongs to the CPU and **device** memory to the GPU. Data must be copied between them. The model assumes they are separate; some machines share one physical memory.
+- **Host** and **device** memory refer to storage accessible to the CPU and GPU respectively. This model shows a copy between separate stores. On some systems the CPU and GPU share physical memory, and an API can make a resource accessible to both.
 - A **barrier** is a point that no thread in the block passes until all have reached it.
 
 [Part V, CPU Computing and Parallelism](/course/part-5/theory/01-how-a-cpu-works) explains the CPU concepts. [Part VI, GPU Computing](/course/part-6/theory/01-cpu-vs-gpu-architecture) explains workgroups, transfers and GPU reductions.

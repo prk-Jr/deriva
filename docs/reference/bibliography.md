@@ -4,43 +4,43 @@ Sources behind the course, with what each is useful for. Entries are added as le
 
 ## Floating-point arithmetic (Part I)
 
-- **David Goldberg (1991). "What Every Computer Scientist Should Know About Floating-Point Arithmetic."** *ACM Computing Surveys* 23(1), 5–48. The classic introduction to rounding, cancellation and IEEE arithmetic. Background for [Numbers Inside a Computer](/course/theory/06-numbers-inside-a-computer) and [Floating-Point Precision](/course/theory/07-floating-point-precision).
-- **IEEE Std 754-2019. *IEEE Standard for Floating-Point Arithmetic.*** The standard that defines `f64`, NaN, infinities and correct rounding.
-- **Nicholas J. Higham (2002). *Accuracy and Stability of Numerical Algorithms*, 2nd edition.** SIAM. A thorough reference on rounding-error analysis, including finite differences.
+- **David Goldberg (1991). "What Every Computer Scientist Should Know About Floating-Point Arithmetic."** *ACM Computing Surveys* 23(1), 5–48. [DOI](https://doi.org/10.1145/103162.103163). The classic introduction to rounding, cancellation and IEEE arithmetic. Background for [Numbers Inside a Computer](/course/theory/06-numbers-inside-a-computer) and [Floating-Point Precision](/course/theory/07-floating-point-precision).
+- **IEEE Std 754-2019. *IEEE Standard for Floating-Point Arithmetic.*** [IEEE standard record](https://standards.ieee.org/ieee/754/6210/). The standard specifies the binary64 format, NaNs, infinities and rounding. Rust calls the binary64 type [`f64`](https://doc.rust-lang.org/std/primitive.f64.html).
+- **Nicholas J. Higham (2002). *Accuracy and Stability of Numerical Algorithms*, 2nd edition.** SIAM. [DOI](https://doi.org/10.1137/1.9780898718027). Chapters 1 and 2 introduce rounding, error analysis and cancellation.
 
 ## Rust (Part I onward)
 
-- **Steve Klabnik and Carol Nichols. *The Rust Programming Language*.** Free online at [doc.rust-lang.org/book](https://doc.rust-lang.org/book/). Chapters on closures, traits, generics, error handling and testing complement [Rust Building Blocks](/course/theory/08-rust-building-blocks).
+- **Steve Klabnik, Carol Nichols and Chris Krycho, with contributions from the Rust community. *The Rust Programming Language*.** Free online at [doc.rust-lang.org/book](https://doc.rust-lang.org/book/). Chapters on closures, traits, generics, error handling and testing complement [Rust Building Blocks](/course/theory/08-rust-building-blocks).
 - **The Rust Reference and standard library documentation** at [doc.rust-lang.org](https://doc.rust-lang.org/). Authoritative details of `f64`, `Fn` traits and `Result`.
 
 ## Optimization (Part I)
 
-- **H. H. Rosenbrock (1960). "An Automatic Method for Finding the Greatest or Least Value of a Function."** *The Computer Journal* 3(3), 175–184. The origin of the Rosenbrock test function used in [Gradient Descent](/course/implementation/03-gradient-descent).
+- **H. H. Rosenbrock (1960). "An Automatic Method for Finding the Greatest or Least Value of a Function."** *The Computer Journal* 3(3), 175–184. [DOI](https://doi.org/10.1093/comjnl/3.3.175). Rosenbrock used the test function that bears his name in this paper. Deriva uses it in [Gradient Descent](/course/implementation/03-gradient-descent).
 
 ## Automatic differentiation (Part II)
 
-- **Atılım Güneş Baydin, Barak A. Pearlmutter, Alexey Andreyevich Radul and Jeffrey Mark Siskind (2018). "Automatic Differentiation in Machine Learning: a Survey."** *Journal of Machine Learning Research* 18(153), 1–43. Forward and reverse mode, and how they compare with numerical and symbolic differentiation.
+- **Atılım Güneş Baydin, Barak A. Pearlmutter, Alexey Andreyevich Radul and Jeffrey Mark Siskind (2018). "Automatic Differentiation in Machine Learning: a Survey."** *Journal of Machine Learning Research* 18(153), 1–43. [Journal article](https://www.jmlr.org/papers/v18/17-468.html). Forward and reverse mode, and how they compare with numerical and symbolic differentiation.
 - **Andrej Karpathy. *micrograd*.** [github.com/karpathy/micrograd](https://github.com/karpathy/micrograd). A tiny scalar autograd engine; the teaching style that inspired Deriva's approach.
 
 ## Part II sources
 
-Checked against Crossref by DOI (title, authors, volume, pages):
+Publication details checked against DOI records.
 
-- **R. E. Wengert (1964). "A simple automatic derivative evaluation program."** *Communications of the ACM* 7(8), 463–464. doi:10.1145/355586.364791. The evaluation trace.
-- **A. B. Kahn (1962). "Topological sorting of large networks."** *Communications of the ACM* 5(11), 558–562. doi:10.1145/368996.369025.
-- **D. E. Rumelhart, G. E. Hinton and R. J. Williams (1986). "Learning representations by back-propagating errors."** *Nature* 323, 533–536. doi:10.1038/323533a0.
-- **A. Griewank and A. Walther (2008). *Evaluating Derivatives*, 2nd edition.** SIAM. doi:10.1137/1.9780898717761. Background reference on automatic differentiation.
+- **R. E. Wengert (1964). "A simple automatic derivative evaluation program."** *Communications of the ACM* 7(8), 463–464. [DOI](https://doi.org/10.1145/355586.364791). The evaluation trace.
+- **A. B. Kahn (1962). "Topological sorting of large networks."** *Communications of the ACM* 5(11), 558–562. [DOI](https://doi.org/10.1145/368996.369025).
+- **D. E. Rumelhart, G. E. Hinton and R. J. Williams (1986). "Learning representations by back-propagating errors."** *Nature* 323(6088), 533–536. [DOI](https://doi.org/10.1038/323533a0).
+- **A. Griewank and A. Walther (2008). *Evaluating Derivatives: Principles and Techniques of Algorithmic Differentiation*, 2nd edition.** SIAM. [DOI](https://doi.org/10.1137/1.9780898717761). Background reference on automatic differentiation.
 
 ## Part III sources
 
-- **William Kahan (1965). "Further remarks on reducing truncation errors."** *Communications of the ACM* 8(1), 40. Compensated summation.
-- **Nicholas J. Higham (1993). "The Accuracy of Floating Point Summation."** *SIAM Journal on Scientific Computing* 14(4), 783–799. Error bounds for summation methods.
-- **Volker Strassen (1969). "Gaussian Elimination is not Optimal."** *Numerische Mathematik* 13, 354–356. Matrix multiplication below cubic cost.
-- **Charles R. Harris et al. (2020). "Array programming with NumPy."** *Nature* 585, 357–362. Shapes, strides, views and broadcasting in practice.
+- **William Kahan (1965). "Pracniques: Further remarks on reducing truncation errors."** *Communications of the ACM* 8(1), 40. [DOI](https://doi.org/10.1145/363707.363723). Compensated summation.
+- **Nicholas J. Higham (1993). "The Accuracy of Floating Point Summation."** *SIAM Journal on Scientific Computing* 14(4), 783–799. [DOI](https://doi.org/10.1137/0914050). Error bounds for summation methods.
+- **Volker Strassen (1969). "Gaussian Elimination is not Optimal."** *Numerische Mathematik* 13(4), 354–356. [DOI](https://doi.org/10.1007/BF02165411). Matrix multiplication below cubic cost.
+- **Charles R. Harris et al. (2020). "Array programming with NumPy."** *Nature* 585(7825), 357–362. [DOI](https://doi.org/10.1038/s41586-020-2649-2). Shapes, strides, views and broadcasting in practice.
 
 ## Part IV sources
 
-Primary sources opened and checked on 2026-11-30; these checks cover Part IV additions, not the outstanding whole-course fact-check.
+Original papers and official documentation for Part IV.
 
 - **Xavier Glorot and Yoshua Bengio (2010). "Understanding the difficulty of training deep feedforward neural networks."** *Proceedings of AISTATS*, PMLR 9, 249–256. [Publisher record](https://proceedings.mlr.press/v9/glorot10a.html), [paper](https://proceedings.mlr.press/v9/glorot10a/glorot10a.pdf), equation 16. The original normalized sampler is uniform; [our initialization lesson](/course/part-4/theory/09-weight-initialization#xavier-he) uses a normal variant with the same variance.
 - **Kaiming He, Xiangyu Zhang, Shaoqing Ren and Jian Sun (2015). "Delving Deep into Rectifiers: Surpassing Human-Level Performance on ImageNet Classification."** [Author paper](https://arxiv.org/pdf/1502.01852), section 2.2. Checked the fan-in normal scale and the role of ReLU's second moment. Our course does not reproduce or generalize the paper's benchmark claims.
@@ -50,7 +50,7 @@ Primary sources opened and checked on 2026-11-30; these checks cover Part IV add
 
 ## Part V sources
 
-Primary API/specification pages opened and checked on 2026-11-30. These checks cover the Part V additions only; the outstanding whole-course fact-check remains separate. Rust's live documentation identified itself as 1.100.1 while the recorded local toolchain is 1.99.1; the APIs taught here are older stable APIs, and runnable compatibility is established by the implementation verification rather than by the live header.
+The Rayon and Criterion references use the versions pinned in the lessons. The Rust documentation describes language and library behavior. The course replay checks that the lesson code runs with the recorded toolchain.
 
 - **Rust standard library: scoped threads and joining.** [scope](https://doc.rust-lang.org/std/thread/fn.scope.html), sections Panics and Lifetimes; [JoinHandle::join](https://doc.rust-lang.org/std/thread/struct.JoinHandle.html#method.join). Checked bounded borrowing, automatic joins, unwinding panic propagation and completion visibility. Supports [scoped threads](/course/part-5/theory/02-cores-and-threads#scoped-threads).
 - **Rust standard library: sharing and synchronization.** [Arc, Thread Safety](https://doc.rust-lang.org/std/sync/struct.Arc.html#thread-safety); [Sync](https://doc.rust-lang.org/std/marker/trait.Sync.html); [Mutex, Poisoning](https://doc.rust-lang.org/std/sync/struct.Mutex.html#poisoning); [atomic Ordering](https://doc.rust-lang.org/std/sync/atomic/enum.Ordering.html). Checked the difference between reference-count safety and contained-data safety, the `&T: Send` relationship, guard/poisoning semantics and ordering variants. Supports [thread safety](/course/part-5/theory/02-cores-and-threads#thread-safety) and [synchronization](/course/part-5/theory/09-synchronization).

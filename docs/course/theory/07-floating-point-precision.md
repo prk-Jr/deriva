@@ -48,7 +48,7 @@ Now we can estimate the two errors from [Derivatives §6](/course/theory/02-deri
 
 **Truncation error** (from using a finite $h$). For the forward difference it is roughly proportional to $h$. For the central difference it is roughly proportional to $h^2$.
 
-**Rounding error** (from finite precision). Each of $f(x+h)$ and $f(x)$ is wrong by roughly $\varepsilon \cdot |f(x)|$, where $\varepsilon$ is machine epsilon ([Numbers Inside a Computer §4](/course/theory/06-numbers-inside-a-computer#_4-spacing-and-machine-epsilon)). Their difference can be wrong by about that much too, and dividing by $h$ turns it into an error of roughly
+**Rounding error** (from finite precision). For a rough estimate near a point where $f(x)$ is nonzero, assume that the absolute error of each function evaluation is at most on the scale of $\varepsilon |f(x)|$. Here $\varepsilon$ is [machine epsilon](/course/theory/06-numbers-inside-a-computer#_4-spacing-and-machine-epsilon). Subtracting the evaluated values and dividing by $h$ gives an error scale of
 
 $$
 \frac{\varepsilon\,|f(x)|}{h}
@@ -69,7 +69,7 @@ When $x$ is large, the spacing near $x$ is larger too, so the best $h$ scales wi
 
 ## 3. Why different machines print different last digits
 
-IEEE 754 requires `+`, `-`, `×`, `÷` and square root to be **correctly rounded**: every compliant machine gives the bit-identical result. It does **not** require that for functions such as `sin`, `exp` or `ln`. Those come from a *maths library* (in Rust, usually the operating system's), and different libraries can differ in the last bit.
+IEEE 754 requires correct rounding for addition, subtraction, multiplication, division and square root. With the same operands, destination format and rounding direction, these operations agree when the result is a number. NaN payload bits can differ. The standard recommends also providing correctly rounded functions such as sine, exponential and logarithm. Rust’s `f64::sin`, `exp` and `ln` have unspecified precision, so results can vary.
 
 Normally a last-bit difference is invisible. But catastrophic cancellation magnifies it. While building this course, the same central difference for $\sin$ at $x = 1$, $h = 10^{-3}$ printed `0.540302215817745` in Rust on macOS and `0.540302215817690` in a browser. That is a difference in the 13th significant digit.
 
@@ -78,7 +78,7 @@ The practical rule: **compare numerical results across platforms with tolerances
 ## 4. Where this matters in deep learning
 
 - **Precision formats are a design choice.** Training often uses `f32`, `f16` or `bf16`, trading precision for speed and memory. "Mixed precision" is a later research topic in Deriva.
-- **NaN is a classic training failure.** One bad operation, such as the log of zero or an overflowing exponential, produces a NaN that spreads through every parameter. Frameworks add checks for exactly the reasons shown here.
+- **Non-finite values can disrupt training.** The log of zero produces negative infinity, and a large positive exponential can overflow to positive infinity. A later operation such as subtracting two infinities of the same sign produces NaN. NaN can then travel through the loss and into parameter gradients.
 - **Gradient checking uses tolerances.** When finite differences are used to test automatic differentiation (Release 0.4), the comparison must allow for the errors described in this lesson.
 
 ## 5. Common misconceptions
@@ -96,7 +96,7 @@ The practical rule: **compare numerical results across platforms with tolerances
 
 ::: details Answers
 1. $f(x+h)$ and $f(x)$ become so close that subtracting them cancels most of their digits, and dividing by the tiny $h$ magnifies the remaining rounding error.
-2. Required: `+`, `-`, `×`, `÷` and square root. Not required: functions such as `sin`, `exp` and `ln`, which come from a maths library.
+2. Correct rounding is mandatory for basic operations such as `+`, `-`, `×`, `÷` and square root. IEEE 754 lists sine, exponential and logarithm as recommended additional operations.
 :::
 
 **Mathematical**

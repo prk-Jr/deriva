@@ -14,7 +14,7 @@ companions:
 
 <LessonMeta />
 
-Earlier parts worked with one number at a time. A neural network works with blocks of thousands or millions of numbers. This lesson names those blocks, explains where the names come from, and shows why one word, *tensor*, covers them all.
+Earlier parts worked with one number at a time. A neural network works with blocks of thousands or millions of numbers. This lesson names those blocks and shows why one word, *tensor*, covers them all in Deriva.
 
 ## Learning objectives
 
@@ -31,8 +31,8 @@ By the end of this lesson you should be able to:
 A small network layer with 100 inputs and 50 outputs has $100 \times 50 = 5000$ weights. As separate numbers, they need 5000 names and 5000 graph nodes. As one block, they need a single name and a single operation. Grouping helps in three ways:
 
 - **Notation.** $Y = XW$ replaces thousands of sums.
-- **Graph size.** Automatic differentiation records one node for a whole operation instead of one per number (Part II, Automatic Differentiation, uses one per number).
-- **Hardware.** Memory, CPU vector units and GPUs work fastest on numbers stored side by side. Parts V and VI build on this.
+- **Graph size.** Part III records a node for a tensor operation on many elements. Part II records separate nodes for scalar operations. Either graph can reuse nodes.
+- **Hardware.** Storing neighbouring elements side by side can improve cache reuse and help processors load groups of numbers efficiently. Parts V and VI show where that layout helps.
 
 ## 2. Scalar: one number {#scalar}
 
@@ -40,7 +40,7 @@ A small network layer with 100 inputs and 50 outputs has $100 \times 50 = 5000$ 
 A **scalar** is a single number, such as a temperature or a loss.
 :::
 
-The name comes from Latin *scala*, "ladder", also the origin of *scale*: multiplying by a scalar scales something. We write scalars as plain letters: $x \in \mathbb{R}$, read "x is in the reals". The symbol $\in$ means "is a member of".
+One use for a scalar is to scale a vector. Hamilton used the term *scalar* in [his work on quaternions](https://www.maths.tcd.ie/pub/HistMath/People/Hamilton/OnQuat/OnQuat.pdf#page=16) for quantities associated with a scale. We write scalars as plain letters: $x \in \mathbb{R}$, read "x is in the reals". The symbol $\in$ means "is a member of".
 
 ## 3. Vector: a list of numbers {#vector}
 
@@ -48,7 +48,7 @@ The name comes from Latin *scala*, "ladder", also the origin of *scale*: multipl
 A **vector** is an ordered list of numbers. The list's length is the vector's **dimension**.
 :::
 
-*Vector* is Latin for "carrier". In geometry, a vector carries a point from one place to another. In deep learning it is usually just a list of measurements:
+A vector in geometry can describe a displacement from one point to another. Hamilton used the term [for directed lines](https://www.maths.tcd.ie/pub/HistMath/People/Hamilton/OnQuat/OnQuat.pdf#page=16). In deep learning a vector often collects features or measurements:
 
 $$
 \mathbf{v} = \begin{bmatrix} 2.0 \\ -1.0 \\ 0.5 \end{bmatrix} \in \mathbb{R}^3
@@ -70,7 +70,7 @@ $$
 A = \begin{bmatrix} 1 & 2 & 3 \\ 4 & 5 & 6 \end{bmatrix} \in \mathbb{R}^{2 \times 3}
 $$
 
-$A_{ij}$ is the element in row $i$, column $j$: rows first, always. With counting from 0, $A_{0,2} = 3$ and $A_{1,0} = 4$. *Matrix* is Latin for "womb": James Joseph Sylvester used it in 1850 for an array from which smaller determinants can be generated.
+$A_{ij}$ is the element in row $i$, column $j$. With counting from 0, $A_{0,2} = 3$ and $A_{1,0} = 4$. In [his 1850 paper](https://doi.org/10.1080/14786445008646629), James Joseph Sylvester used *matrix* for a rectangular array from which several determinants could be formed by selecting rows and columns.
 
 ## 5. Tensor: any number of directions {#tensor}
 
@@ -90,11 +90,11 @@ In deep learning, a **tensor** is an $n$-dimensional array of numbers: a block i
 
 The general notation is $T \in \mathbb{R}^{d_0 \times d_1 \times \dots \times d_{r-1}}$, where $r$ is the rank and $d_k$ the length of axis $k$.
 
-*Tensor* comes from Latin *tendere*, "to stretch". Woldemar Voigt used it in 1898 in its modern physics sense, to describe tension in crystals.
+In [his 1898 book on crystals](https://books.google.com/books?id=QhBDAAAAIAAJ), Woldemar Voigt used *Tensoren* for quantities associated with stress and strain. This was a different usage from Hamilton’s earlier quaternion terminology.
 
 ### Why not just "array"? {#why-not-array}
 
-In physics and mathematics a tensor is more than an array: its components must change in a specific way when the coordinate system changes. Deep learning borrowed the word for the array alone. Deriva follows that usage.
+In mathematics and physics a tensor has components that transform in a specific way under a change of basis. Deep-learning libraries and Deriva use the word for a multidimensional array of values.
 
 ## 6. Three meanings of "dimension" and two of "rank"
 

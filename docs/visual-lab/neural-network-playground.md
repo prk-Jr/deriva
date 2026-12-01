@@ -12,15 +12,15 @@ Part IV, Neural Networks, teaches all of these pieces. For the descent step itse
 
 ## Guided experiments
 
-The numbers below were measured with this playground's own code at seed 1. The same settings repeat the same run.
+The numbers below were measured with this playground’s own code. Unless a step says otherwise, use seed 1. The settings reproduce the run in the same JavaScript environment, though the last digits can differ across engines.
 
 1. **Learn XOR.** Class 1 means the two inputs have different signs. With 4 hidden units and rate 0.5, the loss starts at about $0.782$. Press "100 steps" five times: it falls to about $0.005$.
-2. **Too few units.** Set 1 hidden unit and train for 2000 steps. The loss stops near $0.479$, with 3 of 4 points correct. A single $\tanh$ unit can only split the plane along parallel lines, with one side rising.
+2. **Too few units.** Set 1 hidden unit and train for 2000 steps. The loss stops near $0.479$, with 3 of 4 points correct. With one hidden unit, the network’s score is a monotone function of one linear projection of the input. If the class threshold is crossed, it is crossed on a straight line.
 3. **Rate too large.** Choose 2 hidden units, rate 10, and train for 500 steps. The loss is stuck near $0.899$, worse than at the start ($0.818$). Return to rate 0.5 and repeat. *(Theory: [derivatives and direction](/course/theory/02-derivatives#_7-where-derivatives-are-used-in-deep-learning).)*
 4. **A curved boundary.** Choose the disc and ring with 4 units and rate 0.5. After 2000 steps all 80 points are correct and the loss is about $0.0095$. Try 2 units: after 2000 steps it stays near $0.199$.
 5. **The role of luck.** Change the seed and repeat experiment 3. With seed 2, the same large rate reaches a loss below $0.001$ within 500 steps. Why is one run not enough evidence for a claim about learning rates?
 
 ## What the playground does not show
 
-- It trains on every point at each step and has no separate test data, so it cannot show overfitting.
+- It trains on every point at each step. Its reported loss and accuracy describe the training set. Assessing generalization requires separate data.
 - It runs TypeScript in your browser, not your Rust engine. Its hand-written gradients are tested against central differences, the method from the [implementation lesson](/course/implementation/01-numerical-derivatives).

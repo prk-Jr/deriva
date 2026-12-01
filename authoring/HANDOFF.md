@@ -1,6 +1,6 @@
 # Deriva — handoff for the next session
 
-**Checkpoint:** 2026-12-01, after the Part VIII release. All eight parts and the Visual Laboratory are available at [prk-jr.github.io/deriva](https://prk-jr.github.io/deriva/). The owner will schedule the whole-course fact-check and subsequent end-to-end review.
+**Checkpoint:** 2026-12-01, after the whole-course fact-check. All eight parts and the Visual Laboratory are available at [prk-jr.github.io/deriva](https://prk-jr.github.io/deriva/). The owner will schedule the end-to-end review.
 
 This file lets a new Claude Code thread, or OpenAI Codex, continue without the previous conversation. It adds no rules of its own. The guardrails below are collected from `AGENTS.md`, `PRD.md`, `authoring/SPEC.md` and decisions the owner made during the work, with their source given.
 
@@ -90,13 +90,11 @@ All 11 Part VIII manifest pages are available. Its experiments keep the current 
 
 **Implementation depth.** Explain the reasons for each file's primitives and libraries and give concrete trade-offs for alternatives. The 13 audited Part IV/V implementation lessons have been revised to the Part VI standard. The independent review checked all 66 complete-file appearances and verified all 105 fences against originals authenticated by the archived SHA-256 manifest.
 
-### 3.2 Fact-check (requested by the owner, not started)
+### 3.2 Fact-check (completed)
 
-Run `/deep-research` in Claude Code, or an equivalent researched review, over the whole course. Check every factual claim, historical date, name origin and citation against primary sources, and record corrections. Known unverified items:
+The whole-course pass checked citations, historical dates and names, mathematics, standards, pinned API behavior and the scope of hardware observations. It verified the Rosenbrock and Part III bibliography records and rechecked Part II’s four DOI citations. Work that exceeded the primary evidence was narrowed or removed.
 
-- Rosenbrock (1960) citation in `docs/reference/bibliography.md` (written from memory).
-- Part III bibliography, name origins and historical dates (written from memory, per its author).
-- Part II's four citations were checked against Crossref by DOI, per its author. Re-check them anyway.
+The ignored `authoring/work/fact-check/` directory contains `LEDGER.tsv` with 3,590 claim rows, `CORRECTIONS.tsv` with their exact edits and sources, and `REVIEW.md` with the independent review. The reviewers checked all 327 changed-claim rows and 336 confirmed rows using seed `20261201`. The two owner-approved changes inside fenced blocks affect Rust comments only. The preservation check matched every other fence and all explicit heading IDs against the Part VIII release. The fresh cumulative replay matched 40 recorded outputs across 43 lessons.
 
 ### 3.3 Facts the remaining parts must handle
 
@@ -134,7 +132,7 @@ A. Author  ──►  B. Self-check  ──►  C. Independent review  ──►
                                          └───── re-review ◄──────┘
 ```
 
-**Order and parallelism.** VIII is published. The owner will schedule the fact-check followed by end-to-end review. Keep CPU and GPU numerical policies explicit. Hold heavy compilation, testing and site work during controlled timing windows. Primary-source checks were performed for the recent parts. The whole-course fact-check remains open.
+**Order and parallelism.** All eight parts are published and the whole-course fact-check is complete. The owner will schedule the end-to-end review. Keep CPU and GPU numerical policies explicit. Hold heavy compilation, testing and site work during controlled timing windows.
 
 **A. Author.** Work from `authoring/SPEC.md`, including the addendum, with this brief per part. Use the manifest entries for the part and the part-specific notes in 3.1 and 3.3. Hand-off files go to `authoring/work/additions/part-N/`, ending with `REPORT.md`.
 

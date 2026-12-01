@@ -59,7 +59,7 @@ Replace the learner's complete `autograd.rs` and `backward.rs` with the files in
 | `Option<Tensor>` and `Vec<Var>` | Tell an unset gradient apart from a materialized zero. Preserve each operation's ordered parent edges for differentiation. |
 | `Tensor::clone` and `Op::MatMul` | Snapshot the operands' storage handles and the current function when constructing a differentiable node. |
 
-Passing a backend argument through every `Layer::forward` implementation would change callers that only apply activations, reshape or broadcast. A process-wide switch would couple concurrent training runs and could restore the wrong selection when scopes overlap. The thread-local scope fits the synchronous trainer. It does not propagate a setting into a spawned thread or an asynchronous task. Part V may manage worker threads inside the selected tensor kernel; those workers receive tensors to compute and do not call `Var::matmul`. [Kernel scope](/course/part-7/theory/01-execution-engines#kernel-scope)
+Passing a backend argument through every `Layer::forward` implementation would change callers that only apply activations, reshape or broadcast. A process-wide switch would couple concurrent training runs and could restore the wrong selection when scopes overlap. The thread-local scope fits the synchronous trainer. A spawned thread gets its own setting. A future polled later or on another thread can see a different setting. Part V may manage worker threads inside the selected tensor kernel; those workers receive tensors to compute and do not call `Var::matmul`. [Kernel scope](/course/part-7/theory/01-execution-engines#kernel-scope)
 
 ::: code-group
 
@@ -1267,7 +1267,7 @@ fn matmul_trace_is_nested_and_restored_on_unwind() {
 
 :::
 
-Run `cargo test -p deriva-engine --test training`. The eight tests must pass. The NaN test calls the differentiated matrix product directly. The Part IV trainer checks for a finite loss before taking a step, and the dataset constructor rejects non-finite features.
+Run `cargo test -p deriva-engine --test training`. The ten tests must pass. The NaN test calls the differentiated matrix product directly. The Part IV trainer checks for a finite loss before taking a step, and the dataset constructor rejects non-finite features.
 
 ## Step 5 — Check the model-only resume boundary {#resume-example}
 
@@ -1276,7 +1276,7 @@ Run `cargo test -p deriva-engine --test training`. The eight tests must pass. Th
 | Fresh models from one `Random` seed | Compare methods from the same initial weights. |
 | `Method::ALL` and bitwise loss tuples | Check every available Part V choice against the same sequential step. |
 | `Model::to_bytes` and `Model::from_bytes` | Compare complete saved weight bits, then construct a second model with those exact weights. |
-| `Adam::new` and the retained original Adam | Start the loaded model with fresh moments and counter while the original retains the history of its previous update. |
+| `Adam::new` and the retained original Adam | Start the loaded model with zeroed moments and unit beta powers while the original retains its optimizer state after the previous update. |
 | Fixed full-batch order and `evaluate` | Control the next input order and check that the original and loaded model evaluate alike before the next update. |
 
 A file containing optimizer state would let both branches take the next Adam step with the same state. This archive contains the model only. Restarting both branches' optimizers would make them share the same missing history and conceal the effect. Starting the branches with different shuffle seeds would confound the comparison. The example gives both branches the same next batch and changes only the optimizer state. [Fresh optimizer state](/course/part-7/theory/08-serialization#fresh-optimizer)

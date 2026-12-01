@@ -133,7 +133,7 @@ pub use value::Value;
 | `#[derive(Clone)]` | Clones the `Rc`: copies the handle, adds 1 to the count | [§3](/course/part-2/theory/03-computational-graphs#rc) |
 | `Cell<f64>` | Changes `data` and `grad` through shared handles with no run-time check | [§4](/course/part-2/theory/03-computational-graphs#cell) |
 | `RefCell<Option<String>>` | A `String` is not `Copy`, so `Cell` cannot read it | [§4](/course/part-2/theory/03-computational-graphs#refcell) |
-| `thread_local!` with `Cell<usize>` | Hands out serial numbers; `const { … }` initialises it at compile time | [§5](/course/part-2/theory/03-computational-graphs#identity) |
+| `thread_local!` with `Cell<usize>` | Hands out serial numbers independently on each thread. The `const { … }` expression permits TLS initialization without a lazy initializer. | [§5](/course/part-2/theory/03-computational-graphs#identity) |
 | `impl fmt::Debug` by hand | A derived one would later print the entire graph | [Rust Building Blocks §6](/course/theory/08-rust-building-blocks#_6-derive-and-why-f64-is-not-eq) |
 
 *Alternatives not chosen:*

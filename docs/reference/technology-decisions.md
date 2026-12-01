@@ -6,10 +6,10 @@ Every technology the course uses or has considered, its status, and the reason. 
 
 | Technology | Used for | Why | Record |
 | --- | --- | --- | --- |
-| Rust (stable, edition 2024) | The engine | The project's language; stable keeps builds reproducible | [0001](/architecture/decisions#_0001-workspace-layout-and-initial-crate-set) |
+| Rust (stable, edition 2024) | The engine | The project’s language. The course records the toolchain used for verification. | [0001](/architecture/decisions#_0001-workspace-layout-and-initial-crate-set) |
 | Rust standard library only | `deriva-core` | Finite differences need only `f64` arithmetic | [0002](/architecture/decisions#_0002-numerical-differentiation-api) |
-| VitePress 1.6.4, Vue 3.5 | Course website and interactive components | Markdown-first static site with Vue components | [0003](/architecture/decisions#_0003-documentation-and-visualization-stack) |
-| `markdown-it-mathjax3` 4.3.2 | Mathematical notation rendered at build time | VitePress's built-in math support requires it | [0003](/architecture/decisions#_0003-documentation-and-visualization-stack) |
+| VitePress 1.6.4, Vue 3.5.45 | Course website and interactive components | Markdown-first static site with Vue components | [0003](/architecture/decisions#_0003-documentation-and-visualization-stack) |
+| `markdown-it-mathjax3` 4.3.2 | Mathematical notation rendered at build time | VitePress 1.6.4 uses it when Markdown math support is enabled | [0003](/architecture/decisions#_0003-documentation-and-visualization-stack) |
 | Hand-written SVG | Visual laboratory plots | A curve, three lines and two points need no charting library | [0003](/architecture/decisions#_0003-documentation-and-visualization-stack) |
 | Node's built-in test runner | Visualization maths tests | No test framework dependency needed | [0003](/architecture/decisions#_0003-documentation-and-visualization-stack) |
 | Contour tracing (marching squares) and a seeded generator (Mulberry32) | Visual laboratory only: contour lines; repeatable playground runs | Short enough to write by hand; no dependency | [0005](/architecture/decisions#_0005-visual-laboratory-instruments-read-validated-graph-snapshots) |
@@ -47,7 +47,7 @@ Adopted: Rust standard library only for `deriva-autograd`; `deriva-core` as a de
 | --- | --- | --- |
 | Standard library only | Adopted for `deriva-tensor` | No dependency was needed; `deriva-core` is a dev-dependency |
 | `ndarray` | Not adopted | Building the array is the goal; right for applications |
-| BLAS | Deferred to Part V | Comparison baseline |
+| BLAS | Discussed in Part V | No native BLAS dependency was added. |
 | `proptest`, `rand` | Not adopted | A small seeded generator covers small shapes |
 | Criterion | Deferred to Part V | Measured differences were large enough for `Instant` |
 

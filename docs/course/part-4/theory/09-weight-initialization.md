@@ -38,7 +38,7 @@ For a collection $u_1,\ldots,u_N$, the mean is $\overline u=\frac1N\sum_ku_k$. T
 
 For a random variable $U$, $\mathbb E[U]$ ("expectation of U") is its probability-weighted average; $\operatorname{Var}(U)=\mathbb E[(U-\mathbb E[U])^2]$ is its variance. A **normal distribution**, also called Gaussian, is the symmetric bell-shaped family specified by a mean and variance. $U\sim\mathcal N(0,s^2)$ means "U is sampled from a normal distribution with mean 0 and standard deviation $s$"; $\sim$ here means "distributed as".
 
-The **second moment** $\mathbb E[U^2]$ equals variance plus the square of the mean. For zero-mean variables it equals the variance. This distinction matters after ReLU, whose output is not zero-mean.
+The **second moment** $\mathbb E[U^2]$ equals variance plus the square of the mean. For zero-mean variables it equals the variance. This distinction matters after ReLU: if the input is positive with nonzero probability and the positive part has finite mean, the output mean is positive.
 
 Why should input width affect the initial weight scale? A pre-activation sums $I$ weighted inputs. Under independent, zero-mean weights with variance $s_w^2$, independent of inputs of second moment $q$, its variance is approximately $I s_w^2 q$ when cross terms vanish. Doubling the number of equally scaled inputs increases this spread. To keep scale from growing with width, reduce the weight variance as width grows.
 
@@ -52,11 +52,11 @@ $$s_w^2=\frac{2}{I+O},\qquad s_w=\sqrt{\frac{2}{I+O}}.$$
 
 It balances forward and backward scale considerations for approximately linear, tanh-like behavior near initialization. Glorot and Bengio's [normalized initialization](https://proceedings.mlr.press/v9/glorot10a/glorot10a.pdf), equation 16, uses a uniform distribution; our normal variant has the same variance. The name does not mean we copied the paper's sampling distribution exactly.
 
-For ReLU, half of a symmetric pre-activation distribution is suppressed. Its output second moment is half the pre-activation second moment under that symmetry assumption. **He initialization** compensates using
+For a pre-activation distribution symmetric about zero, its positive and negative halves contribute equally to the second moment. ReLU keeps only the positive contribution, so its output second moment is half the pre-activation second moment. Any probability mass at zero contributes zero to both. **He initialization** compensates using
 
 $$s_w^2=\frac{2}{I},\qquad s_w=\sqrt{\frac{2}{I}}.$$
 
-This is the forward fan-in scale described by [He and colleagues, section 2.2](https://arxiv.org/pdf/1502.01852). It concerns an approximate signal-scale argument, not a guarantee that the centered variance of ReLU outputs is exactly preserved. Those outputs have nonzero mean.
+This is the forward fan-in scale described by [He and colleagues, section 2.2](https://arxiv.org/pdf/1502.01852). It concerns an approximate signal-scale argument, not a guarantee that the centered variance of ReLU outputs is exactly preserved. For a nondegenerate symmetric pre-activation with finite second moment, the ReLU output has positive mean.
 
 For $I=6$, $O=2$, Xavier standard deviation is $0.5$. For $I=8$, He standard deviation is also $0.5$. A value of $0.5$ is the standard deviation, not the variance, which is $0.25$.
 
@@ -68,13 +68,13 @@ A **pseudorandom generator** is a deterministic state machine whose output seque
 
 The small `Random` type implements the fixed-increment SplitMix64 transformation using an owned `u64` state. The constants and bit operations match [Vigna's reference implementation](https://prng.di.unimi.it/splitmix.c). Keeping the state in an explicit argument makes random choices visible in initialization and shuffling rather than hiding a process-global generator.
 
-A uniform floating sample uses 53 random bits divided by $2^{53}$. It belongs to a discrete grid from 0 inclusive to 1 exclusive; it is not literally a sample from every real number in that interval. Normal samples use the **Box–Muller transform**: for uniform inputs $u$ in $(0,1]$ and $v$ in $[0,1)$,
+A uniform floating sample uses 53 random bits divided by $2^{53}$. It belongs to a discrete grid from 0 inclusive to 1 exclusive; it is not literally a sample from every real number in that interval. Normal samples use the **Box–Muller transform**: for independent continuous uniform inputs $u$ in $(0,1]$ and $v$ in $[0,1)$,
 
 $$n=\sqrt{-2\ln u}\cos(2\pi v).$$
 
 $\pi$ is the circle constant. In the ideal continuous construction $n$ has mean 0 and variance 1. The code uses $u=1-\text{uniform}()$, so logarithm input is never zero, and scales $n$ by the requested standard deviation. Actual finite samples do not have exactly zero empirical mean or exactly the requested variance.
 
-The generator's `below(n)` scales a 64-bit integer using a 128-bit product. With finite bits, this mapping has a small bias for most $n$, so the shuffle is approximately uniform, not exactly uniform over permutations. Exact rejection sampling is an alternative when that distinction matters. Here explicit deterministic behavior and a small dependency-free teaching implementation are the priorities. This choice is not a statistical-quality guarantee for arbitrary research workloads.
+The generator's `below(n)` scales a 64-bit integer using a 128-bit product. For a uniform 64-bit input, the multiply-high mapping gives each result either the floor or the ceiling of $2^{64}/n$ input words. The counts match only when $n$ divides $2^{64}$. Rejection sampling can remove this per-draw bias under the same uniform-input model. Exact uniformity over shuffle permutations would additionally require independent draws. Here explicit deterministic behavior and a small dependency-free teaching implementation are the priorities. This choice is not a statistical-quality guarantee for arbitrary research workloads.
 
 ## 5. Rust integer and slice primitives {#rust-random}
 

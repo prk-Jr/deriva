@@ -124,10 +124,10 @@ all = { level = "warn", priority = -1 }
 What each part means:
 
 - `[workspace]` with no `[package]` section makes this a **virtual manifest**: it defines a workspace but builds nothing itself.
-- `resolver = "3"` selects the newest dependency-resolution rules, which match edition 2024.
+- `resolver = "3"` selects version 3 of Cargo’s dependency resolver. This is the default for packages on the 2024 edition. Virtual workspaces set their resolver explicitly.
 - `[workspace.package]` holds settings that member crates inherit with `version.workspace = true`, so the version and edition live in one place.
-- `rust-version = "1.85"` records the oldest compiler that supports edition 2024. Cargo refuses older compilers with a clear message instead of failing with confusing errors.
-- `missing_docs = "warn"` makes the compiler warn about any public item without documentation.
+- `rust-version = "1.85"` declares the minimum supported toolchain for this package. Rust 1.85 was the first stable release with edition 2024. Cargo checks the declared version by default.
+- `missing_docs = "warn"` makes the compiler warn about missing documentation on items exposed in the public API.
 - `unsafe_code = "forbid"` makes `unsafe` blocks a compile error everywhere. Nothing in this course needs them.
 - `clippy::all = "warn"` enables Clippy's default lints. `priority = -1` lets individual lints override the group later.
 
@@ -232,13 +232,13 @@ This is the heart of the lesson. Read the design notes, then paste the file.
 
 **Functions, not a trait or struct.** A finite difference needs only `f`, `x` and `h`, so a plain function is the simplest correct design. A trait such as `Differentiator` would make sense only with a second implementation; automatic differentiation in Release 0.4 may provide one.
 
-**`F: Fn(f64) -> f64` generics.** This accepts closures, named functions and function pointers, with zero call overhead thanks to monomorphization. `Fn` rejects closures that directly modify captured state ([Rust Building Blocks §3–4](/course/theory/08-rust-building-blocks#_3-fn-fnmut-fnonce-what-a-closure-may-do)). `&dyn Fn(f64) -> f64` would also work; we prefer generics because nothing is stored. Note that `Fn` does **not** prove a function is pure. That remains the caller's job.
+**`F: Fn(f64) -> f64` generics.** This accepts named functions, function pointers and closures that satisfy the bound. The compiler specialises the call for the concrete type, avoiding a required vtable lookup. Using a function pointer can still involve an indirect call. `Fn` requires a callable that can be invoked through a shared reference, which excludes closures that take a mutable borrow of a capture ([Rust Building Blocks §3–4](/course/theory/08-rust-building-blocks#_3-fn-fnmut-fnonce-what-a-closure-may-do)). `&dyn Fn(f64) -> f64` would also work. The caller is still responsible for supplying a pure function.
 
 **`f64` only.** Rust's 64-bit float gives about 16 significant digits ([Numbers Inside a Computer §2](/course/theory/06-numbers-inside-a-computer#_2-scientific-notation-in-binary)). Supporting `f32` would need generic numeric traits that no one needs yet.
 
 **The caller chooses `h`.** There is no default step. Choosing `h` is the experiment this lesson is about, and a hidden default would hide it. The module documentation gives recommended values. A helper that picks `h` automatically, such as $\sqrt{\varepsilon}\max(1, |x|)$, is a reasonable later addition.
 
-**Errors as values.** Invalid input returns `Err(DerivativeError::…)`, never `NaN` and never a panic ([Rust Building Blocks §5](/course/theory/08-rust-building-blocks#_5-handling-failure-result-enum-and)).
+**Errors as values.** The checks report invalid input and non-finite evaluations as `Err(DerivativeError::…)` ([Rust Building Blocks §5](/course/theory/08-rust-building-blocks#_5-handling-failure-result-enum-and)). A panic in the supplied function still propagates.
 
 ### What can go wrong, and the variant for each {#validation}
 
@@ -250,13 +250,13 @@ Each row comes from the theory:
 | `h` is zero, negative, `NaN` or infinite | Division by zero; NaN slips through comparisons ([Numbers §5](/course/theory/06-numbers-inside-a-computer#_5-the-special-values)) | `InvalidStep` |
 | `x + h` or `x - h` rounds back to `x` | Spacing ([Numbers §4](/course/theory/06-numbers-inside-a-computer#when-adding-a-small-number-changes-nothing)); lopsided at powers of two ([Numbers §4](/course/theory/06-numbers-inside-a-computer#the-spacing-is-lopsided-at-powers-of-two)) | `StepTooSmall` |
 | `x + h` or `x - h` overflows to infinity | Overflow ([Numbers §5](/course/theory/06-numbers-inside-a-computer#_5-the-special-values)) | `StepTooLarge` |
-| `f` returns `NaN` or infinity | Evaluating outside the domain ([Functions §3](/course/theory/01-functions#_3-domain-codomain-and-range)) | `NonFiniteEvaluation` |
+| `f` returns `NaN` or infinity | The calculation can leave its domain, overflow, or explicitly return a non-finite value. | `NonFiniteEvaluation` |
 | The quotient overflows | Finite inputs, infinite result | `NonFiniteResult` |
 
-**What validation cannot catch.** `StepTooSmall` guarantees the two samples are taken at *different* points. It does not guarantee a useful answer:
+**What validation cannot catch.** The sample-point checks reject a step if a required offset rounds back to `x`. Getting distinct sample points is only a starting condition for a useful answer:
 
 - If `f(x + h)` rounds to the same value as `f(x)`, the estimate is still `0.0`. For example, `forward_difference(f64::exp, 0.0, 1e-20)` returns `Ok(0.0)`. That cannot be an error, because a constant function genuinely has slope `0.0`.
-- A step only slightly larger than the spacing is accepted but can be badly wrong. `forward_difference(|x| x * x, 1.0, 1.5e-16)` returns about `2.96` instead of `2`. The code divides by the *requested* `h`, but the step actually realised in floating point, `(x + h) - x`, is different.
+- A step just above *half* the upward spacing can be accepted but still give a poor result. `forward_difference(|x| x * x, 1.0, 1.5e-16)` returns about `2.96` instead of `2`. The code divides by the requested `h`, while the step taken in floating point, `(x + h) - x`, is larger.
 
 These are the rounding errors from [Precision §2](/course/theory/07-floating-point-precision#_2-why-the-best-step-is-where-it-is). The defence is choosing a sensible `h`, not more validation.
 
@@ -268,12 +268,12 @@ These are the rounding errors from [Precision §2](/course/theory/07-floating-po
 | `#[derive(Debug, Clone, Copy, PartialEq)]` | Generated trait implementations | Printing, cheap copies, `assert_eq!` in tests; `Eq` is impossible with `f64` | [§6](/course/theory/08-rust-building-blocks#_6-derive-and-why-f64-is-not-eq) |
 | `pub enum DerivativeError { … }` | An enum with named fields per variant | Each failure carries the values that caused it | [§5](/course/theory/08-rust-building-blocks#_5-handling-failure-result-enum-and) |
 | `impl fmt::Display` / `impl std::error::Error` | Human-readable message; standard error trait | Makes the type a proper Rust error | [§6](/course/theory/08-rust-building-blocks#_6-derive-and-why-f64-is-not-eq) |
-| `fn forward_difference<F>(f: F, …) where F: Fn(f64) -> f64` | A generic function with a trait bound | Accepts any callable, with zero overhead | [§4](/course/theory/08-rust-building-blocks#_4-traits-and-generics) |
+| `fn forward_difference<F>(f: F, …) where F: Fn(f64) -> f64` | A generic function with a trait bound | Accepts a callable with this signature that satisfies `Fn` and lets the compiler specialise for its type | [§4](/course/theory/08-rust-building-blocks#_4-traits-and-generics) |
 | `validate(x, h)?;` | The `?` operator | Returns early on the first failed check | [§5](/course/theory/08-rust-building-blocks#_5-handling-failure-result-enum-and) |
 | `fn evaluate<F>(f: &F, …)` | Borrowing the function | Calls it twice without moving it | [§4](/course/theory/08-rust-building-blocks#_4-traits-and-generics) |
 | `x.is_finite()` | `false` for NaN and ±infinity | One check covers all special values | [Numbers §5](/course/theory/06-numbers-inside-a-computer#_5-the-special-values) |
-| `(f_right - f_left) / h * 0.5` | Overflow-safe form of $\frac{\cdot}{2h}$ | `2.0 * h` overflows for $h$ near `f64::MAX`; where `2.0 * h` is finite, the two forms give identical results unless the result is subnormal (halving then rounds a second time) or the division by `h` itself overflows | [Numbers §5](/course/theory/06-numbers-inside-a-computer#_5-the-special-values) |
-| `#[cfg(test)] mod tests` | Unit tests compiled only for `cargo test` | Can test private helpers | [§8](/course/theory/08-rust-building-blocks#_8-three-kinds-of-tests) |
+| `(f_right - f_left) / h * 0.5` | Central-difference formula that avoids forming `2.0 * h` | Doubling a large finite step can overflow. The subtraction or division can still overflow, and halving a result near zero can introduce another rounding. | [Numbers §5](/course/theory/06-numbers-inside-a-computer#_5-the-special-values) |
+| `#[cfg(test)] mod tests` | Unit tests included when rustc builds a test target with `--test`, as Cargo does for unit tests | Can test private helpers | [§8](/course/theory/08-rust-building-blocks#_8-three-kinds-of-tests) |
 
 ### The file
 
@@ -486,7 +486,7 @@ fn validate(x: f64, h: f64) -> Result<(), DerivativeError> {
     if !x.is_finite() {
         return Err(DerivativeError::NonFinitePoint { x });
     }
-    // `is_finite` is checked first because NaN fails every comparison:
+    // `is_finite` is checked first because ordered comparisons with NaN are false:
     // `NaN <= 0.0` is false, so the comparison alone would let NaN through.
     // `-0.0 <= 0.0` is true, so negative zero is rejected too.
     if !h.is_finite() || h <= 0.0 {

@@ -27,4 +27,4 @@ Part I needs multi-input numerical gradients and a basic optimizer, building on 
 ### Consequences
 
 - A gradient costs `2n` evaluations and one allocation per evaluation.
-- With a numerical gradient, divergence usually surfaces as `StepTooSmall`, which the lesson explains.
+- In the demonstrated diverging run, the numerical gradient reports `StepTooSmall` because the step no longer changes the large coordinate.

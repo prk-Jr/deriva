@@ -54,7 +54,7 @@ $$
 (n - 1)\,u \sum_i |x_i|
 $$
 
-This is a worst case: when errors have random signs they partly cancel, and the typical error grows more like $\sqrt{n}$. But errors can also share a sign. Adding $0.1$ repeatedly is such a case.
+This is a worst-case estimate. Roundoff errors can partly cancel, but there is no general rule for their signs. Adding `0.1` repeatedly shows how errors can build up in the same direction for many steps.
 
 ## 3. Pairwise summation {#pairwise}
 
@@ -64,11 +64,11 @@ $$
 \text{error} \lesssim u \,\log_2 n \sum_i |x_i|
 $$
 
-$\log_2 n$ is how many times $n$ can be halved before reaching 1: about 20 for a million. The symbol $\lesssim$ means "at most about". The number of additions is still $n - 1$. Real implementations add short blocks naively to avoid the overhead of splitting; ours stops at 32 elements. NumPy uses this idea too.
+$\log_2 n$ is the base-2 logarithm. For a million elements, the deepest path through the ideal split tree has 20 additions. The symbol $\lesssim$ means "at most about". The total number of additions is still $n - 1$. Deriva stops splitting at 32 elements and sums each short block sequentially, which lengthens the longest path. NumPy also documents partial pairwise summation in some cases.
 
 ## 4. Kahan summation {#kahan}
 
-**Compensated summation**, published by William Kahan in 1965, *measures* each rounding error and feeds it into the next addition:
+In 1965, [William Kahan published a compensated summation method](https://convexoptimization.com/TOOLS/Kahan.pdf#page=1). The loop below estimates the rounding error and feeds the correction into the next addition:
 
 ```text
 sum = 0, lost = 0
@@ -79,7 +79,7 @@ for each x:
     sum       = next
 ```
 
-In exact arithmetic `lost` is always 0. In floating point, `next - sum` recovers what was really added, and subtracting what *should* have been added leaves the error. The bound is about
+In exact arithmetic `lost` is always 0. In floating point, `next - sum` estimates what was really added. Subtracting `corrected` estimates the error, which need not be exact. Under the standard floating-point model, the error bound is about
 
 $$
 2u\sum_i |x_i| + O(n u^2)\sum_i |x_i|
@@ -88,7 +88,7 @@ $$
 practically independent of $n$. It costs four additions per element instead of one, and each depends on the one before it.
 
 ::: warning Compilers and Kahan
-A compiler allowed to treat addition as associative would simplify `lost` to zero. Rust does not do that by default. C's `-ffast-math` does.
+A compiler allowed to reassociate floating-point expressions could simplify `lost` to zero. Ordinary Rust floating-point operators retain their own rounding semantics. GCC’s `-ffast-math` permits transformations that can change those results.
 :::
 
 ## 5. Measured errors
@@ -113,9 +113,9 @@ Splitting a sum between threads changes its grouping, and so its last digits. Pa
 
 ## 7. `f32` and `f64` {#f32}
 
-`f32` has 24 significant bits, about 7 decimal digits, and $\varepsilon = 2^{-23} \approx 1.2 \times 10^{-7}$. It takes half the memory and is usually faster on GPUs, so deep learning normally uses `f32` or even shorter formats. Errors grow correspondingly. Adding `0.1` ten million times in `f32` gave `1087937` instead of a million, an error of almost 9%; `f64` gave `999999.999838975`.
+`f32` has 24 significant bits, about 7 decimal digits, and $\varepsilon = 2^{-23} \approx 1.2 \times 10^{-7}$. Each value occupies 4 bytes instead of 8 for `f64`. Adding `0.1` ten million times in `f32` gave `1087937` instead of a million, an error of almost 9%. The `f64` sum was `999999.999838975`.
 
-Deriva uses `f64` while we learn: gradient checks need the digits. Part VII returns to shorter formats.
+Deriva uses `f64` for the reference implementation and CPU training. Parts VI and VII introduce checked `f32` GPU execution for forward operations.
 
 ## 8. Overflow: softmax {#softmax}
 

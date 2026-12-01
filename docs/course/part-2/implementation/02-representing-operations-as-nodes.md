@@ -67,7 +67,7 @@ Value::from_op(Op::Mul, &[&a, &b]);       // a node
 
 A **slice pattern** such as `[x, y]` matches a slice of exactly two elements. If the count is wrong, no pattern fits and the final `_` arm runs.
 
-**Why panic here, when Part I returned `Result`?** Part I's bad inputs are *data* a caller may not control. A multiplication with one operand is a programming mistake that no caller can sensibly handle, and a `Result` would make `a * b` impossible to write.
+**Why panic here, when Part I returned `Result`?** A call to the internal multiplication rule with one operand indicates a bug in the graph-building code. We use a panic to expose that bug. Rust can return a `Result` from `a * b`. Choosing that output here would make callers unwrap or propagate intermediate errors when composing expressions.
 
 *Alternatives not chosen:* a trait object per operation (open to extension, but opaque); fixed arrays instead of `Vec` for derivatives (no allocation, but less uniform); one function returning value and derivatives together (the forward pass would compute derivatives nobody asked for).
 

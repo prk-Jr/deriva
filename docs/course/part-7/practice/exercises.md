@@ -73,7 +73,7 @@ Design a separate training-checkpoint format that can reproduce the next update 
 4. Attempt to restore a state tensor with the wrong shape. Require the loader to reject it before assigning state. Explain which extra records would be needed for shuffled batches or early stopping.
 
 ::: details Answer
-For Adam, store both moment tensors for every parameter, the step counter and the optimizer settings. Preserve the parameter order and validate each state tensor against its parameter shape. Replaying a shuffled training loop also needs the random state, the epoch and position within the shuffled batches. Schedule and early-stopping state matter if they govern the next update. Give the training format its own identifier or a compatible versioned envelope with explicit record kinds. Validate lengths and bounds before allocating state.
+For the course’s Adam, store both moment tensors for every parameter, both running beta powers and the optimizer settings. Preserve the powers’ bits for exact replay. Preserve the parameter order and validate each state tensor against its parameter shape. Replaying a shuffled training loop also needs the random state, the epoch and position within the shuffled batches. Schedule and early-stopping state matter if they govern the next update. Give the training format its own identifier or a compatible versioned envelope with explicit record kinds. Validate lengths and bounds before allocating state.
 :::
 
 ## 6. Explain what a timing measures {#timing-boundary}

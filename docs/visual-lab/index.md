@@ -19,6 +19,6 @@ Some instruments belong to later parts. You can open them at any time, but their
 
 ## How the lab relates to the Rust engine
 
-The Function and Derivative Explorers compute in your browser, in TypeScript, using the same formulas and validation rules as the `deriva-core` crate you build in the [implementation lesson](/course/implementation/01-numerical-derivatives). The two never call each other. JavaScript numbers and Rust's `f64` use the same IEEE-754 double-precision format, so you see the same rounding behaviour. The final digits can still differ slightly, because the browser's `Math.sin` and the platform maths library used by Rust's `f64::sin` are not required to round identically.
+Both explorers compute in your browser, in TypeScript. The Function Explorer displays the function value. The Derivative Explorer also uses the finite-difference formulas and checks from the [implementation lesson](/course/implementation/01-numerical-derivatives). The browser and Rust implementations run separately. JavaScript’s `number` and Rust’s `f64` both use IEEE 754 binary64. JavaScript’s `Math.sin` uses an implementation-dependent approximation, and the precision of Rust’s `f64::sin` is unspecified, so the last digits can differ.
 
 The two graph instruments read snapshots in a versioned JSON format. The examples they come with are predefined; Part II teaches you to export the same format from your engine and open it here. The visualization layer stays separate from the numerical engine. See [Architecture](/architecture/).

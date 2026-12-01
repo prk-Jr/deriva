@@ -14,7 +14,7 @@ companions:
 
 <LessonMeta />
 
-A dense tensor gives every logical position storage even when many values equal zero. A sparse representation can store selected positions and recover the others by a rule, usually an implicit zero. The space saved by omitting zeros competes with index storage and less regular memory access.
+Packed dense storage reserves a slot for every logical position, including zeros. A sparse representation can store selected positions and recover the others by a rule, usually an implicit zero. The space saved by omitting zeros competes with index storage and less regular memory access.
 
 ## Learning objectives
 
@@ -50,7 +50,7 @@ A block-sparse format records nonempty blocks and exploits dense arithmetic with
 
 A sparse implementation must validate equal value and column counts, monotonic row offsets, ownership of all stored entries, and in-range columns. If duplicate coordinates are permitted, state whether construction rejects them or merges them with a declared accumulation order. A Rust implementation could use checked count arithmetic and slices per row to express these constraints before entering a numeric loop.
 
-Skipping implicit zeros preserves ordinary matrix-vector multiplication over finite real numbers. Under floating-point arithmetic, a dense term such as `0.0 * infinity` produces NaN, while skipping it can hide that NaN. A finite-only boundary is one possible contract. Explicit propagation is another. Do not compare the two representations as equivalent until their non-finite behavior is specified. The forward operation also does not decide which zeros are fixed structural absences and which could acquire a nonzero gradient during training. Those choices belong to a sparse autograd design. Deriva uses dense tensor storage.
+Skipping implicit zeros preserves ordinary matrix-vector multiplication over finite real numbers. Under floating-point arithmetic, a dense term such as `0.0 * infinity` produces NaN, while skipping it can hide that NaN. Two possible contracts are to reject non-finite inputs or to define how omitted terms propagate them. For a bitwise comparison, also check signed zeros and the order of floating-point additions. The forward operation also does not decide which zeros are fixed structural absences and which could acquire a nonzero gradient during training. Those choices belong to a sparse autograd design. Deriva uses dense tensor storage.
 
 ## Common misconceptions
 

@@ -1,6 +1,6 @@
 # Glossary
 
-Every important term introduced in the course, in alphabetical order. Each entry gives a definition, an intuition, and, where relevant, the mathematical and programming meaning, plus the lesson that introduces it.
+Terms used in the course, in alphabetical order. Each entry gives a definition, an intuition, and, where relevant, the mathematical and programming meaning, plus the lesson that introduces it.
 
 ## A–C
 
@@ -325,7 +325,7 @@ Every important term introduced in the course, in alphabetical order. Each entry
 
 ### Box
 
-- **Definition.** A smart pointer with a single owner of a heap value.
+- **Definition.** An owning pointer. `Box::new` stores a nonzero-sized value on the heap.
 - **Intuition.** A value in a box, held by one person.
 - **Programming.** `Box::new(value)`.
 - **Related.** [Smart pointer](#smart-pointer), [Rc](#rc).
@@ -385,7 +385,7 @@ Every important term introduced in the course, in alphabetical order. Each entry
 
 - **Definition.** The fixed-size block in which data moves between memory and cache.
 - **Intuition.** You cannot borrow a page, only the whole chapter.
-- **Programming.** 128 bytes (16 `f64`s) on the Apple M3 used here.
+- **Programming.** On the test Mac, `sysctl hw.cachelinesize` reported 128 bytes, the size of 16 `f64` values.
 - **Related.** [Spatial locality](#spatial-locality).
 - **Introduced in.** [Memory Layout and Strides](/course/part-3/theory/03-memory-layout-and-strides#cache).
 
@@ -434,7 +434,7 @@ Every important term introduced in the course, in alphabetical order. Each entry
 
 - **Definition.** The derivative approximation $f'(x) \approx \dfrac{f(x+h) - f(x-h)}{2h}$.
 - **Intuition.** The slope between two points placed symmetrically around $x$.
-- **Mathematics.** Its truncation error is proportional to $h^2$ (second-order accurate).
+- **Mathematics.** Its truncation error is $O(h^2)$ when the third derivative is bounded near the point.
 - **Programming.** `deriva_core::central_difference(f, x, h)`.
 - **Related.** [Forward difference](#forward-difference), [order of accuracy](#order-of-accuracy).
 - **Introduced in.** [Understanding Derivatives §6](/course/theory/02-derivatives#_6-approximating-derivatives-with-a-computer).
@@ -589,7 +589,7 @@ Every important term introduced in the course, in alphabetical order. Each entry
 
 - **Definition.** For a quadratic bowl, the ratio of the largest to the smallest curvature.
 - **Intuition.** How elongated the valley is.
-- **Mathematics.** $x^2 + 10y^2$ has condition number $10$.
+- **Mathematics.** For the quadratic $x^2+10y^2$, the Hessian condition number in the Euclidean norm is $20/2=10$.
 - **Programming.** Large values make plain gradient descent slow.
 - **Related.** [Curvature](#curvature), [gradient descent](#gradient-descent).
 - **Introduced in.** [Gradients](/course/theory/05-gradients#two-curvatures).
@@ -657,7 +657,7 @@ Every important term introduced in the course, in alphabetical order. Each entry
 
 - **Definition.** An operation whose result is the exact mathematical answer rounded to the nearest representable value.
 - **Intuition.** The best answer a floating-point format can give.
-- **Programming.** IEEE 754 requires it for `+ - × ÷` and square root, but not for `sin` or `exp`. That is why those can differ between platforms in the last digit.
+- **Programming.** IEEE 754 requires correct rounding for basic arithmetic and square root. It lists correctly rounded sine and exponential among recommended operations. Rust specifies unspecified precision for `f64::sin` and `f64::exp`.
 - **Related.** [IEEE 754](#ieee-754), [rounding error](#rounding-error).
 - **Introduced in.** [Floating-Point Precision §3](/course/theory/07-floating-point-precision#_3-why-different-machines-print-different-last-digits).
 
@@ -866,7 +866,7 @@ Every important term introduced in the course, in alphabetical order. Each entry
 
 - **Definition.** In an iterative method, moving ever farther from a solution.
 - **Intuition.** Each overshoot is bigger than the last.
-- **Mathematics.** On $\frac{c}{2}x^2$, it happens when $\eta > 2/c$.
+- **Mathematics.** For $c>0$ and a nonzero starting point, gradient descent on $\frac{c}{2}x^2$ diverges when $\eta>2/c$. The update multiplies each point by $1-\eta c$, whose magnitude then exceeds one.
 - **Programming.** `StopReason::Diverged` is reported once a number is no longer finite.
 - **Related.** [Convergence](#convergence), [learning rate](#learning-rate).
 - **Introduced in.** [Gradients](/course/theory/05-gradients#learning-rate).
@@ -968,7 +968,7 @@ Every important term introduced in the course, in alphabetical order. Each entry
 
 ### Element-wise operation
 
-- **Definition.** An operation computing each output element from the inputs at the same index only.
+- **Definition.** An operation computing each output from the corresponding input elements. Broadcasting can map several output indices to the same input element.
 - **Intuition.** Each position minds its own business.
 - **Mathematics.** $C_i = f(A_i, B_i)$
 - **Programming.** `Tensor::map`, `Tensor::zip_with`.
@@ -1025,7 +1025,7 @@ Every important term introduced in the course, in alphabetical order. Each entry
 
 ### Exploding gradient
 
-- **Definition.** Growth of a gradient through a long product of local derivatives larger than 1.
+- **Definition.** Large growth in gradient magnitude, which can occur when successive local Jacobians amplify the propagated direction.
 - **Intuition.** Small nudges amplified at every link.
 - **Mathematics.** $1.5^{50} \approx 6.4 \times 10^8$.
 - **Related.** [Vanishing gradient](#vanishing-gradient), [chain rule](#chain-rule).
@@ -1035,7 +1035,7 @@ Every important term introduced in the course, in alphabetical order. Each entry
 
 - **Definition.** The growth of symbolic derivatives far beyond the original formula.
 - **Intuition.** The answer is correct but enormous.
-- **Mathematics.** A product of $n$ factors becomes $n^2$ factors.
+- **Mathematics.** The fully expanded product rule has $n$ terms with $n$ factors each before simplification.
 - **Related.** [Symbolic differentiation](#symbolic-differentiation).
 - **Introduced in.** [Numerical vs Symbolic vs Automatic Differentiation](/course/part-2/theory/02-numerical-vs-symbolic-vs-automatic-differentiation#expression-swell).
 
@@ -1108,7 +1108,7 @@ Every important term introduced in the course, in alphabetical order. Each entry
 
 - **Definition.** A number stored as a sign, a fixed number of significant binary digits and an exponent. Rust's `f64` follows the IEEE-754 double-precision standard.
 - **Intuition.** Scientific notation in binary, with about 16 significant decimal digits.
-- **Mathematics.** Floating-point numbers form a finite subset of the real numbers. Their spacing grows with their magnitude.
+- **Mathematics.** The finite values form a finite subset of the real numbers. For normal values, spacing increases at powers of two; subnormal values have constant spacing.
 - **Programming.** `f64` in Rust; `number` in JavaScript.
 - **Related.** [IEEE 754](#ieee-754), [significand](#significand), [spacing](#spacing), [machine epsilon](#machine-epsilon), [NaN](#nan).
 - **Introduced in.** [Numbers Inside a Computer §2](/course/theory/06-numbers-inside-a-computer#_2-scientific-notation-in-binary).
@@ -1125,7 +1125,7 @@ Every important term introduced in the course, in alphabetical order. Each entry
 
 - **Definition.** The derivative approximation $f'(x) \approx \dfrac{f(x+h) - f(x)}{h}$.
 - **Intuition.** The slope of the secant line from $x$ to a point a little to its right.
-- **Mathematics.** Its truncation error is proportional to $h$ (first-order accurate). For $x^2$ it equals $2x + h$ exactly.
+- **Mathematics.** For a smooth function its truncation error is $O(h)$. In exact arithmetic, applying the formula to $f(x)=x^2$ gives $2x+h$.
 - **Programming.** `deriva_core::forward_difference(f, x, h)`.
 - **Related.** [Central difference](#central-difference), [secant line](#secant-line).
 - **Introduced in.** [Understanding Derivatives §6](/course/theory/02-derivatives#_6-approximating-derivatives-with-a-computer).
@@ -1134,7 +1134,7 @@ Every important term introduced in the course, in alphabetical order. Each entry
 
 - **Definition.** Automatic differentiation that carries derivatives from inputs to outputs.
 - **Intuition.** If this input moves, what moves?
-- **Mathematics.** One pass per input.
+- **Mathematics.** One pass per input coordinate to materialize the full Jacobian using coordinate seeds. One directional derivative needs one seed.
 - **Related.** [Reverse mode](#reverse-mode), [Dual number](#dual-number).
 - **Introduced in.** [Forward-Mode Differentiation](/course/part-2/theory/04-forward-mode-differentiation).
 
@@ -1261,7 +1261,7 @@ Every important term introduced in the course, in alphabetical order. Each entry
 
 - **Definition.** Comparing a gradient with a numerical estimate of it.
 - **Intuition.** A second opinion on your algebra or your code.
-- **Mathematics.** Relative error $\lVert a - n\rVert / (\lVert a\rVert + \lVert n\rVert)$.
+- **Mathematics.** One symmetric relative error is $\lVert a-n\rVert/(\lVert a\rVert+\lVert n\rVert)$ when the denominator is positive. Use an absolute check near zero.
 - **Programming.** `tests/gradient_descent.rs` checks each hand-written gradient.
 - **Related.** [Numerical gradient](#numerical-gradient).
 - **Introduced in.** [Gradient Descent](/course/implementation/03-gradient-descent#step-3-—-integration-tests).
@@ -1454,7 +1454,7 @@ Every important term introduced in the course, in alphabetical order. Each entry
 
 ### Integration test
 
-- **Definition.** A test that uses a crate only through its public API, compiled as a separate program.
+- **Definition.** A Cargo test target under `tests/` compiles as a separate crate. It can call only the tested library’s public items.
 - **Intuition.** Testing the library the way a user would.
 - **Programming.** Files in `crates/<name>/tests/`.
 - **Related.** [Unit test](#unit-test).
@@ -1464,7 +1464,7 @@ Every important term introduced in the course, in alphabetical order. Each entry
 
 - **Definition.** Modifying data through a shared (`&`) reference, using types such as `Cell` or `RefCell` that enforce safety themselves.
 - **Intuition.** A controlled exception to "shared means read-only".
-- **Programming.** It explains why `Fn` does not guarantee purity. `RefCell` will be needed for autograd graphs in Release 0.4.
+- **Programming.** It explains why `Fn` does not guarantee purity. The scalar and tensor autograd lessons use `RefCell` for state with runtime borrow checking.
 - **Related.** [Closure](#closure), [pure function](#pure-function).
 - **Introduced in.** [Rust Building Blocks §3](/course/theory/08-rust-building-blocks#_3-fn-fnmut-fnonce-what-a-closure-may-do).
 
@@ -1651,7 +1651,7 @@ Every important term introduced in the course, in alphabetical order. Each entry
 - **Definition.** The slope of one piece of a composition, at the value flowing into it.
 - **Intuition.** What one gear does, ignoring the rest of the machine.
 - **Mathematics.** $\frac{dv}{du} = 2u$ for $v = u^2$.
-- **Programming.** The only derivative an autograd operation has to supply.
+- **Programming.** The local rule supplies a derivative in the scalar engine or a vector–Jacobian product in the tensor engine.
 - **Related.** [Chain rule](#chain-rule).
 - **Introduced in.** [The Chain Rule](/course/theory/03-the-chain-rule#chain-rule-statement).
 
@@ -1852,7 +1852,7 @@ Every important term introduced in the course, in alphabetical order. Each entry
 
 - **Definition.** Compiling a separate, specialised copy of a generic function for each concrete type it is used with.
 - **Intuition.** The compiler writes the type-specific versions for you.
-- **Programming.** It lets a closure passed to `forward_difference` be inlined, with zero call overhead.
+- **Programming.** A concrete closure type can let the compiler inline calls from `forward_difference`. The compiler still decides whether to inline each call.
 - **Related.** [Generic](#generic), [trait object](#trait-object).
 - **Introduced in.** [Rust Building Blocks §4](/course/theory/08-rust-building-blocks#how-generics-are-compiled-monomorphization).
 
@@ -1916,7 +1916,7 @@ Every important term introduced in the course, in alphabetical order. Each entry
 
 - **Definition.** "Not a Number": a special floating-point value that results from undefined operations such as $\sqrt{-1}$ or $0/0$.
 - **Intuition.** A silent marker for "this computation has no meaningful answer".
-- **Programming.** `f64::NAN`. Every comparison with `NaN` is false, even `NaN == NaN`. Use `is_nan()` or `is_finite()` to detect it.
+- **Programming.** `f64::NAN`. The standard equality and ordered comparisons with NaN return false, and `!=` returns true. Use `is_nan()` to detect NaN or `is_finite()` to reject both NaN and infinities.
 - **Related.** [Domain](#domain), [floating-point number](#floating-point-number).
 - **Introduced in.** [Understanding Functions §3](/course/theory/01-functions#_3-domain-codomain-and-range).
 
@@ -2236,7 +2236,7 @@ Every important term introduced in the course, in alphabetical order. Each entry
 
 - **Definition.** A program function whose output depends only on its inputs and which has no side effects.
 - **Intuition.** A program function that behaves like a mathematical function.
-- **Programming.** Deriva's numerical methods assume pure functions. The `Fn` bound rejects closures that directly modify captured variables, but it cannot rule out every side effect (printing, `Cell`/`RefCell`), so purity stays the caller's responsibility.
+- **Programming.** Deriva's numerical methods assume pure functions. The `Fn` bound does not allow a closure to require mutable access to its captured environment. Side effects through shared references, such as through `Cell` or `RefCell`, and I/O are still possible. The caller must supply a pure function.
 - **Related.** [Function](#function), [closure](#closure).
 - **Introduced in.** [Understanding Functions §5](/course/theory/01-functions#_5-functions-in-programs-vs-functions-in-mathematics).
 
@@ -2423,7 +2423,7 @@ Every important term introduced in the course, in alphabetical order. Each entry
 
 - **Definition.** Automatic differentiation that carries derivatives from an output back to all inputs.
 - **Intuition.** What would make this output move?
-- **Mathematics.** One backward sweep per output.
+- **Mathematics.** One backward sweep per output coordinate to materialize the full Jacobian using coordinate seeds. A single output cotangent gives one vector–Jacobian product.
 - **Related.** [Forward mode](#forward-mode), [Adjoint](#adjoint).
 - **Introduced in.** [Reverse-Mode Differentiation](/course/part-2/theory/05-reverse-mode-differentiation).
 
@@ -2447,8 +2447,8 @@ Every important term introduced in the course, in alphabetical order. Each entry
 ### Rounding error
 
 - **Definition.** Error caused by representing numbers with limited precision.
-- **Intuition.** Each `f64` operation may round its result to the nearest representable value. Subtraction of nearly equal values magnifies those small roundings.
-- **Mathematics.** For finite differences it grows roughly like $\varepsilon / h$, where $\varepsilon$ is machine epsilon.
+- **Intuition.** Basic arithmetic can round the exact result to the nearest representable value. Subtraction of nearby rounded inputs can magnify earlier rounding errors relative to the small difference.
+- **Mathematics.** With function values of order one, a common finite-difference model bounds a rounding contribution by a constant times $\varepsilon/h$. Actual errors depend on the evaluation and may fluctuate as $h$ changes.
 - **Related.** [Catastrophic cancellation](#catastrophic-cancellation), [truncation error](#truncation-error).
 - **Introduced in.** [Understanding Derivatives §6](/course/theory/02-derivatives#why-smaller-is-not-always-better).
 
@@ -2600,7 +2600,7 @@ Every important term introduced in the course, in alphabetical order. Each entry
 ### Significand
 
 - **Definition.** The part of a floating-point number that holds its significant digits (also called the *mantissa*).
-- **Mathematics.** In $1.b_1 b_2 \dots \times 2^e$, the significand is $1.b_1 b_2 \dots$. `f64` has 53 bits of it, about 16 decimal digits.
+- **Mathematics.** In $1.b_1 b_2 \dots \times 2^e$, the significand is $1.b_1 b_2 \dots$. `f64` has 53 bits of precision for normal values, equivalent to about 16 decimal digits. Fifteen digits are guaranteed to survive decimal-to-binary-to-decimal conversion within the normal range.
 - **Related.** [Floating-point number](#floating-point-number).
 - **Introduced in.** [Numbers Inside a Computer §2](/course/theory/06-numbers-inside-a-computer#_2-scientific-notation-in-binary).
 
@@ -2666,7 +2666,7 @@ Every important term introduced in the course, in alphabetical order. Each entry
 
 - **Definition.** The gap between a floating-point number and the next representable one. Also called the *ulp* (unit in the last place).
 - **Intuition.** The resolution of the number line near a value.
-- **Mathematics.** Proportional to magnitude: about $2.2 \times 10^{-16}$ near 1, and about $1.5 \times 10^{-8}$ near $10^8$. It changes at powers of two, so it can differ on the two sides of a number.
+- **Mathematics.** For normal numbers, spacing scales in steps as the magnitude crosses powers of two: about $2.2 \times 10^{-16}$ near 1, and about $1.5 \times 10^{-8}$ near $10^8$. It changes at powers of two, so it can differ on the two sides of a number.
 - **Programming.** If `h` is below half the spacing at `x`, then `x + h == x`.
 - **Related.** [Machine epsilon](#machine-epsilon), [step size](#step-size).
 - **Introduced in.** [Numbers Inside a Computer §4](/course/theory/06-numbers-inside-a-computer#_4-spacing-and-machine-epsilon).
@@ -2757,7 +2757,7 @@ Every important term introduced in the course, in alphabetical order. Each entry
 
 - **Definition.** The direction in which a function increases fastest from a point.
 - **Intuition.** Straight uphill.
-- **Mathematics.** The direction of $\nabla f$, with slope $\lVert\nabla f\rVert$.
+- **Mathematics.** For a nonzero Euclidean gradient, its unit direction gives the maximum directional derivative $\lVert\nabla f\rVert$. At a zero gradient every directional derivative vanishes for differentiable $f$.
 - **Related.** [Gradient](#gradient), [directional derivative](#directional-derivative).
 - **Introduced in.** [Gradients](/course/theory/05-gradients#steepest-ascent).
 
@@ -3055,7 +3055,7 @@ Every important term introduced in the course, in alphabetical order. Each entry
 
 - **Definition.** Error caused by replacing an exact mathematical process (here, a limit) with a finite approximation.
 - **Intuition.** The error you would still have even with perfect arithmetic.
-- **Mathematics.** Proportional to $h$ for the forward difference and to $h^2$ for the central difference.
+- **Mathematics.** For sufficiently smooth functions, the forward and central differences have truncation errors of $O(h)$ and $O(h^2)$ respectively. The leading term can vanish.
 - **Related.** [Order of accuracy](#order-of-accuracy), [rounding error](#rounding-error).
 - **Introduced in.** [Understanding Derivatives §6](/course/theory/02-derivatives#why-the-central-difference-is-usually-better).
 
@@ -3098,7 +3098,7 @@ Every important term introduced in the course, in alphabetical order. Each entry
 
 ### Unit roundoff
 
-- **Definition.** The largest relative error of one correctly rounded operation.
+- **Definition.** An upper bound on the relative error from rounding a result to nearest under the usual model, which excludes overflow and underflow.
 - **Intuition.** Half a tick of the ruler.
 - **Mathematics.** $u = \varepsilon/2 \approx 1.1 \times 10^{-16}$ for `f64`.
 - **Related.** [Machine epsilon](#machine-epsilon), [rounding error](#rounding-error).

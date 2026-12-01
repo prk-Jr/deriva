@@ -18,7 +18,7 @@ companions:
 
 <LessonMeta />
 
-**Backpropagation** is reverse-mode differentiation applied to a loss. The name is short for *backward propagation of errors*: information about the error flows from the output back to every parameter. This lesson turns the hand calculation into a precise algorithm and decides how the code stores each operation's derivative rule.
+**Backpropagation** applies reverse-mode differentiation to a loss. Rumelhart, Hinton and Williams describe passing information about the output error backward through the network. This lesson turns that process into an algorithm and shows how the code stores each operation’s derivative rule.
 
 ## Learning objectives
 
@@ -117,7 +117,7 @@ A **graph snapshot** is a JSON record of the nodes, values, gradients and steps 
 
 ## 6. Relation and history
 
-Reverse accumulation predates neural networks. The 1986 paper by Rumelhart, Hinton and Williams popularised it for training them.
+[Seppo Linnainmaa’s 1976 paper](https://papers.baulab.info/papers/also/Linnainmaa-1976.pdf#page=7) gives a reverse traversal for rounding-error analysis. In 1986, [Rumelhart, Hinton and Williams](https://www.cs.toronto.edu/~hinton/absps/naturebp.pdf) showed how to use backpropagation to train a network and learn useful hidden representations.
 
 ## Common misconceptions
 

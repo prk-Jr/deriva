@@ -4,7 +4,7 @@ How Deriva is built, checked and released. It is a course, so a "release" is a s
 
 ## Release model
 
-Each release delivers one part of the [roadmap](/course/roadmap) (or a slice of one), with its own acceptance criteria. Release 0.1, *Mathematical Foundations*, is current; its checklist and evidence are in `PROJECT_STATUS.md` in the repository.
+Each release delivers one part of the [roadmap](/course/roadmap) (or a slice of one), with its own acceptance criteria. Release 0.1 covered *Mathematical Foundations*. The published course now includes Parts I–VIII. `PROJECT_STATUS.md` records the checklist and evidence for each milestone.
 
 A release is complete only when:
 
@@ -26,7 +26,7 @@ A release is complete only when:
 
 ## Continuous integration
 
-**Upcoming.** The PRD plans GitHub Actions to run the docs build, the visualization tests and the lesson-code verification on every change. GPU tests will run separately on suitable runners. Until then, the commands above are the release gate and are run by hand.
+GitHub Actions runs the browser-math tests, builds the site and checks internal links on pushes to `main` and on manual dispatch. A successful build proceeds to GitHub Pages deployment. Run lesson-code verification separately, and run the opt-in Metal tests on suitable hardware.
 
 ## Versioning
 

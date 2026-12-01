@@ -99,13 +99,13 @@ Measure the same operations with explicit timing boundaries and prebuilt input/p
 | `harness=false/criterion_main` | Replaces Rust test harness with Criterion CLI and runner. |
 | `black_box` | Discourages optimizing away inputs/results; it is not a hardware barrier. |
 | `Throughput::Elements` | Reports elements/s; matmul labels arithmetic operations as 2mnk explicitly. |
-| `fn(f64) -> f64` | Gives the noncapturing cheap closure and tanh one common function-pointer type in the benchmark case array. |
+| `fn(f64) -> f64` | Gives the noncapturing cheap closure and the tanh function item one common function-pointer type in the benchmark case array. |
 | `Duration/sample_size` | Uses short exploratory warmup/measurement windows, requiring repeated runs. |
-| `pool.install` | Uses exactly four Rayon workers and includes submission/join overhead in each parallel measurement. |
+| `pool.install` | Runs the measured calls inside a pool configured for four threads and includes entry into that pool. Individual jobs need not use every thread. |
 
 One Instant measurement is vulnerable to warmup, noise and scheduling. Criterion adds transitive dev dependencies, so it enters only after correctness and only for timing. default-features=false avoids optional plotting and internal parallel statistics. A narrow missing_docs allow covers generated benchmark entry points, not the library.
 
-The `as fn(f64) -> f64` casts give two distinct function items a common array element type. A noncapturing closure can coerce to a function pointer; a closure carrying captured state cannot. For each case, both schedules receive the same function pointer, so the compared scalar operation is equal. Function-pointer calls can have different optimization opportunities from a directly supplied monomorphized closure; the compiler may also remove known indirection. These measurements therefore do not establish the cost of every generic closure or attribute a difference specifically to indirect calls. See [Traffic versus throughput](/course/part-5/theory/04-memory-bandwidth), [Explicit pool boundaries](/course/part-5/theory/10-rayon#indexed-order).
+The `as fn(f64) -> f64` casts give the noncapturing closure and the `f64::tanh` function item a common array element type. A noncapturing closure can coerce to a function pointer; a closure carrying captured state cannot. For each case, both schedules receive the same function pointer, so the compared scalar operation is equal. Function-pointer calls can have different optimization opportunities from a directly supplied monomorphized closure; the compiler may also remove known indirection. These measurements therefore do not establish the cost of every generic closure or attribute a difference specifically to indirect calls. See [Traffic versus throughput](/course/part-5/theory/04-memory-bandwidth), [Explicit pool boundaries](/course/part-5/theory/10-rayon#indexed-order).
 
 ::: code-group
 
@@ -285,7 +285,7 @@ Success
 
 ## Reference measurements {#reference-measurements}
 
-Measured on 2026-11-30, Apple M3, 8 physical/logical CPUs, 16 GiB RAM, macOS 26.6.2, Rust 1.99.1 / LLVM 23.1.1, optimized Cargo bench profile, Rayon 1.12.0, Criterion 0.7.0. Every parallel row uses an explicit four-worker pool. No native-CPU flags were added. Three consecutive runs used a precompiled benchmark binary during a coordinated quiet window with course compilation, mutation tests and site builds stopped. Other OS activity and thermal/power variation were not controlled.
+Measured on 2026-11-30, Apple M3, 8 physical/logical CPUs, 16 GiB RAM, macOS 26.6.2, Rust 1.99.1 / LLVM 23.1.1, optimized Cargo bench profile, Rayon 1.12.0, Criterion 0.7.0. Every parallel row uses an explicit four-worker pool. No native-CPU flags were added. Three consecutive runs used a precompiled benchmark binary during a quiet window with course compilation, mutation tests and site builds stopped. The original executable’s byte-level identity was not recorded before a later rebuild. Other OS activity and thermal or power variation were not controlled.
 
 Each run used ten samples, a 100 ms warmup and a 200 ms target measurement window per row. Criterion extended sampling where necessary; these short exploratory runs are not a tuning campaign. Values below are microseconds per invocation. The middle column lists the three Criterion point estimates; the final column is their median and min–max spread. Each run’s full confidence interval and outlier report is retained in the authoring evidence. The across-run spread is **not** a confidence interval and can understate within-run uncertainty.
 

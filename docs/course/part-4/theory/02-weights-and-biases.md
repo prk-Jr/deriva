@@ -43,7 +43,7 @@ The bias broadcasts across rows. This is sharing one vector, not creating a new 
 
 $$Z_{rj}=\sum_{i=1}^{I}X_{ri}W_{ij}+b_j.$$
 
-Some libraries store $W$ transposed. Both conventions work. Always read the operation and shapes; the word "weight" does not determine the layout.
+Libraries can choose the other orientation. For example, [PyTorch 2.15’s linear layer](https://docs.pytorch.org/docs/2.15/generated/torch.nn.Linear.html) stores weights with shape $[O,I]$ and applies the transpose on the right. Check the declared operation and weight shape.
 
 ## 3. A batch by hand {#worked-batch}
 

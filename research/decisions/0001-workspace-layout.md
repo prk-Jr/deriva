@@ -33,6 +33,6 @@ The Rust engine is written by the learner from the implementation lessons, so th
 
 ### Consequences
 
-- Adding a crate later means adding a directory and one line to `members`.
-- `cargo run --example <name>` from the root works as long as example names are unique across the workspace.
+- Later lessons use a `crates/*` member glob, so creating a package directly under `crates/` adds it to the learner workspace.
+- From the learner workspace root, `cargo run --example <name>` searches the selected packages. The lessons register their examples in workspace packages selected by default.
 - The `deriva-examples` package has an empty library target (`examples/lib.rs`), because Cargo requires a package to have at least one target of its own.

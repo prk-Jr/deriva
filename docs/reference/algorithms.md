@@ -1,6 +1,6 @@
 # Algorithms & Data Structures
 
-Every algorithm and data structure the course implements, with its cost, accuracy and where it is taught. Upcoming entries show what later parts will add.
+A guide to the course’s principal algorithms and data structures, with their costs, numerical limits and companion lessons.
 
 ## Implemented so far
 
@@ -11,9 +11,9 @@ Every algorithm and data structure the course implements, with its cost, accurac
 | Backward difference (exercise) | $\frac{f(x) - f(x-h)}{h}$ | 2 | $O(h)$ | [Part I Checkpoint](/course/practice/part-1-checkpoint#_2-implement-independently) |
 | Forward gradient | Forward difference per input | $2n$ here; $n + 1$ if $f(\mathbf{x})$ is reused | $O(h)$ truncation, $O(\varepsilon/h)$ rounding | [Numerical Gradients](/course/implementation/02-numerical-gradients) |
 | Central gradient | Central difference per input | $2n$ | $O(h^2)$ truncation, $O(\varepsilon/h)$ rounding | Same |
-| Gradient descent | $\mathbf{x} \leftarrow \mathbf{x} - \eta\nabla f(\mathbf{x})$ | One value and one gradient per step | On $\frac{c}{2}x^2$, error factor $1 - \eta c$ per step | [Gradient Descent](/course/implementation/03-gradient-descent) |
+| Gradient descent | $\mathbf{x} \leftarrow \mathbf{x} - \eta\nabla f(\mathbf{x})$ | One gradient and one objective value per visited point with finite coordinates and objective, including the terminal point on convergence or the step limit | On $\frac{c}{2}x^2$, the signed iterate is multiplied by $1 - \eta c$ and its distance from zero by $\lvert 1 - \eta c\rvert$ | [Gradient Descent](/course/implementation/03-gradient-descent) |
 
-**Reading the error column.** $O(h)$, "big-O of h", means the error is at most a constant times $h$ when $h$ is small. Halving $h$ roughly halves an $O(h)$ error and quarters an $O(h^2)$ one. The best step balances truncation against rounding ([Precision §2](/course/theory/07-floating-point-precision#_2-why-the-best-step-is-where-it-is)):
+**Reading the error column.** $O(h)$, "big-O of h", means the error is at most a constant times $h$ when $h$ is small. When the leading truncation coefficient is nonzero and that term dominates, halving $h$ roughly halves a first-order error and quarters a second-order error. The best step balances truncation against rounding ([Precision §2](/course/theory/07-floating-point-precision#_2-why-the-best-step-is-where-it-is)):
 
 | Method | Best step near $x = 1$ (order of magnitude) | Best error (`sin` at 1, measured) |
 | --- | --- | --- |
@@ -26,12 +26,12 @@ Every algorithm and data structure the course implements, with its cost, accurac
 
 | Algorithm or structure | Cost | Taught in |
 | --- | --- | --- |
-| Computational graph (DAG) of `Rc` nodes | One allocation per node plus its input list | [Graphs](/course/part-2/theory/03-computational-graphs) |
+| Computational graph (DAG) of `Rc` nodes | One `Rc` allocation per node, with separate vector storage for nonempty input lists | [Graphs](/course/part-2/theory/03-computational-graphs) |
 | Reachable nodes (stack-based traversal) | $O(V+E)$ | [Graph building](/course/part-2/implementation/03-building-a-computational-graph) |
-| Topological order (recursive DFS post-order) | $O(V+E)$ time; recursion depth = graph depth | [Topological sorting](/course/part-2/theory/08-topological-sorting#dfs) |
+| Topological order (recursive DFS post-order) | $O(V+E)$ time; recursion depth is bounded by graph depth | [Topological sorting](/course/part-2/theory/08-topological-sorting#dfs) |
 | Topological order (iterative; checkpoint) | $O(V+E)$, no recursion | [Checkpoint](/course/part-2/practice/checkpoint) |
-| Reverse accumulation (backpropagation) | Each edge once, all gradients of one output | [Backpropagation](/course/part-2/theory/07-backpropagation#algorithm) |
-| Forward mode with dual numbers (theory, checkpoint) | One pass per input | [Forward mode](/course/part-2/theory/04-forward-mode-differentiation) |
+| Reverse accumulation (backpropagation) | Visit each reachable node and accumulate contributions along its input edges for the seeded scalar output | [Backpropagation](/course/part-2/theory/07-backpropagation#algorithm) |
+| Forward mode with dual numbers (theory, checkpoint) | One forward pass per input coordinate for a full gradient or Jacobian built from coordinate seeds | [Forward mode](/course/part-2/theory/04-forward-mode-differentiation) |
 | Gradient checking | $2n$ evaluations for $n$ inputs | [Three methods](/course/part-2/theory/02-numerical-vs-symbolic-vs-automatic-differentiation#gradient-checking) |
 | 64-bit linear congruential generator | One multiply and add; not for statistics or security | [Micrograd](/course/part-2/implementation/07-micrograd-style-experiments) |
 
@@ -42,9 +42,9 @@ Every algorithm and data structure the course implements, with its cost, accurac
 | Row-major strides | $O(r)$ | exact | [Strides §4](/course/part-3/theory/03-memory-layout-and-strides#deriving-strides) |
 | Odometer iteration | $O(rN)$ as written | exact | [Strides §5](/course/part-3/theory/03-memory-layout-and-strides#odometer) |
 | Broadcasting by stride 0 | $O(r)$ per view | exact | [Broadcasting §3](/course/part-3/theory/05-broadcasting#stride-zero) |
-| Naive / pairwise / Kahan summation | $n-1$ / $n-1$ / about $4n$ additions | bounds $(n-1)u$, $u\log_2 n$, $2u$, each times $\sum\lvert x_i\rvert$ (approx.) | [Precision](/course/part-3/theory/09-numerical-precision-in-tensor-computing#naive) |
+| Naive / pairwise / Kahan summation | $n-1$ / $n-1$ / about $4n$ additions | For nonempty finite inputs with no intermediate overflow or underflow, leading error-bound factors are $(n-1)u$, $\lceil\log_2 n\rceil u$ for a fully split tree, and $2u$ for compensated summation, each times $\sum_i\lvert x_i\rvert$. Deriva’s short sequential blocks increase the pairwise path depth. | [Precision](/course/part-3/theory/09-numerical-precision-in-tensor-computing#naive) |
 | Matrix product, order i, p, j | $2mnk$ flops | naive sums | [Matrix Multiplication §6](/course/part-3/theory/08-matrix-multiplication#loop-orders) |
-| Reverse-mode tensor autograd | about a constant multiple of forward | rounding only | [Differentiation §4](/course/part-3/theory/10-tensor-differentiation#rules) |
+| Reverse-mode tensor autograd | One reverse sweep. Cost depends on the backward rule and the storage or recomputation strategy. | Rounding applies to smooth local rules. At kinks, the engine uses the lesson’s stated convention. | [Differentiation §4](/course/part-3/theory/10-tensor-differentiation#rules) |
 
 Data structure: strided n-dimensional array (`Arc<[f64]>`, shape, strides, offset).
 
@@ -55,8 +55,8 @@ Data structure: strided n-dimensional array (`Arc<[f64]>`, shape, strides, offse
 | Dense affine layer | $Z=XW+b$; positive input and output widths, batched row convention | [Weights](/course/part-4/theory/02-weights-and-biases#shapes), [implementation](/course/part-4/implementation/01-linear-layer) |
 | Sequential MLP | Nonlinearity between affine maps; final layer returns logits | [Networks](/course/part-4/theory/04-layers-and-networks#shape-trace), [implementation](/course/part-4/implementation/03-multilayer-perceptron) |
 | MSE | Mean over every tensor element; equal target shape required | [Loss](/course/part-4/theory/05-loss-functions#mean-squared-error) |
-| Shifted log-softmax cross-entropy | Subtract constant row maximum before exponentiation; reject non-finite shifted values | [Stability](/course/part-4/theory/05-loss-functions#stability), [implementation](/course/part-4/implementation/04-loss-functions) |
-| SGD with momentum | Velocity $v\leftarrow\mu v+g+\lambda W$ on matrices, then parameter update; decay excluded on bias vectors | [Momentum](/course/part-4/theory/06-optimizers#momentum) |
+| Shifted log-softmax cross-entropy | Subtract the constant row maximum before exponentiation. Reject non-finite input logits and non-finite shifted values. | [Stability](/course/part-4/theory/05-loss-functions#stability), [implementation](/course/part-4/implementation/04-loss-functions) |
+| SGD with momentum | Velocity $v\leftarrow\mu v+g+\lambda W$ for parameters of rank at least two, then update the parameter. Lower-rank parameters omit decay. | [Momentum](/course/part-4/theory/06-optimizers#momentum) |
 | Adam | First and squared-gradient averages, bias correction, per-element scaling; no AdamW here | [Adam](/course/part-4/theory/06-optimizers#adam) |
 | Mini-batch training | Fresh graph, clear gradients, backward, update; weight epoch trace by actual batch sizes | [Training](/course/part-4/theory/07-training-and-evaluation#training-loop) |
 | Standardization | Training-only mean and population variance; validate finite derived statistics | [Preprocessing](/course/part-4/theory/07-training-and-evaluation#standardization) |

@@ -18,7 +18,7 @@ These are **predefined examples**. Part II teaches you to export the same JSON f
 2. **Watch the accumulation.** At step 3, $a$ receives $1$ from the addition. At step 4 it receives $3$ from the multiplication, and the node shows `1 + 3`. What would the answer be if the second contribution replaced the first?
 3. **Check with a finite difference.** Change $a$ from $2$ to $2.001$: $d$ becomes $2.001 \times 3 + 2.001 = 8.004$. The slope is $0.004 / 0.001 = 4$. *(Theory: [approximating derivatives](/course/theory/02-derivatives#_6-approximating-derivatives-with-a-computer).)*
 4. **Negative contributions.** Choose $e = (a + b) \times (a - b)$ with $a = 3$ and $b = 2$. Here $b$ receives $-5$ and then $1$, giving $-4$. Since $e = a^2 - b^2$, the exact answer is $-2b = -4$. *(Theory: [derivatives worth knowing](/course/theory/02-derivatives#a-few-derivatives-worth-knowing).)*
-5. **Order matters.** In the same example, why must `n0` and `n1` both wait for `e`? A node may send its gradient only after it has received every contribution to it. Part II calls the ordering that guarantees this a *topological sort*.
+5. **Order matters.** In the same example, why must `n0` and `n1` both wait for `e`? A node’s full gradient is ready once every contribution has arrived. For edges pointing from inputs to outputs, walking the graph in **reverse topological order** ensures consumers send their contributions before their inputs are processed.
 6. **A neuron.** Choose the tanh example. The first local derivative is $1 - \tanh^2(0.5) \approx 0.786$, and every later contribution carries that factor. If the factor were close to $0$, what would happen to all the weight gradients?
 
 ## Reading the display

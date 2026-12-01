@@ -46,7 +46,7 @@ They exist because a network alternates between mixing values (matrix products) 
 
 ## 2. The Hadamard product {#hadamard}
 
-Multiplying matching elements is the **Hadamard product**, named after the mathematician Jacques Hadamard and written $\odot$:
+Multiplying matching matrix entries gives the **Hadamard product**, also called the **Schur product**. In this course we write it as $\odot$ and use the same rule for tensors:
 
 $$
 \begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix} \odot \begin{bmatrix} 5 & 6 \\ 7 & 8 \end{bmatrix} = \begin{bmatrix} 5 & 12 \\ 21 & 32 \end{bmatrix}
@@ -65,11 +65,11 @@ It is *not* the matrix product $AB$, which is $\begin{bmatrix} 19 & 22 \\ 43 & 5
 
 $\tanh$ and relu are **activation functions**: they let a network represent more than straight lines. Part IV explains why. Relu has a corner at 0 ([Derivatives §5](/course/theory/02-derivatives#_5-when-the-derivative-does-not-exist)); by convention we use slope 0 there.
 
-In floating point the ranges are closed: $\tanh 20$ rounds to exactly 1, and $e^{1000}$ overflows to infinity.
+Floating-point results can reach the endpoints of the mathematical ranges. For example, $\tanh 20$ can round to 1, and $e^{1000}$ overflows to infinity in `f64`.
 
 ## 4. Invalid values
 
-Element-wise operations follow IEEE 754 ([Numbers §5](/course/theory/06-numbers-inside-a-computer#_5-the-special-values)): $1/0 = \infty$, $0/0$ and $\ln(-1)$ give NaN. Deriva returns `Err` for *shape* errors but lets invalid *values* through as NaN or infinity. Checking every element would slow every operation, and one bad element would discard all the others. Code that cares can check.
+With IEEE 754 floating-point arithmetic ([Numbers §5](/course/theory/06-numbers-inside-a-computer#_5-the-special-values)), `1.0 / 0.0` gives positive infinity and `0.0 / 0.0` gives NaN. Rust’s `f64::ln` returns NaN for a negative input. Deriva returns `Err` for shape errors and leaves NaN or infinity visible when an operation produces one. The caller can then decide how to handle it.
 
 ## 5. Rust: iterators {#iterators}
 
@@ -97,7 +97,7 @@ They are **lazy**: nothing runs until something such as `collect` asks for value
 
 **`zip` stops at the shorter input.** That hides length mistakes, which is why the shape check must come first.
 
-**Our own iterator.** A strided tensor needs an iterator that follows the [odometer](/course/part-3/theory/03-memory-layout-and-strides#odometer). Implementing `next` gives us `map`, `zip` and all the rest. If it also knows its remaining length, it can implement `ExactSizeIterator`, whose `len` helps `collect` allocate once. Such an iterator borrows the tensor, and the **lifetime** `'a` in `Iter<'a>` is the compiler's name for how long that borrow lasts.
+**Our own iterator.** A strided tensor needs an iterator that follows the [odometer](/course/part-3/theory/03-memory-layout-and-strides#odometer). Implementing `next` gives us default methods such as `map` and `zip`. If it can report the exact remaining length, it can implement `ExactSizeIterator`. Consumers can use that information to reserve storage. The lifetime `'a` in `Iter<'a>` ties the iterator to its borrow of the tensor.
 
 ## 6. Rust: operator traits {#operators}
 

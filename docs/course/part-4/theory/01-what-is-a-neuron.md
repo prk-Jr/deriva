@@ -82,14 +82,14 @@ The [implementation](../implementation/01-linear-layer) therefore builds a layer
 
 ## 5. What the name does and does not mean {#interpretation}
 
-"Neuron" is a mathematical unit in this course. The name draws an analogy with a cell receiving signals, but our unit is just arithmetic and an activation. It does not model biological timing, chemical signaling or learning mechanisms. Calling a layer a network does not imply it reasons like a brain.
+“Neuron” refers to a mathematical unit in this course. The analogy with biological signaling also appears in [McCulloch and Pitts’s 1943 model](https://doi.org/10.1007/BF02478259), which treated neural events as all-or-none. The weighted sum and activation taught here omit biological timing, chemistry and learning mechanisms. Calling a layer a network does not imply it reasons like a brain.
 
 A learned feature can appear in a hidden layer: its output becomes an input to later layers. The network learns numerical transformations that help its objective. It does not assign a human interpretation to each unit automatically.
 
 ## Common misconceptions
 
 - **A weight is the importance of a feature in isolation.** Rescaling the feature changes the needed weight. Other features and subsequent layers also affect its role.
-- **A neuron must output 0 or 1.** ReLU and tanh are continuous functions over most or all of their domains.
+- **A neuron must output 0 or 1.** ReLU and tanh are continuous on the whole real line. ReLU has a corner at zero, where it is continuous but has no two-sided derivative.
 - **Training changes the input data.** Here it changes parameter leaves, while treating the supplied inputs and targets as constants.
 - **A neuron needs a new derivative rule.** Its graph uses rules from Part III.
 

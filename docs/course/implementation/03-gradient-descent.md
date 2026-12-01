@@ -588,7 +588,7 @@ $$
 f(x, y) = (1 - x)^2 + 100\,(y - x^2)^2
 $$
 
-is a standard test problem, introduced by H. H. Rosenbrock in 1960. Its minimum is 0 at $(1, 1)$, at the end of a curved valley with steep walls and an almost flat floor. With $s = y - x^2$, the chain rule gives
+is a standard test problem that [H. H. Rosenbrock used in his 1960 paper](https://doi.org/10.1093/comjnl/3.3.175). Its minimum is 0 at $(1, 1)$, at the end of a curved valley with steep walls and an almost flat floor. With $s = y - x^2$, the chain rule gives
 
 $$
 \frac{\partial f}{\partial x} = -2(1 - x) - 400\,x\,s \qquad\qquad \frac{\partial f}{\partial y} = 200\,s

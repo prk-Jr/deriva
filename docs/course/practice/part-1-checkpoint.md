@@ -23,7 +23,7 @@ Write a short answer to each, or say it aloud as if teaching someone.
 7. Why does the implementation require `Fn` rather than `FnMut`, and why is that not a guarantee of purity?
 
 ::: details What a good answer includes
-1. Exactly one output for each allowed input. Evaluating outside the domain gives NaN in `f64`, silently.
+1. Exactly one output for each allowed input. Evaluating outside the domain can give a non-finite value. For example, Rust’s `f64::sqrt` returns NaN for negative inputs, so the finite-difference code checks each sample.
 2. The slope of the tangent line; $\lim_{h \to 0} \frac{f(x+h) - f(x)}{h}$.
 3. $\frac{0}{0}$ is undefined. A limit describes a trend, which a single evaluation cannot capture.
 4. Its symmetric samples cancel the error term proportional to $h$, leaving error proportional to $h^2$.

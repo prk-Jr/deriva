@@ -362,7 +362,7 @@ mod tests {
 
 - `fmt_axis` is recursive: it follows strides one axis at a time. It therefore already works for the views of lesson 2. Recursion depth equals the rank, so it is safe.
 - Constructors that take a shape return `Result`, because a shape can be impossible. `scalar`, `vector` and `arange` cannot fail that way.
-- A *possible* but enormous shape can still exhaust memory, and then Rust aborts or panics in the allocator, as `vec!` does. `SizeOverflow` covers only counts that do not fit in `usize`.
+- An element count that fits in `usize` can still exceed the vector’s allocation limits or the memory available. The constructors use ordinary `Vec` allocation, which may panic for an excessive capacity or invoke Rust’s allocation-error handler. `SizeOverflow` reports overflow of the shape’s element count.
 - `len` is the number of elements, following `Vec`. Clippy asks every type with `len` to have `is_empty`.
 
 *Alternatives not chosen:* an owned `Vec<f64>`, `Rc<[f64]>`, and borrowed views are compared in [Theory 4 §7](/course/part-3/theory/04-contiguous-vs-non-contiguous-memory#decision). Generic elements (`Tensor<T>`) wait until a second number type is needed.

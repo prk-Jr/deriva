@@ -36,7 +36,7 @@ The Part V selector chooses `Packed` below $64^3$ estimated scalar products and 
 
 Use the cumulative workspace through Part VII, including its method capture hook. The reference stays Part III's `f64` matrix product. Construct each pair from a fixed repeating sequence of fractional values. Observe which method the default selector actually calls, then check the default and both candidates against reference shape and bit patterns on the same finite tensors.
 
-The small and threshold cases exercise either side of the boundary. The many-row and few-row cases both require 524,288 products. The former supplies two full 64-row blocks. The latter supplies one short block and has a longer inner dimension.
+The small and threshold cases exercise either side of the boundary. The many-row and few-row cases each have 524,288 logical products. That count excludes any work on padding. The former supplies two full 64-row blocks. The latter supplies one short block and has a longer inner dimension.
 
 For measurements, allocate inputs before timing and run correctness checks before warm-up. Warm each candidate once after verification. In each process measure nine pairs, alternating which candidate runs first. Each interval covers one explicit `matmul_with` call, including validation, packing, allocation and result availability. Drop the result after reading the timer. Keep printing and comparisons outside the interval. Choose the smaller median of the nine samples, with ties assigned to `Packed`. The experiment reports that calibration decision. The library selector keeps its existing policy.
 

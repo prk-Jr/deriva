@@ -112,7 +112,7 @@ The backend contract names both host boundaries and the computation between them
 | `same_shape`, `map_err` and `Error::source` | Require equal shapes even though the underlying CPU operations support broadcasting. Preserve the cause and distinguish errors from the CPU, Metal transfers and Metal computation. |
 | `GpuTensor` and qualified calls such as `Gpu::mul` | Keep buffers resident and delegate directly to the inherited kernels. Upload applies the established host-side finite and magnitude checks. |
 
-Using a host `Tensor` as every intermediate would require round trips between adjacent GPU operations. A trait object with one erased representation would need a tagged value and a runtime check at each use. Here the compiler specializes the executor for each concrete backend.
+Using a host `Tensor` as every intermediate would require round trips between adjacent GPU operations. One type-erased design could use a tagged value and check its type at each use. Here the compiler specializes the executor for each concrete backend.
 
 [Backend contract](/course/part-7/theory/01-execution-engines#backend-contract) · [Rust dispatch](/course/part-7/theory/01-execution-engines#dispatch-in-rust) · [Kernel selection](/course/part-7/theory/06-kernel-selection#cpu-selection) · [Precision boundary](/course/part-7/theory/07-mixed-precision#precision-boundary)
 

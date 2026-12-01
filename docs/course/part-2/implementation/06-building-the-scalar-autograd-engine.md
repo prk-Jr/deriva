@@ -183,8 +183,8 @@ impl Op {
             (Op::Exp, [x]) => x.exp(),
             (Op::Log, [x]) => x.ln(),
             (Op::Tanh, [x]) => x.tanh(),
-            // Not x.max(0.0): f64::max ignores NaN, so max(NaN, 0) is 0. NaN fails
-            // every comparison, so here it takes the else branch and is kept.
+            // Not x.max(0.0): f64::max ignores NaN, so max(NaN, 0) is 0. `NaN <= 0.0`
+            // is false, so NaN takes the else branch and is kept.
             (Op::Relu, [x]) => {
                 if *x <= 0.0 {
                     0.0
@@ -334,7 +334,7 @@ mod tests {
 | `impl Neg` | Unary minus | [§6](/course/part-2/theory/03-computational-graphs#operators) |
 | Inherent methods `pow`, `exp`, … | Functions have no operator syntax | Below |
 
-Rust's **orphan rule** lets you implement a trait only if the trait or one of the types involved is yours. `Sub` and `f64` are not ours, but `Value` is, so the combination is allowed.
+Rust’s **orphan rules** allow this implementation of the foreign trait `Sub` for the foreign type `f64` because the right-hand operand uses our local type `Value` and there are no uncovered type parameters before it.
 
 *Alternative not chosen:* a macro generating the sixteen binary implementations. It would be shorter. Written out, every one can be read and found by search.
 

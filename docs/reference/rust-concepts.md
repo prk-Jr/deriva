@@ -1,6 +1,6 @@
 # Rust Concepts
 
-A quick reference for every Rust feature the course uses: what it is, where it is explained, and where you first use it. Concepts the course has not reached yet are listed under *Upcoming*.
+A quick reference to the Rust features used in the course, with links to their explanations and examples.
 
 ## Used so far
 
@@ -9,7 +9,7 @@ A quick reference for every Rust feature the course uses: what it is, where it i
 | Cargo, crate, package, module | Cargo builds packages; a package builds crates; a crate contains modules | [Rust Building Blocks §1](/course/theory/08-rust-building-blocks#_1-how-cargo-organises-code) | [Numerical Derivatives, step 1](/course/implementation/01-numerical-derivatives#step-1-—-turn-the-repository-into-a-workspace) |
 | Workspace, virtual manifest | Several packages built together; a root `Cargo.toml` with no package | [Rust Building Blocks §1](/course/theory/08-rust-building-blocks#_1-how-cargo-organises-code) | [step 1](/course/implementation/01-numerical-derivatives#step-1-—-turn-the-repository-into-a-workspace) |
 | Edition, toolchain | Language rules version; compiler and tools version | [Rust Building Blocks §1](/course/theory/08-rust-building-blocks#_1-how-cargo-organises-code) | [step 1](/course/implementation/01-numerical-derivatives#step-1-—-turn-the-repository-into-a-workspace) |
-| Closure | An inline function that can capture variables | [Rust Building Blocks §2](/course/theory/08-rust-building-blocks#_2-closures-functions-you-write-inline) | [step 4](/course/implementation/01-numerical-derivatives#step-4-—-the-implementation-differentiation-rs) |
+| Closure | A callable value that can capture variables | [Rust Building Blocks §2](/course/theory/08-rust-building-blocks#_2-closures-functions-you-write-inline) | [step 4](/course/implementation/01-numerical-derivatives#step-4-—-the-implementation-differentiation-rs) |
 | `Fn`, `FnMut`, `FnOnce` | What a closure may do with its captures | [Rust Building Blocks §3](/course/theory/08-rust-building-blocks#_3-fn-fnmut-fnonce-what-a-closure-may-do) | [step 4](/course/implementation/01-numerical-derivatives#design-notes) |
 | Trait, trait bound | A named set of abilities; a requirement on a type parameter | [Rust Building Blocks §4](/course/theory/08-rust-building-blocks#_4-traits-and-generics) | [step 4](/course/implementation/01-numerical-derivatives#design-notes) |
 | Generics, monomorphization | Code for any qualifying type, compiled per type | [Rust Building Blocks §4](/course/theory/08-rust-building-blocks#how-generics-are-compiled-monomorphization) | [step 4](/course/implementation/01-numerical-derivatives#design-notes) |
@@ -23,23 +23,23 @@ A quick reference for every Rust feature the course uses: what it is, where it i
 | Function pointer, type alias | `fn(f64) -> f64` as a value; a short name for a long type | [Numerical Derivatives, step 5](/course/implementation/01-numerical-derivatives#step-5-—-integration-tests) | [step 5](/course/implementation/01-numerical-derivatives#step-5-—-integration-tests) |
 | `Cell` (interior mutability) | Mutation through a shared reference; why `Fn` is not purity | [Rust Building Blocks §3](/course/theory/08-rust-building-blocks#_3-fn-fnmut-fnonce-what-a-closure-may-do) | Illustration only |
 | Slice `&[f64]`, `Vec<f64>`, array | Borrowed view, owned list, fixed-size list | [Gradients §8](/course/theory/05-gradients#slices) | [Numerical Gradients](/course/implementation/02-numerical-gradients#design-notes) |
-| `&` and `&mut` borrows | Many readers or one writer | [Gradients §8](/course/theory/05-gradients#borrowing) | [Gradient Descent](/course/implementation/03-gradient-descent#design-notes) |
+| `&` and `&mut` borrows | Shared access or exclusive mutable access. Types offering interior mutability can allow mutation through shared access. | [Gradients §8](/course/theory/05-gradients#borrowing) | [Gradient Descent](/course/implementation/03-gradient-descent#design-notes) |
 | Iterators | Lazy sequences of items | [Gradients §8](/course/theory/05-gradients#iterators) | [Numerical Gradients](/course/implementation/02-numerical-gradients#design-notes) |
 | Error `source()`, `map_err` | An error that carries its cause | [Gradients §8](/course/theory/05-gradients#error-source) | [Numerical Gradients](/course/implementation/02-numerical-gradients#design-notes) |
 | `impl Fn` return, `move` | Returning a closure that owns its captures | [Chain Rule §7](/course/theory/03-the-chain-rule#rust) | Illustration only |
 | `loop` with `break value`, struct update syntax | A loop that yields a value; "the same except" | [Gradient Descent](/course/implementation/03-gradient-descent#design-notes) | same |
-| `Box<T>` | Single owner on the heap | [Graphs](/course/part-2/theory/03-computational-graphs#box) | Illustration only |
+| `Box<T>` | A uniquely owned allocation for non-zero-sized values | [Graphs](/course/part-2/theory/03-computational-graphs#box) | Illustration only |
 | `Rc<T>` | Counted shared ownership in one thread | [Graphs](/course/part-2/theory/03-computational-graphs#rc) | [Scalar value](/course/part-2/implementation/01-building-a-scalar-value) |
 | `Weak<T>`, reference cycle | Non-owning handle; counted pointers in a loop | [Graphs](/course/part-2/theory/03-computational-graphs#weak) | Not needed (graph is acyclic by construction) |
-| `Cell<T>` | Interior mutability by copying | [Graphs](/course/part-2/theory/03-computational-graphs#cell) | [Scalar value](/course/part-2/implementation/01-building-a-scalar-value) |
+| `Cell<T>` | Interior mutability by replacing the value. `get` copies values of `Copy` types. | [Graphs](/course/part-2/theory/03-computational-graphs#cell) | [Scalar value](/course/part-2/implementation/01-building-a-scalar-value) |
 | `RefCell<T>` | Interior mutability with run-time borrow checks | [Graphs](/course/part-2/theory/03-computational-graphs#refcell) | [Scalar value](/course/part-2/implementation/01-building-a-scalar-value) |
-| `thread_local!` | One copy of a static per thread | [Graphs](/course/part-2/theory/03-computational-graphs#identity) | [Scalar value](/course/part-2/implementation/01-building-a-scalar-value) |
+| `thread_local!` | An independent value for each thread | [Graphs](/course/part-2/theory/03-computational-graphs#identity) | [Scalar value](/course/part-2/implementation/01-building-a-scalar-value) |
 | Operator traits, `From`/`Into` | Meaning of operators; conversions | [Graphs](/course/part-2/theory/03-computational-graphs#operators) | [Graph building](/course/part-2/implementation/03-building-a-computational-graph) |
 | Slice patterns | Match a slice by length | [Operations](/course/part-2/implementation/02-representing-operations-as-nodes) | Same |
 | `HashSet`, `HashMap` | Hashed membership and lookup | [Topological sorting](/course/part-2/theory/08-topological-sorting#hash-set) | [Graph building](/course/part-2/implementation/03-building-a-computational-graph) |
 | `Box<dyn Fn>` backward rules | Stored closures; alternative not chosen | [Backpropagation](/course/part-2/theory/07-backpropagation#enum-or-closure) | Illustration only |
 | `impl FnMut` parameter | A recorder that mutates its captures | [Backward](/course/part-2/implementation/05-implementing-backward-propagation) | Same |
-| Orphan rule | A trait impl needs a local trait or type | [Full engine](/course/part-2/implementation/06-building-the-scalar-autograd-engine) | Same |
+| Orphan rule | For a foreign trait, the impl needs a local type in the allowed position and may not have uncovered type parameters before it | [Full engine](/course/part-2/implementation/06-building-the-scalar-autograd-engine) | Same |
 | `[dev-dependencies]`, `#[path]` | Test-only dependencies; module from a chosen file | [Backward](/course/part-2/implementation/05-implementing-backward-propagation), [Micrograd](/course/part-2/implementation/07-micrograd-style-experiments) | Same |
 | `usize`, `checked_mul`, `try_fold` | Sizes, and products that detect overflow | [Shapes §5](/course/part-3/theory/02-tensor-shapes-and-dimensions#usize) | [Tensor Type](/course/part-3/implementation/01-building-a-tensor-type) |
 | `Vec`, slice `&[T]` | Owned list; borrowed run of values | [Shapes §6](/course/part-3/theory/02-tensor-shapes-and-dimensions#vec-and-slices) | [Tensor Type](/course/part-3/implementation/01-building-a-tensor-type) |
@@ -49,7 +49,7 @@ A quick reference for every Rust feature the course uses: what it is, where it i
 | `chunks_exact` | Fixed-size pieces of a slice | [Matrix Multiplication](/course/part-3/theory/08-matrix-multiplication#chunks) | [Matrix Multiplication](/course/part-3/implementation/05-matrix-multiplication) |
 | `RefCell` | Borrow rules checked at run time | [Differentiation §7](/course/part-3/theory/10-tensor-differentiation#refcell) | [Autograd](/course/part-3/implementation/06-tensor-autograd) |
 | `Rc::as_ptr`, `HashMap`, `HashSet` | Identity by address; lookup tables | [Differentiation §7](/course/part-3/theory/10-tensor-differentiation#identity) | [Autograd](/course/part-3/implementation/06-tensor-autograd) |
-| `Instant`, `black_box` | Timing; keeping measured work | [Matrix Multiplication, step 5](/course/part-3/implementation/05-matrix-multiplication#step-5-—-the-timing-program) | same |
+| `Instant`, `black_box` | Elapsed-time measurement and a best-effort optimization barrier | [Matrix Multiplication, step 5](/course/part-3/implementation/05-matrix-multiplication#step-5-—-the-timing-program) | same |
 | `Box<dyn Layer>`, dynamic dispatch, dyn compatibility | An owned heap value accessed through a runtime-selected layer interface | [Layers](/course/part-4/theory/04-layers-and-networks#rust-layers) | [Linear Layer](/course/part-4/implementation/01-linear-layer), [MLP](/course/part-4/implementation/03-multilayer-perceptron) |
 | `&mut dyn Optimizer` | Mutable access to runtime-selected update rules and their state | [Optimizer state](/course/part-4/theory/06-optimizers#rust-state) | [Optimizers](/course/part-4/implementation/05-optimizers) |
 | `chunks`, `windows`, `Option`, records | Borrowed batches, adjacent width pairs and optional stopping configuration | [Training data](/course/part-4/theory/07-training-and-evaluation#rust-data) | [MLP](/course/part-4/implementation/03-multilayer-perceptron), [Training Loop](/course/part-4/implementation/06-training-loop) |
@@ -80,6 +80,6 @@ A quick reference for every Rust feature the course uses: what it is, where it i
 | `Option::take` and optional slots | Retain stable node indices while ending ownership of dead values | [Memory planning](/course/part-7/theory/05-memory-planning#rust-slots) | [Memory Optimization](/course/part-7/implementation/04-memory-optimization) |
 | `f64::to_le_bytes` and `f64::from_le_bytes` | Give exact finite parameters a declared eight-byte representation | [Model format](/course/part-7/theory/08-serialization#rust-encoding) | [Model Serialization](/course/part-7/implementation/05-model-serialization) |
 
-## Upcoming
+## Research experiments
 
-Part VI covers GPU device, buffer and synchronization APIs. Part VII covers forward backend interfaces, scoped kernel selection and model byte encoding. See the [complete roadmap](/course/roadmap) for Part VIII.
+Part VIII applies the existing CPU and GPU interfaces in research experiments. See the [complete roadmap](/course/roadmap).

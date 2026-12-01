@@ -88,7 +88,7 @@ A Rust value normally has exactly one owner, and is freed when the owner goes aw
 
 ### `Rc`: counted sharing {#rc}
 
-`Rc<T>`, "reference counted", stores a value with a counter. `Rc::clone` adds one to the counter and copies a pointer; dropping subtracts one; at zero the value is freed. It gives shared, *read-only* access.
+`Rc<T>`, a reference-counted pointer, stores a value with a strong reference count. `Rc::clone` copies the pointer and increments the count. Dropping a strong handle decrements it. The value is dropped after the last strong handle goes away. In Deriva, the shared allocation holds data that the views read.
 
 ### `Arc`: the same, safe across threads {#arc}
 
@@ -114,7 +114,7 @@ The owned design is the right one when tensors are small or never transposed.
 
 ## 8. Where this appears in deep learning
 
-Swapping image axes, splitting a batch, taking one attention head and transposing for a gradient are all views in mainstream libraries. PyTorch exposes the topic directly with `view`, `reshape`, `is_contiguous` and `contiguous`.
+Swapping axes or taking a basic slice can produce a view. PyTorch exposes this distinction with `view`, `reshape`, `is_contiguous` and `contiguous`. Its `reshape` may return a view or a copy, depending on the layout.
 
 ## Common misconceptions
 

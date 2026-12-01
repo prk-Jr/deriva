@@ -88,7 +88,7 @@ Each output is a dot product of an example with one column of weights, plus a bi
 
 There are $mn$ outputs, each a sum of $k$ products: $mnk$ multiplications and about as many additions, so roughly $2mnk$ **floating-point operations** ("flops"). For square matrices that is $2n^3$, written $O(n^3)$, "order n cubed": doubling $n$ multiplies the work by 8. The data is only $3n^2$ numbers, so each number is used many times. That reuse is why caches matter so much here.
 
-Algorithms with fewer operations exist: Strassen's (1969) needs about $n^{2.81}$ multiplications. It is more complex and less accurate numerically, and pays off only for large matrices. We use the definition.
+[Strassen’s 1969 algorithm](https://doi.org/10.1007/BF02165411) multiplies square matrices of size $n = 2^k$ using $7^k = n^{\log_2 7}$ scalar multiplications. The exponent is about 2.81. It performs additional additions, and its rounding-error bounds and practical speed depend on how it is implemented. Deriva uses the classical product.
 
 ## 6. Six loop orders {#loop-orders}
 
@@ -134,7 +134,7 @@ $$
 
 ## Rust: loops without indices {#chunks}
 
-The implementation works on flat slices. `a.chunks_exact(k)` yields consecutive pieces of length `k`: the rows. `chunks_exact_mut` yields mutable ones. It is named *exact* because a shorter remainder is left out, and it panics if `k` is 0, so zero sizes must be handled first. *Alternative not chosen:* indexing `a[i * k + p]`, which is closer to the formula but checks bounds at every access.
+The implementation works on flat slices. `a.chunks_exact(k)` yields consecutive pieces of length `k`, one per row. `chunks_exact_mut` yields mutable pieces. The iterator leaves a shorter remainder out of the chunks so every chunk has the same length. A chunk size of zero panics, so zero sizes are handled first. Direct indexing with `a[i * k + p]` would also work, but would repeat the row-offset arithmetic in the source.
 
 ## Common misconceptions
 

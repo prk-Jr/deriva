@@ -28,9 +28,9 @@ By the end of this lesson you should be able to:
 
 ## 1. A computer cannot store every number
 
-The real numbers ([Functions §2](/course/theory/01-functions#_2-reading-the-notation)) are infinite in two directions. They go on forever, and between any two of them there are infinitely many more. A computer has finite memory. So it stores a **finite set of numbers** and rounds everything else to the nearest one it has.
+The real numbers ([Functions §2](/course/theory/01-functions#_2-reading-the-notation)) are infinite in two directions. They go on forever, and between any two of them there are infinitely many more. A fixed-size numeric format has room for only a finite set of values. Rounding to the nearest representable value is the usual default for floating-point calculations.
 
-The design used almost everywhere is **floating point**, standardised as **IEEE 754**. Rust's `f64`, JavaScript's `number`, Python's `float` and C's `double` are all the same IEEE 754 "double precision" format. That is why the browser explorer and your Rust program agree so closely.
+Rust’s `f64` and JavaScript’s `number` both use the IEEE 754 binary64 format, also called “double precision.” That common format helps the browser explorer and your Rust program agree. A Python `float` or C `double` often uses binary64 too. Its precision depends on the implementation.
 
 ## 2. Scientific notation, in binary
 
@@ -66,19 +66,19 @@ $0.1$ has no finite binary representation, for the same reason $\frac{1}{3} = 0.
 0.1000000000000000055511151231257827…
 ```
 
-Each operation rounds its result to the nearest `f64` again. Rounding errors are usually tiny, but they do not cancel neatly:
+Basic arithmetic on finite inputs rounds finite results to the nearest `f64`. The errors can accumulate even on short expressions:
 
 ```text
 0.1 + 0.2 = 0.30000000000000004
 ```
 
-**Consequence for testing.** Comparing computed decimals with `==` is usually wrong. Tests compare with a **tolerance**, for example `(a - b).abs() < 1e-9`. The exception is when every value involved is exactly representable, such as integers and powers of two like $0.5$ or $0.25$. That is why some unit tests in the implementation lesson deliberately use $h = 0.5$ and *can* use exact equality.
+For computed approximations, a test can compare with a **tolerance**, for example `(a - b).abs() < 1e-9`. Exact equality is appropriate when the expected value and all intermediate results are exactly representable. Some implementation tests deliberately use `h = 0.5` and choose functions and inputs that give exact arithmetic.
 
 ## 4. Spacing and machine epsilon
 
 Because there are only 52 fraction bits, there is a gap between each `f64` and the next one. That gap is called the **spacing** (sometimes the *ulp*, "unit in the last place").
 
-The spacing is not constant. It is proportional to the size of the number:
+The spacing stays constant between consecutive powers of two in the normal range. It doubles at each boundary as the magnitude increases:
 
 | Numbers between | Spacing between neighbouring `f64` values |
 | --- | --- |
@@ -89,7 +89,7 @@ The spacing is not constant. It is proportional to the size of the number:
 
 The spacing just above $1$ has a name: **machine epsilon**, written $\varepsilon$. For `f64`, $\varepsilon = 2^{-52} \approx 2.22 \times 10^{-16}$. In Rust it is `f64::EPSILON`.
 
-A useful way to read $\varepsilon$: **any single rounding changes a number by at most about $\varepsilon/2$ of its size.** It is the relative precision of the format.
+With rounding to nearest, a single rounding changes a normal result by at most about $\varepsilon/2$ of its size. The bound covers results in the normal finite range.
 
 ### When adding a small number changes nothing
 
@@ -119,13 +119,13 @@ IEEE 754 reserves some bit patterns for values that are not ordinary numbers.
 
 | Value | Produced by | Behaviour |
 | --- | --- | --- |
-| `inf`, `-inf` | Overflow (`1e308 * 10`), or `1.0 / 0.0` | Bigger than every finite number |
-| `NaN` ("not a number") | Undefined operations: `0.0 / 0.0`, `sqrt(-1.0)`, `inf - inf` | **Every comparison is false**, even `NaN == NaN` |
+| `inf`, `-inf` | Overflow (`1e308 * 10`), or division of a nonzero finite number by zero | Positive infinity exceeds every finite number. Negative infinity is below every finite number. |
+| `NaN` ("not a number") | Undefined operations: `0.0 / 0.0`, `sqrt(-1.0)`, `inf - inf` | Equality and ordering comparisons are false. Inequality is true, including `NaN != NaN`. |
 | `-0.0` | Rounding a tiny negative result, or `-1.0 * 0.0` | `-0.0 == 0.0` is true, but `1.0 / -0.0` is `-inf` |
 
 Three consequences matter for us:
 
-1. **NaN spreads silently.** Any arithmetic involving NaN produces NaN, and no error is raised. A derivative computed from `sqrt(-0.0001)` comes out as NaN, and the program carries on. The implementation checks every function value and returns an error instead.
+1. **NaN propagates through basic arithmetic.** Rust’s ordinary floating-point operators return NaN for arithmetic with a NaN operand, without panicking. A derivative computed from `sqrt(-0.0001)` comes out as NaN, and the program carries on. The implementation checks each function value it evaluates and returns an error for a non-finite result.
 2. **NaN slips through comparisons.** `NaN <= 0.0` is false. Writing `if h <= 0.0 { reject }` would accept `h = NaN`. The implementation calls `is_finite()` first, which is false for NaN and both infinities.
 3. **Overflow is silent too.** Adding a huge step to a huge `x` produces `inf`. The implementation rejects such steps with `StepTooLarge`.
 
@@ -147,7 +147,7 @@ The largest finite `f64` is about $1.8 \times 10^{308}$ (`f64::MAX`). The smalle
 
 ::: details Answers
 1. The exponent moves (floats) the binary point to wherever it is needed, so the same number of significant bits can represent both very large and very small values.
-2. Every comparison with NaN is false, so `NaN <= 0.0` is false and the rejection branch never runs.
+2. NaN is unordered, so `NaN <= 0.0` is false and the rejection branch never runs.
 :::
 
 **Mathematical**

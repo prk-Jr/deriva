@@ -40,7 +40,7 @@ This guarantee is about the result collection, not side effects. Printing inside
 
 ## 3. Control the pool deliberately {#pools}
 
-`ThreadPoolBuilder::new()` creates a configuration builder; `.num_threads(p)` requests a pool size; `.build()` returns a `Result<ThreadPool, ThreadPoolBuildError>`. Pool creation can fail. `pool.install(|| computation())` executes the closure within that pool's context so nested parallel iterator operations use it. It does not pin one task per core. [ThreadPoolBuilder](https://docs.rs/rayon/1.12.0/rayon/struct.ThreadPoolBuilder.html) describes explicit and global pool configuration.
+`ThreadPoolBuilder::new()` creates a configuration builder; `.num_threads(p)` sets an upper bound on the number of threads the pool starts when `p > 0`; zero lets Rayon choose; `.build()` returns a `Result<ThreadPool, ThreadPoolBuildError>`. Pool creation can fail. `pool.install(|| computation())` executes the closure within that pool's context so nested parallel iterator operations use it. It does not pin one task per core. [ThreadPoolBuilder](https://docs.rs/rayon/1.12.0/rayon/struct.ThreadPoolBuilder.html) describes explicit and global pool configuration.
 
 Build a custom pool once outside a timed steady-state loop when measuring reusable-pool kernel work. Include its construction only in a separately labelled end-to-end question that requires it. The global pool is convenient for ordinary calls but is initialized once; repeatedly calling `build_global` is not a way to change worker count between measurements. Separate local pools make worker-count experiments explicit.
 
@@ -50,7 +50,7 @@ Build a custom pool once outside a timed steady-state loop when measuring reusab
 
 `map_init(init, operation)` initializes mutable state for groups of iterator work, then passes `&mut state` to operations. `for_each_init` does the same for side effects. Axis reductions use this to reuse a `Vec<f64>` lane buffer; packed matmul uses it for an A-panel buffer. `Vec::clear()` removes elements while retaining capacity; resizing or extending can reuse that storage. Reuse avoids allocating a fresh vector for every lane or block.
 
-The state is per job's work grouping, not a stable thread-local object. Rayon may invoke initialization multiple times; do not expect exactly one buffer per worker or assign persistent worker IDs through it. `with_min_len(n)` on an indexed iterator requests a minimum split length in *iterator items*, not bytes or worker count. On a lane-index iterator those items are lanes; on chunk iterators they are chunks. This influences granularity without promising a particular schedule. [ParallelIterator's initialization adapters](https://docs.rs/rayon/1.12.0/rayon/iter/trait.ParallelIterator.html#method.map_init) describe the state model.
+The state is per job's work grouping, not a stable thread-local object. Rayon may invoke initialization multiple times; do not expect exactly one buffer per worker or assign persistent worker IDs through it. `with_min_len(n)` on an indexed iterator prevents further splits that would produce chunks shorter than `n` *iterator items*. The original iterator can already be shorter than `n`. On a lane-index iterator those items are lanes; on chunk iterators they are chunks. This influences granularity without promising a particular schedule. [ParallelIterator's initialization adapters](https://docs.rs/rayon/1.12.0/rayon/iter/trait.ParallelIterator.html#method.map_init) describe the state model.
 
 ## 5. Keep the visualization honest {#inspect}
 
@@ -74,7 +74,7 @@ The [inspector](/visual-lab/cpu-gpu-execution-inspector) uses fixed worker label
 
 ::: details Answers
 
-Reusing workers amortizes thread startup. The hint counts 4 lanes, representing 128 values in this example; it is not an exact job-size guarantee. `install` selects the pool context for nested Rayon work. Printed side effects may be interleaved while indexed vector results retain logical position.
+Reusing workers amortizes thread startup. The minimum counts 4 lanes, representing 128 values in this example. A split can produce a larger job, and an already shorter iterator can be processed whole. `install` selects the pool context for nested Rayon work. Printed side effects may be interleaved while indexed vector results retain logical position.
 :::
 
 ## Completion criteria

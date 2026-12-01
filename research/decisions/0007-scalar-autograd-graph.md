@@ -13,7 +13,7 @@ Part II needs a graph whose nodes are shared, mutable (gradients) and outlived b
 - `Value(Rc<Node>)`, with `Cell<f64>` for data and gradient and `RefCell<Option<String>>` for the name. `op` and `inputs` are immutable, so the graph is acyclic by construction and `Weak` is unnecessary.
 - `enum Op` with forward and local-derivative rules, instead of `Box<dyn Fn>` closures.
 - `backward` resets computed nodes and accumulates into leaves.
-- `pow` takes a constant exponent. The derivative with respect to the exponent, x^n ln x, is NaN for x < 0 and would break squared errors.
+- `pow` takes a constant exponent. For a real-valued varying exponent, the usual exponent derivative $x^n\ln x$ assumes a positive base. The fixed exponent keeps squares defined for negative inputs.
 - Snapshots are hand-written JSON. The constant exponent is exported as an input node with placeholder grad 0, labelled `2 (constant)`, and listed in `metadata.constant_exponents`.
 - NaN stays visible: relu and pow give NaN value and derivative for NaN (including x^0 and 1^NaN), instead of following `f64::max` and `powf`. Traces that do not replay from zero are refused.
 
@@ -30,5 +30,5 @@ Part II needs a graph whose nodes are shared, mutable (gradients) and outlived b
 ### Consequences
 
 - A graph is confined to one thread.
-- Sorting and dropping recurse. Measured limits are in `research.md`.
+- Sorting and dropping recurse. See [Topological Sorting](/course/part-2/theory/08-topological-sorting#recursion-limit) for the measured distinction between traversal and drop.
 - No performance comparison with an arena was made, so none is claimed. Part III may choose differently.
