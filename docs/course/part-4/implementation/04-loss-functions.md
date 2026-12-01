@@ -401,8 +401,8 @@ The example assigns logits [1000,0] to label 1: loss is 1000, gradient [1,-1]. T
 | Primitive or library | Why here | Theory |
 | --- | --- | --- |
 | `Var::new` and a plain target tensor | Track gradients for the MSE prediction and keep its supervision fixed. Use a separate trainable leaf for the logits. | [Mean squared error](/course/part-4/theory/05-loss-functions#mean-squared-error) |
-| `[1, 2]` logits and class slice `&[1]` | Supply one example and select its second score as the correct class. This asks the loss to penalize the class scored far below its rival. | [Cross-entropy](/course/part-4/theory/05-loss-functions#cross-entropy) |
-| `backward()?` and `grad().unwrap().to_vec()` | Seed each of the two independent scalar losses and display the gradient of its own prediction or logit tensor in element order. | [Loss gradients](/course/part-4/theory/05-loss-functions#gradient) |
+| `[1, 2]` logits and class slice `&[1]` | Supply one example and select its second score as the correct class. This asks the loss to penalize the class scored far below its rival. | [Cross-entropy](/course/part-4/theory/05-loss-functions#cross-entropy) · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
+| `backward()?` and `grad().unwrap().to_vec()` | Seed each of the two independent scalar losses and display the gradient of its own prediction or logit tensor in element order. | [Loss gradients](/course/part-4/theory/05-loss-functions#gradient) · [Formatting and errors](/course/theory/08-rust-building-blocks#rust-error-formatting) · [Collections and options](/course/theory/08-rust-building-blocks#rust-collections-and-options) |
 | `loss.value().item().unwrap()` | Read the single number each loss promises to return. The unwrap exposes a violation of that invariant in this fixed example. | [The objective](/course/part-4/theory/05-loss-functions#objective) |
 
 **Alternatives.** Printing losses alone would confirm that the extreme score gap produces a finite penalty but would hide which logit the gradient pushes upwards. Choosing class 0 would show the confident, correct case with a rounded loss of zero. Class 1 reveals that the loss and learning signal remain visible when the target probability would round to zero.
@@ -454,7 +454,16 @@ cross-entropy: 1000.000000; gradient: [1.0, -1.0]
 
 :::
 
-`cargo test` additionally checks shapes, errors and gradients; its test scheduling is nondeterministic, so this page does not promise a byte-for-byte test-run transcript.
+Expect these summaries from `cargo test -p deriva-nn`.
+
+| Test binary | Expected summary |
+| --- | --- |
+| `src/lib.rs` (unit tests) | `test result: ok. 8 passed; 0 failed; 0 ignored` |
+| `tests/activation.rs` | `test result: ok. 8 passed; 0 failed; 0 ignored` |
+| `tests/linear.rs` | `test result: ok. 6 passed; 0 failed; 0 ignored` |
+| `tests/loss.rs` | `test result: ok. 11 passed; 0 failed; 0 ignored` |
+| `tests/sequential.rs` | `test result: ok. 7 passed; 0 failed; 0 ignored` |
+| Documentation tests | `test result: ok. 1 passed; 0 failed; 0 ignored` |
 
 ## Experiments
 
@@ -464,9 +473,11 @@ Record the question, prediction, exact edit, command, observed values and interp
 
 ## Common mistakes and debugging
 
-Do not pass probabilities to cross_entropy. Do not let [batch] targets broadcast against [batch,1] predictions. A NotFinite error for shifted logits means the chosen representation cannot express the calculation; it is not fixed by hiding NaN.
+**Class index out of range.** Change `cross_entropy(&logits, &[1])` to `cross_entropy(&logits, &[2])` in `nn_losses.rs` and run `cargo run --quiet --example nn_losses`. The classifier reports:
 
-The deliberate failing assertions in the [checkpoint](/course/part-4/practice/checkpoint) were actually executed. No compiler diagnostics are invented here.
+> `Error: LabelOutOfRange { label: 2, classes: 2 }`
+
+Two logit columns admit labels 0 and 1. Restore label 1 to check the intended large loss. A separate `NotFinite` error for shifted logits points to a difference too large for the representation, even when both input logits are finite.
 
 ## Completion criteria
 

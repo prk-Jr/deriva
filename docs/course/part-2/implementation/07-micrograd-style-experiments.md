@@ -29,7 +29,7 @@ Build a tiny neural network from `Value`s, train it deterministically, and verif
 | You need | Where it is explained |
 | --- | --- |
 | Neuron, weight, bias, learning rate | [Backpropagation §2–3](/course/part-2/theory/07-backpropagation#neuron) |
-| `zero_grad` and graph lifetime | [Gradient Accumulation §4–5](/course/part-2/theory/09-gradient-accumulation#zero-grad) |
+| `zero_grad` and graph lifetime | [Gradient Accumulation §4–5](/course/part-2/theory/09-gradient-accumulation#zero-grad) · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
 | $\tanh$ | [Chain Rule §4](/course/part-2/theory/06-the-chain-rule-in-computational-graphs#table) |
 
 Finish [Building the Scalar Autograd Engine](/course/part-2/implementation/06-building-the-scalar-autograd-engine) first.
@@ -61,7 +61,7 @@ No library file changes.
 
 | Primitive | Why here | Theory |
 | --- | --- | --- |
-| `&x1 * &w1 + …` | Borrowing keeps the parameters usable for the next step | [Graphs §6](/course/part-2/theory/03-computational-graphs#operators) |
+| `&x1 * &w1 + …` | Borrowing keeps the parameters usable for the next step | [Graphs §6](/course/part-2/theory/03-computational-graphs#operators) · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
 | `loss.zero_grad()` | Clears the parameters, which are leaves of this graph | [Accumulation §4](/course/part-2/theory/09-gradient-accumulation#zero-grad) |
 | `set_data` | Updates leaves in place; the next step rebuilds the graph | [§6](/course/part-2/theory/09-gradient-accumulation#stale) |
 
@@ -169,7 +169,7 @@ The **loss** is the **mean squared error**, the average of (output − target)²
 | `.windows(2)` | Pairs of neighbouring sizes: `[2, 4]`, `[4, 1]` |
 | `.iter().flatten()` | Walks the neurons of all layers |
 | `Vec<Value>` of parameters | Handles to the same nodes the network uses, so updates are seen by it |
-| `&self` everywhere | Parameters change through interior mutability ([Graphs §4](/course/part-2/theory/03-computational-graphs#interior-mutability)) |
+| `&self` everywhere | Parameters change through interior mutability ([Graphs §4](/course/part-2/theory/03-computational-graphs#interior-mutability)) · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
 
 *Alternatives not chosen:*
 
@@ -490,7 +490,7 @@ cargo test -p deriva-autograd
 
 ## Experiments
 
-1. Delete `loss.zero_grad()` from the neuron, then from `train_step`. Predict both, then see [Experiment 6](/course/part-2/practice/experiments).
+1. Temporarily remove `loss.zero_grad()` from the neuron and from the shared `train_step`. Predict both, then follow [Experiment 6](/course/part-2/practice/experiments#experiment-6), including restoring both files.
 2. Use one hidden neuron. Can it learn XOR?
 3. Try learning rates from 0.01 to 5.
 4. Give every weight the same starting value. What happens?

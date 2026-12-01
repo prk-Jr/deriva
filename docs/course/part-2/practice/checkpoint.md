@@ -195,3 +195,7 @@ order.reverse();
 - [ ] I answered sections 1 and 4 before opening the answers.
 - [ ] My iterative sort passes every test.
 - [ ] I predicted most failing tests in section 3.
+
+## Next {#next}
+
+Continue to [Scalars, Vectors, Matrices and Tensors](/course/part-3/theory/01-scalars-vectors-matrices-and-tensors).

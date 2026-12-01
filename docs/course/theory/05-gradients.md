@@ -182,8 +182,8 @@ The implementation lessons use these primitives. The snippets are illustrations,
 | --- | --- | --- | --- |
 | `[f64; 3]` | An **array** | At compile time; part of the type | Inline, for example on the stack |
 | `Vec<f64>` | A growable, **owned** list. The name is short for "vector". | At run time | On the **heap** (memory requested while running) |
-| `&[f64]` | A **slice**: a borrowed view of consecutive numbers | At run time | Wherever the owner keeps them |
-| `&mut [f64]` | A slice through which you may modify the elements | At run time | Wherever the owner keeps them |
+| `&[f64]` | A **slice**: a borrowed view of consecutive numbers | At run time | Wherever the owner keeps them · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
+| `&mut [f64]` | A slice through which you may modify the elements | At run time | Wherever the owner keeps them · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
 
 A slice is just two machine words: an address and a length. It is called a slice because it can view part of a longer sequence, as `&v[1..3]` does. A function that takes `&[f64]` accepts arrays and `Vec`s alike: `&vec` converts to `&[f64]` automatically (a **deref coercion**), and `&[1.0, 2.0]` converts too (an *unsized coercion*).
 
@@ -193,7 +193,7 @@ Indexing (`x[i]`) is bounds-checked: an index past the end **panics** rather tha
 
 ### Borrowing: `&` and `&mut` {#borrowing}
 
-A **borrow** lends access without giving away ownership. Rust allows, at any moment, *either* any number of shared borrows (`&`) *or* exactly one mutable borrow (`&mut`). So while a function holds `&mut [f64]`, nobody else can read or write those numbers.
+[References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) explains shared and exclusive borrows. Here the choice determines whether the caller keeps the original point or updates it in place.
 
 There are two ways to design a function that produces a vector:
 
@@ -218,12 +218,12 @@ An **iterator** produces items one at a time when asked. Iterators are **lazy**:
 
 | Code | Produces | Used for |
 | --- | --- | --- |
-| `v.iter()` | `&f64` for each element | Reading |
-| `v.iter_mut()` | `&mut f64` for each element | Modifying in place |
+| `v.iter()` | `&f64` for each element | Reading · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
+| `v.iter_mut()` | `&mut f64` for each element | Modifying in place · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
 | `.enumerate()` | `(index, item)` | Knowing which input we are on |
 | `.zip(other)` | Pairs; **stops at the shorter** | Walking point and gradient together |
 | `.map(closure)` | Transformed items | `v * v` for a norm |
-| `.sum::<f64>()` | One total (a *consumer*) | Norms and dot products |
+| `.sum::<f64>()` | One total (a *consumer*) | Norms and dot products · [Function pointers and type arguments](/course/theory/08-rust-building-blocks#rust-function-pointers) |
 | `.all(closure)` | `bool` | Checking that all values are finite |
 | `.collect()` | A collection such as `Vec` | Storing results |
 | `.windows(2)` | Overlapping pairs of neighbours (a slice method) | Testing that values decrease |
@@ -233,11 +233,11 @@ An **iterator** produces items one at a time when asked. Iterators are **lazy**:
 let dot: f64 = a.iter().zip(b).map(|(x, y)| x * y).sum();
 ```
 
-`zip` silently ignores extra elements, so code must check lengths itself. `sum::<f64>()` uses the **turbofish** `::<>` to state the result type when the compiler cannot infer it. *Alternative:* an indexed loop. It is equally valid; iterators rule out off-by-one errors and often let the compiler skip bounds checks. This course makes no speed claim without measuring.
+`zip` silently ignores extra elements, so code must check lengths itself. [Explicit type arguments](/course/theory/08-rust-building-blocks#rust-function-pointers) explains the syntax in `sum::<f64>()`. An indexed loop can express the same dot product if you enforce the length and index bounds yourself.
 
 ### Errors inside errors {#error-source}
 
-When a gradient fails, the caller wants to know both *which* input failed and *why*. An error enum can hold another error as a field, and `std::error::Error` has a method `source()` that returns it. The result is a chain from general to specific. `map_err` converts one error type into another on its way out: `result.map_err(|source| MyError { index, source })?`.
+When a gradient fails, the caller wants both the coordinate and the original cause. `map_err` adds the coordinate as the error leaves the loop: `result.map_err(|source| MyError { index, source })?`. See [Formatting and error chains](/course/theory/08-rust-building-blocks#rust-error-formatting) for the `Error::source` contract.
 
 ## Common misconceptions
 

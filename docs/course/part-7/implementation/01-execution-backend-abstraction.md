@@ -30,11 +30,29 @@ Explain why the backend chooses its own value representation. Compare the two CP
 
 ## Before you start
 
-Complete Parts I–VI in the cumulative learner workspace and run these commands from its root. Review the linked theory first.
+Complete Parts I–VI in the cumulative learner workspace. Run all commands from its root.
+
+| Prerequisite | What you use |
+| --- | --- |
+| [The forward backend contract](/course/part-7/theory/01-execution-engines#backend-contract) | Give CPU and Metal the same operation names while each backend owns its value type. |
+| [CPU kernel selection](/course/part-7/theory/06-kernel-selection#cpu-selection) | Select between the reference tensor product and Part V CPU kernels. |
+| [Checked `f32` conversion](/course/part-7/theory/07-mixed-precision#precision-boundary) | Keep Metal values on the device and reject unsupported host inputs before dispatch. |
 
 ## What you will build
 
-Paste the complete files below into `crates/deriva-engine/`.
+Paste the complete files below into `crates/deriva-engine/`. The tree shows only files you create or replace in this lesson.
+
+```text
+crates/deriva-engine/
+├── Cargo.toml
+├── examples/
+│   └── forward_backends.rs
+├── src/
+│   ├── backend.rs
+│   └── lib.rs
+└── tests/
+    └── backend.rs
+```
 
 The interface covers same-shape element-wise addition and multiplication, ReLU, and rank-two matrix products. The CPU keeps Part III element-wise arithmetic and selects Part III or Part V for matrix multiplication. Metal uses the checked Part VI operations with resident intermediates. This contract handles plain tensors for forward computation. The training lesson adds a separate CPU-only selector to autograd.
 
@@ -107,9 +125,9 @@ The backend contract names both host boundaries and the computation between them
 | Primitive or library | Why this file uses it |
 | --- | --- |
 | `ForwardBackend` and associated `Value` | Let CPU values own immutable host tensor handles and Metal values own resident GPU tensors. A generic caller cannot feed a CPU value to the GPU implementation. |
-| `&mut self`, `load` and `finish` | Permit pipeline caching and separate transfer from kernel launch. The CPU clones the immutable handle at entry and moves it out at exit. |
+| `&mut self`, `load` and `finish` | Permit pipeline caching and separate transfer from kernel launch. The CPU clones the immutable handle at entry and moves it out at exit. · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
 | `CpuBackend`, bare `fn` and noncapturing closures | Select the reference or one fixed Part V method without a global selector. The same function signature can later be captured by CPU autograd. |
-| `same_shape`, `map_err` and `Error::source` | Require equal shapes even though the underlying CPU operations support broadcasting. Preserve the cause and distinguish errors from the CPU, Metal transfers and Metal computation. |
+| `same_shape`, `map_err` and `Error::source` | Require equal shapes even though the underlying CPU operations support broadcasting. Preserve the cause and distinguish errors from the CPU, Metal transfers and Metal computation. · [Formatting and errors](/course/theory/08-rust-building-blocks#rust-error-formatting) |
 | `GpuTensor` and qualified calls such as `Gpu::mul` | Keep buffers resident and delegate directly to the inherited kernels. Upload applies the established host-side finite and magnitude checks. |
 
 Using a host `Tensor` as every intermediate would require round trips between adjacent GPU operations. One type-erased design could use a tagged value and check its type at each use. Here the compiler specializes the executor for each concrete backend.
@@ -430,7 +448,7 @@ cargo test -p deriva-engine --test backend
 cargo run --quiet -p deriva-engine --example forward_backends
 ```
 
-The portable test target runs on the CPU. The example prints these deterministic values.
+Expect `test result: ok. 2 passed; 0 failed; 1 ignored` from `tests/backend.rs`. The Metal test is ignored in this run. The example prints these deterministic values.
 
 ::: code-group
 

@@ -112,7 +112,7 @@ workspace = true
 | --- | --- |
 | `enum` with fields | Each failure carries what caused it ([Rust Building Blocks §5](/course/theory/08-rust-building-blocks#_5-handling-failure-result-enum-and)) |
 | `#[derive(… Eq)]`, no `Copy` | No `f64` inside, but `Vec`s are ([Theory 2 §7](/course/part-3/theory/02-tensor-shapes-and-dimensions#shape-errors)) |
-| `&'static str` | Operation names are string literals, which live for the whole program |
+| `&'static str` | Operation names are string literals, which live for the whole program · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
 
 *Alternatives not chosen:* one error type per module (callers would juggle several); `thiserror` (the hand-written version is short and has no dependency).
 
@@ -252,8 +252,8 @@ impl std::error::Error for TensorError {}
 
 | Primitive | Why here |
 | --- | --- |
-| `try_fold` + `checked_mul` | A product that detects overflow ([Theory 2 §5](/course/part-3/theory/02-tensor-shapes-and-dimensions#usize)) |
-| `ok_or_else` | Turns `None` into an `Err`, building the error only when needed |
+| `try_fold` + `checked_mul` | A product that detects overflow ([Theory 2 §5](/course/part-3/theory/02-tensor-shapes-and-dimensions#usize)) · [Collections and options](/course/theory/08-rust-building-blocks#rust-collections-and-options) |
+| `ok_or_else` | Turns `None` into an `Err`, building the error only when needed · [Collections and options](/course/theory/08-rust-building-blocks#rust-collections-and-options) |
 | `(0..n).rev()` | Strides grow from the last axis ([Theory 3 §4](/course/part-3/theory/03-memory-layout-and-strides#deriving-strides)) |
 
 The zero check comes first: `[usize::MAX, 2, 0]` has no elements, although multiplying from the left would overflow. Once the count is known to fit, no stride can overflow, because every stride divides the count.
@@ -356,7 +356,7 @@ mod tests {
 | `pub(crate)` fields | Other modules of this crate may use them; users may not, so they cannot create inconsistent tensors |
 | `data.into()` | Converts `Vec<f64>` to `Arc<[f64]>` |
 | `#[derive(Clone)]` | Copies the description and increments the counter |
-| `fmt::Display` | Printing; forwarding to `f64`'s `Display` passes `{:.3}` through |
+| `fmt::Display` | Printing; forwarding to `f64`'s `Display` passes `{:.3}` through · [Formatting and errors](/course/theory/08-rust-building-blocks#rust-error-formatting) |
 
 **Design notes.**
 

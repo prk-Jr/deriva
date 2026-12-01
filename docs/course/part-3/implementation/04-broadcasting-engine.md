@@ -476,7 +476,7 @@ You should see 37 unit tests, 18 integration tests (4, 7 and 7) and 2 doc tests 
 
 | Primitive | Why here |
 | --- | --- |
-| `[(&[usize], &[usize]); 6]` | An array of pairs of slices of different lengths |
+| `[(&[usize], &[usize]); 6]` | An array of pairs of slices of different lengths · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
 
 *Alternative not chosen:* only successful cases; the failing pair teaches the alignment rule.
 

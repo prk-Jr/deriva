@@ -79,7 +79,7 @@ The practical rule: **compare numerical results across platforms with tolerances
 
 - **Precision formats are a design choice.** Training often uses `f32`, `f16` or `bf16`, trading precision for speed and memory. "Mixed precision" is a later research topic in Deriva.
 - **Non-finite values can disrupt training.** The log of zero produces negative infinity, and a large positive exponential can overflow to positive infinity. A later operation such as subtracting two infinities of the same sign produces NaN. NaN can then travel through the loss and into parameter gradients.
-- **Gradient checking uses tolerances.** When finite differences are used to test automatic differentiation (Release 0.4), the comparison must allow for the errors described in this lesson.
+- **Gradient checking uses tolerances.** When finite differences are used to test automatic differentiation in Part II, the comparison must allow for the errors described in this lesson.
 
 ## 5. Common misconceptions
 

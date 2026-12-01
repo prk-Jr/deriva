@@ -120,7 +120,7 @@ One neuron never works. More is not strictly better here: with 4, seed 10 failed
 
 **Predict** for the neuron and for the XOR network.
 
-**Change and run.** Remove the call in each, and print the largest $|$parameter$|$ of the network as well.
+**Change and run.** Save a reference copy of `crates/deriva-autograd/examples/micrograd_neuron.rs` and `crates/deriva-autograd/examples/support/mlp.rs` before editing. Remove the `loss.zero_grad()` call in the neuron and in the shared `train_step` for the XOR network. Run `cargo run --quiet --example micrograd_neuron` and `cargo run --quiet --example micrograd_mlp`, and print the network's largest absolute parameter. Restore both files after the comparison. The MLP tests and later experiments use the shared `train_step`.
 
 ::: details Reference results
 **Neuron:** stuck at output `-1.000000`, loss `0.250000`. With `zero_grad`: loss `0.000000`.
@@ -170,3 +170,7 @@ After 200 steps the loss was `0.7885`. Both hidden neurons inspected had exactly
 
 - [ ] I recorded a prediction before each run.
 - [ ] I can explain Experiments 2, 3 and 6 without the page.
+
+## Next {#next}
+
+Continue to [Part II Checkpoint](/course/part-2/practice/checkpoint).

@@ -39,6 +39,10 @@ $$
 
 Overwriting instead of adding would leave $3$. This is **gradient accumulation** in its first sense.
 
+In the $d = ab + a$ example, select node $a$ and watch its two contributions arrive during the same sweep.
+
+<BackpropagationAnimator />
+
 ## 2. Across passes: a convention {#across}
 
 What happens if you call `backward` twice? Deriva, like PyTorch, **adds** to the gradients already stored in leaves. Two passes give $\bar a = 8$.

@@ -85,6 +85,6 @@ Different skip decisions can leave parameters and optimizer state inconsistent. 
 
 ## Next
 
-[Custom GPU Kernels](../implementation-experiments/custom-gpu-kernels) and [Automatic Kernel Selection](../implementation-experiments/automatic-kernel-selection) investigate smaller execution choices under the current engine's contract.
+Continue to [Custom GPU Kernels](../implementation-experiments/custom-gpu-kernels) to investigate a smaller execution choice under the current engine’s contract.
 
 New terms from this lesson: [Collective](/glossary/#collective), [All-reduce](/glossary/#all-reduce), [Gradient bucket](/glossary/#gradient-bucket).

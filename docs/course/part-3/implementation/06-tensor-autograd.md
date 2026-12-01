@@ -383,7 +383,7 @@ impl fmt::Debug for Var {
 | `enum Op` with data | One variant per rule; `match` must cover them all ([Theory 10](/course/part-3/theory/10-tensor-differentiation#op-enum)) |
 | `Rc::as_ptr` | Identity of a node ([Theory 10](/course/part-3/theory/10-tensor-differentiation#identity)) |
 | `HashSet`, `HashMap` | Visited nodes; the gradients of this pass |
-| `let … else` | Binds on a match, otherwise leaves (`continue`) |
+| `let … else` | Binds on a match, otherwise leaves (`continue`) · [Control flow and patterns](/course/theory/08-rust-building-blocks#rust-control-and-patterns) |
 | A `Vec` as stack | Depth-first order without recursion |
 
 **Design notes.**
@@ -619,7 +619,7 @@ pub use tensor::Tensor;
 
 | Primitive | Why here |
 | --- | --- |
-| `for p in [&w, &b]` | Treats both parameters the same way |
+| `for p in [&w, &b]` | Treats both parameters the same way · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
 | Tolerance `1e-9` | Gradient descent approaches the answer, so `==` would be wrong |
 
 *Alternative not chosen:* testing only final losses; a wrong gradient can still lower a loss.
@@ -788,7 +788,7 @@ fn a_linear_layer_can_be_fitted_by_gradient_descent() {
 | Primitive | Why here |
 | --- | --- |
 | `deriva_core::central_difference` | Independent numerical reference |
-| `fn(&[Var]) -> Result<Var, TensorError>` | A function pointer type, so cases fit in arrays |
+| `fn(&[Var]) -> Result<Var, TensorError>` | A function pointer type, so cases fit in arrays · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) · [Function pointers and type arguments](/course/theory/08-rust-building-blocks#rust-function-pointers) |
 | `weighted_sum` | Different weights keep mistakes from cancelling ([Theory 10 §8](/course/part-3/theory/10-tensor-differentiation#gradient-checking)) |
 
 The step $h = 10^{-5}$ and the tolerance $10^{-7}$ (relative to the larger of 1 and the gradient) suit values of moderate size; see the [step-size experiment](/course/part-3/practice/experiments#gradient-check-step). Inputs avoid 0, where relu has no derivative.
@@ -1089,6 +1089,10 @@ backward on a matrix: backward needs a one-element value, got shape [3, 1]
 
 **How to read it.** The first gradients can be checked by hand. With $W = 0$ and $b = 0$ the errors are $E = -Y = [-3, 0, -2]^\top$, and the gradient of the mean square with respect to $E$ is $\frac{2}{3}E = [-2, 0, -\frac43]^\top$. Then $\bar W = X^\top \bar E = [-2 - \frac43,\; 0 - \frac43]^\top = [-3.3333, -1.3333]^\top$, and $\bar b$ is the sum, $-3.3333$. The parameters converge to the $2$, $-1$ and $1$ that produced the targets.
 
+### Clearing gradients before a new pass {#tensor-gradient-reset}
+
+Part II’s `Value::zero_grad()` clears reachable nodes. Here `Var::zero_grad()` clears one variable. `backward()` propagates contributions in a fresh pass map and adds each variable’s completed pass gradient to its stored gradient, including at intermediates. The training example clears its persistent weights and bias and then builds a fresh loss graph. See [Tensor Differentiation §6](/course/part-3/theory/10-tensor-differentiation#graph) for the two accumulation layers.
+
 ## Experiments
 
 1. Remove `zero_grad` from the example. What happens to the loss?
@@ -1099,7 +1103,7 @@ backward on a matrix: backward needs a one-element value, got shape [3, 1]
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| ``error[E0004]: non-exhaustive patterns: `&Op::Sqrt(_)` not covered`` | A new `Op` variant (here `Sqrt`) without a rule | Add its arm to `parent_gradients` |
+| ``error[E0004]: non-exhaustive patterns: `&Op::Sqrt(_)` not covered`` | A new `Op` variant (here `Sqrt`) without a rule | Add its arm to `parent_gradients` · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
 | ``error[E0277]: `Rc<autograd::Node>` cannot be sent between threads safely`` | A `Var` was moved to another thread | Send `v.value()`, a `Tensor`, instead |
 | `backward needs a one-element value, got shape [3, 1]` | `backward` on a non-scalar | Reduce with `sum` or `mean` |
 | `grad()` is `None` | A constant, or not connected to the loss | Create it with `Var::new`; check for `detach` |

@@ -57,9 +57,9 @@ graph::tree_size(&d);      // if nothing were shared
 
 | Primitive | Why here | Theory |
 | --- | --- | --- |
-| `impl Add<R> for &Value` | Makes `&a + …` work without consuming `a` | [Graphs §6](/course/part-2/theory/03-computational-graphs#operators) |
+| `impl Add<R> for &Value` | Makes `&a + …` work without consuming `a` | [Graphs §6](/course/part-2/theory/03-computational-graphs#operators) · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
 | `type Output = Value` | The result is another node | [§6](/course/part-2/theory/03-computational-graphs#operators) |
-| `R: Into<Value>` | One implementation accepts `Value`, `&Value` and `f64` on the right | [§6](/course/part-2/theory/03-computational-graphs#operators) |
+| `R: Into<Value>` | One implementation accepts `Value`, `&Value` and `f64` on the right | [§6](/course/part-2/theory/03-computational-graphs#operators) · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
 | `impl From<f64> for Value` | Constants become leaves | [§6](/course/part-2/theory/03-computational-graphs#operators) |
 
 `impl Add<R> for Value` (an owned left operand) is needed too, because the result of `&a * &b` is an owned `Value` that can then be added to something. It forwards to the borrowed version.
@@ -384,9 +384,9 @@ The same structure can be explored in the [Computational Graph Inspector](/visua
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| ``error[E0382]: borrow of moved value: `a` `` | `a * b` consumed the handles | `&a * &b` |
-| ``error[E0277]: the trait bound `Value: From<{integer}>` is not satisfied`` | `&a + 1` | `&a + 1.0` |
-| `10.0 * &a` does not compile yet | A number on the left needs its own implementation | Comes in [Building the Scalar Autograd Engine](/course/part-2/implementation/06-building-the-scalar-autograd-engine) |
+| ``error[E0382]: borrow of moved value: `a` `` | `a * b` consumed the handles | `&a * &b` · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
+| ``error[E0277]: the trait bound `Value: From<{integer}>` is not satisfied`` | `&a + 1` | `&a + 1.0` · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
+| `10.0 * &a` does not compile yet | A number on the left needs its own implementation | Comes in [Building the Scalar Autograd Engine](/course/part-2/implementation/06-building-the-scalar-autograd-engine) · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
 | `tree_size` never seems to finish | Exponential by design | Use `reachable` |
 
 ## Completion criteria

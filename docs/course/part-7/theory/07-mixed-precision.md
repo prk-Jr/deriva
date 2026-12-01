@@ -30,6 +30,10 @@ Precision describes how finely nearby values can be distinguished. Range describ
 
 For a concrete conversion, $1+2^{-24}$ is representable in binary64 and rounds to $1$ in binary32 under nearest-even rounding. The next larger binary32 value is $1+2^{-23}$. Widening the result later represents the rounded number exactly in binary64. It cannot recover the lost bit.
 
+Two formats fit in 16 bits. **Binary16** has one sign bit, five exponent bits and ten stored fraction bits, giving eleven significant bits for normal numbers. Its smallest positive normal number is $2^{-14}$. **Bfloat16** has one sign bit, eight exponent bits and seven stored fraction bits, giving eight significant bits for normal numbers. Its smallest positive normal number is $2^{-126}$, as in binary32. Bfloat16 keeps that exponent range by spacing nearby values farther apart than binary16 does at the same normal magnitude. [Google Cloud TPU format comparison](https://docs.cloud.google.com/tpu/docs/bfloat16), [WGSL floating-point evaluation, §15.7.1](https://www.w3.org/TR/WGSL/#floating-point-evaluation).
+
+For example, a gradient of $10^{-8}$ rounds to zero in binary16 under nearest-even rounding. Even with subnormal values enabled, it is below $2^{-25}$, the midpoint between zero and the smallest positive binary16 value $2^{-24}$. The same magnitude stays nonzero in bfloat16, with some rounding. Some hardware flushes subnormals to zero, so the arithmetic contract matters as well as the storage format. [Google Cloud TPU bfloat16 conversion](https://docs.cloud.google.com/tpu/docs/bfloat16), [Mixed Precision Training](https://arxiv.org/abs/1710.03740).
+
 ## 2. Locate the precision boundary {#precision-boundary}
 
 The CPU reference and all Part VII training paths use `f64`. The Metal forward backend converts host values when uploading them, computes with resident `f32` values, and widens checked results when making a host tensor. This is a heterogeneous forward comparison with a clear numerical boundary. There is no `f32` backward policy in this system. Using Metal for training would need decisions about the precision and placement of saved tensors, a backward kernel contract and validation of the updates.
@@ -50,7 +54,7 @@ For scale, normal nearest rounding to binary32 near one has unit roundoff $u=2^{
 
 ## 4. What a training precision policy would need {#training-precision-policy}
 
-A possible mixed-precision system keeps narrow activations but uses a wider accumulator or a wider master copy of its weights. A master copy is the version updated by the optimizer. If tiny gradients disappear after narrowing, increasing their scale before low-precision operations and undoing the scale before the update is one technique to investigate. It needs overflow detection, a policy for failed steps and new accuracy checks. Changing precision is a system decision because the representation crosses storage, arithmetic, optimization and measurement boundaries.
+A possible mixed-precision system keeps narrow activations but uses a wider accumulator or a wider master copy of its weights. A master copy is the version updated by the optimizer. **Loss scaling** multiplies the loss by a scale factor before backpropagation so the chain rule carries that factor into the gradients. This can preserve small gradients that would otherwise round to zero during narrow backward computation. Divide by the scale in wider arithmetic before the optimizer uses those gradients. Scaling cannot recover values already lost to rounding. The scale can also make some gradients overflow, so a training implementation needs non-finite checks and a policy such as skipping an update and trying a smaller scale. Part VII keeps training in `f64`. [Mixed Precision Training](https://arxiv.org/abs/1710.03740).
 
 ## Common misconceptions
 

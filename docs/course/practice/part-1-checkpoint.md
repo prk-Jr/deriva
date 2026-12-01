@@ -341,3 +341,7 @@ And for the second half of Part I:
 - [ ] You answered sections 1 and 4 before opening the answers, and can now fill any gaps from memory.
 - [ ] Your `backward_difference` and `directional_derivative` pass your own tests and `scripts/check.sh`.
 - [ ] You correctly predicted what each bug in section 3 does.
+
+## Next {#next}
+
+Continue to [What Is Automatic Differentiation?](/course/part-2/theory/01-what-is-automatic-differentiation).

@@ -126,7 +126,7 @@ Define the scalar work independently of tensor allocation and scheduling.
 
 | Primitive | Why here |
 | --- | --- |
-| `&mut [f64]` | Exclusive output borrowing prevents aliasing writes; a borrowed slice reuses allocation. |
+| `&mut [f64]` | Exclusive output borrowing prevents aliasing writes; a borrowed slice reuses allocation. · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
 | `Fn` | Lets the caller supply a repeatedly callable closure, including one that captures a setting through shared access. Scheduling equivalence requires a pure deterministic closure. |
 | `iter_mut/zip` | Pairs disjoint output slots with input values; explicit length assertions prevent silent zip truncation. |
 | `chunks_exact/remainder` | Eight independent totals expose independent arithmetic; the tail is added explicitly. |
@@ -735,7 +735,7 @@ Printing just the chunked sum would give one decimal to inspect without showing 
 ```rust [crates/deriva-cpu/examples/cpu_sequential.rs]
 //! The sequential reference, and why the grouping of a sum is visible.
 //!
-//! Theory: Part V theory lessons 1, 5 and 8.
+//! Theory: Part V theory lessons 1, 5, 7 and 8.
 //! Run with: `cargo run --example cpu_sequential`
 //! Experiment: change the number of copies and predict which sums agree.
 
@@ -791,7 +791,15 @@ cargo test -p deriva-cpu
 cargo run --quiet --example cpu_sequential
 ```
 
-The following is captured stdout from this input. Tests print runner-specific progress, so their output is summarized in the verification evidence instead of byte-matched here.
+Expect these summaries from `cargo test -p deriva-cpu`.
+
+| Test binary | Expected summary |
+| --- | --- |
+| `src/lib.rs` (unit tests) | `test result: ok. 11 passed; 0 failed; 0 ignored` |
+| `tests/sequential.rs` | `test result: ok. 7 passed; 0 failed; 0 ignored` |
+| Documentation tests | `test result: ok. 1 passed; 0 failed; 0 ignored` |
+
+Compare the example’s output with the reference below.
 
 ::: code-group
 

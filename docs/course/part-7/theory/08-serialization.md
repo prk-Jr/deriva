@@ -83,6 +83,8 @@ A momentum or Adam buffer is one example. There are $16\times4+4=68$ parameters,
 
 ## Next
 
-[Model Serialization](../implementation/05-model-serialization) continues the course.
+Continue to [Execution Backend Abstraction](/course/part-7/implementation/01-execution-backend-abstraction).
+
+Later, [Model Serialization](../implementation/05-model-serialization) implements the archive format.
 
 New terms from this lesson: [Serialization](/glossary/#serialization), [Wire format](/glossary/#wire-format), [Magic number](/glossary/#magic-number), [Model-only file](/glossary/#model-only-file), [Training checkpoint](/glossary/#training-checkpoint).

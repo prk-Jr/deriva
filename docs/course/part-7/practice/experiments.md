@@ -33,7 +33,7 @@ Compare the reference forward executor, CPU fusion and last-use planning on two 
 | `Vec<Op>`, `clone`, `push` | Construct the second graph from the first operation list, changing one use and the selected output. Both runs share the input tensors. |
 | `Graph::new` with an explicit output index | Validate the dependency order and select the result that must stay available after execution. |
 | Reference, fused and planned methods | Run the three schedules on one graph and compare their values against the reference. |
-| `fusion_count`, `peak_live_values` and `to_vec` | Record the number of eligible pairs, the peak number of retained values under the last-use policy and the logical output elements. |
+| `fusion_count`, `peak_live_values` and `to_vec` | Record the number of eligible pairs, the peak number of retained values under the last-use policy and the logical output elements. · [Collections and options](/course/theory/08-rust-building-blocks#rust-collections-and-options) |
 
 Writing the two graphs as independent functions would make it harder to check that one added use explains the result. Timing every run would add scheduling and timer noise to a deterministic question about graph structure.
 
@@ -129,3 +129,7 @@ branch output: [15.0, -5.0, -6.0]
 - [ ] I can reproduce the reference values under all three schedules.
 - [ ] I can distinguish the peak retained-value count from a measurement of allocated bytes.
 - [ ] My training comparison holds data, seeds and precision fixed.
+
+## Next {#next}
+
+Continue to [Part VII Checkpoint](/course/part-7/practice/checkpoint).

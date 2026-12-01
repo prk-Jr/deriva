@@ -83,13 +83,13 @@ pub mod sequential;
 
 ## Step 2 — `src/reductions.rs` {#step-2-src-reductions-rs}
 
-Schedule a fixed arithmetic graph rather than letting the scheduler choose addition order.
+Use a fixed arithmetic graph so the scheduler can assign work without choosing addition order. Rayon moves jobs between workers and shares tensor inputs, so the [Send and Sync bounds](/course/part-5/theory/02-cores-and-threads#thread-safety) govern which values can cross those boundaries.
 
 | Primitive | Why here |
 | --- | --- |
 | `indexed collect` | Restores chunk-position order despite completion order. |
 | `pairwise_sum` | Completes the same outer tree as the reference. |
-| `map_init(Vec::new)` | Provides task-local scratch without a lock; it is not one allocation per physical worker. |
+| `map_init(Vec::new)` | Gives a Rayon job its own scratch. Closures can share the input while keeping scratch local to the job. [Send and Sync](/course/part-5/theory/02-cores-and-threads#thread-safety), [Scratch buffers](/course/part-5/theory/10-rayon#scratch-buffers) |
 | `with_min_len` | Hints a minimum split size; it does not promise a precise task count. |
 | `ordered max_of` | Keeps the first equal maximum, including signed-zero ties, after chunk maxima. |
 
@@ -392,7 +392,7 @@ Check the boundary between slice validation and floating-point behavior through 
 
 | Primitive | Why this file uses it |
 | --- | --- |
-| `#[should_panic]` with an empty input and zero chunk size | Ensure that both `map_into` and `zip_into` reject the invalid chunk even when there are no elements to process. [Chunk requirements](/course/part-5/theory/10-rayon#indexed-order) |
+| `#[should_panic]` with an empty input and zero chunk size | Ensure that both `map_into` and `zip_into` reject the invalid chunk even when there are no elements to process. [Chunk requirements](/course/part-5/theory/10-rayon#indexed-order) · [Control flow and patterns](/course/theory/08-rust-building-blocks#rust-control-and-patterns) |
 | Identity closure with an output split into chunks of two | Preserve both zeros, both signed infinities and NaN through the map. The last item lands in its own short chunk. |
 | `to_bits` | Distinguish the negative zero preserved by identity mapping from the positive zero produced by the stated sum grouping and empty identity. [Test primitives](/course/part-5/theory/01-how-a-cpu-works#test-primitives) |
 | `is_nan` | Check NaN already present in the map input and NaN produced by adding opposite infinities in `sum_lanes`. [Reduction policies](/course/part-5/theory/07-data-parallelism#reduction-policy) |
@@ -457,7 +457,7 @@ Only varying actual pools around a fixed-tree reduction would show agreement wit
 ```rust [crates/deriva-cpu/examples/cpu_reductions.rs]
 //! Why a parallel sum can change, and how fixed chunks stop it.
 //!
-//! Theory: Part V theory lessons 8 and 10.
+//! Theory: Part V theory lessons 7, 8 and 10.
 //! Run with: `cargo run --example cpu_reductions`
 //! Experiment: change the length and predict which lines still agree.
 
@@ -534,7 +534,18 @@ cargo test -p deriva-cpu
 cargo run --quiet --example cpu_reductions
 ```
 
-The following is captured stdout from this input. Tests print runner-specific progress, so their output is summarized in the verification evidence instead of byte-matched here.
+Expect these summaries from `cargo test -p deriva-cpu`.
+
+| Test binary | Expected summary |
+| --- | --- |
+| `src/lib.rs` (unit tests) | `test result: ok. 15 passed; 0 failed; 0 ignored` |
+| `tests/boundaries.rs` | `test result: ok. 3 passed; 0 failed; 0 ignored` |
+| `tests/parallel.rs` | `test result: ok. 11 passed; 0 failed; 0 ignored` |
+| `tests/reductions.rs` | `test result: ok. 12 passed; 0 failed; 0 ignored` |
+| `tests/sequential.rs` | `test result: ok. 7 passed; 0 failed; 0 ignored` |
+| Documentation tests | `test result: ok. 1 passed; 0 failed; 0 ignored` |
+
+Compare the example’s output with the reference below.
 
 ::: code-group
 
@@ -570,7 +581,7 @@ Predict before running: move a cancellation-sensitive value across a chunk bound
 
 ## Common mistakes and debugging
 
-An outer-left-fold mutant originally survived the finite random comparison. `outer_partial_tree_is_pairwise_not_left_fold` now constructs 64 chunk partials with cancellation across the outer split: pairwise gives zero, while a left fold gives one. Calling `.sum()` on a parallel iterator does not promise our fixed tree. A worker-local sum changes grouping with scheduling; a task-local scratch buffer only stores a lane.
+Random inputs can miss an incorrect grouping. `outer_partial_tree_is_pairwise_not_left_fold` uses 64 chunk partials with cancellation across the outer split. The pairwise tree gives zero, while a left fold gives one. Calling `.sum()` on a parallel iterator does not promise our fixed tree. A worker-local sum changes grouping with scheduling; a task-local scratch buffer only stores a lane.
 
 ## Completion criteria
 

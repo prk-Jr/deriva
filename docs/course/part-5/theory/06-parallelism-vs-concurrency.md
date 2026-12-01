@@ -38,7 +38,7 @@ Suppose fraction $s$ of the one-worker time must remain serial and the rest divi
 
 $$\frac{T_P}{T_1}=s+\frac{1-s}{P},\qquad S_P=\frac{1}{s+(1-s)/P}.$$
 
-This is a fixed-workload serial-fraction model. Its assumptions define what the calculation can establish. If $s=0.2$ and $P=4$, normalized time is $0.2+0.8/4=0.4$, giving speedup 2.5 and efficiency 0.625. Even infinitely many ideal workers leave normalized time 0.2 and speedup at most 5 under these assumptions.
+This fixed-workload serial-fraction model is **Amdahl’s law**, after [Gene Amdahl’s 1967 paper](https://www.cs.cmu.edu/~18742/papers/Amdahl1967.pdf). If $s=0.2$ and $P=4$, normalized time is $0.2+0.8/4=0.4$, giving speedup 2.5 and efficiency 0.625. Even infinitely many ideal workers leave normalized time 0.2 and speedup at most 5 under these assumptions.
 
 The example is derived, not measured. Real overhead adds time; caching and changing memory behavior can also invalidate the assumption of perfectly divided constant-cost work. Do not use the formula to predict a processor's exact crossover size.
 
@@ -52,7 +52,9 @@ A barrier waits until a group reaches a phase boundary; a join waits for a parti
 
 Use CPU element-wise mode in the [inspector](/visual-lab/cpu-gpu-execution-inspector). More workers expose more independent assignments; the model does not include allocation, startup or waiting on the operating system. Switch to reduction: the need for a combine stage remains even after workers finish their private groups. Record these as hypotheses for the [benchmark workshop](/workshop/benchmarking).
 
-For an honest comparison keep the workload fixed, including input length and mapping function. Increasing input size with worker count asks a different scaling question. Both experiments can be useful, but their ratios answer different questions.
+**Strong scaling** keeps the total workload fixed while varying the worker count. The Part V comparisons keep the input and operation fixed for each case. **Weak scaling** grows the workload to keep roughly the same work per worker, and asks whether elapsed time stays roughly constant. For example, compare a one-worker map of one million elements with a four-worker map of four million.
+
+[Gustafson’s 1988 scaled-speedup argument](https://jeewhanchoi.github.io/uocis531f23/Gustafson.pdf) asks what would happen if one worker had to perform the larger workload completed in a fixed parallel time. If the serial fraction of that parallel time is $s_P$, the ideal one-worker time in units of that time is $s_P+P(1-s_P)$. With four workers and $s_P=0.2$, the scaled speedup is $3.4$. The fraction is taken from the parallel run on the scaled problem. It differs from $s$ in Amdahl’s fixed-workload formula, which is measured against one-worker time. Neither model accounts for scheduling or memory overhead by itself.
 
 ## Common misconceptions
 
@@ -85,4 +87,4 @@ One core alternates progress between activities. Normalized time is 0.75, giving
 
 [Data Parallelism](/course/part-5/theory/07-data-parallelism) continues the theory. [The implementation companion](/course/part-5/implementation/02-parallel-tensor-operations) makes these contracts executable.
 
-New terms from this lesson: [concurrency](/glossary/#concurrency), [parallelism](/glossary/#parallelism), [task parallelism](/glossary/#task-parallelism), [speedup](/glossary/#speedup), [parallel efficiency](/glossary/#parallel-efficiency).
+New terms from this lesson: [concurrency](/glossary/#concurrency), [parallelism](/glossary/#parallelism), [task parallelism](/glossary/#task-parallelism), [speedup](/glossary/#speedup), [parallel efficiency](/glossary/#parallel-efficiency), [Amdahl’s law](/glossary/#amdahls-law), [Gustafson’s law](/glossary/#gustafsons-law), [strong scaling](/glossary/#strong-scaling), [weak scaling](/glossary/#weak-scaling).

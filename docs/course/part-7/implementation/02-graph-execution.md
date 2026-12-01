@@ -24,11 +24,27 @@ Explain why every operand index must be lower than its consumer. Run one plan wi
 
 ## Before you start
 
-Complete Parts I–VI in the cumulative learner workspace and run these commands from its root. Review the linked theory first.
+Continue in the learner workspace from [Execution Backend Abstraction](/course/part-7/implementation/01-execution-backend-abstraction). Run all commands from its root.
+
+| Prerequisite | What you use |
+| --- | --- |
+| [An ordered plan](/course/part-7/theory/02-dynamic-vs-static-computational-graphs#ordered-plan) | Each instruction consumes only values produced by lower indices. |
+| [One plan, several executions](/course/part-7/theory/02-dynamic-vs-static-computational-graphs#execution-contract) | The same instruction sequence can consume different arguments and run against either backend. |
 
 ## What you will build
 
-Paste the complete files below into `crates/deriva-engine/`.
+Paste the complete files below into `crates/deriva-engine/`. The tree shows only files you create or replace in this lesson.
+
+```text
+crates/deriva-engine/
+├── examples/
+│   └── forward_graph.rs
+├── src/
+│   ├── graph.rs
+│   └── lib.rs
+└── tests/
+    └── graph.rs
+```
 
 ## Step 1 — `src/lib.rs` {#file-1}
 
@@ -317,7 +333,7 @@ Make this stage observable on a small CPU input.
 | --- | --- |
 | Owned `Graph` and an input slice | Reuse the same plan with different arguments. |
 | Clone of the scale tensor | Reuse immutable storage for the common input. |
-| `to_vec()` and formatted output | Show logical row-major values after each run. |
+| `to_vec()` and formatted output | Show logical row-major values after each run. · [Collections and options](/course/theory/08-rust-building-blocks#rust-collections-and-options) |
 
 Constructing a plan inside the loop would obscure reuse across inputs. Printing only an aggregate would hide which positions become zero.
 
@@ -366,7 +382,7 @@ cargo test -p deriva-engine --test graph
 cargo run --quiet -p deriva-engine --example forward_graph
 ```
 
-The portable test target runs on the CPU. The example prints these deterministic values.
+Expect `test result: ok. 3 passed; 0 failed; 0 ignored` from `tests/graph.rs`. The example prints these deterministic values.
 
 ::: code-group
 

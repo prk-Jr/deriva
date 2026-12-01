@@ -145,8 +145,8 @@ One error type lets callers use the question-mark operator across tensor operati
 | `enum` with named fields | Distinguish a shape error, bad setting, missing gradient and tensor error while retaining useful context. | [Explanation](/course/theory/08-rust-building-blocks) |
 | `Result` and `?` | Return recoverable errors and forward failures to the caller. | [Explanation](/course/theory/08-rust-building-blocks) |
 | `From<TensorError>` | Let `?` wrap existing tensor errors without manually mapping every operation. | [Conversion traits](/course/part-2/theory/03-computational-graphs#operators) |
-| `Display` and `fmt::Formatter` | Format readable error messages independently of structured variants. | [Explanation](/course/theory/08-rust-building-blocks) |
-| `std::error::Error::source` | Preserve the underlying tensor failure for callers that inspect error chains. | [Explanation](/course/theory/08-rust-building-blocks) |
+| `Display` and `fmt::Formatter` | Format readable error messages independently of structured variants. | [Formatting and errors](/course/theory/08-rust-building-blocks#rust-error-formatting) |
+| `std::error::Error::source` | Preserve the underlying tensor failure for callers that inspect error chains. | [Formatting and errors](/course/theory/08-rust-building-blocks#rust-error-formatting) |
 
 **Alternatives and limits.** Panicking on a bad shape would force the caller to unwind or terminate over input it could correct. Returning only a string would make a caller parse wording to distinguish a shape mismatch from an invalid setting. The `Tensor` variant keeps the original cause available through the error chain.
 
@@ -277,7 +277,7 @@ A private integer state makes weight initialization and data order repeatable wi
 | `^`, `>>`, hexadecimal literals | Mix and select bits using the explicitly documented generator constants. | [Explanation](/course/part-4/theory/09-weight-initialization#rust-random) |
 | `u128` and `as` | Keep the full product for bounded integer sampling; convert a 53-bit value exactly into f64. | [Explanation](/course/part-4/theory/09-weight-initialization#rust-random) |
 | `ln`, `sqrt`, `cos`, `TAU` | Transform two uniform-grid samples into a normal sample without another library. | [Explanation](/course/part-4/theory/09-weight-initialization#randomness) |
-| `shuffle<T>`, `&mut [T]`, `swap`, `rev` | Rearrange arbitrary items in place while advancing one caller-owned random stream. | [Explanation](/course/part-4/theory/09-weight-initialization#rust-random) |
+| `shuffle<T>`, `&mut [T]`, `swap`, `rev` | Rearrange arbitrary items in place while advancing one caller-owned random stream. | [Explanation](/course/part-4/theory/09-weight-initialization#rust-random) · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
 
 **Alternatives and limits.** Seeding from system entropy on each run would make the reference sequence and the initial weights change from run to run. A seeded library generator could also provide repeatability, but would move state updates and sampling out of the learner’s code. Rejection sampling could remove the small bias in multiply-high integer selection, at the cost of more logic and a variable number of draws. The floating-point Box–Muller transform uses `ln`, `sqrt` and `cos`, so last bits can vary with the platform math library.
 
@@ -431,7 +431,7 @@ Choose weight scale before sampling: dimensions determine the spread, not the ev
 | `enum`, `Copy`, `match` | Name initialization choices and carry the requested normal standard deviation. | [Explanation](/course/part-4/theory/09-weight-initialization#xavier-he) |
 | `shape::element_count` | Check dimension multiplication before iterating or allocating. | [Explanation](/course/part-4/theory/09-weight-initialization#rust-random) |
 | `is_finite` and range tests | Reject invalid spreads rather than generating unexplained NaN values. | [Explanation](/course/part-4/theory/09-weight-initialization#checks) |
-| `&mut Random`, iterator `map`, `collect` | Produce one sample per checked element while exposing generator state to the caller. | [Explanation](/course/part-4/theory/09-weight-initialization#randomness) |
+| `&mut Random`, iterator `map`, `collect` | Produce one sample per checked element while exposing generator state to the caller. | [Explanation](/course/part-4/theory/09-weight-initialization#randomness) · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
 
 **Alternatives and limits.** A hard-coded standard deviation ignores how many inputs contribute to each weighted sum, so changing layer width also changes the expected spread of its outputs. All-zero weights are useful as a symmetry experiment. In a hidden layer with identical units they can leave those units receiving identical gradients. Unchecked dimension multiplication could wrap to a smaller sample count in release builds, so the file validates the count before sampling.
 
@@ -543,8 +543,8 @@ A small object-safe interface describes both trainable linear layers and paramet
 | Primitive or library | Why here | Theory |
 | --- | --- | --- |
 | `trait Layer` | Give trainable layers and activations the same forward/parameters interface. | [Explanation](/course/part-4/theory/04-layers-and-networks#rust-layers) |
-| `&self` and `&Var` | Borrow the layer and input without transferring ownership. | [Explanation](/course/part-4/theory/04-layers-and-networks#ownership) |
-| `Vec<Var>` | Return handles to existing parameter leaves rather than copied numbers. | [Explanation](/course/part-4/theory/02-weights-and-biases#parameter-handles) |
+| `&self` and `&Var` | Borrow the layer and input without transferring ownership. | [Explanation](/course/part-4/theory/04-layers-and-networks#ownership) · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
+| `Vec<Var>` | Return handles to existing parameter leaves rather than copied numbers. | [Explanation](/course/part-4/theory/02-weights-and-biases#parameter-handles) · [Collections and options](/course/theory/08-rust-building-blocks#rust-collections-and-options) |
 | Default `parameter_count` method | Derive the scalar count from parameter shapes once for all implementors. | [Explanation](/course/part-4/theory/04-layers-and-networks#shape-trace) |
 
 **Alternatives and limits.** A function pointer could transform inputs but cannot naturally expose parameters. An enum over every layer would require editing one central type whenever a layer is added. Dynamic dispatch has a small call cost and keeps this lesson readable.
@@ -591,7 +591,7 @@ Store weight and bias leaves and compute a batch through XW+b; cloning a Var ret
 | Primitive or library | Why here | Theory |
 | --- | --- | --- |
 | `struct` with private fields | Keep weights, bias and dimensions together behind checked constructors. | [Explanation](/course/part-4/theory/02-weights-and-biases#parameters) |
-| Slice pattern and `let ... else` | Require exactly two weight axes before indexing them. | [Explanation](/course/theory/08-rust-building-blocks) |
+| Slice pattern and `let ... else` | Require exactly two weight axes before indexing them. | [Control flow and patterns](/course/theory/08-rust-building-blocks#rust-control-and-patterns) |
 | `Var::new` and `Var::clone` | Create persistent trainable leaves and share their identities with optimizers. | [Explanation](/course/part-4/theory/02-weights-and-biases#parameter-handles) |
 | `matmul` and `try_add` | Compute XW and broadcast one bias per output across the batch. | [Explanation](/course/part-4/theory/02-weights-and-biases#shapes) |
 | `Result` and dimension checks | Reject mismatched bias shapes and empty layer dimensions before forward execution. | [Explanation](/course/part-4/theory/04-layers-and-networks#shape-trace) |
@@ -895,7 +895,7 @@ For the example weights and inputs, compute XW before running. The bias gradient
 | `Linear::from_tensors` and `Tensor::from_vec` | Supply known weights, biases and a two-row input so both forward values and gradients can be traced by hand. | [A batch by hand](/course/part-4/theory/02-weights-and-biases#worked-batch) |
 | `Var::new` and `grad().unwrap()` | Track the input as well as the parameter leaves. Every leaf feeds this output, so an absent gradient after backward means the example’s graph is broken. | [Parameter handles](/course/part-4/theory/02-weights-and-biases#parameter-handles) |
 | `y.sum().backward()?` | Reduce the output to a scalar and send one unit of gradient to each output element. Each bias is used in two rows, so its two unit contributions add. | [Batch gradients](/course/part-4/theory/02-weights-and-biases#batch-gradients) |
-| `shape()`, `to_vec()` and `parameter_count()` | Print dimensions beside flat values and distinguish four weight entries plus two biases from the size of this batch. | [Shape trace](/course/part-4/theory/04-layers-and-networks#shape-trace) |
+| `shape()`, `to_vec()` and `parameter_count()` | Print dimensions beside flat values and distinguish four weight entries plus two biases from the size of this batch. | [Shape trace](/course/part-4/theory/04-layers-and-networks#shape-trace) · [Collections and options](/course/theory/08-rust-building-blocks#rust-collections-and-options) |
 
 **Alternatives.** A mean would scale each of the four output gradients to `1/4`, giving each bias a gradient of `1/2` instead of the visible count of two uses. Seeding each output separately would expose its individual derivatives, but would require separate passes and handling accumulated leaf gradients. The summed objective shows the combined contributions in one backward pass.
 
@@ -948,7 +948,13 @@ parameters: 6
 
 :::
 
-`cargo test` additionally checks shapes, errors and gradients; its test scheduling is nondeterministic, so this page does not promise a byte-for-byte test-run transcript.
+Expect these summaries from `cargo test -p deriva-nn`.
+
+| Test binary | Expected summary |
+| --- | --- |
+| `src/lib.rs` (unit tests) | `test result: ok. 8 passed; 0 failed; 0 ignored` |
+| `tests/linear.rs` | `test result: ok. 6 passed; 0 failed; 0 ignored` |
+| Documentation tests | `test result: ok. 1 passed; 0 failed; 0 ignored` |
 
 ## Experiments
 
@@ -958,9 +964,17 @@ Record the question, prediction, exact edit, command, observed values and interp
 
 ## Common mistakes and debugging
 
-If Cargo cannot find deriva-nn, create its Cargo.toml under crates/ in the learner workspace and check the inherited fields. If gradients are missing, confirm that weights are Var::new leaves rather than constants. Replacing a handle with a fresh Var does not update existing clones.
+**Missing crate-root export.** With `pub use linear::Linear;` missing from `crates/deriva-nn/src/lib.rs`, `cargo check -p deriva-nn --example nn_linear` reports:
 
-The deliberate failing assertions in the [checkpoint](/course/part-4/practice/checkpoint) were actually executed. No compiler diagnostics are invented here.
+> `` error[E0432]: unresolved import `deriva_nn::Linear` ``
+
+Restore the re-export. A module declaration makes `linear` available, while the re-export makes `Linear` available at the crate root.
+
+**Bias width does not match.** With a single bias value (`Tensor::vector(&[0.5])`) in `nn_linear.rs`, `cargo run --quiet --example nn_linear` reports:
+
+> `Error: Shape { op: "linear bias", expected: [2], actual: [1] }`
+
+Restore two bias entries, one for each column of the weight matrix. Broadcasting repeats that vector down the batch's rows after the layer validates its width.
 
 ## Completion criteria
 

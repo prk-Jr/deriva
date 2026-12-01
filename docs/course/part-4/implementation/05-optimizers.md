@@ -107,8 +107,8 @@ Make gradient clearing explicit and validate the whole gradient list before any 
 
 | Primitive or library | Why here | Theory |
 | --- | --- | --- |
-| `trait Optimizer` and `&[Var]` | Expose updates and gradient clearing without coupling the trainer to one algorithm. | [Explanation](/course/part-4/theory/06-optimizers#rust-state) |
-| `enumerate`, `Option::ok_or` and `collect` into a `Result` | Report the index of the first missing gradient and gather the whole list before updating any parameter. | [Explanation](/course/part-4/theory/06-optimizers#validation) |
+| `trait Optimizer` and `&[Var]` | Expose updates and gradient clearing without coupling the trainer to one algorithm. | [Explanation](/course/part-4/theory/06-optimizers#rust-state) · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
+| `enumerate`, `Option::ok_or` and `collect` into a `Result` | Report the index of the first missing gradient and gather the whole list before updating any parameter. | [Explanation](/course/part-4/theory/06-optimizers#validation) · [Collections and options](/course/theory/08-rust-building-blocks#rust-collections-and-options) |
 | `is_leaf` and `Tensor::zeros` | Refuse computed parameters and allocate state in each persistent leaf’s shape. | [Explanation](/course/part-4/theory/06-optimizers#rust-state) |
 | `is_finite` and explicit ranges | Keep NaN, infinity and invalid hyperparameters out of settings. | [Explanation](/course/part-4/theory/06-optimizers#validation) |
 
@@ -722,7 +722,17 @@ Adam step 2: 0.873366
 
 :::
 
-`cargo test` additionally checks shapes, errors and gradients; its test scheduling is nondeterministic, so this page does not promise a byte-for-byte test-run transcript.
+Expect these summaries from `cargo test -p deriva-nn`.
+
+| Test binary | Expected summary |
+| --- | --- |
+| `src/lib.rs` (unit tests) | `test result: ok. 8 passed; 0 failed; 0 ignored` |
+| `tests/activation.rs` | `test result: ok. 8 passed; 0 failed; 0 ignored` |
+| `tests/linear.rs` | `test result: ok. 6 passed; 0 failed; 0 ignored` |
+| `tests/loss.rs` | `test result: ok. 11 passed; 0 failed; 0 ignored` |
+| `tests/optimizer.rs` | `test result: ok. 10 passed; 0 failed; 0 ignored` |
+| `tests/sequential.rs` | `test result: ok. 7 passed; 0 failed; 0 ignored` |
+| Documentation tests | `test result: ok. 1 passed; 0 failed; 0 ignored` |
 
 ## Experiments
 
@@ -734,7 +744,11 @@ Record the question, prediction, exact edit, command, observed values and interp
 
 Call backward before step; clear gradients before the next backward pass. Do not give the optimizer computed expressions, repeated handles, or a different model’s parameter list. Constructors reject nonleaves; duplicate handles remain a caller constraint.
 
-The deliberate failing assertions in the [checkpoint](/course/part-4/practice/checkpoint) were actually executed. No compiler diagnostics are invented here.
+To reproduce a lost update, temporarily change the SGD parameter iteration in `src/sgd.rs` from `self.parameters.iter()` to `self.parameters.iter_mut()` and replace `p.set_value(value.try_sub(&v.mul_scalar(learning_rate))?)?;` with `*p = Var::new(value.try_sub(&v.mul_scalar(learning_rate))?);`. Run `cargo test -p deriva-nn --test optimizer plain_sgd_subtracts_the_scaled_gradient -- --exact`. The test reports:
+
+> `assertion failed: close(number(&p), expected)`
+
+The assignment replaces the optimizer's handle while the model keeps the original shared leaf. Restore `iter` and `set_value` so both handles see the updated value, then rerun the test.
 
 ## Completion criteria
 

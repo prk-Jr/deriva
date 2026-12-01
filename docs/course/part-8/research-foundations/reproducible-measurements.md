@@ -92,6 +92,6 @@ The first supports rebuilding and code inspection. The second identifies the bin
 
 ## Next {#reproduction-next}
 
-Choose an investigation from [Independent Research Projects](/course/part-8/research-projects/independent-research-projects).
+Continue to [Higher-Order Differentiation](/course/part-8/advanced-theory/higher-order-differentiation), the first advanced theory lesson.
 
 New term from this lesson: [Experiment artifact](/glossary/#experiment-artifact).

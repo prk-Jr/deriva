@@ -123,3 +123,7 @@ These passing regressions ensure a broken numerical state remains NaN or becomes
 - [ ] Change one setting at a time and identify confounding changes.
 - [ ] Keep test data out of model and preprocessing selection.
 - [ ] Restore the reference files and run `scripts/check.sh`.
+
+## Next {#next}
+
+Continue to [Part IV Checkpoint](/course/part-4/practice/checkpoint).

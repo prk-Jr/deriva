@@ -14,15 +14,21 @@ A **computational graph** breaks an expression into steps. Each **node** is eith
 
 <ComputationalGraphInspector />
 
-The graphs listed above are **predefined examples**, stored as JSON files. Part II, Automatic Differentiation, teaches you to export the same format from the engine you build. You can then open your own file here. It is read in your browser and is not uploaded.
+The graphs listed above are **predefined examples**, stored as JSON files. After [Building the Scalar Autograd Engine](/course/part-2/implementation/06-building-the-scalar-autograd-engine), export your own graph from the learner workspace:
+
+```bash
+cargo run --quiet --example graph_snapshot > my-graph.json
+```
+
+Choose **Or open a snapshot file** to load it in your browser. The Inspector shows stages A–C. Open the same file in the [Backpropagation Animator](/visual-lab/backpropagation-animator) to replay the recorded backward steps.
 
 ## Guided experiments
 
 1. **Compute before you look.** For $d = (a \times b) + a$ with $a = 2$ and $b = 3$, calculate each node on paper, then check stage A. *(Theory: [functions as rules](/course/theory/01-functions#_1-the-idea-a-rule-that-turns-each-input-into-exactly-one-output).)*
-2. **One value, two uses.** Find the two arrows that leave $a$. They are two separate routes by which $a$ affects $d$. This will matter in the [Backpropagation Animator](/visual-lab/backpropagation-animator).
+2. **One value, two uses.** Find the two arrows that leave $a$. They are two separate routes by which $a$ affects $d$. The [computational graphs lesson](/course/part-2/theory/03-computational-graphs#graph) calls this fan-out.
 3. **What a gradient field means.** Move to stage B. The field in $b$ will hold $\partial d/\partial b$: the slope of $d$ when only $b$ changes. Zero here means "nothing added yet", not "the slope is zero". *(Theory: [the derivative](/course/theory/02-derivatives#_4-the-derivative).)*
 4. **Why the seed is 1.** Move to stage C and explain why $\mathrm{d}d/\mathrm{d}d = 1$. Compare with the slope of $f(x) = x$. *(Theory: [slope of a line](/course/theory/02-derivatives#_1-slope-how-steep-is-a-line).)*
-5. **A neuron.** Choose the tanh example. Find the weighted sum, the bias $b$ and the $\tanh$ node. Neurons are explained in Part IV, Neural Networks.
+5. **A neuron.** Choose the tanh example. Find the weighted sum, the bias $b$ and the $\tanh$ node. Compare this with [a neuron by hand](/course/part-2/theory/07-backpropagation#neuron).
 
 ## The snapshot format
 

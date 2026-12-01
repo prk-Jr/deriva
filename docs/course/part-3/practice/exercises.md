@@ -86,3 +86,7 @@ Write the result down, then check it in a test or scratch example.
 - [ ] You can compute strides and view descriptions without notes.
 - [ ] Your gradients in section D have the same shapes as their variables.
 - [ ] You reverted every change, and `scripts/check.sh` passes.
+
+## Next {#next}
+
+Continue to [Memory Layout Experiments](/course/part-3/practice/experiments).

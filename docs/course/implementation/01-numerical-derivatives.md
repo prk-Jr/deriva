@@ -168,7 +168,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 
-# No dependencies: Release 0.1 needs only `f64` arithmetic from the standard library.
+# No dependencies: Part I needs only `f64` arithmetic from the standard library.
 [dependencies]
 
 [lints]
@@ -184,7 +184,7 @@ workspace = true
 
 | Crate | What it would give | Why not |
 | --- | --- | --- |
-| `thiserror` | Generated `Display`/`Error` code | About 20 lines by hand, and writing them teaches what the macro does ([Rust Building Blocks §5](/course/theory/08-rust-building-blocks#_5-handling-failure-result-enum-and)) |
+| `thiserror` | Generated `Display`/`Error` code | About 20 lines by hand, and writing them teaches what the macro does ([Rust Building Blocks §5](/course/theory/08-rust-building-blocks#_5-handling-failure-result-enum-and)) · [Formatting and errors](/course/theory/08-rust-building-blocks#rust-error-formatting) |
 | `approx` | Float comparison macros | `(a - b).abs() < tol` is clearer while learning |
 | `proptest` | Property-based testing with random inputs | The deterministic tests below already pin down every mathematical claim; worth adding when invariants over many inputs matter |
 | `num-traits` | Code generic over `f32`/`f64` | No consumer needs `f32` yet |
@@ -200,7 +200,7 @@ workspace = true
 //!
 //! Foundational mathematical and numerical utilities for Deriva.
 //!
-//! Release 0.1 contains one module, [`differentiation`], which estimates
+//! Part I starts with one module, [`differentiation`], which estimates
 //! derivatives numerically using finite differences.
 //!
 //! ```
@@ -234,7 +234,7 @@ This is the heart of the lesson. Read the design notes, then paste the file.
 
 ### Design notes {#design-notes}
 
-**Functions, not a trait or struct.** A finite difference needs only `f`, `x` and `h`, so a plain function is the simplest correct design. A trait such as `Differentiator` would make sense only with a second implementation; automatic differentiation in Release 0.4 may provide one.
+**Functions, not a trait or struct.** A finite difference needs only `f`, `x` and `h`, so a plain function is the simplest correct design. A trait such as `Differentiator` would make sense only with a second implementation. Part II will introduce a separate automatic differentiation engine.
 
 **`F: Fn(f64) -> f64` generics.** This accepts named functions, function pointers and closures that satisfy the bound. The compiler specialises the call for the concrete type, avoiding a required vtable lookup. Using a function pointer can still involve an indirect call. `Fn` requires a callable that can be invoked through a shared reference, which excludes closures that take a mutable borrow of a capture ([Rust Building Blocks §3–4](/course/theory/08-rust-building-blocks#_3-fn-fnmut-fnonce-what-a-closure-may-do)). `&dyn Fn(f64) -> f64` would also work. The caller is still responsible for supplying a pure function.
 
@@ -271,10 +271,10 @@ These are the rounding errors from [Precision §2](/course/theory/07-floating-po
 | `use std::fmt;` | Imports the formatting module | To implement `Display` | [§6](/course/theory/08-rust-building-blocks#_6-derive-and-why-f64-is-not-eq) |
 | `#[derive(Debug, Clone, Copy, PartialEq)]` | Generated trait implementations | Printing, cheap copies, `assert_eq!` in tests; `Eq` is impossible with `f64` | [§6](/course/theory/08-rust-building-blocks#_6-derive-and-why-f64-is-not-eq) |
 | `pub enum DerivativeError { … }` | An enum with named fields per variant | Each failure carries the values that caused it | [§5](/course/theory/08-rust-building-blocks#_5-handling-failure-result-enum-and) |
-| `impl fmt::Display` / `impl std::error::Error` | Human-readable message; standard error trait | Makes the type a proper Rust error | [§6](/course/theory/08-rust-building-blocks#_6-derive-and-why-f64-is-not-eq) |
-| `fn forward_difference<F>(f: F, …) where F: Fn(f64) -> f64` | A generic function with a trait bound | Accepts a callable with this signature that satisfies `Fn` and lets the compiler specialise for its type | [§4](/course/theory/08-rust-building-blocks#_4-traits-and-generics) |
+| `impl fmt::Display` / `impl std::error::Error` | Human-readable message; standard error trait | Makes the type a proper Rust error | [Formatting and errors](/course/theory/08-rust-building-blocks#rust-error-formatting) |
+| `fn forward_difference<F>(f: F, …) where F: Fn(f64) -> f64` | A generic function with a trait bound | Accepts a callable with this signature that satisfies `Fn` and lets the compiler specialise for its type | [§4](/course/theory/08-rust-building-blocks#_4-traits-and-generics) · [Function pointers and type arguments](/course/theory/08-rust-building-blocks#rust-function-pointers) |
 | `validate(x, h)?;` | The `?` operator | Returns early on the first failed check | [§5](/course/theory/08-rust-building-blocks#_5-handling-failure-result-enum-and) |
-| `fn evaluate<F>(f: &F, …)` | Borrowing the function | Calls it twice without moving it | [§4](/course/theory/08-rust-building-blocks#_4-traits-and-generics) |
+| `fn evaluate<F>(f: &F, …)` | Borrowing the function | Calls it twice without moving it | [§4](/course/theory/08-rust-building-blocks#_4-traits-and-generics) · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
 | `x.is_finite()` | `false` for NaN and ±infinity | One check covers all special values | [Numbers §5](/course/theory/06-numbers-inside-a-computer#_5-the-special-values) |
 | `(f_right - f_left) / h * 0.5` | Central-difference formula that avoids forming `2.0 * h` | Doubling a large finite step can overflow. The subtraction or division can still overflow, and halving a result near zero can introduce another rounding. | [Numbers §5](/course/theory/06-numbers-inside-a-computer#_5-the-special-values) |
 | `#[cfg(test)] mod tests` | Unit tests included when rustc builds a test target with `--test`, as Cargo does for unit tests | Can test private helpers | [§8](/course/theory/08-rust-building-blocks#_8-three-kinds-of-tests) |
@@ -983,8 +983,7 @@ fn invalid_inputs_are_rejected_by_both_methods() {
 
 Notes on the code:
 
-- `struct Case` with fields of type `fn(f64) -> f64` holds **function pointers**. Non-capturing closures such as `|x| x * x` convert to function pointers automatically, so each test case can be a plain value in a `Vec`.
-- `type Method = fn(...) -> Result<...>` is a **type alias**, a short name for a long type. It lets `halving_ratio` take either `forward_difference` or `central_difference` as an argument.
+- The `Case` table stores different noncapturing functions in fields of one pointer type. The `Method` alias and the explicit type in `forward_difference::<fn(f64) -> f64>` let `halving_ratio` accept either derivative routine. See [Function pointers and explicit type arguments](/course/theory/08-rust-building-blocks#rust-function-pointers) for these conversions.
 - Tolerances are chosen from the expected error size: `1e-4` for the forward difference at $h = 10^{-6}$, and `1e-8` for the central difference at $h = 10^{-5}$.
 - The order-of-accuracy tests check the *shape* of the error, not just its size. A buggy formula can pass a single tolerance check by luck, but it is very unlikely to land in the ranges `[1.8, 2.2]` and `[3.8, 4.2]`.
 
@@ -1030,7 +1029,7 @@ test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 **Why.** Examples are first-class learning artifacts (PRD §8.1). This one prints the forward and central errors for $\sin$ at $x = 1$ across twelve step sizes, so you can see the truncation/rounding trade-off with real numbers.
 
-**Where examples live.** The PRD orders examples by course part (`examples/01-foundations/…`). A virtual workspace root cannot own examples, so a tiny package, `deriva-examples`, registers them. That keeps `cargo run --example numerical_derivative` working from the repository root. *Alternative not chosen:* putting examples in `crates/deriva-core/examples/`. That works, but it loses the course-ordered layout and ties every future example to one crate.
+**Where examples live.** For Part I, the `deriva-examples` package registers the foundation examples under `examples/01-foundations/`. A virtual workspace root cannot own examples directly. This package gives all the Part I examples one numbered directory and lets you run `cargo run --example numerical_derivative` from the learner workspace root. Later parts put examples in the crate whose API they teach, starting with `deriva-autograd` in Part II.
 
 **Update the root `Cargo.toml`.** Two changes to `members`: add `"examples"`, and replace `"crates/deriva-core"` with the pattern `"crates/*"`. A pattern in `members` matches every folder under `crates/` that contains a `Cargo.toml`, so each crate added in later parts (autograd, tensors, neural networks) joins the workspace without editing this file again. This is the complete file:
 
@@ -1101,7 +1100,7 @@ Cargo requires every package to have at least one target of its own, so the pack
 //! Placeholder library target for the `deriva-examples` package.
 //!
 //! The package exists only to register the runnable examples in the numbered
-//! folders next to this file. See `examples/README.md`.
+//! folders next to this file. See the example targets in this package's manifest.
 ```
 
 :::

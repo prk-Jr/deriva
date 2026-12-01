@@ -31,7 +31,7 @@ Add a `descent` module to `deriva-core` that minimises a function by the update 
 | The update rule | [Gradients §6](/course/theory/05-gradients#gradient-descent) |
 | Stopping criteria | [Gradients §6](/course/theory/05-gradients#stopping) |
 | Why a rate converges, oscillates or diverges | [Gradients §7](/course/theory/05-gradients#learning-rate) |
-| `&mut`, slices, iterators | [Gradients §8](/course/theory/05-gradients#rust) |
+| `&mut`, slices, iterators | [Gradients §8](/course/theory/05-gradients#rust) · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
 | Overflow, infinity, NaN | [Numbers §5](/course/theory/06-numbers-inside-a-computer#_5-the-special-values) |
 | `central_gradient`, `norm`, `GradientError` | [Numerical Gradients](/course/implementation/02-numerical-gradients) |
 
@@ -132,18 +132,18 @@ The check for the wrong gradient length is an error rather than a stopping reaso
 
 | Code | What it is | Why here | Theory |
 | --- | --- | --- | --- |
-| `point: &mut [f64]` | An exclusive, modifiable view | Update without allocating | [Borrowing](/course/theory/05-gradients#borrowing) |
-| `.iter_mut().zip(gradient)` | Pairs a writable coordinate with its partial derivative | The update is elementwise | [Iterators](/course/theory/05-gradients#iterators) |
+| `point: &mut [f64]` | An exclusive, modifiable view | Update without allocating | [Borrowing](/course/theory/05-gradients#borrowing) · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
+| `.iter_mut().zip(gradient)` | Pairs a writable coordinate with its partial derivative | The update is elementwise | [Iterators](/course/theory/05-gradients#iterators) · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
 | `*coordinate -= …` | Writes through a reference | `coordinate` is `&mut f64`; `*` reaches the number | [Borrowing](/course/theory/05-gradients#borrowing) |
 | `struct DescentSettings` | Named, public fields | Three numbers in a call are easy to swap by accident | [Building Blocks §7](/course/theory/08-rust-building-blocks#_7-visibility-and-documentation) |
-| `let stop = loop { … break value; }` | A loop that produces a value | Each exit names its reason | — |
-| `let DescentSettings { learning_rate, tolerance, .. } = settings;` | Destructuring; `..` ignores the rest | Short names while validating | — |
-| `impl DescentReport { pub fn steps(&self) }` | Methods | Derived facts, computed on demand | — |
+| `let stop = loop { … break value; }` | A loop that produces a value | Each exit names its reason | [Control flow and patterns](/course/theory/08-rust-building-blocks#rust-control-and-patterns) |
+| `let DescentSettings { learning_rate, tolerance, .. } = settings;` | Destructuring; `..` ignores the rest | Short names while validating | [Control flow and patterns](/course/theory/08-rust-building-blocks#rust-control-and-patterns) |
+| `impl DescentReport { pub fn steps(&self) }` | Methods | Derived facts, computed on demand | [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
 | `.all(\|value\| …)` | Consumes an iterator and stops at the first `false` | Finite-value check | [Iterators](/course/theory/05-gradients#iterators) |
 | `_ => None` | A catch-all match arm | Only one variant has a cause | [Building Blocks §5](/course/theory/08-rust-building-blocks#_5-handling-failure-result-enum-and) |
 | `assert_eq!(…, "message")` | A panic if two values differ | Catches a programming error early | [Building Blocks §8](/course/theory/08-rust-building-blocks#_8-three-kinds-of-tests) |
-| `..settings(0.1)` (tests) | **Struct update syntax**: take the remaining fields from another value | Change one setting at a time | — |
-| `#[should_panic(expected = …)]` | A test that passes only on a matching panic | Pins down the documented panic | [Building Blocks §8](/course/theory/08-rust-building-blocks#_8-three-kinds-of-tests) |
+| `..settings(0.1)` (tests) | **Struct update syntax**: take the remaining fields from another value | Change one setting at a time | [Control flow and patterns](/course/theory/08-rust-building-blocks#rust-control-and-patterns) |
+| `#[should_panic(expected = …)]` | A test that passes only on a matching panic | Pins down the documented panic | [Control flow and patterns](/course/theory/08-rust-building-blocks#rust-control-and-patterns) |
 
 ### Alternatives not chosen
 
@@ -606,7 +606,7 @@ because an absolute error of $10^{-4}$ is excellent for a gradient of length $10
 | --- | --- |
 | `history.windows(2)` | Overlapping pairs `[a, b]`, `[b, c]`, …, to test that each value is below the one before |
 | `.unwrap_err()` / `matches!` | Assert on the failure itself |
-| A closure capturing nothing, `\|p: &[f64]\| central_gradient(bowl, p, 1e-5)` | Adapts a three-argument function to the one-argument gradient the optimizer expects |
+| A closure capturing nothing, `\|p: &[f64]\| central_gradient(bowl, p, 1e-5)` | Adapts a three-argument function to the one-argument gradient the optimizer expects · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
 
 *Alternative not chosen:* asserting exact step counts here. Those would also detect harmless rewrites of the arithmetic; the exact unit tests above already pin the algorithm down.
 
@@ -1082,8 +1082,8 @@ The compiler messages were captured from real attempts.
 | Symptom | Likely cause | Fix |
 | --- | --- | --- |
 | ``error[E0594]: cannot assign to `*c`, which is behind a `&` reference`` | `iter()` used where elements are modified | Use `iter_mut()` |
-| ``error[E0596]: cannot borrow `p` as mutable, as it is not declared as mutable`` | Missing `mut` on the variable | `let mut p = …` |
-| ``error[E0502]: cannot borrow `p` as mutable because it is also borrowed as immutable`` | A reference into the point is still in use after the step | Copy the number: `let first = p[0];` |
+| ``error[E0596]: cannot borrow `p` as mutable, as it is not declared as mutable`` | Missing `mut` on the variable | `let mut p = …` · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
+| ``error[E0502]: cannot borrow `p` as mutable because it is also borrowed as immutable`` | A reference into the point is still in use after the step | Copy the number: `let first = p[0];` · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
 | The value *rises* every step, even with a tiny rate | `+=` instead of `-=` | `step_moves_against_the_gradient` catches this |
 | `diverged`, or a value stuck high | Learning rate above the local $2/c$ | Reduce it, for example by 10 |
 | `step limit`, still falling slowly | Rate too small, or a large condition number | Raise the rate, or allow more steps |

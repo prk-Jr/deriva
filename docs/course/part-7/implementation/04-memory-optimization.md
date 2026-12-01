@@ -24,11 +24,28 @@ Trace the five-node chain. Explain why two handles coexist and how to count repe
 
 ## Before you start
 
-Complete Parts I–VI in the cumulative learner workspace and run these commands from its root. Review the linked theory first.
+Continue in the learner workspace from [Operator Fusion Experiments](/course/part-7/implementation/03-operator-fusion-experiments). Run all commands from its root.
+
+| Prerequisite | What you use |
+| --- | --- |
+| [Live values and last use](/course/part-7/theory/05-memory-planning#last-use) | Release an intermediate handle once its last consumer has finished. |
+| [Account for both operand edges](/course/part-7/theory/05-memory-planning#edge-accounting) | Count repeated uses and keep the selected result live. |
+| [Optional owned slots](/course/part-7/theory/05-memory-planning#rust-slots) | Represent a released value with an empty slot without shifting the instruction indices. |
 
 ## What you will build
 
-Paste the complete files below into `crates/deriva-engine/`.
+Paste the complete files below into `crates/deriva-engine/`. The tree shows only files you create or replace in this lesson.
+
+```text
+crates/deriva-engine/
+├── examples/
+│   └── forward_memory.rs
+├── src/
+│   ├── lib.rs
+│   └── memory.rs
+└── tests/
+    └── memory.rs
+```
 
 This executor uses last-use release independently of fusion. It counts owned handles in its slots. Host inputs, shared storage and GPU submissions can retain allocations beyond those handles.
 
@@ -410,7 +427,7 @@ cargo test -p deriva-engine --test memory
 cargo run --quiet -p deriva-engine --example forward_memory
 ```
 
-The portable test target runs on the CPU. The example prints these deterministic values.
+Expect `test result: ok. 4 passed; 0 failed; 1 ignored` from `tests/memory.rs`. The Metal test is ignored in this run. The example prints these deterministic values.
 
 ::: code-group
 

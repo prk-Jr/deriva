@@ -58,7 +58,7 @@ a.matmul(&b)?   // [m, k] by [k, n] gives [m, n]
 
 | Primitive | Why here |
 | --- | --- |
-| Slice patterns `(&[m, k], &[inner, n])` | Check both ranks and name the sizes in one step |
+| Slice patterns `(&[m, k], &[inner, n])` | Check both ranks and name the sizes in one step · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) · [Control flow and patterns](/course/theory/08-rust-building-blocks#rust-control-and-patterns) |
 | `if k == inner` | A match guard for the inner sizes |
 | `chunks_exact`, `chunks_exact_mut` | Rows of a flat matrix, without index arithmetic |
 | `zip` | Walks rows and elements together |
@@ -330,7 +330,7 @@ You should see 41 unit tests, 24 integration tests (4, 7, 6 and 7) and 2 doc tes
 
 | Primitive | Why here |
 | --- | --- |
-| `&x.matmul(&w)? + &bias` | A product, then a broadcast addition |
+| `&x.matmul(&w)? + &bias` | A product, then a broadcast addition · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
 
 *Alternative not chosen:* a large example. The printed numbers can be checked on paper.
 

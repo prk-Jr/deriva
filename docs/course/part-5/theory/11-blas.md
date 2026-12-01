@@ -93,6 +93,8 @@ The vocabulary and mechanisms are useful before native integration; safe Rust ke
 
 ## Next
 
-[The benchmarking workshop](/workshop/benchmarking) turns performance questions into controlled experiments. [The implementation companion](/course/part-5/implementation/04-optimized-matrix-multiplication) makes these contracts executable.
+Continue to [Sequential Tensor Operations](/course/part-5/implementation/01-sequential-tensor-operations).
+
+[Optimized Matrix Multiplication](/course/part-5/implementation/04-optimized-matrix-multiplication) makes the BLAS contracts executable. [The benchmarking workshop](/workshop/benchmarking) turns performance questions into controlled experiments.
 
 New terms from this lesson: [blas](/glossary/#blas), [gemm](/glossary/#gemm), [packing](/glossary/#packing), [panel](/glossary/#panel), [microkernel](/glossary/#microkernel), [padding](/glossary/#padding), [leading dimension](/glossary/#leading-dimension).

@@ -117,11 +117,11 @@ pub use backend::CpuBackend;
 | --- | --- |
 | Private widths, hidden activation enum and `Sequential` | Keep the description and actual network paired from construction. Numeric enum codes give this version four explicit on-disk choices. |
 | `split_at_checked`, `chunks_exact`, array conversion and endian helpers | Verify section boundaries before reading bytes. Read widths and parameters portably, and use `expect` for array lengths proved by each chunk size. |
-| `usize::try_from`, `checked_mul`, `checked_add` and `try_fold` | Convert widths without truncation and reject shape or total-count overflow. Check exact payload size before allocating parameter tensors. |
-| `Vec::with_capacity`, `extend_from_slice`, `take` and `collect` | Reserve space for the calculated archive size once. Consume precisely the next matrix or vector from the same borrowed word stream and give `Tensor::from_vec` an owned buffer. |
+| `usize::try_from`, `checked_mul`, `checked_add` and `try_fold` | Convert widths without truncation and reject shape or total-count overflow. Check exact payload size before allocating parameter tensors. · [Collections and options](/course/theory/08-rust-building-blocks#rust-collections-and-options) |
+| `Vec::with_capacity`, `extend_from_slice`, `take` and `collect` | Reserve space for the calculated archive size once. Consume precisely the next matrix or vector from the same borrowed word stream and give `Tensor::from_vec` an owned buffer. · [Collections and options](/course/theory/08-rust-building-blocks#rust-collections-and-options) |
 | `is_finite` and `Result` | Reject NaN and infinities on both archive boundaries. Preserve an explicit failure for the caller. |
 | `Linear::from_tensors`, `Vec<Box<dyn Layer>>` and `Sequential::new` | Rebuild alternating affine layers and activations. This reuses checked shapes and keeps the final layer affine. |
-| `impl Layer`, `fmt::Display`, `Error::source` and `From` | Expose forward and the original parameter handles. Make both archive and constructor errors usable in callers that propagate errors with `?`. |
+| `impl Layer`, `fmt::Display`, `Error::source` and `From` | Expose forward and the original parameter handles. Make both archive and constructor errors usable in callers that propagate errors with `?`. · [Formatting and errors](/course/theory/08-rust-building-blocks#rust-error-formatting) |
 
 A native-memory dump would depend on layout, representation and platform byte order. It could also encode addresses and per-process state that a loader cannot reconstruct. A text format would be easier to inspect by hand, but would need a numeric grammar, rounding rules and bounded parsing. The binary layout uses standard byte conversions and lets the learner predict exact offsets. [Format validation](/course/part-7/theory/08-serialization#format-validation)
 
@@ -567,7 +567,7 @@ fn nonfinite_weights_are_rejected_on_both_sides() {
 
 :::
 
-Run `cargo test -p deriva-engine --test model`. The six tests must pass.
+Run `cargo test -p deriva-engine --test model`. Expect `test result: ok. 6 passed; 0 failed; 0 ignored` from `tests/model.rs`.
 
 ## Step 5 — Run the loaded model {#model-example}
 

@@ -34,7 +34,7 @@ Write `crates/deriva-gpu/tests/checkpoint_norm.rs`. Define `squared_norm(&mut Gp
 
 | Primitive or library API | Why this file uses it |
 | --- | --- |
-| `&mut Gpu`, borrowed `&GpuTensor`, `Gpu::mul` and `Gpu::sum` | Reuse the same connection and chain both passes without upload or readback between them. [Resident tensors](/course/part-6/theory/05-host-and-device-memory#resident-tensors), [ordered passes](/course/part-6/theory/09-gpu-synchronization#ordered-passes) |
+| `&mut Gpu`, borrowed `&GpuTensor`, `Gpu::mul` and `Gpu::sum` | Reuse the same connection and chain both passes without upload or readback between them. [Resident tensors](/course/part-6/theory/05-host-and-device-memory#resident-tensors), [ordered passes](/course/part-6/theory/09-gpu-synchronization#ordered-passes) · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
 | `Result<GpuTensor, ComputeError>` and `?` | Expose the first admission failure and preserve scalar residency in the success case. A float sentinel would conflate an error with a value. [Range validation](/course/part-6/theory/06-gpu-kernels#range-validation) |
 | `vec![1.0; 64]`, `push(3.0)`, and exact `assert_eq!` | Give the last invocation a contribution of 9 so losing it changes the exact result. A length of 64 would miss the tail. [Tail guards](/course/part-6/theory/03-threads-and-thread-blocks#tail-guards) |
 | `shape().is_empty()`, `item()`, `matches!` and an ignored hardware test | Distinguish rank zero from a one-element vector, confirm the expected f64 value after readback, and check the specific range error after squaring. [Kinds of tests](/course/theory/08-rust-building-blocks#_8-three-kinds-of-tests), [reduction bounds](/course/part-6/theory/07-parallel-reductions#reduction-bounds) |
@@ -127,4 +127,6 @@ Keeping host tensor semantics preserves noncontiguous views and rank while packi
 
 ## Next
 
-Review your experiment journal and close the Part VI checkpoint. The next part connects the engine's subsystems.
+Continue to [Execution Engines](/course/part-7/theory/01-execution-engines).
+
+Review your experiment journal and close this checkpoint before connecting the engine’s subsystems in Part VII.

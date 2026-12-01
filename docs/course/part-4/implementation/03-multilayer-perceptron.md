@@ -99,8 +99,8 @@ Own heterogeneous layers in order and expose one forward call and one parameter 
 | --- | --- | --- |
 | `Vec<Box<dyn Layer>>` | Own layers of different concrete types in one ordered sequence. | [Explanation](/course/part-4/theory/04-layers-and-networks#rust-layers) |
 | `windows(2)` | Turn adjacent widths into consecutive linear layer dimensions. | [Explanation](/course/part-4/theory/07-training-and-evaluation#rust-data) |
-| `try_fold` and `?` | Feed each result to the next layer and stop on the first error. | [Explanation](/course/part-4/theory/04-layers-and-networks#composition) |
-| `flat_map` and cloned `Var` handles | Flatten the per-layer parameter vectors in stage order into one optimizer input whose handles share the model’s trainable leaves. | [Explanation](/course/part-4/theory/04-layers-and-networks#ownership) |
+| `try_fold` and `?` | Feed each result to the next layer and stop on the first error. | [Explanation](/course/part-4/theory/04-layers-and-networks#composition) · [Collections and options](/course/theory/08-rust-building-blocks#rust-collections-and-options) · [Checked tensor shape fold](/course/part-3/theory/02-tensor-shapes-and-dimensions#usize) |
+| `flat_map` and cloned `Var` handles | Flatten the per-layer parameter vectors in stage order into one optimizer input whose handles share the model’s trainable leaves. | [Explanation](/course/part-4/theory/04-layers-and-networks#ownership) · [Collections and options](/course/theory/08-rust-building-blocks#rust-collections-and-options) · [Checked tensor shape fold](/course/part-3/theory/02-tensor-shapes-and-dimensions#usize) |
 | `forward_all` and `Vec<Var>` | Expose intermediate activations for inspection while retaining their graph history. | [Explanation](/course/part-4/theory/04-layers-and-networks#inspection) |
 
 **Alternatives and limits.** A concrete tuple of generics can remove dynamic dispatch but complicates variable-depth networks. A closure alone would hide parameters. Cloning parameter handles does not create independent weights. Do not insert the same trainable layer twice: tied parameters and deduplication are outside this interface.
@@ -328,8 +328,8 @@ Check the count (2×4+4)+(4×3+3)=27. The final layer returns raw scores, with n
 | Primitive or library | Why here | Theory |
 | --- | --- | --- |
 | `Sequential::mlp`, `Activation::Tanh` and `Init::Xavier` | Build the two affine layers from widths and use a width-dependent weight spread suited to tanh. | [Xavier and He initialization](/course/part-4/theory/09-weight-initialization#xavier-he) |
-| `&mut Random::new(7)` | Give both affine layers successive draws from one repeatable stream so later value experiments can keep initialization fixed. | [Explicit randomness](/course/part-4/theory/09-weight-initialization#randomness) |
-| `Var::constant` and `Tensor::zeros(&[5, 2])` | Feed a fixed, zero-valued batch of five examples with two features each. The example traces dimensions and treats those inputs as constants. | [Shape trace](/course/part-4/theory/04-layers-and-networks#shape-trace) |
+| `&mut Random::new(7)` | Give both affine layers successive draws from one repeatable stream so later value experiments can keep initialization fixed. | [Explicit randomness](/course/part-4/theory/09-weight-initialization#randomness) · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
+| `Var::constant` and `Tensor::zeros(&[5, 2])` | Feed a fixed, zero-valued batch of five examples with two features each. The example traces dimensions and treats those inputs as constants. | [Shape trace](/course/part-4/theory/04-layers-and-networks#shape-trace) · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
 | `forward_all()?.iter().enumerate()` and `output.shape()` | Number each actual forward result for comparison with the architecture description, including the tanh stage and both affine stages. | [Hidden representations](/course/part-4/theory/04-layers-and-networks#inspection) |
 | `describe()` and `parameter_count()` | Print layer order and the number of adjustable scalars alongside the observed shapes. | [Shape trace](/course/part-4/theory/04-layers-and-networks#shape-trace) |
 
@@ -381,7 +381,15 @@ layer 3: [5, 3]
 
 :::
 
-`cargo test` additionally checks shapes, errors and gradients; its test scheduling is nondeterministic, so this page does not promise a byte-for-byte test-run transcript.
+Expect these summaries from `cargo test -p deriva-nn`.
+
+| Test binary | Expected summary |
+| --- | --- |
+| `src/lib.rs` (unit tests) | `test result: ok. 8 passed; 0 failed; 0 ignored` |
+| `tests/activation.rs` | `test result: ok. 8 passed; 0 failed; 0 ignored` |
+| `tests/linear.rs` | `test result: ok. 6 passed; 0 failed; 0 ignored` |
+| `tests/sequential.rs` | `test result: ok. 7 passed; 0 failed; 0 ignored` |
+| Documentation tests | `test result: ok. 1 passed; 0 failed; 0 ignored` |
 
 ## Experiments
 
@@ -391,9 +399,11 @@ Record the question, prediction, exact edit, command, observed values and interp
 
 ## Common mistakes and debugging
 
-Do not put an activation after the last linear layer automatically. Cross-entropy expects logits. Verify adjacent widths and row-major [inputs,outputs] weights before investigating the optimizer.
+**Input width disagrees with the first layer.** Change `[2, 4, 3]` to `[3, 4, 3]` in `nn_mlp.rs` and leave the example input unchanged. Run `cargo run --quiet --example nn_mlp` to see:
 
-The deliberate failing assertions in the [checkpoint](/course/part-4/practice/checkpoint) were actually executed. No compiler diagnostics are invented here.
+> `Error: Tensor(ShapeMismatch { op: "matmul", left: [5, 2], right: [3, 4] })`
+
+The batch has two features per row while the first weight matrix expects three. Restore the declared input width of two. Read the intermediate widths from the shape trace before trying a different optimizer.
 
 ## Completion criteria
 

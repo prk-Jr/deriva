@@ -83,3 +83,7 @@ Attempt each exercise before opening its answer. These exercises connect all nin
 - [ ] Distinguish representation, optimization and generalization failures.
 - [ ] Run one controlled variant and record its seed, command and result.
 - [ ] Continue to the [Part IV Checkpoint](/course/part-4/practice/checkpoint).
+
+## Next {#next}
+
+Continue to [Training Experiments](/course/part-4/practice/experiments).

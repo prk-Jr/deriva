@@ -1,0 +1,52 @@
+Part VII · Integrated Training Engine · recorded output
+
+Recorded 2026-12-01 on Apple M3
+ProductName:		macOS
+ProductVersion:		26.6.2
+BuildVersion:		25G83
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+Learner source extracted through Part VII implementation lesson 6.
+Measured learner source manifest SHA-256: 99fc65c9519f128e0be31dd7e6371fcec67d230ce055dab7b0174421bcd16ccc
+Published learner source manifest SHA-256: 3897f797c40963a073af4158153f874d2ee92325ce154f8d0c973da54a18463f
+Rebuilding from the published learner source produced a byte-identical executable.
+Manifest format: one lowercase SHA-256 digest, two spaces, relative file path
+and newline per effective lesson file, sorted by path.
+engine_training_perf.rs SHA-256: c82c9aa5a85d7bf599fdaa719d6407db4d06a46392b486b0906c717258c2a7f3
+Cargo.lock SHA-256: c2e2ec98119cdef71f30253c6b6e22c52d29ca302d3bf32de0c52f56ff82d3a0
+Compiled engine_training_perf SHA-256: 06e953c94aaf9389111aea0aa83e729c1196080b438d53d2bddf1a5fb1314652
+
+cargo build --release -p deriva-engine --example engine_training_perf
+RAYON_NUM_THREADS=4 ./target/release/examples/engine_training_perf
+
+Each repetition is a separate process. All three exited zero after asserting that
+both methods matched the reference for the loss and accuracy bits and serialized model bytes.
+
+Repetition 1
+trial,order,reference_ms,parallel_packed_ms
+1,reference first,14.051,13.008
+2,parallel first,15.286,13.763
+3,reference first,15.071,14.067
+4,parallel first,16.015,17.160
+5,reference first,15.627,11.119
+6,parallel first,14.649,11.616
+7,reference first,15.069,15.677
+
+Repetition 2
+trial,order,reference_ms,parallel_packed_ms
+1,reference first,14.165,16.255
+2,parallel first,15.495,17.156
+3,reference first,15.692,12.677
+4,parallel first,15.055,13.273
+5,reference first,16.019,16.930
+6,parallel first,15.570,15.346
+7,reference first,16.806,14.937
+
+Repetition 3
+trial,order,reference_ms,parallel_packed_ms
+1,reference first,15.806,13.106
+2,parallel first,16.099,13.771
+3,reference first,16.307,13.990
+4,parallel first,15.074,11.202
+5,reference first,16.020,13.634
+6,parallel first,24.589,15.893
+7,reference first,16.497,13.966

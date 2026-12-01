@@ -99,7 +99,7 @@ Measure the same operations with explicit timing boundaries and prebuilt input/p
 | `harness=false/criterion_main` | Replaces Rust test harness with Criterion CLI and runner. |
 | `black_box` | Discourages optimizing away inputs/results; it is not a hardware barrier. |
 | `Throughput::Elements` | Reports elements/s; matmul labels arithmetic operations as 2mnk explicitly. |
-| `fn(f64) -> f64` | Gives the noncapturing cheap closure and the tanh function item one common function-pointer type in the benchmark case array. |
+| `fn(f64) -> f64` | Gives the noncapturing cheap closure and the tanh function item one common [function-pointer type](/course/theory/08-rust-building-blocks#rust-function-pointers) in the benchmark case array. |
 | `Duration/sample_size` | Uses short exploratory warmup/measurement windows, requiring repeated runs. |
 | `pool.install` | Runs the measured calls inside a pool configured for four threads and includes entry into that pool. Individual jobs need not use every thread. |
 
@@ -285,9 +285,9 @@ Success
 
 ## Reference measurements {#reference-measurements}
 
-Measured on 2026-11-30, Apple M3, 8 physical/logical CPUs, 16 GiB RAM, macOS 26.6.2, Rust 1.99.1 / LLVM 23.1.1, optimized Cargo bench profile, Rayon 1.12.0, Criterion 0.7.0. Every parallel row uses an explicit four-worker pool. No native-CPU flags were added. Three consecutive runs used a precompiled benchmark binary during a quiet window with course compilation, mutation tests and site builds stopped. The original executable’s byte-level identity was not recorded before a later rebuild. Other OS activity and thermal or power variation were not controlled.
+Measured on 2026-11-30, Apple M3 with four performance cores and four efficiency cores, 16 GiB RAM, macOS 26.6.2, Rust 1.99.1 / LLVM 23.1.1, optimized Cargo bench profile, Rayon 1.12.0 and Criterion 0.7.0. Each parallel row uses an explicit four-worker pool. Three consecutive runs used a precompiled benchmark. Native-CPU flags, core pinning and power or thermal controls were absent. The OS could schedule workers on either kind of core. This is a plausible contributor to the high and low estimates, alongside other machine activity. The experiment does not record placement or establish two statistical modes. [Apple M3 specifications](https://www.apple.com/newsroom/2023/10/apple-unveils-m3-m3-pro-and-m3-max-the-most-advanced-chips-for-a-personal-computer/)
 
-Each run used ten samples, a 100 ms warmup and a 200 ms target measurement window per row. Criterion extended sampling where necessary; these short exploratory runs are not a tuning campaign. Values below are microseconds per invocation. The middle column lists the three Criterion point estimates; the final column is their median and min–max spread. Each run’s full confidence interval and outlier report is retained in the authoring evidence. The across-run spread is **not** a confidence interval and can understate within-run uncertainty.
+Each run used ten samples, a 100 ms warm-up and a 200 ms target measurement window per row. Criterion extended sampling where necessary. Values below are microseconds per invocation. The middle column lists the three point estimates. The final column gives their median and min–max spread. When you repeat the benchmark, save Criterion’s confidence intervals and outlier counts as well. The across-run spread is **not** a confidence interval and can understate within-run uncertainty. [Read Criterion’s output](/workshop/benchmarking#sampling)
 
 | Workload / timing boundary | Run 1 / 2 / 3 (µs) | Median (min–max), µs |
 | --- | --- | --- |
@@ -312,9 +312,9 @@ Each run used ten samples, a 100 ms warmup and a 200 ms target measurement windo
 
 The intervals are noisy. For example, the first-run tanh Rayon reusable-buffer estimate has a 679.89–2282.7 µs interval; first-run ParallelPacked spans 1052.0–3778.5 µs. We retain this uncertainty and do not infer a universal algorithm winner from overlapping ranges. A longer follow-up with more samples, randomized case order and power/thermal observations would be needed before tuning dispatch thresholds.
 
-The map input has 262144 f64 values (2 MiB), and the reusable output is another 2 MiB. Repeated runs warm these arrays; derived throughput describes this workload, **not measured DRAM bandwidth**. `cheap` computes x×2+1, while `tanh` applies the same f64::tanh in both schedules. `reuse` times writes into an existing output; `tensor` includes output allocation and Tensor construction. Inputs here are contiguous, so these rows do not estimate transposed-view materialization cost. The sum rows include the fixed-tree partial allocation and tensor handling in both schedules.
+The map input has 262144 f64 values (2 MiB), and the reusable output is another 2 MiB. Repeated runs warm these arrays; derived throughput describes this workload, **not measured DRAM bandwidth**. `cheap` computes x×2+1, while `tanh` applies the same f64::tanh in both schedules. `reuse` times writes into an existing output. `tensor` includes output allocation and Tensor construction. In the allocating Rayon path, workers finish filling a `Vec<f64>` before the caller converts it into `Arc<[f64]>`, which copies the elements into the shared allocation. That serial copy is a concrete [Amdahl term](/course/part-5/theory/06-parallelism-vs-concurrency#speedup) present in `tanh/rayon4_tensor` and absent from `tanh/rayon4_reuse`. It is one candidate explanation for the larger `_tensor` estimates. The allocation, initialization and scheduling costs were also timed, so the measurements cannot isolate the copy. Inputs here are contiguous, so these rows do not estimate transposed-view materialization cost. The sum rows include the fixed-tree partial allocation and tensor handling in both schedules.
 
-All six matrix methods multiply the same contiguous 96×96 matrices and include output allocation, packing where required, multiplication, result construction and the same pool submission wrapper. The conventional arithmetic count is 2mnk=1769472 operations; Criterion’s `Gelem/s` label for that group therefore means billions of **conventional arithmetic operations**, not output elements or measured machine instructions. `pack96` compares B-panel construction with reusable capacity against fresh Vec allocation; both write identical packed values. It is not a prepacked full-matmul benchmark.
+All six matrix methods multiply the same contiguous 96×96 matrices and include output allocation, packing where required, multiplication, result construction and the same pool submission wrapper. `ParallelPacked` exposes two independent row blocks at this size, one with 64 rows and one with 32. Its packing and multiplication work therefore cannot use four workers concurrently. [See the row-block loop](/course/part-5/implementation/04-optimized-matrix-multiplication). The conventional arithmetic count is 2mnk=1769472 operations; Criterion’s `Gelem/s` label for that group therefore means billions of **conventional arithmetic operations**, not output elements or measured machine instructions. `pack96` compares B-panel construction with reusable capacity against fresh Vec allocation; both write identical packed values. It is not a prepacked full-matmul benchmark.
 
 The source checks workload equality before timing. Matrix assertions compare these finite outputs directly; the broader numerical suite checks bits for finite data and NaN classification separately. The teaching constants CHUNK=4096, map dispatch=65536, matmul dispatch=64³ and MC/KC/MR/NR are not claimed to be optimal or inferred from this single workload size. Save your own measurements in the journal before changing them.
 
@@ -338,4 +338,6 @@ An observed lint failure was `error: missing documentation for a function` from 
 
 ## Next
 
-Complete the [experiments](/course/part-5/practice/experiments) and [checkpoint](/course/part-5/practice/checkpoint).
+Continue to [Parallelism Exercises](/course/part-5/practice/exercises).
+
+Then run the [experiments](/course/part-5/practice/experiments) and complete the [checkpoint](/course/part-5/practice/checkpoint).

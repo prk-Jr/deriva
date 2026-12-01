@@ -55,6 +55,10 @@ Contrast with the tangent: $\dot v = \frac{\partial v}{\partial a}$ has $v$ on *
 
 Both partial derivatives, $4$ and $2$, came from **one** backward sweep.
 
+Use the $d = ab + a$ example and advance one step at a time. Check how each contribution maps to a row in the table.
+
+<BackpropagationAnimator />
+
 ## 3. Why values must be stored {#why-store}
 
 The local derivatives of $\times$ are $b$ and $a$. Backward rules need those forward values. This implementation saves them in the graph. An implementation can also recompute some values during the backward pass to save memory.

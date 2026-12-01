@@ -371,7 +371,7 @@ cargo test -p deriva-autograd --lib
 
 | Primitive | Why here | Theory |
 | --- | --- | --- |
-| `impl Fn(&[Value]) -> Value` | The expression under test, rebuilt for every evaluation | [Rust Building Blocks §4](/course/theory/08-rust-building-blocks#_4-traits-and-generics) |
+| `impl Fn(&[Value]) -> Value` | The expression under test, rebuilt for every evaluation | [Rust Building Blocks §4](/course/theory/08-rust-building-blocks#_4-traits-and-generics) · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) · [Function pointers and type arguments](/course/theory/08-rust-building-blocks#rust-function-pointers) |
 | `central_difference(…, 1e-5)` | Close to its best step | [Precision §2](/course/theory/07-floating-point-precision#_2-why-the-best-step-is-where-it-is) |
 | Relative error with a floor of 1 | Works for large and small gradients | [Three Methods §6](/course/part-2/theory/02-numerical-vs-symbolic-vs-automatic-differentiation#gradient-checking) |
 

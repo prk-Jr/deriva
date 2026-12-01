@@ -17,7 +17,7 @@ The question is not whether parallelism “wins” in general. Measure one workl
 
 **Prediction:** write a predicted ordering for the cheap/tanh sequential and Rayon reusable-buffer rows. Explain the role of per-element work and the submission/join cost.
 
-**Change:** first use the complete benchmark unchanged. Then change n from 262144 to 4096 and 1048576, one size at a time. Keep exactly the same f and input values in each pair; keep pool creation outside timing.
+**Change:** first use the complete benchmark unchanged. In `crates/deriva-cpu/benches/cpu_execution.rs`, replace `let n = 262_144` with `let n = 4_096` and then with `let n = 1_048_576`, running the bench at each size. At 4096 the whole input fits in one `CHUNK`, so the Rayon reusable-buffer row has no element-level work to divide among workers. Its costs include entering the pool and setting up a parallel iterator for one chunk. At 1048576 the map has 256 chunks to distribute. Keep the function and input values identical in each pair and keep pool creation outside timing.
 
 **Run:**
 

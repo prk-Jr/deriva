@@ -60,35 +60,40 @@ The XOR labels are [0,1,1,0]. The experiment deliberately trains and evaluates o
 
 | Primitive or library | Why here | Theory |
 | --- | --- | --- |
-| `fn main() -> Result<(), NnError>` and `?` | Surface errors from dataset or model construction, fitting and evaluation through one return type. | [Error handling](/course/theory/08-rust-building-blocks#_5-handling-failure-result-enum-and) |
+| `fn main() -> Result<(), Box<dyn Error>>`, `?` and `.into()` | Give typed model errors and the CLI message one return type at the program boundary. `?` converts and returns model errors. `format!` includes the unsupported input in the message, and `.into()` converts that string into a boxed error. | [Error handling](/course/theory/08-rust-building-blocks#_5-handling-failure-result-enum-and) · [Formatting and errors](/course/theory/08-rust-building-blocks#rust-error-formatting) |
 | `std::env::args`, `nth`, `unwrap_or_else` | Read one optional mode. With no argument, use the tanh-and-Xavier baseline. | [Command-line arguments](/course/part-4/theory/07-training-and-evaluation#rust-data) |
+| `as_str` and `match` | Borrow the argument as a string slice and choose one activation and initialization pair. An unknown argument returns an error before building the model. | [String slices](/course/theory/08-rust-building-blocks#rust-collections-and-options), [patterns](/course/theory/08-rust-building-blocks#rust-control-and-patterns) · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
 | `Random::new(7)`, `Init::Xavier`, `Init::Zeros` | Start each run from the same random stream. The baseline and identity modes sample the same weight values. The zero mode keeps tanh and scales the same draws to zero. | [Randomness](/course/part-4/theory/09-weight-initialization#randomness), [symmetry](/course/part-4/theory/09-weight-initialization#symmetry) |
 | `Sequential::mlp`, `Adam` and `FitSettings` | Build a fresh model and optimizer through the same code for each mode. Hold widths, Adam settings and the 250 full-batch updates fixed. Disabled patience gives every variant the same update budget. | [XOR](/course/part-4/theory/04-layers-and-networks#xor), [controlled comparisons](/course/part-4/theory/06-optimizers#comparison) |
 | `evaluate`, `predictions`, `println!` | Show how cross-entropy changes during fitting, then print accuracy and the four class IDs in truth-table order. Loss can change while accuracy and predictions stay the same. | [Loss versus accuracy](/course/part-4/theory/05-loss-functions#metrics) |
 
 Separate programs for each variant would duplicate the model and optimizer setup. An accidental change to widths, learning rate or epoch count in one program could then account for a difference attributed to the selected mode. Giving the identity run a different seed would change both its activation and its starting weights, so differences in final loss would no longer isolate the activation. The zero mode changes initialization and keeps tanh.
 
+Separate fallback conditions could accept a misspelling and label the result with a mode that never ran. The match groups the two settings in each supported case and rejects all other values. A dedicated command-line error enum would add a type for one diagnostic here.
+
 ::: code-group
 
 ```rust [crates/deriva-nn/examples/nn_xor.rs]
 //! XOR separates nonlinear capacity from optimization.
+use std::error::Error;
+
 use deriva_nn::metrics::predictions;
 use deriva_nn::{
-    Activation, Adam, AdamSettings, Dataset, FitSettings, Init, Layer, NnError, Random, Sequential,
+    Activation, Adam, AdamSettings, Dataset, FitSettings, Init, Layer, Random, Sequential,
     evaluate, fit,
 };
 use deriva_tensor::{Tensor, Var};
-fn main() -> Result<(), NnError> {
+fn main() -> Result<(), Box<dyn Error>> {
     let variant = std::env::args().nth(1).unwrap_or_else(|| "tanh".into());
-    let activation = if variant == "identity" {
-        Activation::Identity
-    } else {
-        Activation::Tanh
-    };
-    let init = if variant == "zeros" {
-        Init::Zeros
-    } else {
-        Init::Xavier
+    let (activation, init) = match variant.as_str() {
+        "tanh" => (Activation::Tanh, Init::Xavier),
+        "identity" => (Activation::Identity, Init::Xavier),
+        "zeros" => (Activation::Tanh, Init::Zeros),
+        other => {
+            return Err(
+                format!("unknown XOR mode '{other}' (use tanh, identity, or zeros)").into(),
+            );
+        }
     };
     let data = Dataset::new(
         Tensor::from_vec(vec![0.0, 0.0, 0.0, 1.0, 1.0, 0.0, 1.0, 1.0], &[4, 2])?,
@@ -146,7 +151,20 @@ predictions: [0, 1, 1, 0]
 
 :::
 
-`cargo test` additionally checks shapes, errors and gradients; its test scheduling is nondeterministic, so this page does not promise a byte-for-byte test-run transcript.
+Expect these summaries from `cargo test -p deriva-nn`.
+
+| Test binary | Expected summary |
+| --- | --- |
+| `src/lib.rs` (unit tests) | `test result: ok. 8 passed; 0 failed; 0 ignored` |
+| `tests/activation.rs` | `test result: ok. 8 passed; 0 failed; 0 ignored` |
+| `tests/data.rs` | `test result: ok. 8 passed; 0 failed; 0 ignored` |
+| `tests/edge_cases.rs` | `test result: ok. 7 passed; 0 failed; 0 ignored` |
+| `tests/linear.rs` | `test result: ok. 6 passed; 0 failed; 0 ignored` |
+| `tests/loss.rs` | `test result: ok. 11 passed; 0 failed; 0 ignored` |
+| `tests/optimizer.rs` | `test result: ok. 10 passed; 0 failed; 0 ignored` |
+| `tests/sequential.rs` | `test result: ok. 7 passed; 0 failed; 0 ignored` |
+| `tests/training.rs` | `test result: ok. 12 passed; 0 failed; 0 ignored` |
+| Documentation tests | `test result: ok. 1 passed; 0 failed; 0 ignored` |
 
 ## Experiments
 
@@ -158,7 +176,11 @@ Record the question, prediction, exact edit, command, observed values and interp
 
 The identity model cannot represent the nonlinear decision boundary XOR needs. The all-zero model is a dead start: zero hidden activations and output weights block both weight gradients, and the balanced full batch cancels the output bias gradient. With every gradient zero, Adam leaves the parameters and loss unchanged. The [MLP symmetry test](/course/part-4/implementation/03-multilayer-perceptron#step-3-—-tests-sequential-rs) uses equal nonzero weights to show that hidden units can receive equal gradients even when the gradients flow. Accuracy alone can hide loss differences.
 
-The deliberate failing assertions in the [checkpoint](/course/part-4/practice/checkpoint) were actually executed. No compiler diagnostics are invented here.
+Run `cargo run --quiet --example nn_xor -- bogus` to check how the example handles an unsupported name. The command exits with status 1 before training and prints:
+
+> `Error: "unknown XOR mode 'bogus' (use tanh, identity, or zeros)"`
+
+Use one of the listed names to select a variant. Run without an argument for the seeded `tanh` baseline.
 
 ## Completion criteria
 

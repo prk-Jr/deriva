@@ -63,6 +63,10 @@ Part I used [graph](/glossary/#graph) for the curve of a function. A **computati
 
 Computing values from leaves to root is the **forward pass**. Our engine builds the graph *while* computing: running `&a * &b` multiplies and records. This is **define-by-run**, also called a *dynamic graph*. The alternative, *define-then-run* (a *static graph*), describes the whole graph first and runs it later. Dynamic graphs let ordinary `if`s and loops decide the shape. Static graphs can be analysed and optimised before running. We choose dynamic, because the program you read is the program that runs.
 
+In stage A, follow the arrows into the multiplication and addition nodes. Compare their displayed values with the forward pass above.
+
+<ComputationalGraphInspector />
+
 ## 3. Ownership: the problem a graph poses {#ownership}
 
 Rust gives every value exactly one **owner**, and frees the value when its owner goes away. In our graph, who owns `a`? Both `n` and `d` need it, and so does the variable in `main`. And a node cannot contain its inputs directly, because then its size would be infinite:
@@ -134,7 +138,7 @@ grad.set(grad.get() + 3.0);
 
 ### `RefCell`: borrow rules checked while running {#refcell}
 
-A `String` is not `Copy`, so `Cell<String>` has no usable `get`. `RefCell<T>` hands out real references through guards: `borrow()` for reading, `borrow_mut()` for writing. It counts active guards and enforces Rust's usual rule (many readers **or** one writer) **at run time**. Breaking it panics:
+A `String` is not `Copy`, so `Cell<String>` has no usable `get`. `RefCell<T>` hands out references through `borrow()` and `borrow_mut()` guards. It checks the [shared and exclusive borrowing rules](/course/theory/08-rust-building-blocks#references-and-lifetimes) at run time. Breaking them panics:
 
 ```text
 RefCell already borrowed
@@ -153,7 +157,7 @@ A guard is active until it is dropped, so keep guards short. The runtime borrow 
 
 ## 5. Identity, and a thread-local counter {#identity}
 
-Two nodes can hold the same number and still be different nodes. Algorithms need an identity, so each node gets a serial number. The counter is a `thread_local!` static: a variable with a **separate copy per thread**. Since `Rc` confines a graph to one thread, per-thread uniqueness is all we need. A `Cell<usize>` holds it.
+Two nodes can hold the same number and still be different nodes. Algorithms need an identity, so each node gets a serial number. Since `Rc` confines a graph to one thread, per-thread uniqueness is enough. A `Cell<usize>` in [thread-local storage](/course/theory/08-rust-building-blocks#rust-thread-local) holds the next number.
 
 *Alternatives:* the node's memory address works while the node lives, but can be reused afterwards and changes from run to run. An atomic global counter would work across threads, which we cannot use anyway.
 
@@ -173,7 +177,7 @@ impl Mul<Value> for &Value {          // left operand: &Value, right operand: Va
 
 **Why the `&`?** An operator consumes its operands. `Value` is not `Copy` (copying a handle must update a count), so `a * b` gives both handles away. `&a * &b` only borrows them.
 
-**`From` and `Into`** are conversion traits. Implementing `From<f64> for Value` gives `f64` an `into()` that produces a `Value`. A bound `R: Into<Value>` on the right operand then accepts `Value`, `&Value` and `f64` with one implementation.
+**`From` and `Into`** are conversion traits. `From<f64> for Value` gives `f64` an `into()` that produces a `Value`. The implementation also defines `From<&Value> for Value` to clone the shared handle. Together with the identity conversion for an owned `Value`, these conversions let one `R: Into<Value>` bound accept all three operand types.
 
 *Alternatives:* named methods (`a.mul(&b)`) avoid the traits but read poorly. A macro could generate the repetitive implementations, at the cost of hiding them while you are learning.
 

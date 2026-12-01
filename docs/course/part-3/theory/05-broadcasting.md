@@ -88,7 +88,7 @@ $$
 
 The symbol $\partial$ marks a **partial derivative**: the rate of change when only one input changes. So **stretching forward means summing backward**, over exactly the stretched axes. A `[3]` bias broadcast to `[100, 3]` receives a `[100, 3]` gradient, which is summed over axis 0 back to `[3]`.
 
-This mirror relationship can be stated exactly. With $S$ the stretching and $S^\top$ the summing back, for every $x$ and $g$:
+This mirror relationship can be stated exactly. Imagine a matrix $S$ with one 1 in each output row and zeros elsewhere. That row picks the input copied to that output. Its *transpose* $S^\top$ swaps rows and columns, so each input now receives the sum of the values at all positions that used it. Thus for every $x$ and $g$:
 
 $$
 \sum (S x) \odot g \;=\; \sum x \odot (S^\top g)

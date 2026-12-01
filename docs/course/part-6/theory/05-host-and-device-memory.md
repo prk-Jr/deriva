@@ -42,7 +42,7 @@ With the portable mapping usage rules, a readable staging buffer gives the appli
 | Primitive | Meaning and role here |
 | --- | --- |
 | `Tensor::iter()` | Walks logical elements, including reordered, offset or repeated entries in a view. |
-| `Vec::with_capacity`, `extend_from_slice` | Reserve the checked byte count, then append each fixed-size encoding. |
+| `Vec::with_capacity`, `extend_from_slice` | Reserve the checked byte count, then append each fixed-size encoding. · [Collections and options](/course/theory/08-rust-building-blocks#rust-collections-and-options) |
 | `f32::to_le_bytes`, `f32::from_le_bytes` | Write and read the documented little-endian order. The least significant byte comes first. The array type guarantees four bytes. |
 | `chunks_exact(4)`, `try_into` | Iterate without crossing element boundaries and convert a four-byte slice to the array expected by the decoder. Check any remainder when decoding an external buffer. The host chooses a complete number of words in the readback. |
 | `u32::to_le_bytes`, `f32::to_bits` | Encode the integer words in shader parameter buffers. Check the bit pattern in tests when preserving a signed zero is part of the encoding behavior. Numeric equality compares both zero signs as equal. |

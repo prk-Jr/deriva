@@ -126,7 +126,7 @@ Borrow input and disjoint outputs across short-lived standard-library threads.
 | `NonZero<usize>` | Rejects zero worker counts in the type. |
 | `div_ceil/max(1)` | Covers a remainder and gives empty slices a nonzero chunk size. |
 | `thread::scope` | Joins borrowed work before input/output can leave scope. |
-| `Sync` and `move` | Share a reference to the closure safely and move each unique mutable output slice into one task. |
+| `Sync` and `move` | Share a reference to the closure safely and move each unique mutable output slice into one task. [Send and Sync](/course/part-5/theory/02-cores-and-threads#thread-safety) |
 | `chunks_mut`, `chunks` and `zip` | Match each output piece with the corresponding input positions and hand that pair to the sequential slice kernel. |
 
 Ordinary `thread::spawn` requires captures that satisfy `'static`, so it cannot take these borrowed pieces. An owned output split into temporary vectors would have to be gathered again after the workers finish. A shared mutex around the entire output would make writes wait on a common lock even though the pieces are disjoint. The scoped API keeps borrow checking responsible for both disjointness and lifetime. [Scoped lifetimes and Sync](/course/part-5/theory/02-cores-and-threads#scoped-threads), [Disjoint chunks](/course/part-5/theory/08-work-partitioning#disjoint-slices)
@@ -234,7 +234,7 @@ Separate reusable slice kernels from allocating tensor wrappers on Rayon.
 | `rayon::prelude::*` | Brings parallel iterator traits into scope. |
 | `par_chunks_mut` | Proves disjoint writes without per-element locks. |
 | `zip/for_each` | Assigns corresponding input and output chunks to a task. |
-| `Sync` | Lets tasks borrow f; it does not prove purity. |
+| `Sync` | Lets tasks borrow `f`. A closure can still have side effects. [Send and Sync](/course/part-5/theory/02-cores-and-threads#thread-safety) |
 | `assert_eq!` before parallel `zip` | Reject mismatched lengths before any writes, even when the final chunks would otherwise pair up. |
 | `PARALLEL_FROM` | Keep small tensor workloads on the existing sequential path. This teaching threshold needs workload-specific measurements before it can guide tuning. |
 
@@ -260,8 +260,8 @@ use crate::sequential;
 /// A teaching policy, not a measured universal crossover. Benchmark on your machine.
 pub const PARALLEL_FROM: usize = 64 * 1024;
 
-/// Writes `f(x)` for every element of `input` into `out`, splitting the work
-/// into tasks of at most `chunk` elements.
+/// Writes `f(x)` into `out` for every input element, in chunks of up to `chunk` elements.
+/// Rayon can group several chunks into one job.
 ///
 /// # Panics
 ///
@@ -276,8 +276,8 @@ where
         .for_each(|(out, input)| kernels::map_into(out, input, &f));
 }
 
-/// Writes `f(x, y)` for matching elements into `out`, splitting the work into
-/// tasks of at most `chunk` elements.
+/// Writes `f(x, y)` into `out` for matching inputs in chunks of up to `chunk` elements.
+/// Rayon can group several chunks into one job.
 ///
 /// # Panics
 ///
@@ -337,9 +337,9 @@ Test result equivalence through the public API, then observe dispatch and callba
 
 | Primitive | Why this file uses it |
 | --- | --- |
-| `ThreadPoolBuilder` and `install` | Repeat each Rayon comparison with explicit worker counts and one sequential reference. [Custom pools](/course/part-5/theory/10-rayon#pools) |
+| `ThreadPoolBuilder`, `install` and `impl Fn() + Sync` | Repeat each Rayon comparison with explicit worker counts and one sequential reference. The pool receives `&work`, so `Sync` permits that shared reference to cross the thread boundary. [Custom pools](/course/part-5/theory/10-rayon#pools), [Send and Sync](/course/part-5/theory/02-cores-and-threads#thread-safety) |
 | `Mutex<HashSet<ThreadId>>` | Record distinct callback threads while allowing concurrent callbacks to share the observation safely. Check caller-thread membership on either side of the threshold. [Mutex observation](/course/part-5/theory/09-synchronization#mutex) |
-| `catch_unwind` and `should_panic(expected)` | Observe a panic from a callback at the calling boundary and distinguish explicit length validation from incidental task panics. [Rust test primitives](/course/part-5/theory/01-how-a-cpu-works#test-primitives) |
+| `catch_unwind` and `should_panic(expected)` | Observe a panic from a callback at the calling boundary and distinguish explicit length validation from incidental task panics. [Rust test primitives](/course/part-5/theory/01-how-a-cpu-works#test-primitives) · [Control flow and patterns](/course/theory/08-rust-building-blocks#rust-control-and-patterns) |
 | Size and chunk loops, `assert_same` and NaN index checks | Exercise partial chunks and the dispatch threshold. Check shape and values against the reference, and check the exact position of a NaN in either zip operand. [Disjoint chunks](/course/part-5/theory/08-work-partitioning#disjoint-slices) |
 
 Checking only numerical output would let an implementation that always runs sequentially pass. Asserting that a particular callback index runs on a specific Rayon worker would depend on the scheduler. Caller-thread membership checks the dispatch policy while leaving worker assignments free.
@@ -586,7 +586,16 @@ cargo test -p deriva-cpu
 cargo run --quiet --example cpu_parallel
 ```
 
-The following is captured stdout from this input. Tests print runner-specific progress, so their output is summarized in the verification evidence instead of byte-matched here.
+Expect these summaries from `cargo test -p deriva-cpu`.
+
+| Test binary | Expected summary |
+| --- | --- |
+| `src/lib.rs` (unit tests) | `test result: ok. 15 passed; 0 failed; 0 ignored` |
+| `tests/parallel.rs` | `test result: ok. 11 passed; 0 failed; 0 ignored` |
+| `tests/sequential.rs` | `test result: ok. 7 passed; 0 failed; 0 ignored` |
+| Documentation tests | `test result: ok. 1 passed; 0 failed; 0 ignored` |
+
+Compare the example’s output with the reference below.
 
 ::: code-group
 
@@ -615,7 +624,7 @@ Predict before running: change the pool sizes and chunk lengths; keep the closur
 
 ## Common mistakes and debugging
 
-`Fn + Sync` permits shared invocation, but does not enforce a side-effect-free function. Empty tensors still need nonzero chunk sizes. For five elements and four requested workers, ceil-sized chunks produce three tasks, not four balanced tasks. `ceiling_partition_uses_at_most_the_requested_workers` protects that policy; an original floor-division mutant survived before this observation test was added. Worker creation is not free.
+`Fn + Sync` permits shared invocation, but does not enforce a side-effect-free function. Empty tensors still need nonzero chunk sizes. For five elements and four requested workers, ceil-sized chunks produce three tasks, not four balanced tasks. `ceiling_partition_uses_at_most_the_requested_workers` distinguishes ceiling-sized and floor-sized partitions by observing the workers. Worker creation is not free.
 
 ## Completion criteria
 

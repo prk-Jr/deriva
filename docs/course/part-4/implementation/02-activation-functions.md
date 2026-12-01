@@ -377,7 +377,14 @@ Sigmoid: 0.1192, 0.5000, 0.8808 ; slopes 0.1050, 0.2500, 0.1050
 
 :::
 
-`cargo test` additionally checks shapes, errors and gradients; its test scheduling is nondeterministic, so this page does not promise a byte-for-byte test-run transcript.
+Expect these summaries from `cargo test -p deriva-nn`.
+
+| Test binary | Expected summary |
+| --- | --- |
+| `src/lib.rs` (unit tests) | `test result: ok. 8 passed; 0 failed; 0 ignored` |
+| `tests/activation.rs` | `test result: ok. 8 passed; 0 failed; 0 ignored` |
+| `tests/linear.rs` | `test result: ok. 6 passed; 0 failed; 0 ignored` |
+| Documentation tests | `test result: ok. 1 passed; 0 failed; 0 ignored` |
 
 ## Experiments
 
@@ -387,9 +394,11 @@ Record the question, prediction, exact edit, command, observed values and interp
 
 ## Common mistakes and debugging
 
-Do not use f64::max to implement NaN-aware ReLU. Read the existing tensor rule. Do not compare a central difference across zero to our chosen derivative at the kink. Negative or nonfinite leaky slopes return an error.
+**Leaky slope rejected.** Change `Activation::LeakyRelu(0.1)` in `nn_activations.rs` to `Activation::LeakyRelu(-0.1)` and run `cargo run --quiet --example nn_activations`. The run stops with:
 
-The deliberate failing assertions in the [checkpoint](/course/part-4/practice/checkpoint) were actually executed. No compiler diagnostics are invented here.
+> `Error: InvalidSetting { name: "leaky slope", value: -0.1 }`
+
+Restore a nonnegative finite slope. For gradient checks near zero, remember that the lesson checks the engine's chosen slope at the kink directly. A central difference straddling the kink averages behavior from both sides.
 
 ## Completion criteria
 

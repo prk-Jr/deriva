@@ -73,7 +73,7 @@ a.sum_axis(k, keep)?  a.mean_axis(k, keep)?  a.max_axis(k, keep)?
 
 | Primitive | Why here |
 | --- | --- |
-| `F: Fn(f64) -> f64` | Accepts any function, inlined ([Rust Building Blocks §3–4](/course/theory/08-rust-building-blocks#_3-fn-fnmut-fnonce-what-a-closure-may-do)) |
+| `F: Fn(f64) -> f64` | Accepts any function, inlined ([Rust Building Blocks §3–4](/course/theory/08-rust-building-blocks#_3-fn-fnmut-fnonce-what-a-closure-may-do)) · [Function pointers and type arguments](/course/theory/08-rust-building-blocks#rust-function-pointers) |
 | `as_slice` / `iter` | A fast path for contiguous data, a general path for the rest |
 | `zip` | Pairs elements; safe only after the shape check ([Theory 6 §5](/course/part-3/theory/06-element-wise-operations#iterators)) |
 
@@ -145,9 +145,9 @@ where
 | Primitive | Why here |
 | --- | --- |
 | `std::ops::{Add, Sub, Mul, Div, Neg}` | The traits behind `+ - * /` and unary `-` ([Theory 6 §6](/course/part-3/theory/06-element-wise-operations#operators)) |
-| `impl Add for &Tensor` | Operands are borrowed, not consumed |
+| `impl Add for &Tensor` | Operands are borrowed, not consumed · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
 | `type Output = Tensor` | The result of `&a + &b` |
-| `#[should_panic(expected = …)]` | A test that passes only if the code panics with this text |
+| `#[should_panic(expected = …)]` | A test that passes only if the code panics with this text · [Control flow and patterns](/course/theory/08-rust-building-blocks#rust-control-and-patterns) |
 
 Note `relu`: `x.max(0.0)` would turn NaN into `0`, hiding an error. The explicit `if` keeps it.
 
@@ -420,7 +420,7 @@ mod tests {
 
 | Primitive | Why here |
 | --- | --- |
-| `&[f64]` argument | Any reduction is a function from a lane to a number |
+| `&[f64]` argument | Any reduction is a function from a lane to a number · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
 | `lane.clear()` + `extend` | Reuses one buffer instead of allocating per lane |
 | `is_nan` | NaN must not be lost ([Theory 7 §4](/course/part-3/theory/07-reductions#empty)) |
 

@@ -158,7 +158,7 @@ let f = |p: &[f64]| {
     calls.set(calls.get() + 1);
     p.iter().sum::<f64>()
 };
-forward_gradient(f, &vec![1.0; 10], 1e-5)?;
+forward_gradient(f, &[1.0; 10], 1e-5)?;
 println!("{}", calls.get());
 ```
 

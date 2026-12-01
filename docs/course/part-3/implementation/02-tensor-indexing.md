@@ -60,12 +60,12 @@ t.narrow(axis, start, len)?   t.select(axis, index)?
 | Primitive | Why here |
 | --- | --- |
 | A second `impl Tensor` block | Methods may be spread over the modules of a crate |
-| `impl Iterator for Iter<'_>` | Gives us `map`, `zip`, `collect` and more ([Theory 6 §5](/course/part-3/theory/06-element-wise-operations#iterators)) |
+| `impl Iterator for Iter<'_>` | Gives us `map`, `zip`, `collect` and more ([Theory 6 §5](/course/part-3/theory/06-element-wise-operations#iterators)) · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
 | `ExactSizeIterator` | Promises that the size hint is exact |
 | `Arc::clone` | A view shares the storage ([Theory 4 §6](/course/part-3/theory/04-contiguous-vs-non-contiguous-memory#arc)) |
 | `bool::then` | `Some(value)` if true, otherwise `None` |
 | `..base` | Struct update: take the remaining fields from `base` |
-| `saturating_add` | `start + len` cannot wrap past the bounds check |
+| `saturating_add` | `start + len` cannot wrap past the bounds check · [Collections and options](/course/theory/08-rust-building-blocks#rust-collections-and-options) |
 | `expect` | Documents an invariant: the values were produced one per element |
 
 **Design notes.**

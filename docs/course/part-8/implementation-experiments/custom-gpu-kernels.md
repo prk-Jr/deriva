@@ -50,7 +50,7 @@ Replace the complete elementwise module. The new entry point reuses the same che
 | `GpuTensor`, `check_device` and `binary_bounds` | Validate ownership and equal logical shapes before binding storage. Test both operand bounds before a dispatch can perform the addition. |
 | `sum_bound` and `SUBNORMAL_MARGIN` | Share the conservative bound with the existing addition path and preserve the margin expected by later admission checks. |
 | `is_empty`, `allocate` and `groups_for` | Preserve an empty shape without a dispatch. Allocate one output for nonempty inputs and check the rounded-up workgroup count. |
-| `Job`, `&mut self` and `?` | Give the shared queue code the parameters, buffers and grid. Allow the pipeline cache to update and carry validation failures to the caller. |
+| `Job`, `&mut self` and `?` | Give the shared queue code the parameters, buffers and grid. Allow the pipeline cache to update and carry validation failures to the caller. · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
 
 A wrapper around `add` followed by `relu` would reuse validation but retain the intermediate allocation and second dispatch. Creating a separate Rust dispatcher for this one operation would repeat buffer binding and cache logic already used by the existing kernels. [Host-side bounds and dispatch](/course/part-6/theory/06-gpu-kernels#range-validation)
 

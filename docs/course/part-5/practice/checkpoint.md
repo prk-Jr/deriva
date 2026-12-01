@@ -9,7 +9,7 @@ prerequisites:
 
 # Part V Checkpoint
 
-Use a fresh learner workspace extracted from the five implementation lessons. Explain first, then implement without looking at the reference.
+Use the learner workspace from the five implementation lessons. Explain first, then implement without looking at the reference.
 
 ## 1. Explain without documentation
 
@@ -149,4 +149,6 @@ A strong answer identifies a concrete cost and rejected alternative for every de
 
 ## Next
 
-Stop and review the journal. Part VI, GPU Computing, follows this checkpoint; CPU/GPU integration belongs to Part VII.
+Continue to [CPU vs GPU Architecture](/course/part-6/theory/01-cpu-vs-gpu-architecture).
+
+Review your experiment journal before starting Part VI. Part VII connects the CPU and GPU forward paths.

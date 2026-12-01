@@ -29,6 +29,7 @@ The snippets here are **illustrations**, not files for the project. Each was com
 By the end of this lesson you should be able to explain:
 
 - How Cargo organises code into packages, crates, modules and workspaces.
+- How references borrow data and what a lifetime says about that access.
 - What a closure is and how `Fn`, `FnMut` and `FnOnce` differ.
 - What a trait is, what a generic function is, and how they compare with `dyn Fn` trait objects.
 - Why the implementation returns `Result` with an `enum` error rather than panicking or returning `NaN`.
@@ -46,13 +47,21 @@ Rust's build tool and package manager is **Cargo**. Its vocabulary:
 | **Package** | A folder with a `Cargo.toml` manifest that builds one or more crates | `crates/deriva-core/` |
 | **Manifest** | The `Cargo.toml` file: name, version, dependencies, settings | Every package has one |
 | **Module** | A namespace inside a crate, usually one file | `differentiation` inside `deriva-core` |
-| **Workspace** | Several packages built together, sharing one `Cargo.lock` and one `target/` folder | The repository root |
+| **Workspace** | Several packages built together, sharing one `Cargo.lock` and one `target/` folder | The learner project’s root |
 | **Edition** | A version of the Rust *language rules* (2015, 2018, 2021, 2024). Not the compiler version. | `edition = "2024"` |
 | **Toolchain** | A compiler version plus tools (`rustfmt`, `clippy`), selected by `rustup` | `rust-toolchain.toml` picks *stable* |
 
 Think of a crate as a box of code that rustc compiles as a unit. The crate can be a library or a program.
 
 **Why a workspace, when a single package would work today?** A package made with `cargo new --lib` would hold this part’s code. Later parts add crates for automatic differentiation, tensors and neural networks. A workspace shares build settings and keeps separate crate APIs. A single crate with modules could also enforce boundaries through module visibility, but would give us a different package layout.
+
+## References and lifetimes {#references-and-lifetimes}
+
+A reference lends access without transferring ownership. `&T` gives shared access and can coexist with other shared references to the same data. `&mut T` gives exclusive access to that data while the borrow is in use. Two disjoint parts of a slice can have separate exclusive borrows. Types such as `Cell` and `RefCell` deliberately allow mutation through a shared reference, with their own safety rules.
+
+A *lifetime* describes how long a borrow must be valid. In `fn first<'a>(items: &'a [f64]) -> Option<&'a f64>`, the returned reference is tied to the borrow of `items`. The name `'a` describes that relationship. It does not extend the life of the slice or add a run-time check. An `Iter<'a>` or `Stage<'a>` can carry such a borrow inside a value, so that value cannot keep using the data once the borrow ends.
+
+Rust can often infer these relationships. `'_` explicitly asks it to infer one, as in `Formatter<'_>`. A reference typed `&'static str` can be used for the whole program, as with a string literal. A bound such as `T: 'static` means `T` has no borrowed references that require a shorter lifetime. An owned `T` meeting that bound can still be dropped early. [Rust reference types](https://doc.rust-lang.org/reference/types/pointer.html) · [Lifetime elision](https://doc.rust-lang.org/reference/lifetime-elision.html)
 
 ## 2. Closures: functions you write inline
 
@@ -227,10 +236,47 @@ error[E0277]: the trait bound `f64: Eq` is not satisfied
 
 That is the meaning of *Partial*Eq here: equality need not be reflexive. For example, a NaN does not compare equal to itself.
 
-Two more traits make a type a proper Rust error:
+## Rust used in the implementation lessons {#rust-used-in-implementation}
 
-- **`Display`** supplies a human-readable message for `{}` formatting. [Numerical Derivatives in Rust](/course/implementation/01-numerical-derivatives) implements it by hand for `DerivativeError`.
-- **`std::error::Error`** is the standard "this is an error" trait. It lets your error work with `Box<dyn Error>`, logging libraries and the `?` operator in applications.
+### Formatting and error chains {#rust-error-formatting}
+
+`impl fmt::Display for DerivativeError` supplies the text for `{}`. Its method `fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result` borrows the error and writes to the caller’s formatter. `write!(f, "invalid step {h:e}")` writes to that formatter, with `e` selecting scientific notation, and returns the formatting result. This works without first allocating a `String` or printing to stdout.
+
+`std::error::Error` requires `Debug` and `Display`. The rest of its methods have defaults, so `impl Error for DerivativeError {}` is enough for a leaf error. An outer error can override `source` and return `Some` with a borrowed reference to the underlying error. The signature `Option<&(dyn Error + 'static)>` can describe any suitable cause and ties the borrow to the error you called. That makes an error chain inspectable while keeping useful context like the coordinate that failed. [Display](https://doc.rust-lang.org/std/fmt/trait.Display.html) · [Error](https://doc.rust-lang.org/std/error/trait.Error.html)
+
+### Function pointers, type aliases and explicit type arguments {#rust-function-pointers}
+
+A named function has its own type. When Rust expects `fn(f64) -> f64`, a function item or a noncapturing closure can coerce to that function pointer type. The pointer is a callable value with the given parameters and return type. It carries no captured environment. A `type Method = …` alias gives the existing type a readable name without making it a different type.
+
+`forward_difference::<fn(f64) -> f64>(…)` uses `::<…>`, called a *turbofish*, to choose the generic type explicitly. That expected pointer type allows different functions to fit into the same test table. `sum::<f64>()` uses the same syntax to choose the sum’s type. A generic `Fn` argument can preserve a capturing closure’s concrete type. A pointer fits when the table needs a single type and there are no captures. [Function pointer types](https://doc.rust-lang.org/reference/types/function-pointer.html)
+
+### Control flow, patterns and panic tests {#rust-control-and-patterns}
+
+`loop { break value }` makes the loop expression yield `value`. The descent loop uses this to leave with a typed stop reason. In a struct expression `Settings { tolerance, ..defaults }` takes the unspecified fields from `defaults`. In a destructuring pattern `Settings { tolerance, .. }` ignores fields the code does not need.
+
+Patterns can inspect borrowed data without copying it. Matching a borrowed slice of `f64` with `[x, y]` binds `x` and `y` by shared reference through the default binding mode. Writing `vec![*y, *x]` copies the numbers into a new vector. An explicit reference pattern such as `&coordinate` can also bind a copied `f64` directly. `let [sample] = samples else { return …; };` binds the element only when the length matches. The `else` branch must leave the current flow, for example by returning or panicking. [Rust patterns](https://doc.rust-lang.org/reference/patterns.html#binding-modes)
+
+A `#[should_panic]` test passes when the tested call panics. Add an `expected` message substring when you need to distinguish the intended failure from another panic. Use an ordinary `Result` assertion for a recoverable error. [Rust testing attributes](https://doc.rust-lang.org/reference/attributes/testing.html)
+
+### Collections, iterators and optional values {#rust-collections-and-options}
+
+| Primitive | What it does and why you would use it |
+| --- | --- |
+| `slice.to_vec()` | Copies an existing slice into an owned vector by cloning its elements. A borrow is cheaper when the caller needs no owned copy. |
+| `Vec::with_capacity(n)` | Creates an empty vector with room for at least `n` elements. Set capacity when the final size is known and you plan to push the elements. |
+| `extend_from_slice` | Appends copies or clones from a slice under one API call. Use it when building a contiguous buffer from runs of data. |
+| `HashMap::insert` | Stores the new value and returns the old value as `Some` if the key existed. A replay validator can detect a duplicate by inspecting that result. |
+| `flat_map` | Turns each item into an iterable and visits its items in order. It can flatten rows without allocating one combined vector first. |
+| `try_fold` | Updates an accumulator until the iterator ends or a step returns `Err` or `None`. It can stop a checked dimension product immediately on overflow. |
+| `Option::is_some_and` | Returns true when a value exists and satisfies a predicate. It combines a presence check with the condition, such as a stopping rule. |
+| `ok_or` | Converts `Some(value)` to `Ok(value)` and `None` to an error. Use `ok_or_else` when constructing the error needs work that should run only on failure. |
+| `.copied()` | Copies a `Copy` value out of a reference held by an iterator or an `Option`. It can return a small number or an index without extending a borrow. |
+| `String::as_str()` | Borrows a `String` as `&str`, for example to compare it with a string literal. It needs no new allocation. |
+| `saturating_add` | Adds and clamps at the integer type’s boundary. Use it for a counter that can stop increasing. Use checked arithmetic when an overflow must become an error. |
+
+### Thread-local access {#rust-thread-local}
+
+`thread_local!` declares a `LocalKey` whose value is independent on each thread. `KEY.with(|value| …)` borrows the current thread’s value inside the closure, where a `Cell` can read and write simple counter values. That borrow cannot be returned from the closure. A `const { … }` initializer can avoid lazy initialization where supported. Use thread-local access when sharing the counter would create an unnecessary coordination cost. [Rust thread-local storage](https://doc.rust-lang.org/std/macro.thread_local.html)
 
 ## 7. Visibility and documentation
 
@@ -268,19 +314,19 @@ In a doc test, lines starting with `# ` are compiled but hidden from the rendere
 
 ## 9. Tools you will meet later, and why not now
 
-You may have seen these in Rust code about machine learning. **None of them is used in this release**, because nothing here needs them. Each will be introduced, with its own theory, when a milestone requires it.
+Part I illustrates `Cell` and boxed trait objects, and uses `Box<dyn Error>` in documentation tests. Later parts put the other tools in the engine where their trade-offs matter.
 
 | Tool | What it is | Why it exists | When Deriva needs it |
 | --- | --- | --- | --- |
-| `Box<T>` | A value stored on the heap with a single owner | Recursive types and trait objects need a fixed-size handle | Possibly Release 0.4 |
-| `Rc<T>` | "Reference counted": shared ownership within one thread | Several owners keep a value alive; it is freed when the last owner goes away | Release 0.4: one graph node can feed several later nodes |
-| `RefCell<T>` | Interior mutability with borrow rules checked at run time | Allows several shared borrows or one exclusive borrow. `borrow` and `borrow_mut` panic when that rule would be broken. | Release 0.4: the scalar engine stores an optional node name in a `RefCell`. Part III uses a `RefCell` for a tensor gradient. |
+| `Box<T>` | An owning pointer | Holds a dynamically sized value such as a trait object behind a handle | Part I documentation tests and Part IV layers |
+| `Rc<T>` | Reference-counted ownership within one thread | Several handles can keep one value alive | Part II: one graph node can feed several later nodes |
+| `RefCell<T>` | Interior mutability with borrow rules checked at run time | Checks the [borrowing rules](#references-and-lifetimes) when the guards are obtained | Part II stores an optional scalar-node name. Part III stores tensor gradients. |
 | `Weak<T>` | A non-owning pointer to an `Rc` value | Breaks reference cycles that would otherwise leak memory | If graphs need back-pointers |
-| `Arc<T>` | Shared ownership with an atomic reference count | Allows sharing across threads when `T` implements `Send` and `Sync` | Release 0.8, CPU parallelism |
-| `Mutex<T>` | A lock: one thread at a time may access the value | Safe shared mutation across threads | Release 0.8, if shared mutable state is unavoidable |
-| Rayon | A library for data parallelism (`par_iter()`) using a *work-stealing* thread pool | Turns loops into parallel loops with little code | Release 0.8 |
+| `Arc<T>` | Shared ownership with an atomic reference count | Allows sharing across threads when `T` implements `Send` and `Sync` | Part III tensor storage and Part V CPU sharing |
+| `Mutex<T>` | A lock protecting exclusive access to shared data | Safe shared mutation across threads | Part V synchronization |
+| Rayon | A library for data parallelism (`par_iter()`) using a work-stealing thread pool | Provides parallel iteration over sequences that can be split safely | Part V |
 
-Even in Release 0.4, `Rc<RefCell<Node>>` is not the only design. Many autograd engines instead store nodes in a `Vec` and refer to them by index, which is often called a *tape* or *arena*. That design avoids run-time borrow checks and reference counting. We will compare the two when we get there and record the decision.
+Part II uses `Rc<Node>` with separate mutable fields. A `Vec` of nodes addressed by index is another design. It can avoid per-node reference counting and dynamic borrow checks by giving the graph ownership of the whole collection. [Part II graph design](/course/part-2/theory/03-computational-graphs)
 
 ## 10. Common misconceptions
 

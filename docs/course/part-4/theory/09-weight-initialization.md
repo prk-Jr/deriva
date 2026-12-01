@@ -94,7 +94,7 @@ First test fixed-seed integer outputs and input validation. Then sample many val
 
 Test initialization formulas separately from sampling. A wrong factor of two could be hidden by loose distribution tolerances. Check dimensions and count overflow before allocating. Finite non-negative standard deviation is required, but a sufficiently enormous scale can still create non-finite generated values; validation must expose unusable data rather than pretend it is a normal training run.
 
-Only after those checks compare training. Keep architecture, optimizer, split and random-call order fixed as much as possible while varying initialization. Record several seeds and failures, not just the best successful run. The [initialization code in the linear-layer lesson](../implementation/01-linear-layer) and [training experiments](../practice/experiments) provide executable places to inspect the assumptions.
+Only after those checks compare training. Keep architecture, optimizer, split and random-call order fixed as much as possible while varying initialization. Record several seeds and failures, not just the best successful run. The [linear-layer tests](../implementation/01-linear-layer) check the sampler. The [XOR experiment](../practice/experiments#_2-does-zero-initialization-break-hidden-unit-symmetry) compares the same tanh model with Xavier and all-zero initialization.
 
 ## Common misconceptions
 
@@ -111,11 +111,11 @@ Only after those checks compare training. Keep architecture, optimizer, split an
 
 **Programming.** Why use wrapping arithmetic in the generator and checked arithmetic for tensor counts? Why does the normal transform use `1.0 - uniform()`?
 
-**Investigation.** Hold the seed and architecture fixed and compare initial hidden activations for zero, small normal and large normal weights. Predict the effect on tanh saturation before running the [training experiments](../practice/experiments).
+**Investigation.** Predict whether the first full XOR batch can update any parameter of the all-zero network. Then compare the initial and final losses from `cargo run --quiet --example nn_xor -- tanh` and `cargo run --quiet --example nn_xor -- zeros`.
 
 ::: details Answers
 
-Equal hidden weights can preserve identical signals and gradients; different incoming weights already break that equality even with zero biases. Xavier variance is $2/8=0.25$ and standard deviation $0.5$; He variance is $2/8=0.25$ and standard deviation $0.5$. The PRNG intentionally computes modulo its word width, while an overflowed size would be a programming error. Since uniform excludes 1, subtracting it from 1 excludes zero and keeps the logarithm finite. Large tanh inputs tend toward flat tails; zero and very small weights create different signal and symmetry problems, which the experiment should distinguish.
+Equal hidden weights can preserve identical signals and gradients; different incoming weights already break that equality even with zero biases. Xavier variance is $2/8=0.25$ and standard deviation $0.5$; He variance is $2/8=0.25$ and standard deviation $0.5$. The PRNG intentionally computes modulo its word width, while an overflowed size would be a programming error. Since uniform excludes 1, subtracting it from 1 excludes zero and keeps the logarithm finite. In the all-zero XOR run, the hidden activations and output weights are zero and the two classes balance. Every gradient is zero, so the loss stays at $\ln 2$.
 :::
 
 ## Completion criteria

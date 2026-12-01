@@ -28,11 +28,28 @@ Identify an eligible pair and explain why repeated use, output selection or expl
 
 ## Before you start
 
-Complete Parts I–VI in the cumulative learner workspace and run these commands from its root. Review the linked theory first.
+Continue in the learner workspace from [Graph Execution](/course/part-7/implementation/02-graph-execution). Run all commands from its root.
+
+| Prerequisite | What you use |
+| --- | --- |
+| [Observable behavior](/course/part-7/theory/03-graph-optimization#safe-rewrite) | Check whether a rewrite changes the selected output or erases a value used elsewhere. |
+| [Count uses by edges](/course/part-7/theory/03-graph-optimization#use-counts) | Count both operands even when they name the same producer. |
+| [Operator Fusion](/course/part-7/theory/04-operator-fusion) | Fuse the traversal while preserving the separate rounding of multiplication and addition. |
 
 ## What you will build
 
-Paste the complete files below into `crates/deriva-engine/`.
+Paste the complete files below into `crates/deriva-engine/`. The tree shows only files you create or replace in this lesson.
+
+```text
+crates/deriva-engine/
+├── examples/
+│   └── forward_fusion.rs
+├── src/
+│   ├── fusion.rs
+│   └── lib.rs
+└── tests/
+    └── fusion.rs
+```
 
 This experiment adds an optional CPU loop rewrite. The ordinary executor, Metal shaders and autograd remain independent of this rewrite.
 
@@ -70,7 +87,7 @@ Recognize one rewrite and remove the intermediate product allocation while retai
 | Primitive or library | Why this file uses it |
 | --- | --- |
 | `use_counts()` and `Op::operands()` | Count operand occurrences, including a node referenced twice in the same addition. |
-| `Pair`, `get(i + 1)` and `let ... else` | Recognize only adjacent multiply and add instructions where the add reads the product. Capture the side of the product for value and error ordering. |
+| `Pair`, `get(i + 1)` and `let ... else` | Recognize only adjacent multiply and add instructions where the add reads the product. Capture the side of the product for value and error ordering. · [Control flow and patterns](/course/theory/08-rust-building-blocks#rust-control-and-patterns) |
 | `Vec<Option<Tensor>>` | Keep original indices while leaving the elided product slot empty. |
 | `Tensor::iter`, `zip`, `collect` and `from_vec` | Read logical values from all three operands and collect the new tensor. Explicit shape checks prevent silent iterator truncation. |
 | Separate multiplication and ordered addition | Keep the two rounding points and preserve NaN as NaN. The contract leaves NaN payload identity unspecified. |
@@ -214,7 +231,7 @@ Test rewrite eligibility, arithmetic and observable errors separately.
 | `f64::EPSILON` and `to_bits()` | Build a case where one rounding leaves a nonzero residual and two roundings give zero. Check signed zero by bit pattern. |
 | `is_nan()` and `matches!` | Keep NaN visible without assuming a payload. Check the addition error retains original left and right operand shapes. |
 | Repeated use, selected result, unrelated add and intervening operation | Force the optimizer to reject patterns that would lose values or change order. |
-| `Tensor::zeros(&[0, 3])` | Check that the fused result preserves the empty shape even when all iterators immediately end. |
+| `Tensor::zeros(&[0, 3])` | Check that the fused result preserves the empty shape even when all iterators immediately end. · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
 
 Standard equality cannot distinguish signed zeros. Checking only final values would also allow a planner that never fuses, so the tests check the eligible pair count.
 
@@ -441,7 +458,7 @@ cargo test -p deriva-engine --test fusion
 cargo run --quiet -p deriva-engine --example forward_fusion
 ```
 
-The portable test target runs on the CPU. The example prints these deterministic values.
+Expect `test result: ok. 7 passed; 0 failed; 0 ignored` from `tests/fusion.rs`. The example prints these deterministic values.
 
 ::: code-group
 

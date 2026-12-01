@@ -199,3 +199,7 @@ These failures were observed by making each change to the lessons' code.
 - [ ] You answered sections 1 and 4 before opening the answers.
 - [ ] Your `diagonal` and `sqrt` pass your own tests and `scripts/check.sh`.
 - [ ] You predicted which kind of test catches each bug, and reverted every change.
+
+## Next {#next}
+
+Continue to [What Is a Neuron?](/course/part-4/theory/01-what-is-a-neuron).

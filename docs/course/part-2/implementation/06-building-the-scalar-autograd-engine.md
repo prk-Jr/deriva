@@ -330,7 +330,7 @@ mod tests {
 
 | Primitive | Why here | Theory |
 | --- | --- | --- |
-| `impl Sub<&Value> for f64` | A number on the left. Allowed because `Value` is our type | [Graphs §6](/course/part-2/theory/03-computational-graphs#operators) |
+| `impl Sub<&Value> for f64` | A number on the left. Allowed because `Value` is our type | [Graphs §6](/course/part-2/theory/03-computational-graphs#operators) · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
 | `impl Neg` | Unary minus | [§6](/course/part-2/theory/03-computational-graphs#operators) |
 | Inherent methods `pow`, `exp`, … | Functions have no operator syntax | Below |
 
@@ -616,8 +616,11 @@ Two things are easy to get wrong:
 
 | Primitive | Why here | Theory |
 | --- | --- | --- |
-| `enum Stage<'a>` holding `&'a [BackwardStep]` | Steps exist only in the backward stage, so a wrong combination cannot be written. `'a` says the stage borrows them | [Rust Building Blocks §5](/course/theory/08-rust-building-blocks#_5-handling-failure-result-enum-and) |
+| `enum Stage<'a>` holding `&'a [BackwardStep]` | Steps exist only in the backward stage, so a wrong combination cannot be written. The lifetime keeps the stage tied to the source of those steps. | [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
 | `HashMap<usize, String>` | From serial numbers to readable ids | [Topological Sorting §4](/course/part-2/theory/08-topological-sorting#hash-set) |
+| `HashMap::insert` and `.copied()` | Install a step’s new total and compare the returned previous value against the recorded before-value. At the end, copy each replayed total out for comparison. | [Collections and optional values](/course/theory/08-rust-building-blocks#rust-collections-and-options) |
+| `String::as_str` and `ok_or` | Borrow the readable id without copying its string. A missing id becomes a `SnapshotError` with the unknown serial number. | [Collections and optional values](/course/theory/08-rust-building-blocks#rust-collections-and-options) · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
+| `fmt::Display` and `impl std::error::Error` | Render a useful message at the export boundary. The failure is a leaf error with no underlying cause to expose. | [Formatting and error chains](/course/theory/08-rust-building-blocks#rust-error-formatting) |
 | `Result<_, SnapshotError>` and `?` | Unusable data is a run-time fact, not a bug | [Rust Building Blocks §5](/course/theory/08-rust-building-blocks#_5-handling-failure-result-enum-and) |
 | A closure `claim` that mutates | Counts unnamed nodes and records taken ids | [Rust Building Blocks §3](/course/theory/08-rust-building-blocks#_3-fn-fnmut-fnonce-what-a-closure-may-do) |
 
@@ -1288,7 +1291,7 @@ cargo run --example graph_snapshot
 
 :::
 
-Nodes are in topological order and steps in execution order. The fourth step's note shows the accumulation $1 + 3$. The document can be viewed in the [Computational Graph Inspector](/visual-lab/computational-graph-inspector).
+Nodes are in topological order and steps in execution order. The fourth step's note shows the accumulation $1 + 3$. Run `cargo run --quiet --example graph_snapshot > my-graph.json`, then choose **Or open a snapshot file** in the [Backpropagation Animator](/visual-lab/backpropagation-animator) to replay the backward steps.
 
 ## Experiments
 

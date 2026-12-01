@@ -53,7 +53,7 @@ pub fn topological_order(root: &Value) -> Vec<Value>;   // inputs first, root la
 | Primitive | Why here | Theory |
 | --- | --- | --- |
 | Recursive `visit` | Follows the definition directly | [§3](/course/part-2/theory/08-topological-sorting#dfs) |
-| `&mut HashSet`, `&mut Vec` | One visited set and one result, shared by all the calls | [§4](/course/part-2/theory/08-topological-sorting#hash-set) |
+| `&mut HashSet`, `&mut Vec` | One visited set and one result, shared by all the calls | [§4](/course/part-2/theory/08-topological-sorting#hash-set) · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
 | `push` after the loop | That is what makes it post-order | [§3](/course/part-2/theory/08-topological-sorting#dfs) |
 | `assert_inputs_come_first` | Checks every edge, so any valid order passes | [§1](/course/part-2/theory/08-topological-sorting#definition) |
 

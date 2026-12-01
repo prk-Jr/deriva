@@ -213,8 +213,8 @@ Drag h from 1e0 down to 1e-12 and watch the error columns. Both errors fall at f
 
 ## 7. Where derivatives are used in deep learning
 
-- **Training uses derivatives to decide direction.** If the derivative of the loss with respect to a parameter is positive, increasing that parameter increases the loss, so training decreases it. This is *gradient descent* (Release 0.3).
-- **Real models have millions of parameters.** Finite differences would need two function evaluations per parameter, which is far too slow. *Automatic differentiation* (Release 0.4) computes all the derivatives at once and exactly, up to rounding.
+- **Training uses derivatives to decide direction.** If the derivative of the loss with respect to a parameter is positive, increasing that parameter locally increases the loss. Part I’s *gradient descent* example steps in the opposite direction.
+- **Models can have millions of parameters.** The central difference needs two evaluations per parameter. Part II’s *reverse-mode automatic differentiation* obtains the derivatives of one scalar loss in one backward sweep, using the local derivative rules and floating-point arithmetic.
 - **Finite differences remain essential for testing.** They check automatic differentiation: if the two disagree, there is a bug. That is called *gradient checking*, and it is why we implement finite differences first.
 
 ## 8. Common misconceptions

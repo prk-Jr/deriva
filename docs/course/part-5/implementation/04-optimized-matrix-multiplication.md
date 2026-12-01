@@ -51,6 +51,10 @@ crates/deriva-cpu/
 
 Each real result starts at positive zero and receives products in increasing inner index. Packing pads missing output rows and columns. Those padded cells can encounter infinity times zero and are discarded. The reduction uses the exact depth to avoid extra multiply-adds. Rank, inner-shape and output-overflow checks precede allocation. The next lesson measures these methods.
 
+`MC = 64` sets the row-block height in both blocked and packed schedules. The teaching `blocked` loops also reuse that constant for the output-column block width, which Goto/BLIS terminology calls `NC`. The packed schedules have no outer `NC` loop. Within each `KC` depth block, they pack all output columns into the B panel, then split that output into independent row blocks. This keeps the loop nest small at the cost of a larger B panel for wide outputs. See the separately tiled column, depth and row loops in [the BLIS matrix-multiplication study](https://www.cs.utexas.edu/~flame/pubs/blis3_ipdps14.pdf).
+
+`ParallelPacked` has $\lceil m/\mathrm{MC}\rceil$ independent row blocks in each depth pass. The passes execute in sequence to retain summation order. At $96\times96$, only two blocks can run concurrently, even in a four-worker pool.
+
 ## Step 1 — `src/lib.rs` {#step-1-src-lib-rs}
 
 Add the public matrix multiplication schedules and panel routines to the crate index. [Visibility and documentation](/course/theory/08-rust-building-blocks#_7-visibility-and-documentation)
@@ -279,7 +283,7 @@ use rayon::prelude::*;
 use crate::layout::elements;
 use crate::packing::{MR, NR, kernel, pack_columns, pack_rows};
 
-/// Rows of `a` packed at a time.
+/// Output rows per packed block. `blocked` also uses this for its column block width.
 pub const MC: usize = 64;
 
 /// Columns of `a`, and rows of `b`, handled at a time.
@@ -476,7 +480,7 @@ Check malformed panel sizes, mismatched depths and buffer reuse directly against
 
 | Primitive | Why this file uses it |
 | --- | --- |
-| `should_panic(expected = "...")` | Require the explicit depth or size message for each checked contract. The short-input fixtures require a panic without constraining its text. |
+| `should_panic(expected = "...")` | Require the explicit depth or size message for each checked contract. The short-input fixtures require a panic without constraining its text. · [Control flow and patterns](/course/theory/08-rust-building-blocks#rust-control-and-patterns) |
 | `usize::MAX` with tiny or empty slices | Exercise padded-size rounding and multiplication overflows without constructing an enormous matrix. |
 | A reused `Vec` seeded with `9.0` | Give each empty packing call stale contents to clear. The three dimension pairs exercise zero rows, zero columns and both. |
 | `MR`, `NR` and a fixed-size output tile | Construct one depth step on one side of the kernel and pair it with missing or incomplete-depth data on the other. [Panel shape contracts](/course/part-5/theory/11-blas#packing) |
@@ -774,7 +778,20 @@ cargo test -p deriva-cpu
 cargo run --quiet --example cpu_matmul
 ```
 
-The following is captured stdout from this input. Tests print runner-specific progress, so their output is summarized in the verification evidence instead of byte-matched here.
+Expect these summaries from `cargo test -p deriva-cpu`.
+
+| Test binary | Expected summary |
+| --- | --- |
+| `src/lib.rs` (unit tests) | `test result: ok. 19 passed; 0 failed; 0 ignored` |
+| `tests/boundaries.rs` | `test result: ok. 3 passed; 0 failed; 0 ignored` |
+| `tests/matmul.rs` | `test result: ok. 8 passed; 0 failed; 0 ignored` |
+| `tests/packing_contract.rs` | `test result: ok. 10 passed; 0 failed; 0 ignored` |
+| `tests/parallel.rs` | `test result: ok. 11 passed; 0 failed; 0 ignored` |
+| `tests/reductions.rs` | `test result: ok. 12 passed; 0 failed; 0 ignored` |
+| `tests/sequential.rs` | `test result: ok. 7 passed; 0 failed; 0 ignored` |
+| Documentation tests | `test result: ok. 1 passed; 0 failed; 0 ignored` |
+
+Compare the example’s output with the reference below.
 
 ::: code-group
 

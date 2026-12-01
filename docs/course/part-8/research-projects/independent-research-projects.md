@@ -68,3 +68,9 @@ Before sharing the report, ask another reader to reconstruct the comparison usin
 - [ ] I preserved reproducible commands, correctness evidence and raw observations.
 - [ ] My conclusion names the tested conditions and distinguishes a finding from a proposed explanation.
 - [ ] I can identify the next experiment most likely to change my conclusion.
+
+## Finish the course and choose a follow-up {#course-finish}
+
+You built numerical derivatives, a scalar and tensor autograd engine, and trainable neural networks. You then compared CPU kernels and a checked Metal forward path, ran graph optimizations, and saved model weights. Part VIII gives you a way to investigate a specific limit of that system with a controlled comparison.
+
+For your next project, choose one question from this page. Start with the earlier lesson that supplies your reference and use its fixtures to verify correctness. Keep the experiment with the code and record the result in your [research journal](/research-notes/). Use [Learning Progress](/course/progress) to revisit a lesson where you need a prerequisite.

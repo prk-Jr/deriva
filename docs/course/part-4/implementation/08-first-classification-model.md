@@ -158,7 +158,20 @@ test confusion: [[11, 0, 0], [0, 11, 0], [0, 0, 14]]
 
 :::
 
-`cargo test` additionally checks shapes, errors and gradients; its test scheduling is nondeterministic, so this page does not promise a byte-for-byte test-run transcript.
+Expect these summaries from `cargo test -p deriva-nn`.
+
+| Test binary | Expected summary |
+| --- | --- |
+| `src/lib.rs` (unit tests) | `test result: ok. 8 passed; 0 failed; 0 ignored` |
+| `tests/activation.rs` | `test result: ok. 8 passed; 0 failed; 0 ignored` |
+| `tests/data.rs` | `test result: ok. 8 passed; 0 failed; 0 ignored` |
+| `tests/edge_cases.rs` | `test result: ok. 7 passed; 0 failed; 0 ignored` |
+| `tests/linear.rs` | `test result: ok. 6 passed; 0 failed; 0 ignored` |
+| `tests/loss.rs` | `test result: ok. 11 passed; 0 failed; 0 ignored` |
+| `tests/optimizer.rs` | `test result: ok. 10 passed; 0 failed; 0 ignored` |
+| `tests/sequential.rs` | `test result: ok. 7 passed; 0 failed; 0 ignored` |
+| `tests/training.rs` | `test result: ok. 12 passed; 0 failed; 0 ignored` |
+| Documentation tests | `test result: ok. 1 passed; 0 failed; 0 ignored` |
 
 ## Experiments
 
@@ -170,7 +183,11 @@ Record the question, prediction, exact edit, command, observed values and interp
 
 Do not refit preprocessing on validation or test data. Compare the restored model to the best validation record, not necessarily the final record. The reported test score belongs to one small synthetic sample.
 
-The deliberate failing assertions in the [checkpoint](/course/part-4/practice/checkpoint) were actually executed. No compiler diagnostics are invented here.
+Change the split sizes in `examples/nn_classification.rs` from `[108, 36, 36]` to `[108, 36, 37]` and run `cargo run --quiet --example nn_classification`. The requested split is one row too large:
+
+> `Error: NotEnoughExamples { requested: 181, available: 180 }`
+
+The generator gives 60 examples for each of three classes. Restore the original split sizes to use exactly 180 rows.
 
 ## Completion criteria
 

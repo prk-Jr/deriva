@@ -290,3 +290,7 @@ For each experiment add an entry to your journal: the question, your prediction,
 - [ ] You ran at least five experiments and wrote a prediction before each.
 - [ ] You can name one result above that the measurements do **not** explain by themselves.
 - [ ] You reverted every change, deleted `scratch.rs`, and `scripts/check.sh` passes.
+
+## Next {#next}
+
+Continue to [Part III Checkpoint](/course/part-3/practice/checkpoint).

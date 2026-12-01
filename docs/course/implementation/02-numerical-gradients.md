@@ -39,7 +39,7 @@ Add a `gradient` module to `deriva-core` that:
 | Partial derivatives and "hold the others fixed" | [Partial Derivatives §2–3](/course/theory/04-partial-derivatives#holding-fixed) |
 | Estimating a partial derivative | [Partial Derivatives §7](/course/theory/04-partial-derivatives#numerical) |
 | The gradient, its length, steepest ascent | [Gradients §2–4](/course/theory/05-gradients#the-gradient) |
-| Slices, `Vec`, borrowing, iterators | [Gradients §8](/course/theory/05-gradients#rust) |
+| Slices, `Vec`, borrowing, iterators | [Gradients §8](/course/theory/05-gradients#rust) · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
 | Closures, generics, `Result`, tests | [Rust Building Blocks](/course/theory/08-rust-building-blocks) |
 | The existing library | [Numerical Derivatives in Rust](/course/implementation/01-numerical-derivatives), finished, with `scripts/check.sh` passing |
 
@@ -135,24 +135,24 @@ As in lesson 1, the crate does not compile until the next step supplies the file
 
 | Code | What it is | Why here | Theory |
 | --- | --- | --- | --- |
-| `x: &[f64]` | A borrowed view of numbers | Accepts arrays and `Vec`s; cannot modify them | [Slices](/course/theory/05-gradients#slices) |
-| `F: Fn(&[f64]) -> f64` | A generic bound on the callable | Any function of a slice; no mutation of captures | [Building Blocks §3–4](/course/theory/08-rust-building-blocks#_3-fn-fnmut-fnonce-what-a-closure-may-do) |
-| `Vec::with_capacity(n)` | An empty vector with room for `n` items | We know the final length, so it never needs to grow | [Slices](/course/theory/05-gradients#slices) |
-| `x.to_vec()` | An owned copy of a slice | A scratch point we may modify | [Borrowing](/course/theory/05-gradients#borrowing) |
+| `x: &[f64]` | A borrowed view of numbers | Accepts arrays and `Vec`s; cannot modify them | [Slices](/course/theory/05-gradients#slices) · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
+| `F: Fn(&[f64]) -> f64` | A generic bound on the callable | Any function of a slice; no mutation of captures | [Building Blocks §3–4](/course/theory/08-rust-building-blocks#_3-fn-fnmut-fnonce-what-a-closure-may-do) · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) · [Function pointers and type arguments](/course/theory/08-rust-building-blocks#rust-function-pointers) |
+| `Vec::with_capacity(n)` | An empty vector with room for `n` items | We know the final length, so it never needs to grow | [Collections and options](/course/theory/08-rust-building-blocks#rust-collections-and-options) |
+| `x.to_vec()` | An owned copy of a slice | A scratch point we may modify | [Collections and options](/course/theory/08-rust-building-blocks#rust-collections-and-options) |
 | `x.iter().enumerate()` | Pairs of index and reference | We need the index for the error and for `with_coordinate` | [Iterators](/course/theory/05-gradients#iterators) |
-| `&coordinate` in the pattern | Copies the number out of the reference | `f64` is `Copy`, so we get an `f64` rather than an `&f64` | [Building Blocks §6](/course/theory/08-rust-building-blocks#_6-derive-and-why-f64-is-not-eq) |
+| `&coordinate` in the pattern | Copies the number out of the reference | `f64` is `Copy`, so we get an `f64` rather than an `&f64` | [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) · [Control flow and patterns](/course/theory/08-rust-building-blocks#rust-control-and-patterns) |
 | `let along_axis = \|t: f64\| …` | A closure capturing `f`, `x` and `index` | Captured means held fixed | [Partial Derivatives §7](/course/theory/04-partial-derivatives#numerical) |
-| `map_err(…)?` | Converts the error, then returns early | Adds the index to the cause | [Errors inside errors](/course/theory/05-gradients#error-source) |
+| `map_err(…)?` | Converts the error, then returns early | Adds the index to the cause | [Formatting and errors](/course/theory/08-rust-building-blocks#rust-error-formatting) |
 | `enum Scheme` (private) | A choice between two formulas | One loop serves both public functions | [Building Blocks §5](/course/theory/08-rust-building-blocks#_5-handling-failure-result-enum-and) |
-| `.map(…).sum::<f64>()` | A lazy transformation, then a total | The sum of squares in `norm` | [Iterators](/course/theory/05-gradients#iterators) |
-| `fn source(&self)` | A method of `std::error::Error` | Lets tools print the chain of causes | [Errors inside errors](/course/theory/05-gradients#error-source) |
+| `.map(…).sum::<f64>()` | A lazy transformation, then a total | The sum of squares in `norm` | [Iterators](/course/theory/05-gradients#iterators) · [Function pointers and type arguments](/course/theory/08-rust-building-blocks#rust-function-pointers) |
+| `fn source(&self)` | A method of `std::error::Error` | Lets tools print the chain of causes | [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) · [Formatting and errors](/course/theory/08-rust-building-blocks#rust-error-formatting) |
 
 ### Alternatives not chosen
 
 | Alternative | Why not |
 | --- | --- |
 | One scratch `Vec`, changed and restored around each call | Faster, but the `Fn` closure given to `central_difference` may not mutate what it captures. It would need a `RefCell` or a second copy of the formula. |
-| Writing into a caller's `&mut [f64]` | Avoids one allocation per gradient, but every caller must prepare a buffer of the right length |
+| Writing into a caller's `&mut [f64]` | Avoids one allocation per gradient, but every caller must prepare a buffer of the right length · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
 | `[f64; N]` with a const generic | Compile-time dimension checks, but most model sizes are known only at run time |
 | Passing the method as a generic function argument | A generic function such as `central_difference` cannot be passed for *every* closure type at once; a two-variant enum is simpler |
 | `Vec<Result<f64, DerivativeError>>` | Reports every failure, but every caller must unpack it. The first failure is enough. |
@@ -558,10 +558,10 @@ The exactness tests use $h = 0.5$ and small whole numbers, so every intermediate
 
 | Primitive | Why here |
 | --- | --- |
-| `fn(&[f64]) -> Vec<f64>` | Function pointers let each `Case` store its own gradient |
+| `fn(&[f64]) -> Vec<f64>` | Function pointers let each `Case` store its own gradient · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) · [Function pointers and type arguments](/course/theory/08-rust-building-blocks#rust-function-pointers) |
 | `a.iter().zip(b)` | Walks two vectors together. `zip` stops at the shorter one, so `distance` asserts equal lengths first. |
 | `.collect()` | Turns a lazy iterator into a `Vec<f64>` |
-| `let case = &cases()[2]` | Borrows one case out of a temporary; Rust keeps the temporary alive as long as `case` |
+| `let case = &cases()[2]` | Borrows one case out of a temporary; Rust keeps the temporary alive as long as `case` · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
 
 *Alternative not chosen:* random points from a property-testing crate. Fixed points make a failure reproducible and need no dependency.
 
@@ -984,7 +984,7 @@ These compiler messages were captured from real attempts.
 | Symptom | Likely cause | Fix |
 | --- | --- | --- |
 | `error[E0282]: type annotations needed`, pointing at `\|p\|` | The closure was stored in a variable first, so its parameter type is unknown | Write `\|p: &[f64]\|`. Passed directly to `central_gradient`, the annotation is optional. |
-| `error[E0308]: mismatched types`, ``expected `&[f64]`, found `[{float}; 1]` `` | A point passed by value | Borrow it: `&[1.0]` |
+| `error[E0308]: mismatched types`, ``expected `&[f64]`, found `[{float}; 1]` `` | A point passed by value | Borrow it: `&[1.0]` · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
 | ``error[E0594]: cannot assign to `n`, as it is a captured variable in a `Fn` closure`` | The closure counts its own calls | Use a `Cell` ([Building Blocks §3](/course/theory/08-rust-building-blocks#_3-fn-fnmut-fnonce-what-a-closure-may-do)) |
 | ``error[E0308]``: ``expected `Vec<f64>`, found `Map<…>` `` | An iterator was never consumed | Add `.collect()` |
 | Panic: index out of bounds | `f` reads more inputs than the point has | Check the point's length |

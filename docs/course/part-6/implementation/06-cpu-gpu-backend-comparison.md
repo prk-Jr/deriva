@@ -42,10 +42,10 @@ Add `examples/gpu_compare.rs` and `examples/gpu_transfer_study.rs`. The first ca
 
 | Primitive or library API | Why this file uses it |
 | --- | --- |
-| `Tensor::from_vec`, Part III `matmul` and `to_vec` | Reuse the course's existing CPU reference and print values in logical order. Asymmetric inputs and integer values make the expected cell outputs straightforward to verify. [Matrix indices](/course/part-6/theory/08-gpu-matrix-multiplication#matrix-indices) |
+| `Tensor::from_vec`, Part III `matmul` and `to_vec` | Reuse the course's existing CPU reference and print values in logical order. Asymmetric inputs and integer values make the expected cell outputs straightforward to verify. [Matrix indices](/course/part-6/theory/08-gpu-matrix-multiplication#matrix-indices) · [Collections and options](/course/theory/08-rust-building-blocks#rust-collections-and-options) |
 | `std::env::args().nth(1).as_deref()` and `Some("--cpu")` | The iterator yields owned strings starting with the executable at position 0. `nth(1)` selects the first learner flag and `as_deref` borrows its `Option<String>` as `Option<&str>` for equality with `Some("--cpu")`. Skip device initialization when that flag is present. [Backend boundary](/course/part-6/theory/01-cpu-vs-gpu-architecture#backend-boundary) |
 | `Gpu::new`, `upload`, resident `matmul`, `download` and `assert_eq!` | Do the same computation through storage and a real queue, then compare the decoded tensor against the CPU result. This integer case fits f32 exactly. [Comparison](/course/part-6/theory/06-gpu-kernels#comparison) |
-| `Result<(), Box<dyn std::error::Error>>`, `?`, `println!` | Keep independent library errors typed until they reach the executable, then display the shapes and values the learner can inspect. [Host errors](/course/part-6/theory/02-gpu-execution-model#rust-error-handling) |
+| `Result<(), Box<dyn std::error::Error>>`, `?`, `println!` | Keep independent library errors typed until they reach the executable, then display the shapes and values the learner can inspect. [Host errors](/course/part-6/theory/02-gpu-execution-model#rust-error-handling) · [Formatting and errors](/course/theory/08-rust-building-blocks#rust-error-formatting) |
 
 Testing the GPU product against the GPU result from a second call would miss a consistent indexing error. Using only random, noninteger inputs with a loose tolerance would make it harder to diagnose a first mismatch. Automatically falling back to CPU when Metal fails would conceal whether the GPU path actually executed.
 

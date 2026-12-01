@@ -1,6 +1,6 @@
 # Project Status
 
-**Last updated:** 2026-12-01 (end-to-end review, Batch 1)
+**Last updated:** 2026-12-01 (end-to-end review, Batch 2)
 **Continue from:** [`authoring/HANDOFF.md`](authoring/HANDOFF.md)
 
 ## Scope of this repository
@@ -167,6 +167,14 @@ Resolved P1’s factual corrections and blocked learner steps. The re-audit chec
 
 The clean lesson replay passed 43 lessons and matched 40 outputs. On Apple M3 Metal, all 422 workspace tests passed with ignored tests included. Node passed 85 tests. The `/deriva/` build and link check passed, and Chrome checked all 47 changed routes at 375 px. The owner’s review, re-audit and independent verification evidence remain local.
 
+## End-to-end review, Batch 2 (2026-12-01)
+
+Closed P2’s explanation gaps, inconsistent navigation and unrunnable experiments. Part I now houses the shared Rust explanations, the course’s Next links follow the curriculum, and the Part II theory pages embed the relevant Visual Lab instruments. Parts IV, V and VII give test counts captured from fresh learner runs. Part IV includes captured debugging examples and rejects unsupported XOR modes. Part VII includes a new timing capture with raw measurements and provenance.
+
+On Apple M3 Metal, the pinned Naga and wgpu versions accepted two shader modules with divergent barriers. The lesson distinguishes that observation from WGSL’s uniformity requirement. The probe ended at module creation for those shaders. P3 has an effort and risk estimate for each item in the handoff.
+
+Node passed 85 tests. The workspace passed 422 tests on Apple M3 with the ignored tests enabled. The `/deriva/` build resolved 36,967 internal links across 171 pages. Chrome at 375 px passed all 93 changed routes and replayed a learner-exported graph in all five affected embeds and instruments.
+
 ## Known limitations and open decisions
 
 - **Owner decisions pending:** decision 0007 review; the `ln` NaN-gradient gap in both engines; keep or revert the PRD rename. See the handoff, §3.4.
@@ -180,4 +188,4 @@ The clean lesson replay passed 43 lessons and matched 40 outputs. On Apple M3 Me
 
 ## Next milestone
 
-Address the owner’s P2 explanation and consistency findings in a separate release. P3 remains open for the owner to prioritize.
+The owner can prioritize the deferred P3 depth, visualization and readability findings using the estimates in the handoff.

@@ -42,11 +42,11 @@ A **kernel** here is a small computation over numeric buffers, not an operating-
 
 | Primitive | Meaning and reason here | Alternative and cost |
 | --- | --- | --- |
-| `&[f64]` | Shared borrowed slice: pointer plus length, without copying values | Owning a new vector would copy or transfer ownership unnecessarily |
-| `&mut [f64]` | Exclusive borrowed output region | Returning a vector is convenient but includes allocation in every call |
+| `&[f64]` | Shared borrowed slice: pointer plus length, without copying values | Owning a new vector would copy or transfer ownership unnecessarily · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
+| `&mut [f64]` | Exclusive borrowed output region | Returning a vector is convenient but includes allocation in every call · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
 | `Vec<f64>` | Owned growable contiguous storage used by the wrapper | A fixed array needs a compile-time length |
-| `F: Fn(f64) -> f64` | A generic callable invoked through shared access | A function pointer cannot capture settings; a trait object adds runtime dispatch |
-| `iter_mut().zip(input)` | Pair mutable outputs and input references | Indexing is valid, but makes correspondence and bounds more manual |
+| `F: Fn(f64) -> f64` | A generic callable invoked through shared access | A function pointer cannot capture settings; a trait object adds runtime dispatch · [Function pointers and type arguments](/course/theory/08-rust-building-blocks#rust-function-pointers) |
+| `iter_mut().zip(input)` | Pair mutable outputs and input references | Indexing is valid, but makes correspondence and bounds more manual · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
 
 `zip` stops at the shorter input. The kernel therefore checks lengths before writing: pairing is not validation. `&x` in a pattern copies the `f64` out of its reference; it does not clone a tensor. `*slot = ...` writes the referenced output. Generic `F` lets the compiler specialize for each closure type, but specialization is not a guarantee of inlining or SIMD. `Fn` is a calling capability, not a promise that the callable has no side effects.
 

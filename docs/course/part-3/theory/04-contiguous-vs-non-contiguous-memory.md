@@ -103,12 +103,12 @@ If two threads update a plain counter together, an update can be lost. `Arc<T>`,
 | Design | Transpose | Clone | Threads | Complexity |
 | --- | --- | --- | --- | --- |
 | Owned `Vec<f64>`, always contiguous | Copies | Copies | Yes | Lowest |
-| Borrowed views `&'a [f64]` | View | View | Yes | A lifetime on every view; awkward to store in a graph |
+| Borrowed views `&'a [f64]` | View | View | Yes | A lifetime on every view; awkward to store in a graph · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
 | `Rc<[f64]>` + strides | View | Cheap | No | Moderate |
 | **`Arc<[f64]>` + strides (chosen)** | View | Cheap | Yes | Moderate |
 | `Arc<Mutex<Vec<f64>>>` | View | Cheap | Yes | Locks on every read; aliasing returns |
 
-We choose shared storage with strided views because views *are* the subject of this part, broadcasting becomes a view with stride 0, and automatic differentiation can save tensors without copying. We choose `Arc` over `Rc` because Part V shares tensors between threads. The measured difference is small: in a release build on an Apple M3, cloning took about 1.6 ns for `Rc<[f64]>` and 3.7 ns for `Arc<[f64]>`. A whole `Tensor` clone, which also copies two small `Vec`s, took about 41 ns, against roughly 134,000–168,000 ns to copy a `Vec` of a million `f64`s (your numbers will differ).
+We choose shared storage with strided views because broadcasting becomes a view with stride 0 and automatic differentiation can save tensors without copying their data. `Arc` lets Part V share tensors between threads. In the two recorded [clone runs](/course/part-3/practice/experiments#sharing-cost), cloning and dropping took 1.7 ns for `Rc<[f64]>`, 3.6–3.7 ns for `Arc<[f64]>`, and 41.4–41.8 ns for the full `Tensor`, which also clones two small vectors. Copying a million values into a separate `Vec` took 130,692–140,310 ns. These are single-threaded observations on the Apple M3.
 
 The owned design is the right one when tensors are small or never transposed.
 

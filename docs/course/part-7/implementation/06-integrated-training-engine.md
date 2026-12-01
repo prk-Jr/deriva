@@ -18,6 +18,10 @@ companions:
 
 # Integrated Training Engine
 
+<script setup>
+import { withBase } from 'vitepress'
+</script>
+
 <LessonMeta />
 
 The training loop already gets logits from each layer, builds a loss and differentiates it. Give its existing matrix products a CPU kernel choice while leaving the optimizer, the graph walk and each derivative formula in place.
@@ -58,8 +62,8 @@ Replace the learner's complete `autograd.rs` and `backward.rs` with the files in
 
 | Primitive or library | Why here |
 | --- | --- |
-| A `fn(&Tensor, &Tensor) -> Result<Tensor, TensorError>` pointer | Match the existing CPU shape-checked tensor contract. The tensor crate can call a selected function without depending on the Part V package that already depends on it. |
-| `thread_local!`, `Cell::replace` and `Drop` | Change only the calling thread's current function. Restore the preceding selection on normal return, error return and unwinding, including nested scopes. |
+| A `fn(&Tensor, &Tensor) -> Result<Tensor, TensorError>` pointer | Match the existing CPU shape-checked tensor contract. The tensor crate can call a selected function without depending on the Part V package that already depends on it. · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) · [Function pointers and type arguments](/course/theory/08-rust-building-blocks#rust-function-pointers) |
+| `thread_local!`, `Cell::replace` and `Drop` | Change only the calling thread's current function. Restore the preceding selection on normal return, error return and unwinding, including nested scopes. · [Thread-local access](/course/theory/08-rust-building-blocks#rust-thread-local) |
 | `FnOnce() -> R` | Let the synchronous scope return the existing closure result, including errors and mutable optimizer work, as a single call. |
 | `Rc<Node>` and `RefCell` | Preserve the autograd graph's shared node handles and mutable value/gradient slots. The scope operates where these nodes are already constructed. |
 | `Option<Tensor>` and `Vec<Var>` | Tell an unset gradient apart from a materialized zero. Preserve each operation's ordered parent edges for differentiation. |
@@ -606,7 +610,7 @@ pub use backend::CpuBackend;
 | Primitive or library | Why here |
 | --- | --- |
 | `CpuBackend::kernel` | Translate a user choice to the CPU function accepted by autograd. This type cannot select Metal. |
-| `&dyn Layer` and `&mut dyn Optimizer` | Reuse the Part IV model interface and mutably borrow the caller's optimizer state. |
+| `&dyn Layer` and `&mut dyn Optimizer` | Reuse the Part IV model interface and mutably borrow the caller's optimizer state. · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
 | `fit`, `FitSettings`, `Random` and `EpochRecord` | Keep batching, validation, early stopping, shuffling and recorded loss on the same path. |
 | `Var::with_matmul_kernel` and a closure | Cover both training and validation with one scope. Return the original `Result<Vec<EpochRecord>, NnError>`. |
 
@@ -653,8 +657,8 @@ Replace the learner's Part V matrix multiplication file with this complete versi
 
 | Primitive or library | Why here |
 | --- | --- |
-| `thread_local!` and `RefCell<Option<Vec<Method>>>` | Keep independent traces on concurrent calling threads. `None` makes tracing opt-in. The vector holds the actual method for each call in order. |
-| `LocalKey::replace`, `take` and the `Drop` guard | Suspend an outer trace for a nested capture and restore it even when the inner closure panics. Move out the result list without copying it. |
+| `thread_local!` and `RefCell<Option<Vec<Method>>>` | Keep independent traces on concurrent calling threads. `None` makes tracing opt-in. The vector holds the actual method for each call in order. · [Thread-local access](/course/theory/08-rust-building-blocks#rust-thread-local) |
+| `LocalKey::replace`, `take` and the `Drop` guard | Suspend an outer trace for a nested capture and restore it even when the inner closure panics. Move out the result list without copying it. · [Thread-local access](/course/theory/08-rust-building-blocks#rust-thread-local) |
 | `FnOnce() -> R` and a tuple | Run the original training call once and preserve its return value alongside the observations. |
 | `match`, checked element counts and Rayon slice iterators | Keep the existing Part V shape and scheduling rules. Each selected method retains its allocation policy and per-output arithmetic order. |
 | Slice chunking and packed panels | Keep the original contiguous reads and disjoint output writes described in the Part V matrix multiplication lesson. |
@@ -675,7 +679,7 @@ use rayon::prelude::*;
 use crate::layout::elements;
 use crate::packing::{MR, NR, kernel, pack_columns, pack_rows};
 
-/// Rows of `a` packed at a time.
+/// Output rows per packed block. `blocked` also uses this for its column block width.
 pub const MC: usize = 64;
 
 /// Columns of `a`, and rows of `b`, handled at a time.
@@ -897,7 +901,36 @@ fn multiply_block(a: &[f64], b: &[f64], c: &mut [f64], depth: usize, n: usize) {
 
 ## Step 5 — Recheck the earlier crates {#recheck-training-crates}
 
-After the three replacements, run `cargo test -p deriva-tensor -p deriva-cpu -p deriva-nn` from the learner workspace root. Expect 88 passing tests for `deriva-tensor`, 71 for `deriva-cpu`, and 78 for `deriva-nn`, including documentation tests, with zero failures and zero ignored. These suites cover the original tensor API, CPU kernels and neural-network behavior before the integration tests exercise the new entry point.
+After the three replacements, run `cargo test -p deriva-tensor -p deriva-cpu -p deriva-nn` from the learner workspace root. These suites cover the original tensor API, CPU kernels and neural-network behavior before the integration tests exercise the new entry point. Expect these summaries.
+
+| Crate and test binary | Expected summary |
+| --- | --- |
+| `deriva-tensor` · `src/lib.rs` (unit tests) | `test result: ok. 43 passed; 0 failed; 0 ignored` |
+| `deriva-tensor` · `tests/autograd.rs` | `test result: ok. 12 passed; 0 failed; 0 ignored` |
+| `deriva-tensor` · `tests/broadcasting.rs` | `test result: ok. 4 passed; 0 failed; 0 ignored` |
+| `deriva-tensor` · `tests/gradient_check.rs` | `test result: ok. 7 passed; 0 failed; 0 ignored` |
+| `deriva-tensor` · `tests/indexing.rs` | `test result: ok. 7 passed; 0 failed; 0 ignored` |
+| `deriva-tensor` · `tests/matmul.rs` | `test result: ok. 6 passed; 0 failed; 0 ignored` |
+| `deriva-tensor` · `tests/operations.rs` | `test result: ok. 7 passed; 0 failed; 0 ignored` |
+| `deriva-tensor` · Documentation tests | `test result: ok. 2 passed; 0 failed; 0 ignored` |
+| `deriva-cpu` · `src/lib.rs` (unit tests) | `test result: ok. 19 passed; 0 failed; 0 ignored` |
+| `deriva-cpu` · `tests/boundaries.rs` | `test result: ok. 3 passed; 0 failed; 0 ignored` |
+| `deriva-cpu` · `tests/matmul.rs` | `test result: ok. 8 passed; 0 failed; 0 ignored` |
+| `deriva-cpu` · `tests/packing_contract.rs` | `test result: ok. 10 passed; 0 failed; 0 ignored` |
+| `deriva-cpu` · `tests/parallel.rs` | `test result: ok. 11 passed; 0 failed; 0 ignored` |
+| `deriva-cpu` · `tests/reductions.rs` | `test result: ok. 12 passed; 0 failed; 0 ignored` |
+| `deriva-cpu` · `tests/sequential.rs` | `test result: ok. 7 passed; 0 failed; 0 ignored` |
+| `deriva-cpu` · Documentation tests | `test result: ok. 1 passed; 0 failed; 0 ignored` |
+| `deriva-nn` · `src/lib.rs` (unit tests) | `test result: ok. 8 passed; 0 failed; 0 ignored` |
+| `deriva-nn` · `tests/activation.rs` | `test result: ok. 8 passed; 0 failed; 0 ignored` |
+| `deriva-nn` · `tests/data.rs` | `test result: ok. 8 passed; 0 failed; 0 ignored` |
+| `deriva-nn` · `tests/edge_cases.rs` | `test result: ok. 7 passed; 0 failed; 0 ignored` |
+| `deriva-nn` · `tests/linear.rs` | `test result: ok. 6 passed; 0 failed; 0 ignored` |
+| `deriva-nn` · `tests/loss.rs` | `test result: ok. 11 passed; 0 failed; 0 ignored` |
+| `deriva-nn` · `tests/optimizer.rs` | `test result: ok. 10 passed; 0 failed; 0 ignored` |
+| `deriva-nn` · `tests/sequential.rs` | `test result: ok. 7 passed; 0 failed; 0 ignored` |
+| `deriva-nn` · `tests/training.rs` | `test result: ok. 12 passed; 0 failed; 0 ignored` |
+| `deriva-nn` · Documentation tests | `test result: ok. 1 passed; 0 failed; 0 ignored` |
 
 ## Step 6 — Verify dispatch, numerics and continuation {#training-tests}
 
@@ -1277,7 +1310,7 @@ fn matmul_trace_is_nested_and_restored_on_unwind() {
 
 :::
 
-Run `cargo test -p deriva-engine --test training`. The ten tests must pass. The NaN test calls the differentiated matrix product directly. The Part IV trainer checks for a finite loss before taking a step, and the dataset constructor rejects non-finite features.
+Run `cargo test -p deriva-engine --test training`. Expect `test result: ok. 10 passed; 0 failed; 0 ignored` from `tests/training.rs`. The NaN test calls the differentiated matrix product directly. The Part IV trainer checks for a finite loss before taking a step, and the dataset constructor rejects non-finite features.
 
 ## Step 7 — Check the model-only resume boundary {#resume-example}
 
@@ -1520,16 +1553,14 @@ RAYON_NUM_THREADS=4 ./target/release/examples/engine_training_perf
 
 The workload is 768 rows with 96 features, one hidden layer of width 96, two logits, batches of 192 rows and two epochs. The example evaluates the same fixed data to hold the timing workload constant. This exercise does not measure generalization. Timings include the host execution of the whole training and evaluation call. They exclude data generation, model and optimizer creation, the equality checks, and the program's printing.
 
-With four Rayon workers, the Apple M3 run used Rust 1.99.1 and an optimized build. I ran the executable three times in a quiet team window. Each process warmed both paths and produced seven measured pairs.
+The recording used Apple M3, macOS 26.6.2, Rust 1.99.1 and four Rayon workers on 1 December 2026. Each of three processes warmed both paths and produced seven measured pairs, alternating which path ran first. The table pools all 21 pairs. <a :href="withBase('/measurements/part-7-training-performance.txt')">Read the raw output and build provenance.</a>
 
 | CPU method | Measured intervals | Median (ms) | Minimum–maximum (ms) |
 | --- | ---: | ---: | ---: |
-| Sequential tensor reference | 21 | 12.119 | 11.844–15.227 |
-| Part V ParallelPacked | 21 | 8.912 | 8.655–11.032 |
+| Sequential tensor reference | 21 | 15.627 | 14.051–24.589 |
+| Part V ParallelPacked | 21 | 13.966 | 11.119–17.160 |
 
-Every trial matched the CPU reference for loss bits and the saved model bytes. ParallelPacked also changes packing and traversal relative to the reference, so the intervals do not isolate a thread-count effect. They describe this model, build, worker limit and time boundary. Smaller shapes, other CPUs and the rest of the training stack can give different results.
-
-The recorded timing build predates the observation hook. A later run with this file checks the thread-local trace flag at the Part V entry point even when capture is disabled.
+Every trial matched the CPU reference for loss and accuracy bits and for the saved model bytes. This build includes the Part V observation hook, with capture disabled during the run. `ParallelPacked` changes packing and traversal as well as worker use. These intervals therefore measure the combined choice for this model, build, worker limit and time boundary. Smaller shapes, other CPUs and the rest of the training stack can give different results.
 
 ## Investigate {#training-investigate}
 

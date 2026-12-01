@@ -76,7 +76,8 @@ $\bar Y$ is the gradient arriving at the result.
 | $Y = \tanh A$ | $\bar A = \bar Y \odot (1 - Y^2)$ | Derivative $1 - \tanh^2 x$ |
 | $Y = \operatorname{relu} A$ | $\bar A = \bar Y \odot s$, where $s$ is 1 where $A > 0$, NaN where $A$ is NaN, else 0 | [Slope 1 or 0; NaN stays visible](#relu-nan) |
 | $Y = AB$ (matrix) | $\bar A = \bar Y B^\top$, $\bar B = A^\top \bar Y$ | [Derived here](/course/part-3/theory/08-matrix-multiplication#gradients) |
-| Sum | Broadcast $\bar Y$ to $A$'s shape | [Every element has slope 1](/course/part-3/theory/07-reductions#gradients) |
+| Sum over all axes | Broadcast scalar $\bar Y$ to $A$’s shape | [Every element has slope 1](/course/part-3/theory/07-reductions#gradients) |
+| Sum over axis $k$ | Reshape $\bar Y$ to restore a size-one axis at position $k$, then broadcast to $A$’s shape | Each element along that input axis contributed to the same output and receives the same gradient. Restoring the axis also works when it was in the middle. |
 | Reshape | Reshape $\bar Y$ back | Same elements, moved |
 | Transpose | Transpose $\bar Y$ back | Same elements, moved |
 | Broadcast | Sum $\bar Y$ over the stretched axes | [Many uses add](/course/part-3/theory/05-broadcasting#gradient) |
@@ -117,7 +118,7 @@ Each operation records a **node**: the result, the operation, and its **parents*
 - **Topological order** lists each node after its parents. Backward goes through it in reverse, so that a node's gradient is complete before it is passed on.
 - **Gradient accumulation.** A value used twice receives two contributions, which are added.
 
-**Two accumulations.** Contributions add up *within* a backward pass, because the chain rule says so. Across passes, gradients also add to what is stored until `zero_grad` clears them. The second is a convention, shared with PyTorch, that lets you split a large batch into pieces. Forgetting to clear is a common training bug.
+**Two accumulations.** Each tensor backward pass collects fresh contributions for the chain rule. As it visits each reachable variable that needs a gradient, it adds that variable’s completed pass gradient to its stored gradient, including at intermediates. Calling `Var::zero_grad()` clears only that variable. In Part II, `Value::zero_grad()` walks the whole reachable graph. In Part III training, clearing the retained parameters and building a fresh loss graph gives fresh intermediates. If you keep the same tensor graph and want independent stored gradients, clear each retained variable you plan to inspect.
 
 **Why $L$ must be a scalar.** Starting with $\bar L = 1$ assumes one output. For a matrix output there would be no single question to answer.
 
@@ -215,6 +216,8 @@ This needs two evaluations per element, which is too slow for training but ideal
 
 ## Next
 
-Build it: [Tensor Autograd](/course/part-3/implementation/06-tensor-autograd).
+Continue to [Building a Tensor Type](/course/part-3/implementation/01-building-a-tensor-type).
+
+The final implementation in this part, [Tensor Autograd](/course/part-3/implementation/06-tensor-autograd), builds on that tensor type.
 
 New terms from this lesson: [Jacobian](/glossary/#jacobian), [vector–Jacobian product](/glossary/#vector-jacobian-product), [saved tensor](/glossary/#saved-tensor), [gradient checking](/glossary/#gradient-checking), [tape](/glossary/#tape), [raw pointer](/glossary/#raw-pointer).

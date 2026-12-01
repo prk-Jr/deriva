@@ -60,7 +60,7 @@ Write the number down, then check it in a scratch example.
 
 ## D. Write
 
-16. Add a `sigmoid` method to `Value` using existing operations only: $\sigma(x) = 1/(1 + e^{-x})$.
+16. Add `pub fn sigmoid(&self) -> Value` to the existing `impl Value` in `crates/deriva-autograd/src/ops.rs`, using existing operations only: $\sigma(x) = 1/(1 + e^{-x})$. Define the method in the crate that owns `Value`. In a separate example or test crate, write a free function taking `&Value` instead.
 17. Write a function that returns the number of leaves of a graph.
 
 ::: details Answers
@@ -72,3 +72,7 @@ Write the number down, then check it in a scratch example.
 
 - [ ] I answered A and B before opening the answers.
 - [ ] I can explain every answer in C aloud.
+
+## Next {#next}
+
+Continue to [Gradient Checking Experiments](/course/part-2/practice/experiments).

@@ -61,11 +61,11 @@ Value::from_op(Op::Mul, &[&a, &b]);       // a node
 | --- | --- | --- |
 | `enum Op` | A closed list of operations, which `match` checks | [Backpropagation §4](/course/part-2/theory/07-backpropagation#enum-or-closure) |
 | `#[derive(Clone, Copy, PartialEq)]` | Cheap to pass by value, comparable | [Rust Building Blocks §6](/course/theory/08-rust-building-blocks#_6-derive-and-why-f64-is-not-eq) |
-| Slice patterns, `(Op::Add, [x, y])` | Match the operation **and** the number of inputs, and name them | Below |
+| Slice patterns, `(Op::Mul, [x, y])` | Match the operation and the operand count. `vec![*y, *x]` copies the matched values into the two product derivatives. | [Patterns and binding modes](/course/theory/08-rust-building-blocks#rust-control-and-patterns) |
 | `panic!` | A wrong input count is a bug in the calling code | Below |
-| `#[should_panic(expected = …)]` | A test that passes only if the code panics with that message | Below |
+| `#[should_panic(expected = …)]` | A test that passes only if the code panics and the panic message contains the expected substring. | [Control flow and patterns](/course/theory/08-rust-building-blocks#rust-control-and-patterns) |
 
-A **slice pattern** such as `[x, y]` matches a slice of exactly two elements. If the count is wrong, no pattern fits and the final `_` arm runs.
+If an operation has the wrong number of inputs, its operand pattern fails to match and the final `_` arm runs.
 
 **Why panic here, when Part I returned `Result`?** A call to the internal multiplication rule with one operand indicates a bug in the graph-building code. We use a panic to expose that bug. Rust can return a `Result` from `a * b`. Choosing that output here would make callers unwrap or propagate intermediate errors when composing expressions.
 
@@ -178,7 +178,7 @@ mod tests {
 | Primitive | Why here | Theory |
 | --- | --- | --- |
 | `inputs: Vec<Value>` | Handles keep the inputs alive | [Graphs §3](/course/part-2/theory/03-computational-graphs#rc) |
-| `&[&Value]` parameter | Borrows handles; the node makes its own clones | [§6](/course/part-2/theory/03-computational-graphs#operators) |
+| `&[&Value]` parameter | Borrows handles; the node makes its own clones | [§6](/course/part-2/theory/03-computational-graphs#operators) · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
 | `assert!` in `set_data` | A computed number must come from its inputs | [Accumulation §6](/course/part-2/theory/09-gradient-accumulation#stale) |
 | Private `fn build` | One place constructs nodes | [Rust Building Blocks §7](/course/theory/08-rust-building-blocks#_7-visibility-and-documentation) |
 

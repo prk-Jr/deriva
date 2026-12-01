@@ -330,10 +330,14 @@ The automatic rule picked `ParallelPacked` for both equal-work shapes. The many-
 - The candidate order alternates within a case. The case order stays fixed, so cache history, frequency and thermal changes can still affect later cases.
 - The measurement covers two packed kernels on one CPU. Other shapes, strategies or machines could change the ranking. Finding a winner here also excludes the time and storage that an actual online calibration policy would need.
 
-A next run can rotate the case order and change the worker count while preserving the fixture generator. Define the comparison before measuring. Keep every interval and report any contradiction. [Independent Research Projects](/course/part-8/research-projects/independent-research-projects)
+A next run can rotate the case order and change the worker count while preserving the fixture generator. Define the comparison before measuring. Keep every interval and report any contradiction.
 
 ## Completion criteria {#cpu-selection-completion}
 
 - [ ] I can distinguish the observed default choice, the correctness result and the measured choice.
 - [ ] I can reproduce the correctly verified shape and timing inputs.
 - [ ] I can explain which changes would make a timing difference easier to attribute.
+
+## Next {#cpu-selection-next}
+
+Continue to [Independent Research Projects](/course/part-8/research-projects/independent-research-projects) to design a comparison of your own.

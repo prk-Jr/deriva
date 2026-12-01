@@ -30,7 +30,9 @@ Part V used thread joins and synchronization to make one CPU worker's results vi
 
 For a workgroup barrier, **uniform control flow** means every invocation in the workgroup executes that barrier, with the same sequence of barrier instances across loop iterations. Invocations can reach the rendezvous at different times. There can be lane-specific operations before the barrier. For example, only the first half of the lanes write sums, then all lanes reach the barrier after the branch. A loop over a shared strip count is uniform; a loop that exits when a specific lane's index stops being valid could leave a later barrier unmatched.
 
-Avoid an early return for an out-of-range lane in a cooperative kernel. For a reduction, substitute zero for its input. For a matrix tile, guard each load separately and guard the store after the group work. WGSL validates that synchronization calls occur in uniform flow. A dynamic out-of-bounds error can still break the program's assumptions. A shader that passes validation still needs correct numerical bounds and indexing. [WGSL uniformity analysis](https://www.w3.org/TR/WGSL/#uniformity).
+Avoid an early return for an out-of-range lane in a cooperative kernel. For a reduction, substitute zero for its input. For a matrix tile, guard each load separately and guard the store after the group work. WGSL requires the barrier to be in uniform control flow. In particular, an `if (local_id.x == 0u) { return; }` before the barrier leaves only some lanes to reach it. When all lanes need to synchronize, let them reach the barrier before their lane-specific exit. [WGSL uniformity analysis](https://www.w3.org/TR/WGSL/#uniformity).
+
+In a pinned check, Naga 30.0.2 accepted both a shader that returned early from one lane before the barrier and a shader with the barrier directly inside the lane-dependent branch. wgpu 30.0.2 also accepted both at shader-module creation on Apple M3 Metal. The check did not dispatch either shader. A successful shader creation is insufficient evidence that invocations will all rendezvous.
 
 ## 3. Use the queue for cross-workgroup dependencies {#ordered-passes}
 

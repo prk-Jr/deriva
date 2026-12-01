@@ -117,8 +117,9 @@ Bind feature rows to labels, choose disjoint row subsets, and fit preprocessing 
 | Primitive or library | Why here | Theory |
 | --- | --- | --- |
 | `Vec<usize>` labels beside a feature `Tensor` | Give each feature row one class index while keeping features ready for matrix operations. | [Class labels](/course/part-4/theory/07-training-and-evaluation#rust-data) |
-| `to_contiguous`, `to_vec`, `extend_from_slice` | Accept views at construction and gather complete logical rows in the requested order, including repeated indices. | [Tensor contiguity](/course/part-3/theory/04-contiguous-vs-non-contiguous-memory#contiguous) |
-| `get`, `try_fold` with `checked_add`, checked element counts | Reject an invalid row before slicing and catch overflow in split totals or feature counts before indexing or allocation. | [Rust data primitives](/course/part-4/theory/07-training-and-evaluation#rust-data) |
+| `to_contiguous`, `to_vec`, `extend_from_slice` | Accept views at construction and gather complete logical rows in the requested order, including repeated indices. | [Tensor contiguity](/course/part-3/theory/04-contiguous-vs-non-contiguous-memory#contiguous) · [Collections and options](/course/theory/08-rust-building-blocks#rust-collections-and-options) |
+| `saturating_add` and `ok_or` | Report a one-based requested row count without overflowing the diagnostic at `usize::MAX`. A failed bounds lookup returns the typed error before any slice access. | [Collections and optional values](/course/theory/08-rust-building-blocks#rust-collections-and-options) |
+| `get`, `try_fold` with `checked_add`, checked element counts | Reject an invalid row before slicing and catch overflow in split totals or feature counts before indexing or allocation. | [Rust data primitives](/course/part-4/theory/07-training-and-evaluation#rust-data) · [Collections and options](/course/theory/08-rust-building-blocks#rust-collections-and-options) |
 | `shuffle` and row subsets | Deal one shuffled index list into disjoint ranges so features and labels travel together. | [Data splits](/course/part-4/theory/07-training-and-evaluation#data-splits) |
 | Separate `fit` and `apply` methods | Measure preprocessing statistics on training data and reuse them unchanged elsewhere. Check the feature width before broadcasting, since a size-one axis could otherwise hide a mismatch. | [Standardization](/course/part-4/theory/07-training-and-evaluation#standardization), [accidental broadcasting](/course/part-3/theory/05-broadcasting#accidental) |
 | `mean_axis(0, true)`, `zip_with`, `sqrt`, `is_finite` | Keep mean and variance at shape `[1, width]` for broadcasting. Reject overflow before taking square roots and use each feature's mean to set its near-constant threshold. | [Standardization](/course/part-4/theory/07-training-and-evaluation#standardization), [keeping the axis](/course/part-3/theory/07-reductions#keep-dim) |
@@ -322,7 +323,7 @@ Convert scores into class decisions and summarize mistakes separately from the d
 
 | Primitive or library | Why here | Theory |
 | --- | --- | --- |
-| `Tensor::to_vec`, `chunks_exact` and row-wise argmax | Read logical rows even for a tensor view. Matrix shape and positive class count give one complete chunk per row. A strict `>` keeps the earliest column among tied scores. | [Tensor contiguity](/course/part-3/theory/04-contiguous-vs-non-contiguous-memory#contiguous), [prediction](/course/part-4/theory/07-training-and-evaluation#evaluation) |
+| `Tensor::to_vec`, `chunks_exact` and row-wise argmax | Read logical rows even for a tensor view. Matrix shape and positive class count give one complete chunk per row. A strict `>` keeps the earliest column among tied scores. | [Tensor contiguity](/course/part-3/theory/04-contiguous-vs-non-contiguous-memory#contiguous), [prediction](/course/part-4/theory/07-training-and-evaluation#evaluation) · [Collections and options](/course/theory/08-rust-building-blocks#rust-collections-and-options) |
 | `is_nan` | Reject unordered scores before the argmax scan. The standalone metric can rank infinities, which training loss rejects. | [Evaluation](/course/part-4/theory/07-training-and-evaluation#evaluation) |
 | `zip`, `filter`, `count` | Count pairs with the same predicted and true label after verifying that the slices have equal, positive lengths. | [Iterators](/course/part-3/theory/06-element-wise-operations#iterators), [accuracy](/course/part-4/theory/05-loss-functions#metrics) |
 | `Vec<Vec<usize>>` | Store integer confusion counts so `counts[actual][predicted]` reads in the documented order. Check both class indices before indexing. | [Rust data primitives](/course/part-4/theory/07-training-and-evaluation#rust-data) |
@@ -428,7 +429,7 @@ Generate labelled spiral points locally so no download, personal data or externa
 | --- | --- | --- |
 | Nested range loops and midpoint radii | Give each class exactly `per_class` points. Sampling at the middle of each radial interval avoids placing every arm's first point at the origin. | [Rust data primitives](/course/part-4/theory/07-training-and-evaluation#rust-data) |
 | `sin`, `cos`, `TAU` | Convert radius and angle to features `[x, y]`. The fraction of a full turn offsets the arms by equal angles before each turns with radius. | [Floating-point methods and full turns](/course/part-4/theory/09-weight-initialization#rust-random) |
-| `&mut Random` and two `normal` calls per point | Let callers choose a reproducible noise stream and draw a separate perturbation for each coordinate. The `noise` argument scales each draw. | [Randomness](/course/part-4/theory/09-weight-initialization#randomness), [experiment streams](/course/part-4/theory/07-training-and-evaluation#reproducibility) |
+| `&mut Random` and two `normal` calls per point | Let callers choose a reproducible noise stream and draw a separate perturbation for each coordinate. The `noise` argument scales each draw. | [Randomness](/course/part-4/theory/09-weight-initialization#randomness), [experiment streams](/course/part-4/theory/07-training-and-evaluation#reproducibility) · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
 | Checked element counts and `Dataset::new` | Validate space for two coordinates per point before reserving storage. Apply the ordinary shape, label and finite-value checks to the generated data. | [Checked counts](/course/part-4/theory/09-weight-initialization#rust-random), [dataset validation](/course/part-4/theory/07-training-and-evaluation#rust-data) |
 
 Three nonoverlapping vertical bands with 60 points each would support the same train, validation and test sizes as the classification example. A linear classifier could assign classes by horizontal position alone. Interleaved spiral arms give the classifier a reason to learn curved decision boundaries, which those bands would leave untested. XOR also exercises nonlinearity, but its four distinct rows are too few for this split. The spiral results describe the formula-generated task and its particular split.
@@ -493,11 +494,11 @@ Keep forward, finite-loss check, zero_grad, backward and update in an inspectabl
 
 | Primitive or library | Why here | Theory |
 | --- | --- | --- |
-| `&dyn Layer`, `&mut dyn Optimizer` | Reuse one loop for linear layers and networks and for both optimizers. The mutable optimizer borrow allows state to advance with each batch. | [Trait objects](/course/part-4/theory/04-layers-and-networks#rust-layers), [optimizer state](/course/part-4/theory/06-optimizers#rust-state) |
+| `&dyn Layer`, `&mut dyn Optimizer` | Reuse one loop for linear layers and networks and for both optimizers. The mutable optimizer borrow allows state to advance with each batch. | [Trait objects](/course/part-4/theory/04-layers-and-networks#rust-layers), [optimizer state](/course/part-4/theory/06-optimizers#rust-state) · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
 | `chunks(batch_size)` | Include the final short batch rather than silently dropping examples. | [Explanation](/course/part-4/theory/07-training-and-evaluation#batching) |
 | `Var::constant`, `item` and `is_finite` | Mark input features as fixed and extract a valid scalar cross-entropy before clearing gradients or updating parameters. | [Gradient shape](/course/part-3/theory/10-tensor-differentiation#gradient-shape), [training loop](/course/part-4/theory/07-training-and-evaluation#training-loop) |
 | Example-weighted sum and `Vec<EpochRecord>` | Accumulate the sum of individual losses by multiplying each batch mean by its row count. Save numbers for later inspection and let each batch graph drop. | [Training loop](/course/part-4/theory/07-training-and-evaluation#training-loop), [Rust data primitives](/course/part-4/theory/07-training-and-evaluation#rust-data) |
-| `Option<usize>` and `is_some_and` | Separate disabled stopping from a positive patience count. | [Explanation](/course/part-4/theory/08-overfitting-and-regularization#early-stopping) |
+| `Option<usize>` and `is_some_and` | Separate disabled stopping from a positive patience count. | [Explanation](/course/part-4/theory/08-overfitting-and-regularization#early-stopping) · [Collections and options](/course/theory/08-rust-building-blocks#rust-collections-and-options) |
 | Shared-storage `Tensor` snapshots and `set_value` | Hold the best parameter values while later updates replace them, then restore those values on the existing parameter handles. | [Early stopping](/course/part-4/theory/08-overfitting-and-regularization#early-stopping) |
 
 A simple mean of batch means would give a short final batch as much influence as a full one. Keeping only the last epoch's parameters would discard a better validation epoch when loss rises during patience. A full checkpoint could resume from the selected epoch but would also need optimizer state, gradients and the random stream. This routine restores parameter values for evaluation. Evaluation drops its transient graph without calling backward. Earlier batches remain applied if a later batch returns an error.
@@ -841,7 +842,7 @@ Check metrics, last-batch weighting, one-step SGD equivalence, deterministic tra
 | Primitive or library | Why here | Theory |
 | --- | --- | --- |
 | `Cell<usize>` | Let the optimizer wrapper increment a copyable counter through a shared reference so the test can check the step count separately. | [Interior mutation](/course/part-2/theory/03-computational-graphs#cell) |
-| `RefCell<Vec<Vec<f64>>>` | Let a layer with `forward(&self, ...)` append the feature values of each batch before calling the real linear layer. | [Borrow guards](/course/part-2/theory/03-computational-graphs#refcell) |
+| `RefCell<Vec<Vec<f64>>>` | Let a layer with `forward(&self, ...)` append the feature values of each batch before calling the real linear layer. | [Borrow guards](/course/part-2/theory/03-computational-graphs#refcell) · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
 | Contradictory validation labels | Force worsening validation and test that best values are restored. | [Explanation](/course/part-4/theory/08-overfitting-and-regularization#early-stopping) |
 | A contribution of 1000 added by `backward()` | After the first epoch, add this contribution to the weight's stored gradient. After the next epoch, compare parameter values with a clean model that started that epoch at the same values and used the same shuffle. | [Training loop](/course/part-4/theory/07-training-and-evaluation#training-loop) |
 | Very small learning rate | Let each batch produce nearly the same predictions it would under the fixed starting model, so the expected whole-set loss checks weighting without appreciable update drift. | [Batching](/course/part-4/theory/07-training-and-evaluation#batching) |
@@ -1330,7 +1331,20 @@ validation loss: 0.141838; accuracy: 1.000
 
 :::
 
-`cargo test` additionally checks shapes, errors and gradients; its test scheduling is nondeterministic, so this page does not promise a byte-for-byte test-run transcript.
+Expect these summaries from `cargo test -p deriva-nn`.
+
+| Test binary | Expected summary |
+| --- | --- |
+| `src/lib.rs` (unit tests) | `test result: ok. 8 passed; 0 failed; 0 ignored` |
+| `tests/activation.rs` | `test result: ok. 8 passed; 0 failed; 0 ignored` |
+| `tests/data.rs` | `test result: ok. 8 passed; 0 failed; 0 ignored` |
+| `tests/edge_cases.rs` | `test result: ok. 7 passed; 0 failed; 0 ignored` |
+| `tests/linear.rs` | `test result: ok. 6 passed; 0 failed; 0 ignored` |
+| `tests/loss.rs` | `test result: ok. 11 passed; 0 failed; 0 ignored` |
+| `tests/optimizer.rs` | `test result: ok. 10 passed; 0 failed; 0 ignored` |
+| `tests/sequential.rs` | `test result: ok. 7 passed; 0 failed; 0 ignored` |
+| `tests/training.rs` | `test result: ok. 12 passed; 0 failed; 0 ignored` |
+| Documentation tests | `test result: ok. 1 passed; 0 failed; 0 ignored` |
 
 ## Experiments
 
@@ -1342,7 +1356,11 @@ Record the question, prediction, exact edit, command, observed values and interp
 
 Keep labels attached to rows when shuffling. Fit the scaler on training data only. If early stopping restores parameters and you continue fitting, construct a new optimizer; its moments have not been restored.
 
-The deliberate failing assertions in the [checkpoint](/course/part-4/practice/checkpoint) were actually executed. No compiler diagnostics are invented here.
+Set `batch_size: 0` in `examples/nn_training.rs` and run `cargo run --quiet --example nn_training`. The training loop rejects the setting before creating batches:
+
+> `Error: Zero { what: "examples in a batch" }`
+
+Restore the size of three so that each batch can advance the loop.
 
 ## Completion criteria
 

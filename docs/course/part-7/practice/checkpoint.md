@@ -39,7 +39,7 @@ Before running the reference, calculate the two expected gradients. Each uses th
 
 | Primitive | Why this file uses it |
 | --- | --- |
-| `thread_local!` and `Cell<[usize; 3]>` | A function pointer cannot capture local counters. The three copyable counts track calls made on the current training thread without locks. |
+| `thread_local!` and `Cell<[usize; 3]>` | A function pointer cannot capture local counters. The three copyable counts track calls made on the current training thread without locks. · [Thread-local access](/course/theory/08-rust-building-blocks#rust-thread-local) |
 | Shape-pattern `match` | Distinguish the forward product from the input and weight gradient products. The asymmetric fixture makes each pair unique. |
 | `CpuBackend::PartV(Method::ParallelRows).kernel()` | Count the call and delegate the multiplication to Part V. The hook observes scheduling without changing arithmetic. |
 | `Var::with_matmul_kernel`, `Var::constant` and `sum` | Scope the customization around graph construction. A fixed seed and a scalar objective supply the desired output gradient. |
@@ -165,3 +165,7 @@ Then explain how a different file format could store optimizer state, random sta
 - [ ] I can prove that the CPU selection covers all three matrix products.
 - [ ] I can distinguish weight restoration from equivalent training resumption.
 - [ ] I can explain the CPU reference and Metal precision boundary.
+
+## Next {#next}
+
+Continue to [Reading Research Papers](/course/part-8/research-foundations/reading-research-papers).

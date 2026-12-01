@@ -32,7 +32,7 @@ Build a `Value` handle so that several parts of a program can refer to **the sam
 | --- | --- |
 | Why a graph needs shared ownership; `Rc` | [Computational Graphs §3](/course/part-2/theory/03-computational-graphs#rc) |
 | `Cell`, `RefCell` | [§4](/course/part-2/theory/03-computational-graphs#interior-mutability) |
-| Node identity, `thread_local!` | [§5](/course/part-2/theory/03-computational-graphs#identity) |
+| Node identity, `thread_local!` | [§5](/course/part-2/theory/03-computational-graphs#identity) · [Thread-local access](/course/theory/08-rust-building-blocks#rust-thread-local) |
 | The design decision | [§7](/course/part-2/theory/03-computational-graphs#design-decision) |
 | Crates, traits, tests | [Rust Building Blocks](/course/theory/08-rust-building-blocks) |
 
@@ -133,7 +133,7 @@ pub use value::Value;
 | `#[derive(Clone)]` | Clones the `Rc`: copies the handle, adds 1 to the count | [§3](/course/part-2/theory/03-computational-graphs#rc) |
 | `Cell<f64>` | Changes `data` and `grad` through shared handles with no run-time check | [§4](/course/part-2/theory/03-computational-graphs#cell) |
 | `RefCell<Option<String>>` | A `String` is not `Copy`, so `Cell` cannot read it | [§4](/course/part-2/theory/03-computational-graphs#refcell) |
-| `thread_local!` with `Cell<usize>` | Hands out serial numbers independently on each thread. The `const { … }` expression permits TLS initialization without a lazy initializer. | [§5](/course/part-2/theory/03-computational-graphs#identity) |
+| `thread_local!` with `Cell<usize>` | Hands out serial numbers independently on each thread. The `const { … }` expression permits TLS initialization without a lazy initializer. | [§5](/course/part-2/theory/03-computational-graphs#identity) · [Thread-local access](/course/theory/08-rust-building-blocks#rust-thread-local) |
 | `impl fmt::Debug` by hand | A derived one would later print the entire graph | [Rust Building Blocks §6](/course/theory/08-rust-building-blocks#_6-derive-and-why-f64-is-not-eq) |
 
 *Alternatives not chosen:*
@@ -381,7 +381,7 @@ Cloning raised the handle count, and an edit through one handle was visible thro
 | --- | --- | --- |
 | `error[E0594]: cannot assign to data in an 'Rc'` | Assigning to a plain field behind an `Rc` | Put the field in a `Cell` |
 | `error[E0599]: the method 'get' exists for struct 'Cell<String>', but its trait bounds were not satisfied` | `Cell::get` needs `Copy` | Use `RefCell` |
-| Panic: `RefCell already borrowed` | A `borrow()` guard is alive when `borrow_mut()` runs | Shorten the first guard's life |
+| Panic: `RefCell already borrowed` | A `borrow()` guard is alive when `borrow_mut()` runs | Shorten the first guard's life · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
 | ``error[E0277]: `Rc<value::Node>` cannot be sent between threads safely`` | Moving a `Value` into a thread | Build the graph inside the thread |
 
 Gradients are not validated here: `f64` special values pass through. Numerical checks begin in [Implementing Backward Propagation](/course/part-2/implementation/05-implementing-backward-propagation).

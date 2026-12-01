@@ -90,3 +90,7 @@ Scheduling and joining tasks take time even on cores with spare capacity. Packin
 - [ ] I can explain why the chosen CPU kernel has to cover both gradient products.
 - [ ] I can reason about non-finite inputs at the CPU and Metal boundaries.
 - [ ] I can distinguish a model file from the state required to resume a fit.
+
+## Next {#next}
+
+Continue to [Operator Fusion Experiments](/course/part-7/practice/experiments).

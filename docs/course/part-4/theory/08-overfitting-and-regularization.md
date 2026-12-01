@@ -77,9 +77,9 @@ We begin with the explicit SGD penalty and early stopping because they reuse the
 
 ## 5. Design a fair experiment {#experiment}
 
-Use the [classification implementation](../implementation/08-first-classification-model) and its separate training, validation and test sets. Before running, write the prediction: will decay reduce the gap, improve validation loss, or merely slow fitting? Keep the split, model initialization, batch order and evaluation protocol fixed while changing decay.
+The [classification example](../implementation/08-first-classification-model) uses this course's Adam, which has no decay setting. Inspect the weight update in [the SGD optimizer's test](../implementation/05-optimizers). From the learner workspace root, run `cargo test -p deriva-nn --test optimizer weight_decay_shrinks_weights_but_not_biases`. Before running, predict which of the two parameters changes under a zero data gradient.
 
-Then repeat across several predefined seeds. Record final training metrics, best validation metrics, selected epoch and final test result under the fixed selection protocol. Do not repeatedly inspect test results to choose decay. Tiny synthetic datasets are demonstrations of procedure, not evidence that one regularizer is universally best.
+To design a separate classification comparison, use SGD in both runs and change only its decay. Hold the split, initialization, batch order and evaluation protocol fixed. Choose settings on validation data. Measure the test score after that choice. The optimizer test isolates one update, while this proposed comparison would measure the effect of decay over a training run.
 
 The [Neural Network Playground](/visual-lab/neural-network-playground) shows fitting to displayed points and cannot diagnose overfitting because it has no held-out split. A beautiful decision surface is a representation to inspect, not a generalization score.
 
@@ -98,7 +98,7 @@ The [Neural Network Playground](/visual-lab/neural-network-playground) shows fit
 
 **Programming.** Why do immutable tensor snapshots remain valid after `set_value`? What must change before resumed training?
 
-**Investigation.** Predict what increasing decay can do to training and validation losses. Then compare multiple fixed seeds, recording counterexamples to your prediction as well as successes.
+**Investigation.** Explain which quantity the SGD test isolates and why it cannot establish a change in validation loss. Outline the measurements for the separate classification comparison.
 
 ::: details Answers
 

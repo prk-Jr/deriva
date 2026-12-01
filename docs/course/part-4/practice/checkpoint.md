@@ -26,7 +26,7 @@ For prediction `[1,3]`, target `[0,1]` and weights `[1,3]`, predict loss, both g
 
 :::: details Complete verified reference solution
 
-The following entire file was executed with `cargo test -p deriva-nn --test nn_checkpoint`: all three tests passed. It is a checkpoint extension, separate from the eight implementation lessons' cumulative files. Use an unused filename if you already created a solution.
+If you already wrote a solution, back it up outside `crates/deriva-nn/tests/` before copying this reference to `crates/deriva-nn/tests/nn_checkpoint.rs`. The commands below select that filename. From the learner workspace root, `cargo test -p deriva-nn --test nn_checkpoint` runs three tests.
 
 ::: code-group
 
@@ -197,3 +197,7 @@ Tensor operations already record the chain rule and broadcasting reductions. Com
 - [ ] Explain which measurements use validation and which use untouched test rows.
 
 Continue with [Part V — How a CPU Works](/course/part-5/theory/01-how-a-cpu-works), then [Sequential Tensor Operations](/course/part-5/implementation/01-sequential-tensor-operations).
+
+## Next {#next}
+
+Continue to [How a CPU Works](/course/part-5/theory/01-how-a-cpu-works).

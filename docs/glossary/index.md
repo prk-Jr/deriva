@@ -122,6 +122,13 @@ Terms used in the course, in alphabetical order. Each entry gives a definition, 
 - **Related.** [Collective](#collective), [Data parallelism](#data-parallelism).
 - **Introduced in.** [Distributed Training](/course/part-8/advanced-theory/distributed-training#distributed-step).
 
+### Amdahl’s law {#amdahls-law}
+
+- **Definition.** With fixed work and a serial fraction $s$, ideal speedup on $P$ workers is $1/(s+(1-s)/P)$.
+- **Intuition.** Adding workers leaves the work that must run alone.
+- **Related.** [Strong scaling](#strong-scaling), [Gustafson’s law](#gustafsons-law).
+- **Introduced in.** [Parallelism vs Concurrency](/course/part-5/theory/06-parallelism-vs-concurrency#speedup).
+
 ### Arc
 
 - **Definition.** A thread-safe, reference-counted pointer: "atomically reference counted".
@@ -1306,6 +1313,13 @@ Terms used in the course, in alphabetical order. Each entry gives a definition, 
 - **Programming.** Format `deriva-graph-snapshot`, version 1. Nodes are listed in topological order and steps in execution order.
 - **Related.** [Graph](#graph).
 - **Introduced in.** [Computational Graph Inspector](/visual-lab/computational-graph-inspector#the-snapshot-format).
+
+### Gustafson’s law {#gustafsons-law}
+
+- **Definition.** With a workload scaled to the worker count, ideal scaled speedup is $s_P+P(1-s_P)$, where $s_P$ is the measured serial time fraction on $P$ workers.
+- **Intuition.** More workers can finish a larger problem in the same time.
+- **Related.** [Weak scaling](#weak-scaling), [Amdahl’s law](#amdahls-law).
+- **Introduced in.** [Parallelism vs Concurrency](/course/part-5/theory/06-parallelism-vs-concurrency#inspect).
 
 ### Hadamard product
 
@@ -2794,6 +2808,13 @@ Terms used in the course, in alphabetical order. Each entry gives a definition, 
 - **Related.** [Offset](#offset), [memory layout](#memory-layout).
 - **Introduced in.** [Memory Layout and Strides](/course/part-3/theory/03-memory-layout-and-strides#strides).
 
+### Strong scaling {#strong-scaling}
+
+- **Definition.** How execution time changes as workers are added while total work stays fixed.
+- **Intuition.** Give the same job to more workers and measure whether it finishes sooner.
+- **Related.** [Weak scaling](#weak-scaling), [Amdahl’s law](#amdahls-law).
+- **Introduced in.** [Parallelism vs Concurrency](/course/part-5/theory/06-parallelism-vs-concurrency#inspect).
+
 ### Struct update syntax
 
 - **Definition.** Rust syntax that takes the remaining fields of a struct from another value.
@@ -3225,6 +3246,13 @@ Terms used in the course, in alphabetical order. Each entry gives a definition, 
 - **Programming.** `Rc::downgrade`, `upgrade`.
 - **Related.** [Rc](#rc), [Reference cycle](#reference-cycle).
 - **Introduced in.** [Computational Graphs](/course/part-2/theory/03-computational-graphs#weak).
+
+### Weak scaling {#weak-scaling}
+
+- **Definition.** How execution time changes as workers are added and total work grows to keep work per worker fixed.
+- **Intuition.** Give each worker the same share and measure whether adding more workers keeps completion time constant.
+- **Related.** [Strong scaling](#strong-scaling), [Gustafson’s law](#gustafsons-law).
+- **Introduced in.** [Parallelism vs Concurrency](/course/part-5/theory/06-parallelism-vs-concurrency#inspect).
 
 ### WebGPU
 
