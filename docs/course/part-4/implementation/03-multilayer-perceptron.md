@@ -198,8 +198,9 @@ Check layer order, final-logit behavior, intermediate shapes, parameter counting
 | Concrete `Linear` fixtures and `Box<dyn Layer>` | Construct cases where changing layer order changes the answer. | [Explanation](/course/part-4/theory/04-layers-and-networks#rust-layers) |
 | `forward_all` and count assertions | Check each stage’s shape and count both parameter tensors and adjustable scalars. | [Explanation](/course/part-4/theory/04-layers-and-networks#shape-trace) |
 | Finite differences and explicit collapsed affine layer | Validate composition independently of a successful optimizer run. | [Explanation](/course/part-4/theory/04-layers-and-networks#composition) |
+| `Tensor::full`, `backward` and equality assertions | Give the hidden units equal nonzero weights and compare their incoming weight gradients on one backward pass. Check that a gradient is nonzero so equal zeros alone cannot pass the test. | [Hidden-unit symmetry](/course/part-4/theory/09-weight-initialization#symmetry) |
 
-**Alternatives and limits.** Two affine stages alone can make an order test ambiguous if the chosen transforms commute. The explicit ReLU and affine fixture yields zero in one order and −4 in the other. Checking only the parameter count and final output shape would miss an extra shape-preserving activation after the logits, so the tests also check the complete layer description and shape trace.
+**Alternatives and limits.** Two affine stages alone can make an order test ambiguous if the chosen transforms commute. The explicit ReLU and affine fixture yields zero in one order and −4 in the other. Checking only the parameter count and final output shape would miss an extra shape-preserving activation after the logits, so the tests also check the complete layer description and shape trace. An all-zero fixture can give equal zero gradients across every unit. The symmetric nonzero fixture demonstrates equality while gradients still flow. It checks one backward pass.
 
 ::: code-group
 
@@ -284,7 +285,7 @@ fn without_activations_depth_adds_nothing() {
 }
 
 #[test]
-fn equal_weights_receive_equal_gradients_forever() {
+fn equal_hidden_weights_receive_equal_gradients_in_one_pass() {
     let w = |n, m| Tensor::full(&[n, m], 0.5).unwrap();
     let zeros = |n| Tensor::zeros(&[n]).unwrap();
     let hidden = Linear::from_tensors(w(2, 3), zeros(3)).unwrap();

@@ -97,7 +97,7 @@ They are **lazy**: nothing runs until something such as `collect` asks for value
 
 **`zip` stops at the shorter input.** That hides length mistakes, which is why the shape check must come first.
 
-**Our own iterator.** A strided tensor needs an iterator that follows the [odometer](/course/part-3/theory/03-memory-layout-and-strides#odometer). Implementing `next` gives us default methods such as `map` and `zip`. If it can report the exact remaining length, it can implement `ExactSizeIterator`. Consumers can use that information to reserve storage. The lifetime `'a` in `Iter<'a>` ties the iterator to its borrow of the tensor.
+**Our own iterator.** Deriva’s strided tensor iterator follows the [odometer](/course/part-3/theory/03-memory-layout-and-strides#odometer). Implementing `next` gives us default methods such as `map` and `zip`. If it can report the exact remaining length, it can implement `ExactSizeIterator`. Consumers can use that information to reserve storage. The lifetime `'a` in `Iter<'a>` ties the iterator to its borrow of the tensor.
 
 ## 6. Rust: operator traits {#operators}
 

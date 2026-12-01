@@ -50,9 +50,9 @@ In the [CPU/GPU Execution Inspector](/visual-lab/cpu-gpu-execution-inspector), c
 
 ## Common misconceptions
 
-- A workgroup barrier makes every partial in the whole dispatch ready.
-- Idle tail lanes can omit initialization and leave before the first barrier.
-- A different finite result from a CPU sum always means the kernel lost an element.
+- **“A workgroup barrier makes every partial in the dispatch ready.”** It coordinates only one workgroup. A later dispatch combines partials from different groups.
+- **“Idle tail lanes can leave before the first barrier.”** They put the additive identity in scratch and still reach the barriers with the other lanes.
+- **“A finite result that differs from a CPU sum proves an element was lost.”** A different reduction tree or precision can change rounding even when all inputs are included. Compare against the stated tolerance and use exact fixtures to check indexing.
 
 ## Knowledge check
 

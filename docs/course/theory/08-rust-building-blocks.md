@@ -82,7 +82,7 @@ A closure can use its captured variables in three ways. Rust describes each with
 
 | Trait | The closure may… | Can be called |
 | --- | --- | --- |
-| `FnOnce` | use ownership of the callable, including moving values out of captures | at least once if only this trait is known |
+| `FnOnce` | use ownership of the callable, including moving values out of captures | at most once if only this trait is known |
 | `FnMut` | use a mutable reference to the callable | repeatedly through exclusive mutable access |
 | `Fn` | use a shared reference to the callable | repeatedly through shared access. Calling it across threads needs the usual thread-safety bounds. |
 
@@ -229,7 +229,7 @@ That is the meaning of *Partial*Eq here: equality need not be reflexive. For exa
 
 Two more traits make a type a proper Rust error:
 
-- **`Display`** supplies a human-readable message for `{}` formatting. This lesson implements it by hand.
+- **`Display`** supplies a human-readable message for `{}` formatting. [Numerical Derivatives in Rust](/course/implementation/01-numerical-derivatives) implements it by hand for `DerivativeError`.
 - **`std::error::Error`** is the standard "this is an error" trait. It lets your error work with `Box<dyn Error>`, logging libraries and the `?` operator in applications.
 
 ## 7. Visibility and documentation

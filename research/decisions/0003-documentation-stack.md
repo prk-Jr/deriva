@@ -13,7 +13,7 @@ The PRD specifies VitePress, Vue 3, TypeScript, Markdown and SVG, with Mermaid f
 | Package | Version | Purpose |
 | --- | --- | --- |
 | `vitepress` | 1.6.4 (exact) | Static site generator |
-| `vue` | 3.5.45 (exact) | Interactive components. Includes the server-rendered attribute-name validation fix for [GHSA-g2v6-rqmx-r4w6](https://github.com/vuejs/core/security/advisories/GHSA-g2v6-rqmx-r4w6). |
+| `vue` | 3.5.45 (exact) | Interactive components. The locked server renderer checks attribute names through `@vue/shared` 3.5.45. Its [attribute-name check](https://raw.githubusercontent.com/vuejs/core/v3.5.45/packages/shared/src/domAttrConfig.ts) rejects carriage returns. |
 | `markdown-it-mathjax3` | 4.3.2 (exact) | Required by VitePress's built-in `markdown.math` option. The pin uses MathJax 3. |
 
 - **No Mermaid yet.** The lessons use Markdown, rendered equations and the existing SVG instruments.

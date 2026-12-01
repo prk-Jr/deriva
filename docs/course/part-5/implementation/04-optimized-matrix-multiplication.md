@@ -49,7 +49,7 @@ crates/deriva-cpu/
   examples/cpu_matmul.rs
 ```
 
-Each real result starts at positive zero and receives products in increasing inner index. Packing pads missing output rows/columns, never the reduction depth. Infinity times padding may produce NaNs in discarded cells, which must never enter valid cells. Rank, inner-shape and output-overflow checks precede allocation. No performance win follows merely from the word “optimized”; the next lesson measures these methods.
+Each real result starts at positive zero and receives products in increasing inner index. Packing pads missing output rows and columns. Those padded cells can encounter infinity times zero and are discarded. The reduction uses the exact depth to avoid extra multiply-adds. Rank, inner-shape and output-overflow checks precede allocation. The next lesson measures these methods.
 
 ## Step 1 — `src/lib.rs` {#step-1-src-lib-rs}
 
@@ -100,7 +100,7 @@ Lay out small panels for a portable 4 by 8 accumulator tile.
 | `let mut sums = *tile` and `#[inline]` | Start from the existing partial output when processing another depth block. Suggest inlining the small kernel without depending on the compiler to do it. |
 | Length assertions before `chunks_exact` and `zip` | Prevent either a partial strip or unequal depths from being silently dropped. |
 
-Handling short output tiles entirely inside the kernel would require bounds or tail logic in its accumulation loops. Zero padding keeps those loops fixed, and the caller copies back only real output positions. With paired zero padding along the inner dimension, added depth steps would multiply zero by zero and add extra terms to every output. This kernel visits exactly the real depth entries in order. Allocating a new panel vector for every call would make allocation part of each packing operation. [Packed panels](/course/part-5/theory/11-blas#packing), [Portable accumulator lanes](/course/part-5/theory/05-simd)
+Handling short output tiles entirely inside the kernel would require bounds or tail logic in its accumulation loops. Zero padding keeps those loops fixed, and the caller copies back only real output positions. Padding the depth on both sides with zeros would add extra `0.0 * 0.0` terms. With accumulators starting at positive zero, these terms preserve the value, zero sign and NaN classification. Extra depth steps would still waste multiply-adds. If one panel's depth padding were stale or missing, an extra step could mix zero with infinity and introduce a NaN into a real cell. The kernel visits exactly the real depth entries in order. Allocating a new panel vector for every call would make allocation part of each packing operation. [Packed panels](/course/part-5/theory/11-blas#packing), [Portable accumulator lanes](/course/part-5/theory/05-simd)
 
 ::: code-group
 
@@ -813,7 +813,7 @@ Predict before running: use 5×257 by 257×9 inputs; inspect row, column and dep
 
 ## Common mistakes and debugging
 
-Ignoring strip remainders drops output cells. Padding the inner dimension can contaminate valid outputs with 0×infinity. The public kernel rejects mismatched packed depths rather than silently truncating.
+Ignoring strip remainders drops output cells. Paired zeros at extra depth indices waste multiply-adds. Stale or unpaired padding can introduce 0×infinity into valid outputs. The public kernel rejects mismatched packed depths.
 
 Observed before repair: `empty_panels_clear_reused_buffers` panicked with `chunk size must be non-zero`; `kernel_rejects_mismatched_depth` failed because the kernel did not panic. These tests now protect the repaired contracts.
 
@@ -825,5 +825,7 @@ Observed before repair: `empty_panels_clear_reused_buffers` panicked with `chunk
 - [ ] State what the numerical contract guarantees and what was only measured.
 
 ## Next
+
+When you reach [Integrated Training Engine](/course/part-7/implementation/06-integrated-training-engine#observe-part-v-calls), replace `crates/deriva-cpu/src/matmul.rs` there to observe the selected method in tests. Use this lesson’s version until that step.
 
 Continue to [Benchmarking CPU Execution](/course/part-5/implementation/05-benchmarking-cpu-execution).

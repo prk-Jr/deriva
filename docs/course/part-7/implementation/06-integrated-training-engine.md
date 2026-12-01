@@ -46,6 +46,12 @@ The default remains Part III's sequential `Tensor::matmul`. The explicit alterna
 
 This path trains entirely on CPU `f64` tensors. The Metal backend continues to implement supported forward graph operations with CPU-side input checks and a tolerance against the CPU reference. Adding a GPU training path would require saved tensors on a device, a policy for placing tensors and transfers, and validated `f32` backward rules. [Precision boundary](/course/part-7/theory/07-mixed-precision#precision-boundary)
 
+### What changes in earlier files {#training-replacements}
+
+- **`crates/deriva-tensor/src/autograd.rs`.** `MatmulKernel` names the function pointer, `MATMUL_KERNEL` holds the current selection on the calling thread, and `with_matmul_kernel` installs it for one synchronous call. `RestoreKernel` resets the previous selection on exit. The forward operator saves the chosen function with both operands in `Op::MatMul(a, b, kernel)`.
+- **`crates/deriva-tensor/src/backward.rs`.** The two backward calls now use that saved function for $GB^\mathsf{T}$ and $A^\mathsf{T}G$. The operand order and transposes stay the same.
+- **`crates/deriva-cpu/src/matmul.rs`.** `METHOD_TRACE` and `capture_matmul_methods` expose the methods that actually arrive at the Part V entry point during the integration test. The existing computational kernels retain their arithmetic.
+
 ## Step 1 — Capture a selected function in each matmul node {#autograd-replacement}
 
 Replace the learner's complete `autograd.rs` and `backward.rs` with the files in Steps 1 and 2. Apply both replacements before running tests because the matmul variant and its constructor change together.
@@ -641,9 +647,7 @@ pub fn fit_with_backend(
 
 :::
 
-## Step 4 — Verify dispatch, numerics and continuation {#training-tests}
-
-### Observe Part V calls {#observe-part-v-calls}
+## Step 4 — Add Part V call observation in `matmul.rs` {#observe-part-v-calls}
 
 Replace the learner's Part V matrix multiplication file with this complete version. The new function returns the closure result and an ordered trace of methods received by `matmul_with` on the calling thread. The reference uses Part III directly, which leaves this trace empty. The trace observes selection at the CPU kernel entry point and does not measure worker scheduling.
 
@@ -890,6 +894,12 @@ fn multiply_block(a: &[f64], b: &[f64], c: &mut [f64], depth: usize, n: usize) {
 ```
 
 :::
+
+## Step 5 — Recheck the earlier crates {#recheck-training-crates}
+
+After the three replacements, run `cargo test -p deriva-tensor -p deriva-cpu -p deriva-nn` from the learner workspace root. Expect 88 passing tests for `deriva-tensor`, 71 for `deriva-cpu`, and 78 for `deriva-nn`, including documentation tests, with zero failures and zero ignored. These suites cover the original tensor API, CPU kernels and neural-network behavior before the integration tests exercise the new entry point.
+
+## Step 6 — Verify dispatch, numerics and continuation {#training-tests}
 
 ### Check the observed calls {#requested-method-test}
 
@@ -1269,7 +1279,7 @@ fn matmul_trace_is_nested_and_restored_on_unwind() {
 
 Run `cargo test -p deriva-engine --test training`. The ten tests must pass. The NaN test calls the differentiated matrix product directly. The Part IV trainer checks for a finite loss before taking a step, and the dataset constructor rejects non-finite features.
 
-## Step 5 — Check the model-only resume boundary {#resume-example}
+## Step 7 — Check the model-only resume boundary {#resume-example}
 
 | Primitive or library | Why here |
 | --- | --- |
@@ -1381,7 +1391,7 @@ same weights after one further update: false
 
 :::
 
-## Step 6 — Training performance {#training-performance}
+## Step 8 — Training performance {#training-performance}
 
 | Primitive or library | Why here |
 | --- | --- |
@@ -1529,6 +1539,7 @@ Predict how smaller batches change how many row blocks the parallel kernel can g
 
 - [ ] Trace one function selection into the forward call and both backward calls.
 - [ ] Explain why restoring a scope does not change a previously built graph.
+- [ ] Run the earlier tensor, CPU and neural-network suites after replacing their files.
 - [ ] Identify what the written model recovers and what the fresh optimizer reinitializes.
 - [ ] Compare the same training workload with a sequential reference and a Part V kernel.
 

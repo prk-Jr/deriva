@@ -16,6 +16,12 @@ companions:
 
 <LessonMeta />
 
+::: info Platform and scope
+GPU execution in Part VI requires macOS with a physical Metal adapter. The course tested it on Apple M3. The GPU path runs forward operations on `f32` tensors. Autograd stays on the CPU. Part VII uses this backend for its Metal examples and tests.
+
+On other platforms the crate builds, the normal test suite skips the ignored hardware tests, and `Gpu::new()` returns `UnsupportedPlatform`. After [CPU/GPU Backend Comparison](/course/part-6/implementation/06-cpu-gpu-backend-comparison), you can run the CPU-only example with `cargo run --quiet -p deriva-gpu --example gpu_compare -- --cpu`. Run `rustup update` if Cargo reports that a GPU dependency requires Rust 1.87.
+:::
+
 A CPU tensor is already an object you can inspect. GPU execution begins a step earlier. First choose a backend, find an adapter, and obtain the device and queue that will own our work. This lesson opens a compute-only connection and submits an empty batch as a smoke check.
 
 ## Learning objective

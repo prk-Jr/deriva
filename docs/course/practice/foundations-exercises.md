@@ -140,3 +140,7 @@ Let $f(x) = x^3$, whose derivative is $3x^2$, so $f'(1) = 3$.
 - [ ] You can explain both kinds of error to someone else.
 - [ ] You can differentiate a three-link chain without notes.
 - [ ] You can derive the stable range of learning rates for a quadratic.
+
+## Next
+
+Continue to [Numerical Accuracy Experiments](/course/practice/numerical-accuracy-experiments).

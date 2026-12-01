@@ -14,7 +14,7 @@ companions:
 
 <LessonMeta />
 
-Earlier parts worked with one number at a time. A neural network works with blocks of thousands or millions of numbers. This lesson names those blocks and shows why one word, *tensor*, covers them all in Deriva.
+Part I introduced vectors, and Part II’s graph tracks one scalar forward value per node. Part III groups many values in a tensor so one operation can act on the whole array. This lesson gives scalars, vectors and matrices a common representation in Deriva.
 
 ## Learning objectives
 

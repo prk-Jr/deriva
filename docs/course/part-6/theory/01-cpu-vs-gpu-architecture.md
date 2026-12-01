@@ -14,6 +14,12 @@ companions:
 
 <LessonMeta />
 
+::: info Platform and scope
+GPU execution in Part VI requires macOS with a physical Metal adapter. The course tested it on Apple M3. The GPU path runs forward operations on `f32` tensors. Autograd stays on the CPU. Part VII uses this backend for its Metal examples and tests.
+
+On other platforms the crate builds, the normal test suite skips the ignored hardware tests, and `Gpu::new()` returns `UnsupportedPlatform`. After [CPU/GPU Backend Comparison](/course/part-6/implementation/06-cpu-gpu-backend-comparison), you can run the CPU-only example with `cargo run --quiet -p deriva-gpu --example gpu_compare -- --cpu`. Run `rustup update` if Cargo reports that a GPU dependency requires Rust 1.87.
+:::
+
 A linear layer can compute every output dot product from shared inputs. A few CPU workers can each compute a row, as in Part V. A graphics processing unit, or GPU, can instead run many copies of one small program, with each copy given the coordinates of an output. The opportunity is to divide a large workload into similar pieces that rarely have to wait for each other.
 
 ## Learning objectives
@@ -46,9 +52,9 @@ A common CPU/GPU trait would require a shared policy for device selection, layou
 
 ## Common misconceptions
 
-- Launching one thousand invocations means one thousand physical cores are available.
-- A shared memory chip makes a buffer immediately readable by both processors.
-- A low-arithmetic map gets the same speedup as tiled matrix multiplication.
+- **“A thousand invocations require a thousand physical cores.”** The GPU schedules logical invocations onto the lanes available, and those lanes can execute several groups over time.
+- **“A shared memory chip makes a buffer immediately readable by both processors.”** Access still follows the resource usage and synchronization rules. Read back only after the copy and successful map have completed.
+- **“A low-arithmetic map gets the same speedup as tiled matrix multiplication.”** A map can be limited by memory traffic and dispatch overhead. Tiled matrix multiplication can reuse operands and has a different balance of costs.
 
 ## Knowledge check
 

@@ -64,7 +64,7 @@ $$
 \text{error} \lesssim u \,\log_2 n \sum_i |x_i|
 $$
 
-$\log_2 n$ is the base-2 logarithm. For a million elements, the deepest path through the ideal split tree has 20 additions. The symbol $\lesssim$ means "at most about". The total number of additions is still $n - 1$. Deriva stops splitting at 32 elements and sums each short block sequentially, which lengthens the longest path. NumPy also documents partial pairwise summation in some cases.
+$\log_2 n$ is the base-2 logarithm. In the ideal split tree with one value per leaf, $n$ values take $n - 1$ additions. For a million elements, the deepest path has 20 additions. The symbol $\lesssim$ means "at most about". Deriva stops splitting at 32 elements and folds each short block from zero. That lengthens the longest path and adds one addition per block compared with summing its elements without the initial zero. NumPy also documents partial pairwise summation in some cases.
 
 ## 4. Kahan summation {#kahan}
 

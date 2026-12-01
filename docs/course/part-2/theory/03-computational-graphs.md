@@ -44,7 +44,7 @@ b = 3 ────►  n = 6
 
 | Term | Meaning | Here |
 | --- | --- | --- |
-| **Node** | One value and the operation that produced it, at a point where edges meet | `a`, `b`, `n`, `d` |
+| **Node** | One stored value and its origin: an input or the operation that produced it | `a`, `b`, `n`, `d` |
 | **Edge** | A link from an input to the operation that uses it | 4 edges |
 | **Leaf** | A node with no inputs: a supplied number | `a`, `b` |
 | **Root** | The node we start the backward pass from, usually the loss | `d` |

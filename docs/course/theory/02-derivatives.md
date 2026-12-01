@@ -281,6 +281,6 @@ You have finished this lesson when you can:
 
 ## Next
 
-Continue to [The Chain Rule](/course/theory/03-the-chain-rule), which explains how to differentiate functions built from other functions. If you are eager to code, you can jump to [Numerical Derivatives in Rust](/course/implementation/01-numerical-derivatives) and come back.
+Continue to [Numbers Inside a Computer](/course/theory/06-numbers-inside-a-computer) to see how floating-point spacing affects derivative estimates.
 
 New terms from this lesson: [slope](/glossary/#slope), [rate of change](/glossary/#rate-of-change), [secant line](/glossary/#secant-line), [tangent line](/glossary/#tangent-line), [limit](/glossary/#limit), [derivative](/glossary/#derivative), [differentiable](/glossary/#differentiable), [finite difference](/glossary/#finite-difference), [forward difference](/glossary/#forward-difference), [central difference](/glossary/#central-difference), [step size](/glossary/#step-size), [truncation error](/glossary/#truncation-error), [rounding error](/glossary/#rounding-error), [catastrophic cancellation](/glossary/#catastrophic-cancellation), [order of accuracy](/glossary/#order-of-accuracy).

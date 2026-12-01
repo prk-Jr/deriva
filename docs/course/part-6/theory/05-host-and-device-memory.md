@@ -63,9 +63,9 @@ Use `is_finite` before conversion to identify NaN and infinities in the original
 
 ## Common misconceptions
 
-- Moving a transpose to the GPU copies its physical storage in order and preserves the transpose automatically.
-- Mapping is an instantaneous pointer conversion.
-- Downloading to `f64` restores `f64` precision.
+- **“Uploading a transpose copies physical storage and preserves the view automatically.”** The upload walks the host tensor in logical order and packs a compact device tensor with that same logical shape.
+- **“Mapping is an instantaneous pointer conversion.”** The staging copy and successful mapping must complete before the host can read the mapped range.
+- **“Downloading to `f64` restores `f64` precision.”** Widening preserves the stored `f32` value. Precision lost during conversion or device arithmetic cannot be recovered.
 
 ## Knowledge check
 

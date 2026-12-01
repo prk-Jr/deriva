@@ -1255,9 +1255,10 @@ The example has four rows and batch size three, so the last batch has one row. T
 | `fn main() -> Result<(), NnError>` and `?` | Return shape, dataset or training errors directly through the example's entry point. | [Error handling](/course/theory/08-rust-building-blocks) |
 | `iter().map(...).collect()` and `usize::from(v > 0.0)` | Build one label per feature value in the same order. The Boolean expression becomes class 1 for positive values and class 0 otherwise. | [Rust iterators](/course/part-3/theory/06-element-wise-operations#iterators), [class labels](/course/part-4/theory/07-training-and-evaluation#rust-data) |
 | Zero-valued `Linear`, default `Sgd` and `Random::new(3)` | Start both class logits equal, apply the lesson's default SGD update and replay the same batch ordering on the same setup. | [Optimizers](/course/part-4/theory/06-optimizers#sgd), [reproducibility](/course/part-4/theory/07-training-and-evaluation#reproducibility) |
-| `Dataset`, `fit`, `evaluate` and `println!` | Keep the validation rows separate and print their before/after loss to six decimals. Batch size three implies two updates per epoch, with one row in the second update. | [Training loop](/course/part-4/theory/07-training-and-evaluation#training-loop), [evaluation](/course/part-4/theory/07-training-and-evaluation#evaluation) |
+| `Dataset`, `fit`, `evaluate` and `println!` | Keep the validation rows separate and print their before/after loss to six decimals. | [Training loop](/course/part-4/theory/07-training-and-evaluation#training-loop), [evaluation](/course/part-4/theory/07-training-and-evaluation#evaluation) |
+| `Dataset::examples`, `FitSettings` and `usize::div_ceil` | Count one update per batch, including a short final batch. `FitSettings` implements `Copy`, so the example uses the same batch size after `fit` returns successfully and has validated that size. | [Batching](/course/part-4/theory/07-training-and-evaluation#batching), [`usize::div_ceil` documentation](https://doc.rust-lang.org/std/primitive.usize.html#method.div_ceil) |
 
-Hard-coding two label lists would let the labels drift out of sync when a feature value changes sign. Using one full batch would eliminate the short batch this example is meant to exercise. Reusing the training rows for validation would show how the fitted model scores its own inputs and would hide the separation between the two datasets.
+Hard-coding two label lists would let the labels drift out of sync when a feature value changes sign. Using one full batch would eliminate the short batch this example is meant to exercise. Ordinary integer division would round four rows divided by three down to one, omitting that short batch from the count. Hard-coding two updates would leave the display wrong when you change the batch size. Reusing the training rows for validation would hide the separation between the two datasets.
 
 ::: code-group
 
@@ -1294,7 +1295,11 @@ fn main() -> Result<(), NnError> {
         settings,
         &mut Random::new(3),
     )?;
-    println!("epochs: {}; updates per epoch: 2", records.len());
+    let updates_per_epoch = train.examples().div_ceil(settings.batch_size);
+    println!(
+        "epochs: {}; updates per epoch: {updates_per_epoch}",
+        records.len()
+    );
     let result = evaluate(&model, &validation)?;
     println!(
         "validation loss: {:.6}; accuracy: {:.3}",

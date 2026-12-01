@@ -57,7 +57,7 @@ Attempt each exercise before opening its answer. These exercises connect all nin
 
 ::: details Answers
 13. Zero. ReLU's derivative at zero is a convention because no unique derivative exists there. The test asserts the convention, rather than using a central difference across the kink.
-14. The measured variants finish at loss approximately $\ln 2$ and accuracy 0.5. Identity lacks XOR's required nonlinear separation; zero hidden weights preserve symmetry. This result belongs to the stated seed/settings.
+14. Both variants finish at loss approximately $\ln 2$ and accuracy 0.5 in the stated runs. The identity model lacks XOR's required nonlinear separation. The all-zero model is a dead start. Hidden activations and output weights are zero, and the two class counts balance, so every gradient is zero on each full batch.
 15. Three steps for batches of four, four and two. Equal weighting would give each of the last two examples twice as much influence in the reported epoch mean. Each batch's gradient remains its own mean.
 16. Training rows only. Test statistics would influence preprocessing, so the reported result would no longer measure a pipeline fitted without test information.
 :::

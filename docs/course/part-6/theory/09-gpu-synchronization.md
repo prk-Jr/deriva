@@ -52,9 +52,9 @@ A concurrent readback test uses `std::thread::scope` so spawned host workers can
 
 ## Common misconceptions
 
-- A workgroup barrier waits for the host or for every workgroup.
-- An early exit is safe whenever no tensor element belongs to that lane.
-- A successful queue wait is itself a successful mapping result.
+- **“A workgroup barrier waits for the host or for other workgroups.”** It synchronizes participating invocations in the same workgroup. Queue completion and inter-dispatch ordering use separate mechanisms.
+- **“An early exit is safe whenever no tensor element belongs to a lane.”** If a later barrier needs that lane, keep the lane active and guard just the invalid accesses.
+- **“A successful queue wait proves a buffer mapped successfully.”** The mapping callback reports its own result. Check that result before taking a mapped range.
 
 ## Knowledge check
 

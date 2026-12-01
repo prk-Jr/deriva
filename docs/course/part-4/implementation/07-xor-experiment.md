@@ -156,7 +156,7 @@ Record the question, prediction, exact edit, command, observed values and interp
 
 ## Common mistakes and debugging
 
-Failure of the identity model is evidence of insufficient representation, not a broken optimizer. A run with zeros tests symmetry, not the quality of random initialization. Accuracy alone can hide loss differences.
+The identity model cannot represent the nonlinear decision boundary XOR needs. The all-zero model is a dead start: zero hidden activations and output weights block both weight gradients, and the balanced full batch cancels the output bias gradient. With every gradient zero, Adam leaves the parameters and loss unchanged. The [MLP symmetry test](/course/part-4/implementation/03-multilayer-perceptron#step-3-—-tests-sequential-rs) uses equal nonzero weights to show that hidden units can receive equal gradients even when the gradients flow. Accuracy alone can hide loss differences.
 
 The deliberate failing assertions in the [checkpoint](/course/part-4/practice/checkpoint) were actually executed. No compiler diagnostics are invented here.
 

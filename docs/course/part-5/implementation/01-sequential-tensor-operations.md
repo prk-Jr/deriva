@@ -377,11 +377,12 @@ Make one-thread references with a stated reduction tree.
 | --- | --- |
 | `chunks(CHUNK)` | Fixes cut positions independently of thread count. |
 | `pairwise_sum` | Uses the earlier tested reduction routine inside chunks and over partials. |
+| `Vec::resize` and indexed setup in the test | Put a large value at index zero and put all the ones in a separate chunk. The two groups have known partial sums and distinguish chunking from a left fold. |
 | `enumerate` | Maps each output index to its logical lane. |
 | `EmptyReduction` | Keep the empty sum identity separate from an undefined mean or maximum. [Reduction policies](/course/part-5/theory/07-data-parallelism#reduction-policy) |
 | `to_contiguous`, `pair` and `rebuild` | Share the layout rules with later schedules and return one owned result value for each logical element. [CPU kernel boundary](/course/part-5/theory/01-how-a-cpu-works#rust-kernels) |
 
-A single left fold would change the rounding path and would give the later parallel version a serial chain of additions to reproduce. Calling the whole-array tensor sum would reuse an existing routine but lose the fixed chunk cuts the later schedule needs. For an axis sum, a direct strided reducer could avoid copying each lane into scratch at the cost of implementing and checking that reducer’s addition tree. [Fixed trees and axis reductions](/course/part-5/theory/07-data-parallelism#reductions)
+A single left fold would change the rounding path and would give the later parallel version a serial chain of additions to reproduce. A fixture with the large value last would let the left fold add all the ones exactly before reaching it. With the large value first, every direct addition of one is absorbed. The chunked path can add the separately accumulated ones in one step. Calling the whole-array tensor sum would reuse an existing routine but lose the fixed chunk cuts the later schedule needs. For an axis sum, a direct strided reducer could avoid copying each lane into scratch at the cost of implementing and checking that reducer’s addition tree. [Fixed trees and axis reductions](/course/part-5/theory/07-data-parallelism#reductions)
 
 ::: code-group
 
@@ -487,10 +488,11 @@ mod tests {
 
     #[test]
     fn chunk_sums_keep_small_values_apart_from_large_ones() {
-        // One chunk of ones, then 1e16: left to right every later addition
-        // would round. The chunks are summed first, so nothing is lost.
-        let mut values = vec![1.0; CHUNK];
-        values.push(1e16);
+        // A left fold absorbs each one into 1e16. The second chunk adds its
+        // ones first, so their sum survives the final addition.
+        let mut values = vec![0.0; CHUNK];
+        values[0] = 1e16;
+        values.resize(2 * CHUNK, 1.0);
         assert_eq!(sum(&Tensor::vector(&values)), 1e16 + CHUNK as f64);
     }
 

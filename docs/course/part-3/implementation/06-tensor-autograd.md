@@ -1115,4 +1115,6 @@ backward on a matrix: backward needs a one-element value, got shape [3, 1]
 
 ## Next
 
+When you reach [Integrated Training Engine](/course/part-7/implementation/06-integrated-training-engine#training-replacements), Steps 1 and 2 replace this lesson’s `autograd.rs` and `backward.rs` together to save a selected CPU matmul function on each node. Work with the files shown here until then.
+
 Practise with [Tensor Exercises](/course/part-3/practice/exercises), measure in [Memory Layout Experiments](/course/part-3/practice/experiments), then take the [Part III Checkpoint](/course/part-3/practice/checkpoint).

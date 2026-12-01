@@ -65,9 +65,9 @@ Preparing the same pipeline repeatedly can dominate a small experiment. A `HashM
 
 ## Common misconceptions
 
-- A successful compile proves that a graphics driver and compatible device are installed.
-- An adapter advertising timestamps means the feature is already enabled on the requested device.
-- A finished command encoder means the GPU has finished executing the command buffer.
+- **“A successful compile proves a graphics driver and compatible device are installed.”** Compilation checks the host program. Requesting an adapter and device tests availability at runtime.
+- **“An adapter advertising timestamps automatically enables them on the device.”** The device request must explicitly enable the timestamp feature before the program can use it.
+- **“Finishing the command encoder means the GPU is finished.”** Finishing produces a command buffer. Work can begin after submission, and the caller needs a separate completion signal.
 
 ## Knowledge check
 

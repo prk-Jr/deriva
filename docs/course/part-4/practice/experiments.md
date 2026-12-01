@@ -33,9 +33,9 @@ predictions: [0, 0, 1, 1]
 
 **Interpretation.** The tanh run finds the four labels. The identity network remains affine however many layers it has. The identity result does not prove the optimizer is faulty. XOR is evaluated on its entire truth table here; there is no held-out generalization claim.
 
-## 2. Does zero initialization break hidden-unit symmetry?
+## 2. Why is all-zero initialization a dead start? {#_2-does-zero-initialization-break-hidden-unit-symmetry}
 
-**Question.** Can identical hidden units become different under these updates? **Prediction.** Work through the gradient reaching the first-layer weights when output weights are all zero.
+**Question.** Can the full-batch XOR run make any parameter update from all zeros? **Prediction.** Trace the gradients of both weight matrices and both biases before running.
 
 ```bash
 cargo run --quiet --example nn_xor -- zeros
@@ -50,7 +50,11 @@ predictions: [0, 0, 0, 0]
 
 ```
 
-**Interpretation.** For this balanced XOR task the zero model has no signal that separates identical hidden units. Nonlinearity alone is not enough; initialization matters too. Next change only seed 7 in the normal example to seeds 8, 9 and 10 and record all outcomes, including failed runs. No reference outcomes for these extra seeds are asserted here.
+**Interpretation.** This run is a dead start. The hidden activations are zero because tanh(0) = 0, so the output weights receive zero gradients. The output weights themselves are zero, so the first layer receives zero gradients as well. The output bias gradients cancel because the full batch contains two examples of each class and the initial probabilities are both 0.5. Every gradient stays zero, so Adam's numerator is zero and its denominator is positive. The loss therefore stays at $\ln 2$, printed as `0.693147`.
+
+For a symmetry demonstration with gradients that flow, run `cargo test -p deriva-nn --test sequential equal_hidden_weights_receive_equal_gradients_in_one_pass`. The [MLP lesson](/course/part-4/implementation/03-multilayer-perceptron) checks that equally connected hidden units have equal, nonzero weight gradients on one backward pass.
+
+Next change only seed 7 in the tanh example to seeds 8, 9 and 10. Record every outcome, including failed runs.
 
 ## 3. Is a minibatch mean the same as an epoch mean?
 

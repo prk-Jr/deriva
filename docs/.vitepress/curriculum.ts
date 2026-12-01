@@ -86,21 +86,25 @@ export const parts: readonly Part[] = [
     release: '0.1–0.3',
     goal: 'The mathematics and Rust needed for automatic differentiation.',
     groups: [
-      theory(
+      { ...theory(
         { title: 'Understanding Functions', link: '/course/theory/01-functions' },
         { title: 'Understanding Derivatives', link: '/course/theory/02-derivatives' },
-        { title: 'The Chain Rule', link: '/course/theory/03-the-chain-rule' },
-        { title: 'Partial Derivatives', link: '/course/theory/04-partial-derivatives' },
-        { title: 'Gradients', link: '/course/theory/05-gradients' },
         { title: 'Numbers Inside a Computer', link: '/course/theory/06-numbers-inside-a-computer' },
         { title: 'Floating-Point Precision', link: '/course/theory/07-floating-point-precision' },
         { title: 'Rust Building Blocks', link: '/course/theory/08-rust-building-blocks' },
-      ),
-      implementation(
+      ), title: 'Theory · Single-variable foundations', numbered: false },
+      { ...implementation(
         { title: 'Numerical Derivatives in Rust', link: '/course/implementation/01-numerical-derivatives' },
+      ), title: 'Implementation · Derivatives', numbered: false },
+      { ...theory(
+        { title: 'The Chain Rule', link: '/course/theory/03-the-chain-rule' },
+        { title: 'Partial Derivatives', link: '/course/theory/04-partial-derivatives' },
+        { title: 'Gradients', link: '/course/theory/05-gradients' },
+      ), title: 'Theory · Chain rule and gradients', numbered: false },
+      { ...implementation(
         { title: 'Numerical Gradients', link: '/course/implementation/02-numerical-gradients' },
         { title: 'Gradient Descent', link: '/course/implementation/03-gradient-descent' },
-      ),
+      ), title: 'Implementation · Gradients', numbered: false },
       practice(
         exercises('Foundations Exercises', '/course/practice/foundations-exercises'),
         experiments('Numerical Accuracy Experiments', '/course/practice/numerical-accuracy-experiments'),

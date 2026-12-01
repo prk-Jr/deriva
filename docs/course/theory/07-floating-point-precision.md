@@ -38,7 +38,7 @@ Subtracting two nearly equal numbers loses precision. Suppose two values are eac
 = 0.0000000005403024
 ```
 
-They agree in their first 9 significant digits, so the subtraction cancels those digits. Only about 7 meaningful digits remain, and the last of them carries all the original rounding error. Nothing about the subtraction itself was inexact. The problem is that the *inputs'* tiny errors are now large relative to the small result. This is called **catastrophic cancellation**.
+They agree in their first eight significant digits. The subtraction gives a result around $5.4\times10^{-10}$. Input rounding errors around $10^{-16}$ can now matter after only about seven digits of the difference. The problem is that the inputs’ tiny errors are large relative to the small result. This is called **catastrophic cancellation**.
 
 The forward difference does exactly this subtraction, and then divides by a tiny $h$, which magnifies the damage.
 
@@ -65,7 +65,7 @@ The total error is smallest when the two are about equal. Ignoring constants (as
 
 These rough predictions match what the Rust example measures: the forward error is smallest near $10^{-8}$, at about $1.4 \times 10^{-8}$, and the central error is smallest near $10^{-5}$, at about $1.1 \times 10^{-11}$. See the [step-size research note](/research-notes/0001-step-size).
 
-When $x$ is large, the spacing near $x$ is larger too, so the best $h$ scales with $|x|$. A common rule of thumb is $h = \sqrt{\varepsilon}\,\max(1, |x|)$ for the forward difference.
+The best forward step often grows with $|x|$, but the rate depends on the function. For $f(x)=x^2$, the function-value rounding scale grows like $\varepsilon x^2$ and the leading truncation error is $h$, giving a step proportional to $|x|$. For bounded $f$ such as sine, rounding the perturbed input $x+h$ can dominate instead. Its error scale grows with $|x|$, giving a square-root heuristic when the local derivative coefficients are comparable. The [sine experiment](/course/practice/numerical-accuracy-experiments#experiment-2) illustrates that case. Use $h = \sqrt{\varepsilon}\,\max(1, |x|)$ as a conservative starting guide, then check nearby steps.
 
 ## 3. Why different machines print different last digits
 
@@ -118,6 +118,7 @@ You have finished this lesson when you can:
 - [ ] Explain catastrophic cancellation with a numerical example.
 - [ ] Explain why truncation error falls and rounding error rises as $h$ shrinks.
 - [ ] Derive the rough best steps for the forward and central differences.
+- [ ] Explain why the best forward step can grow at different rates with $|x|$.
 - [ ] Explain why results can differ in the last digits between platforms, and what that means for tests.
 
 ## Next

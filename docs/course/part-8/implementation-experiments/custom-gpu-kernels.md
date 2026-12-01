@@ -24,7 +24,7 @@ Can one Metal dispatch combine addition and ReLU while preserving the existing h
 
 For equal-shape resident tensors $a$ and $b$, compute $y_i=a_i+b_i$ when the sum is nonnegative and $y_i=0$ otherwise. The subscript $i$ is the logical element index. This rectification is the ReLU from [Part IV](/course/part-4/theory/03-activation-functions).
 
-**Hypothesis.** For the 65-element fixture, both the two-pass and fused implementations will agree with the CPU reference within an absolute error of $5\times10^{-7}$ per element. The fused path will submit one nonempty compute dispatch and omit the intermediate device allocation. Shape mismatch, foreign buffers and operands above the arithmetic cap should still return errors.
+**Hypothesis.** For the 65-element fixture, both the two-pass and fused implementations will agree with the CPU reference within an absolute error of $5\times10^{-7}$ per element. Shape mismatch, foreign buffers and operands above the arithmetic cap should still return errors. Inspect the code separately to see what the fused path submits and which tensor buffers it needs.
 
 ## Method {#fused-method}
 
@@ -150,7 +150,7 @@ fn sum_bound(a: f64, b: f64) -> f64 {
 
 ## 2. Add one shader selector {#fused-shader}
 
-Replace the complete shader. Each active lane reads two operands, evaluates the sum and rectifies it before storing one result. The ordinary ReLU and fused cases use the same comparison. The host rejects nonfinite inputs and bounds intermediate arithmetic. The shader comparison selects the output for already validated values.
+Replace the complete shader. Each active lane reads two operands, evaluates the sum and rectifies it before storing one result. The standalone ReLU selector, case `2u`, also changes. Part VI used `max(a[i], 0.0)`. Both cases now call the same `relu(x)` helper so the staged and fused paths compare the same rectification rule. The comparison selects `+0.0` for negative finite values and returns the input otherwise. In particular, the comparison is false for either sign of zero, so at the source level the helper selects its original input at zero. The comparison here makes no claim about preserving signed zero through the preceding addition or across shader compilers. Host checks still reject nonfinite inputs and bound the arithmetic. The shader helper is used on already validated values. [Finite-math assumptions](/course/part-6/theory/06-gpu-kernels#range-validation)
 
 | Primitive or library | Why this file uses it |
 | --- | --- |
@@ -393,15 +393,15 @@ Fused Metal, first four: 0.300000, 0.000000, 0.000000, 1.300000
 
 The Metal test run passed `fused_add_relu_agrees_with_cpu_and_two_pass_metal` and `fused_add_relu_preserves_admission_and_shape`. The tolerance check used the underlying numbers, before formatting.
 
+**Recheck the Part VI kernels after replacing the shader.** Run `cargo test -p deriva-gpu -- --ignored` on the Metal adapter. This also runs the earlier element-wise tests against the replacement, including the standalone ReLU selector. Use the individual `metal_fused_add_relu` run above when investigating only the new operation.
+
 ## Results and threats to validity {#fused-validity}
 
-Both paths met the hypothesis for this fixture. Reading the dispatch code gives a structural count for nonempty inputs. The staged path has two kernel calls and materializes one intermediate buffer. The fused path has one kernel call and allocates only the result. With logical 4-byte per-element words, omitting one intermediate write and read removes $65\times 2\times4=520$ logical bytes from the fixture's kernel interface. This count excludes metadata and says nothing about physical traffic through GPU caches.
+Both paths met the numerical hypothesis for this fixture, and the admission tests passed. You can reproduce the structural comparison from the lesson files. For nonempty inputs, follow `add` and then `relu` in Step 1. Each goes through `elementwise`, which calls `allocate` for its output and calls `run` once. The staged path feeds the first tensor to the second call. Now trace `add_relu`, which goes through `elementwise` once. [`Gpu::run` in Part VI](/course/part-6/implementation/03-element-wise-gpu-operations) records one `dispatch_workgroups` per call. These source paths account for two dispatches and an intermediate **tensor** buffer in the staged case, and one dispatch with just the result tensor buffer in the fused case. The empty branch returns before `run`. The dispatcher also creates a parameter buffer for each call. With logical 4-byte per-element words, omitting the intermediate tensor write and read accounts for $65\times 2\times4=520$ logical bytes at the kernel interface. This count excludes metadata and physical traffic through GPU caches.
 
 The result uses one adapter, shader compiler and small same-shape fixture. It does not test broadcasting, other device backends, large inputs or general rounding limits. The six-decimal preview can hide small differences. The test compares every value before formatting. The fused path is a forward experiment over bounded `f32` buffers. Training still runs on the CPU. [Precision boundary](/course/part-7/implementation/06-integrated-training-engine#dispatch-boundary)
 
-This experiment measured correctness and inspected the dispatch structure. A speed claim would need a separate controlled measurement with repeated trials, explicit synchronization, recorded pipeline warm-up and a decision about whether to include transfers. [Reproducible Measurements](/course/part-8/research-foundations/reproducible-measurements)
-
-An independent scratch probe counted calls to `dispatch_workgroups` and `Gpu::allocate` around the fused operation after the inputs were uploaded. On this fixture it observed one dispatch and one allocation. Replacing the fused operation with a wrapper around `add` and `relu` still passed the numerical tests but produced two dispatches and two allocations, which the probe rejected. An empty fused call submitted zero dispatches. To repeat the structural check, instrument those two entry points in a scratch workspace and reset the counters after upload.
+The tests check numerical and admission behavior. The dispatch and tensor-buffer counts come from reading the source. A speed claim would need a separate controlled measurement with repeated trials, explicit synchronization, recorded pipeline warm-up and a decision about whether to include transfers. [Reproducible Measurements](/course/part-8/research-foundations/reproducible-measurements)
 
 ## Extend the experiment {#fused-extend}
 

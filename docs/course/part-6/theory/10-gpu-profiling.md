@@ -55,9 +55,9 @@ The Part III CPU reference works in `f64` and the shaders in `f32`. A comparison
 
 ## Common misconceptions
 
-- A timer stopped when `submit` returns measures shader completion.
-- A GPU pass timestamp includes uploading and downloading tensors.
-- One faster sample establishes a universal CPU/GPU crossover.
+- **“Stopping the timer at `submit` measures shader completion.”** A host interval ending there measures submission. A completion interval needs an explicit wait.
+- **“A timestamp around a GPU pass includes uploading and downloading tensors.”** It measures the device interval between the recorded timestamp points. Report host transfers separately.
+- **“One faster sample establishes a universal CPU/GPU crossover.”** Report repeated timings and their spread, along with the tested workload, hardware and timing boundary.
 
 ## Knowledge check
 

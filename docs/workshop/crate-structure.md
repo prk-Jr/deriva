@@ -19,7 +19,7 @@ deriva/
 └── scripts/check.sh
 ```
 
-The repository itself ships with the original `cargo new` scaffold; [step 1](/course/implementation/01-numerical-derivatives#step-1-—-turn-the-repository-into-a-workspace) of the lesson turns it into this layout.
+Create the learner project separately from the course clone in [Step 0](/course/implementation/01-numerical-derivatives#create-learner-project). Apply [Step 1](/course/implementation/01-numerical-derivatives#step-1-—-turn-the-repository-into-a-workspace) from the learner project’s root to start building this layout.
 
 ## The planned crates
 

@@ -20,7 +20,7 @@ A stack of weighted sums can only draw an affine boundary. An activation changes
 
 - Sketch identity, ReLU, leaky ReLU, tanh and sigmoid, and state their local derivatives.
 - Explain saturation, dead ReLU units and the convention at a kink.
-- Derive an overflow-resistant sigmoid from tanh.
+- Derive sigmoid from tanh and explain its backward-pass and tail-accuracy trade-off.
 - Preserve NaN information in both forward values and gradients.
 
 ## 1. An element-wise operation {#element-wise}
@@ -61,15 +61,17 @@ Here $e$ is the exponential base from Part I. At $z=0$, output is $1/2$ and slop
 
 **Saturation** means moving along a nearly flat region: a large change in input barely changes output. Repeated small slopes can create [vanishing gradients](/glossary/#vanishing-gradient), making earlier layers hard to train. Tanh has the same issue in its tails, despite its steeper slope near zero.
 
-## 4. Compute sigmoid without an overflowing exponential {#stable-sigmoid}
+## 4. Compute sigmoid with a bounded backward path {#stable-sigmoid}
 
-The formula $1/(1+e^{-z})$ is mathematically well behaved for every real $z$, but computing $e^{-z}$ directly can overflow for a very negative finite input. The identity
+In the direct formula $1/(1+e^{-z})$, the exponential can overflow when $z$ falls below about $-709.8$ in `f64`. The forward result still rounds to a sensible endpoint. At $z=-800$, dividing one by the infinite denominator gives zero. Autograd through that expression has a different problem. Backpropagation multiplies the reciprocal's slope of negative zero by the exponential's infinite slope, producing NaN.
+
+The identity
 
 $$\sigma(z)=\frac{1+\tanh(z/2)}{2}$$
 
 lets this CPU implementation reuse the existing `Var::tanh` rule. Applying the chain rule gives $\tfrac14(1-\tanh^2(z/2))$, which equals $a(1-a)$ in exact arithmetic.
 
-"Overflow-resistant" does not mean exact in floating point. For sufficiently negative finite inputs, adding 1 to a tanh rounded to $-1$ returns zero. The mathematical sigmoid is still positive there. Tiny tail derivatives can also round to zero. Our examples use this composition for simplicity; probability-sensitive applications can motivate a dedicated operator later.
+The bounded tanh path avoids that invalid product, at the cost of accuracy in the negative tail. On the course's `f64` test setup, at $z=-40$ the direct formula gives about $4.25\times10^{-18}$, while tanh rounds to $-1$ and the composed sigmoid returns zero. At $z=-20$, the tanh form already has roughly $10^{-8}$ relative error against the direct result. Tiny tail derivatives can also round to zero. A dedicated sigmoid operator could use $e^z/(1+e^z)$ for negative inputs and $1/(1+e^{-z})$ otherwise, with a separately implemented backward rule. The lesson reuses tanh so it can build on the existing autograd primitives.
 
 The classifier's last layer will instead return **logits**, unrestricted class scores. Its cross-entropy computes stable log probabilities directly, without applying sigmoid or softmax as a separate last layer. [Loss Functions](./05-loss-functions#stability) explains why.
 

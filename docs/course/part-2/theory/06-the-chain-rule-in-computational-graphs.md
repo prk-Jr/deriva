@@ -88,7 +88,7 @@ Functions not met before:
 
 **tanh.** Call the numerator $s = e^x - e^{-x}$ and the denominator $c = e^x + e^{-x}$. Then $s' = c$ and $c' = s$. By the product and division rules, $(s/c)' = \frac{s' c - s c'}{c^2} = \frac{c^2 - s^2}{c^2} = 1 - \tanh^2 x$.
 
-**relu at NaN.** A NaN operand is unordered: both `x > 0.0` and `x <= 0.0` are false. The engine checks for NaN explicitly and returns NaN for both the value and the derivative ([why this takes care](/course/part-2/implementation/06-building-the-scalar-autograd-engine#nan-visible)).
+**relu at NaN.** A NaN operand is unordered: both `x > 0.0` and `x <= 0.0` are false. The forward `x <= 0.0` test falls through and returns the original NaN. The local derivative checks for NaN explicitly and also returns NaN ([why this takes care](/course/part-2/implementation/06-building-the-scalar-autograd-engine#nan-visible)).
 
 **relu at 0.** There is no derivative ([Derivatives §5](/course/theory/02-derivatives#_5-when-the-derivative-does-not-exist)): the slope is 0 on the left and 1 on the right. Any value between is called a **subgradient**. We choose 0 by convention.
 

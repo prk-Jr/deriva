@@ -26,7 +26,7 @@ A kernel turns an invocation ID into a concrete operation on tensor elements. Fo
 
 The keyword `fn` introduces a shader function, following any attributes. An entry point has `@compute` and a workgroup size so it can be dispatched. `@builtin(global_invocation_id)` supplies a `vec3<u32>`. A vector has named components `.x`, `.y` and `.z`. The suffix in `64u` selects an unsigned `u32` value. `let` binds an immutable value, `var` allows assignment, and `const` can name a compile-time expression. Function arguments use name-then-type syntax and a return type follows `->` when a result is returned.
 
-`array<f32>` at the end of storage describes an array sized by the bound range. A fixed-size array such as `array<f32, 64>` is useful for a workgroup tile. A `struct` collects named fields. In these kernels, a `vec4<u32>` supplies four words for counts and padding. A `for` loop's initializer, condition and increment behave like a C-style counted loop. `if` controls which statements execute. `select(a, b, test)` selects the value of `b` when the boolean is true and `a` otherwise. WGSL evaluates all arguments before `select` chooses a value. Keep both arguments safe to evaluate, or use control flow to guard a potentially out-of-bounds read. `abs`, `max` and `exp` are shader built-ins. [WGSL language and built-in functions](https://www.w3.org/TR/WGSL/#builtin-functions).
+`array<f32>` at the end of storage describes an array sized by the bound range. A fixed-size array such as `array<f32, 64>` is useful for a workgroup tile. A `struct` collects named fields. In these kernels, a `vec4<u32>` carries four 32-bit words for fields such as counts, an operation tag, and padding. A `for` loop's initializer, condition and increment behave like a C-style counted loop. `if` controls which statements execute. `select(a, b, test)` selects the value of `b` when the boolean is true and `a` otherwise. WGSL evaluates all arguments before `select` chooses a value. Keep both arguments safe to evaluate, or use control flow to guard a potentially out-of-bounds read. `abs`, `max` and `exp` are shader built-ins. [WGSL language and built-in functions](https://www.w3.org/TR/WGSL/#builtin-functions).
 
 ## 2. Match host bindings {#bindings}
 
@@ -86,9 +86,9 @@ Use an independent CPU computation to check coordinates and mathematical results
 
 ## Common misconceptions
 
-- The shader performs ordinary Rust `f32` operations with exactly the same exception behavior.
-- A finite final answer implies that its computation used only finite intermediates.
-- A NaN readback reveals which pass of the shader compiler was responsible.
+- **“WGSL `f32` has the same behavior as Rust `f32` for every operation.”** WGSL permits different rounding and finite-math assumptions. The course validates numerical inputs on the host.
+- **“A finite result proves every intermediate was finite.”** An operation can hide an earlier non-finite value. The lesson uses bounds on intermediates in addition to checking the result.
+- **“A NaN readback identifies the responsible compiler pass.”** It records the observed output for the tested stack. Finding the mechanism requires separate evidence about lowering or execution.
 
 ## Knowledge check
 

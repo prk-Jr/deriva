@@ -57,9 +57,9 @@ A larger tile could expose more reuse and increase scratch demand or wasted edge
 
 ## Common misconceptions
 
-- Each workgroup owns only one scalar output.
-- The right-hand matrix can be indexed with the left matrix's row width.
-- Any lane without a final output is free to leave a tiled kernel early.
+- **“Each workgroup owns only one scalar output.”** In the tiled implementation it covers an output tile, with one possible result per lane.
+- **“The right-hand matrix can be indexed with the left matrix’s row width.”** Each matrix has its own stride. In the compact layout here, the left stride is K and the right stride is N.
+- **“A lane without an output can leave a tiled kernel early.”** It must still help load or pad the shared tiles and participate in both barriers. Only its final write is skipped.
 
 ## Knowledge check
 

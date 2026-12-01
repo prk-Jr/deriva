@@ -88,7 +88,7 @@ A Rust value normally has exactly one owner, and is freed when the owner goes aw
 
 ### `Rc`: counted sharing {#rc}
 
-`Rc<T>`, a reference-counted pointer, stores a value with a strong reference count. `Rc::clone` copies the pointer and increments the count. Dropping a strong handle decrements it. The value is dropped after the last strong handle goes away. In Deriva, the shared allocation holds data that the views read.
+`Rc<T>`, a reference-counted pointer, stores a value with a strong reference count. `Rc::clone` copies the pointer and increments the count. Dropping a strong handle decrements it. The value is dropped after the last strong handle goes away. Deriva’s tensor views use the thread-safe `Arc` pointer explained next.
 
 ### `Arc`: the same, safe across threads {#arc}
 

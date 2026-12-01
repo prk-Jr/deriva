@@ -1102,8 +1102,7 @@ The compiler messages were captured from real attempts.
 ## Next
 
 - Explore the same behaviour visually: [Gradient Explorer](/visual-lab/gradient-explorer).
-- Practise: [Foundations Exercises](/course/practice/foundations-exercises) and [Numerical Accuracy Experiments](/course/practice/numerical-accuracy-experiments).
-- Test yourself: [Part I Checkpoint](/course/practice/part-1-checkpoint).
+- Continue to [Foundations Exercises](/course/practice/foundations-exercises).
 - Then Part II, Automatic Differentiation, computes exact gradients without any step $h$.
 
 New terms from this lesson: [gradient checking](/glossary/#gradient-checking), [Rosenbrock function](/glossary/#rosenbrock-function), [struct update syntax](/glossary/#struct-update-syntax), [optimizer](/glossary/#optimizer).

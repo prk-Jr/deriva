@@ -20,7 +20,7 @@ companions:
 
 <LessonMeta />
 
-There are three ways to make a computer produce a derivative. Learning how they differ explains why automatic differentiation is used to compute gradients in deep learning.
+This lesson compares three ways to compute a derivative: numerical approximation, symbolic manipulation and automatic differentiation. Their different costs explain why automatic differentiation is used to compute gradients in deep learning.
 
 ## Learning objectives
 
@@ -139,7 +139,7 @@ Training uses AD. Tests of new operations use gradient checking. Symbolic ideas 
 run f and its backward pass; auto = gradient of the input
 num = central_difference(f with only that input moving, x, 1e-5)
 scale = max(|auto|, |num|, 1)
-fail if |auto - num| / scale > 1e-8
+pass only if |auto - num| / scale < 1e-8
 ```
 :::
 

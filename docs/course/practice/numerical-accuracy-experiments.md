@@ -281,8 +281,12 @@ For each experiment, add an entry to your research journal: the question, your p
 ## Completion criteria
 
 - [ ] You ran at least four experiments and wrote a prediction before each.
-- [ ] You can explain why the best step grows with $|x|$.
+- [ ] You can explain why the best forward step can grow with $|x|$ at different rates for different functions.
 - [ ] You can explain why experiment 5 did not fix rounding error.
 - [ ] You can explain why descending with a forward difference stops in the wrong place (experiment 11).
 - [ ] You can explain what the condition number does to the step count (experiment 10).
 - [ ] You reverted the library change from experiment 5, and `cargo test` passes.
+
+## Next
+
+Continue to the [Part I Checkpoint](/course/practice/part-1-checkpoint).

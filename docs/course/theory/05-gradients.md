@@ -308,6 +308,6 @@ You have finished this lesson when you can:
 
 ## Next
 
-Continue to [Numbers Inside a Computer](/course/theory/06-numbers-inside-a-computer), which explains how the numbers in these vectors are stored. When you have finished the theory, build [Numerical Gradients](/course/implementation/02-numerical-gradients) and [Gradient Descent](/course/implementation/03-gradient-descent).
+Continue to [Numerical Gradients](/course/implementation/02-numerical-gradients) to turn the finite-difference routine into a gradient estimator.
 
 New terms from this lesson: [vector](/glossary/#vector), [scalar](/glossary/#scalar), [norm](/glossary/#norm), [unit vector](/glossary/#unit-vector), [dot product](/glossary/#dot-product), [gradient](/glossary/#gradient), [directional derivative](/glossary/#directional-derivative), [steepest ascent](/glossary/#steepest-ascent), [loss](/glossary/#loss), [critical point](/glossary/#critical-point), [saddle point](/glossary/#saddle-point), [gradient descent](/glossary/#gradient-descent), [learning rate](/glossary/#learning-rate), [hyperparameter](/glossary/#hyperparameter), [curvature](/glossary/#curvature), [condition number](/glossary/#condition-number), [convergence](/glossary/#convergence), [divergence](/glossary/#divergence), [slice](/glossary/#slice), [Vec](/glossary/#vec), [iterator](/glossary/#iterator), [borrow](/glossary/#borrow).

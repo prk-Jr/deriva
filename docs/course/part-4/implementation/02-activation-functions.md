@@ -97,11 +97,11 @@ Apply nonlinear functions using recorded tensor operations so the tensor backwar
 | --- | --- | --- |
 | `enum Activation`, payload, `match` | Represent each function and a configurable leaky slope with one small value. | [Explanation](/course/part-4/theory/03-activation-functions#element-wise) |
 | `Var::relu`, `negate`, `try_sub` | Compose leaky ReLU from existing graph operations rather than add derivative nodes. | [Explanation](/course/part-4/theory/03-activation-functions#relu) |
-| `Var::tanh`, `mul_scalar`, `add_scalar` | Compute sigmoid through a bounded tanh expression. | [Explanation](/course/part-4/theory/03-activation-functions#stable-sigmoid) |
+| `Var::tanh`, `mul_scalar`, `add_scalar` | Reuse the tanh derivative and scale its output into the sigmoid range. The backward path avoids multiplying a zero reciprocal slope by an infinite exponential slope. | [Explanation](/course/part-4/theory/03-activation-functions#stable-sigmoid) |
 | `is_finite` and slope check | Reject nonsensical leaky settings before an inactive 0 times infinity creates NaN. | [Explanation](/course/part-4/theory/03-activation-functions#non-finite) |
 | `Layer` with an empty parameter vector | Allow activation objects in Sequential without introducing trainable state. | [Explanation](/course/part-4/theory/04-layers-and-networks#rust-layers) |
 
-**Alternatives and limits.** Custom derivative nodes would add backward rules for behavior the Part III graph can already differentiate. The direct expression `1 / (1 + exp(-z))` can overflow in its exponential for large negative inputs. Composing sigmoid as `(1 + tanh(z / 2)) / 2` keeps the intermediate bounded, although rounding can still produce exactly zero or one. The two ReLU operations in leaky ReLU both use the engine’s zero-slope convention at zero.
+**Alternatives and limits.** The direct expression `1 / (1 + exp(-z))` gives zero in the forward pass when the exponential overflows. In the composed backward pass, negative zero times the infinite exponential slope gives NaN. The tanh form avoids that product and can round away small probabilities. At `z = -40` it gives zero where the direct formula still gives about `4.25e-18`. A dedicated sigmoid node could use a sign-dependent exponential formula and a separate backward rule. That would preserve more of the tail but require a new tensor-autograd primitive. The two ReLU operations in leaky ReLU both use the engine’s zero-slope convention at zero.
 
 ::: code-group
 
@@ -148,7 +148,8 @@ impl Activation {
                 z.relu().try_sub(&negative_part.mul_scalar(slope))?
             }
             Self::Tanh => z.tanh(),
-            // The identity sigmoid(z) = (1 + tanh(z / 2)) / 2 cannot overflow.
+            // The tanh path avoids a zero-times-infinity gradient when exp(-z) overflows.
+            // In the negative tail, rounding tanh to -1 also rounds the probability to zero.
             Self::Sigmoid => z.mul_scalar(0.5).tanh().mul_scalar(0.5).add_scalar(0.5),
         })
     }

@@ -36,7 +36,16 @@ The Part V selector chooses `Packed` below $64^3$ estimated scalar products and 
 
 Use the cumulative workspace through Part VII, including its method capture hook. The reference stays Part III's `f64` matrix product. Construct each pair from a fixed repeating sequence of fractional values. Observe which method the default selector actually calls, then check the default and both candidates against reference shape and bit patterns on the same finite tensors.
 
-The small and threshold cases exercise either side of the boundary. The many-row and few-row cases each have 524,288 logical products. That count excludes any work on padding. The former supplies two full 64-row blocks. The latter supplies one short block and has a longer inner dimension.
+The small and threshold cases exercise either side of the boundary. The many-row and few-row cases each have 524,288 logical products. That count excludes any work on padding. `ParallelPacked` parallelizes the output row blocks within each depth pass. Its `par_chunks_mut(MC * n)` makes one block per 64 rows, including a final partial block. The depth loop runs 256 inner-dimension entries at a time. It completes each pass before starting the next, preserving each output's addition order. Trace the two loops in [Optimized Matrix Multiplication](/course/part-5/implementation/04-optimized-matrix-multiplication).
+
+| Case | Output rows | Depth passes | Independent row-block tasks per pass |
+| --- | ---: | ---: | ---: |
+| Small | 16 | 1 | 1 |
+| Threshold | 64 | 1 | 1 |
+| Many rows | 128 | 1 | 2 |
+| Few rows | 16 | 2 | 1 |
+
+The automatic rule picks `ParallelPacked` at the threshold even though its single row block offers no concurrent row work. The few-row case's two depth passes also run in sequence. Only the many-row case offers two independent row blocks at once, even with four workers available.
 
 For measurements, allocate inputs before timing and run correctness checks before warm-up. Warm each candidate once after verification. In each process measure nine pairs, alternating which candidate runs first. Each interval covers one explicit `matmul_with` call, including validation, packing, allocation and result availability. Drop the result after reading the timer. Keep printing and comparisons outside the interval. Choose the smaller median of the nine samples, with ties assigned to `Packed`. The experiment reports that calibration decision. The library selector keeps its existing policy.
 
@@ -312,7 +321,7 @@ Recorded on Apple M3 with macOS 26.6.2, Rust 1.99.1 and four Rayon workers. The 
 | many-rows | ParallelPacked | 53.333 (50.125–100.834) | 40.208 (36.458–156.959) | ParallelPacked, ParallelPacked, ParallelPacked |
 | few-rows | ParallelPacked | 54.833 (52.500–109.167) | 55.042 (52.916–107.083) | ParallelPacked, ParallelPacked, Packed |
 
-The automatic rule picked `ParallelPacked` for both equal-work shapes. The many-row case favored `ParallelPacked` in all three processes. The few-row case changed its winner. The threshold case also changed its winner. Its pooled medians and per-process choices answer different questions because each process collected its own timing distribution.
+The automatic rule picked `ParallelPacked` for both equal-work shapes. The many-row case favored it in all three processes and had two blocks available for concurrency. The threshold and few-row cases changed winners with only one runnable row block at a time. Those differences include the parallel path's hand-off and job setup costs and ordinary timing variation, without any opportunity to divide a pass across rows. Pooled medians and per-process choices summarize different sets of intervals. These measurements cannot isolate the hand-off cost from other differences, such as scratch reuse or machine state.
 
 ## Threats to validity {#cpu-selection-threats}
 

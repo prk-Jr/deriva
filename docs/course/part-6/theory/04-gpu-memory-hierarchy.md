@@ -54,9 +54,9 @@ If nearby lanes read adjacent elements, hardware can often service their request
 
 ## Common misconceptions
 
-- A WGSL local variable guarantees a hardware register.
-- The shader interprets input bytes with the Rust type that originally held them.
-- Larger workgroups always give more throughput.
+- **“A WGSL local variable guarantees a hardware register.”** The compiler decides where to keep a value and may spill it to other storage.
+- **“The shader interprets bytes using the Rust type that supplied them.”** The shader declaration determines layout and interpretation. The host must encode the bytes to match.
+- **“Larger workgroups always improve throughput.”** They can improve reuse, but resource use per workgroup can reduce the number of groups that fit on the GPU. Measure the trade-off.
 
 ## Knowledge check
 

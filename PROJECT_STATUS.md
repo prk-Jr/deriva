@@ -1,6 +1,6 @@
 # Project Status
 
-**Last updated:** 2026-12-01 (whole-course fact-check)
+**Last updated:** 2026-12-01 (end-to-end review, Batch 1)
 **Continue from:** [`authoring/HANDOFF.md`](authoring/HANDOFF.md)
 
 ## Scope of this repository
@@ -161,6 +161,12 @@ The bibliography now links the checked Rosenbrock and Part III publications and 
 
 The ledger, correction list, review and verification evidence are retained locally under the ignored `authoring/work/fact-check/` directory.
 
+## End-to-end review, Batch 1 (2026-12-01)
+
+Resolved P1’s factual corrections and blocked learner steps. The re-audit checked all 327 changed fact-check rows, corrected 11 rows with inaccurate or incomplete wording, and added direct evidence where prior citations were insufficient. The course now gives a single Part I reading order, an explicit learner-project setup, upfront Metal requirements, and a step-by-step Part VII replacement sequence. The revised CPU reduction fixture independently rejects a direct left fold. The Part VIII GPU experiment distinguishes observed numerical output from what can be inferred by inspecting its dispatch path.
+
+The clean lesson replay passed 43 lessons and matched 40 outputs. On Apple M3 Metal, all 422 workspace tests passed with ignored tests included. Node passed 85 tests. The `/deriva/` build and link check passed, and Chrome checked all 47 changed routes at 375 px. The owner’s review, re-audit and independent verification evidence remain local.
+
 ## Known limitations and open decisions
 
 - **Owner decisions pending:** decision 0007 review; the `ln` NaN-gradient gap in both engines; keep or revert the PRD rename. See the handoff, §3.4.
@@ -174,4 +180,4 @@ The ledger, correction list, review and verification evidence are retained local
 
 ## Next milestone
 
-The owner will schedule the end-to-end review.
+Address the owner’s P2 explanation and consistency findings in a separate release. P3 remains open for the owner to prioritize.

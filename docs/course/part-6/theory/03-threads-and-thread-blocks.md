@@ -48,9 +48,9 @@ In the [CPU/GPU Execution Inspector](/visual-lab/cpu-gpu-execution-inspector), s
 
 ## Common misconceptions
 
-- `dispatch_workgroups(64, 1, 1)` always launches 64 invocations.
-- The runtime derives the logical tensor length from the group size.
-- A tail invocation may always return as soon as its index is out of bounds.
+- **“`dispatch_workgroups(64, 1, 1)` always launches 64 invocations.”** The arguments count workgroups. With 64 invocations per workgroup, the dispatch launches 4,096 invocations.
+- **“The runtime derives tensor length from group size.”** The host supplies the logical length. The shader checks it separately because the last group can extend beyond the tensor.
+- **“Every out-of-bounds tail invocation can return immediately.”** An independent map can return before accessing any element. A kernel with a later workgroup barrier must keep the tail invocations participating and guard their memory accesses.
 
 ## Knowledge check
 

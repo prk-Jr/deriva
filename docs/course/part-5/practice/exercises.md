@@ -57,7 +57,7 @@ For a 5×2 A panel, MR=4, how many packed scalars are stored? For a 2×9 B panel
 
 ::: details Answer
 
-A stores ceil(5/4)×4×2=16 scalars; B stores ceil(9/8)×8×2=32. Only missing output rows/columns are padded. The reduction depth stays two. Invalid tile cells can receive infinity×zero and become NaN, but they must never be copied into valid output positions. Padding extra depth would instead contaminate real cells.
+A stores ceil(5/4)×4×2=16 scalars and B stores ceil(9/8)×8×2=32. Only missing output rows and columns are padded. Invalid tile cells can receive infinity×zero and become NaN, so writeback discards them. The reduction depth stays two. Extra depth filled with zeros on both sides would add harmless zero products and waste multiply-adds. Stale or unpaired depth padding could add a NaN to a valid cell.
 
 :::
 

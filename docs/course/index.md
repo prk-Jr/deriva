@@ -8,6 +8,10 @@ The sidebar shows the **whole journey**, eight parts from functions and derivati
 Programmers who are comfortable reading code but whose mathematics is rusty or was never formal. Every symbol is introduced before it is used, and every new term is collected in the [glossary](/glossary/).
 :::
 
+::: info Part VI platform and scope
+The GPU path requires macOS with a physical Metal adapter. It was tested on Apple M3 and runs forward operations on `f32` tensors. Autograd stays on the CPU. On other platforms the crate builds, hardware tests are ignored by default, and `Gpu::new()` returns `UnsupportedPlatform`. After [Part VI lesson 6](/course/part-6/implementation/06-cpu-gpu-backend-comparison), `cargo run --quiet -p deriva-gpu --example gpu_compare -- --cpu` runs the CPU-only example. Part VII’s Metal path uses the Part VI backend. If Cargo reports that a dependency requires Rust 1.87, run `rustup update`.
+:::
+
 ## What to do first
 
 Begin Part I in this order:
@@ -17,12 +21,12 @@ Begin Part I in this order:
 3. [Numbers Inside a Computer](/course/theory/06-numbers-inside-a-computer) and [Floating-Point Precision](/course/theory/07-floating-point-precision).
 4. [Rust Building Blocks](/course/theory/08-rust-building-blocks).
 5. [Numerical Derivatives in Rust](/course/implementation/01-numerical-derivatives). Create each file, then run every command.
-6. Practise: [Foundations Exercises](/course/practice/foundations-exercises) and [Numerical Accuracy Experiments](/course/practice/numerical-accuracy-experiments).
-7. Test yourself with the [Part I Checkpoint](/course/practice/part-1-checkpoint).
+6. Read [The Chain Rule](/course/theory/03-the-chain-rule), [Partial Derivatives](/course/theory/04-partial-derivatives) and [Gradients](/course/theory/05-gradients).
+7. Build [Numerical Gradients](/course/implementation/02-numerical-gradients) and [Gradient Descent](/course/implementation/03-gradient-descent).
+8. Work through [Foundations Exercises](/course/practice/foundations-exercises) and [Numerical Accuracy Experiments](/course/practice/numerical-accuracy-experiments).
+9. Test yourself with the [Part I Checkpoint](/course/practice/part-1-checkpoint).
 
 Track what you have finished on [Learning Progress](/course/progress).
-
-After the first implementation, read [The Chain Rule](/course/theory/03-the-chain-rule), [Partial Derivatives](/course/theory/04-partial-derivatives) and [Gradients](/course/theory/05-gradients), then build [Numerical Gradients](/course/implementation/02-numerical-gradients) and [Gradient Descent](/course/implementation/03-gradient-descent).
 
 ## The two tracks
 
