@@ -4,10 +4,10 @@ Deriva has four parts that evolve together in one repository but stay independen
 
 | Part | Technology | Location | Status |
 | --- | --- | --- | --- |
-| **Course** | VitePress, Markdown | `docs/course/`, `docs/glossary/` | Parts I–VII available |
+| **Course** | VitePress, Markdown | `docs/course/`, `docs/glossary/` | All eight parts available |
 | **Visual Laboratory** | Vue 3, SVG | `docs/visual-lab/`, `docs/.vitepress/theme/` | Eight instruments available |
 | **Research Lab** | Markdown | `research/`, `docs/research-notes/` | Journal started |
-| **Rust Engine** | Rust (stable) | `crates/`, created by the learner | Numerical, autograd, tensor, neural-network, CPU, GPU and systems crates taught in Parts I–VII |
+| **Rust Engine** | Rust (stable) | `crates/`, created by the learner | Numerical, autograd, tensor, neural-network, CPU, GPU and systems crates taught in Parts I–VII, with research experiments in Part VIII |
 
 ## Boundaries
 

@@ -34,6 +34,7 @@ const kinds: { kind: Kind; label: string }[] = [
   { kind: 'exercises', label: 'Exercise sets' },
   { kind: 'experiments', label: 'Experiment sets' },
   { kind: 'checkpoint', label: 'Part checkpoints' },
+  { kind: 'research', label: 'Research items' },
 ]
 
 /** Completed / available-but-not-completed / upcoming, per kind, across the course. */
@@ -58,7 +59,6 @@ const currentPart = computed(() => parts.find((p) => all.some((t) => t.part === 
 
 const perPart = computed(() =>
   parts
-    .filter((p) => p.id !== 'VIII')
     .map((part) => {
       const items = partItems(part)
       const cell = (kind: Kind) => {
@@ -75,7 +75,7 @@ const perPart = computed(() =>
         theory: cell('theory'),
         implementation: cell('implementation'),
         practice: (() => {
-          const of = items.filter((i) => i.kind === 'exercises' || i.kind === 'experiments')
+          const of = items.filter((i) => i.kind === 'exercises' || i.kind === 'experiments' || i.kind === 'research')
           return { done: of.filter((i) => isDone(i.link)).length, written: of.filter((i) => i.link).length, total: of.length }
         })(),
         checkpoint: !cp ? '—' : isDone(cp.link) ? 'Completed' : cp.link ? 'Available' : 'Upcoming',
@@ -179,7 +179,7 @@ function clearAll(): void {
     <div class="progress-scroll">
       <table>
         <thead>
-          <tr><th>Part</th><th>Theory</th><th>Implementation</th><th>Practice</th><th>Checkpoint</th></tr>
+          <tr><th>Part</th><th>Theory</th><th>Implementation</th><th>Practice / Research</th><th>Checkpoint</th></tr>
         </thead>
         <tbody>
           <tr v-for="row in perPart" :key="row.part.id">

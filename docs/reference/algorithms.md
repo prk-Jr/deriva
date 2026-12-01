@@ -94,6 +94,6 @@ Data structure: strided n-dimensional array (`Arc<[f64]>`, shape, strides, offse
 | Last-use release | Count operand edges, protect the output and release at the last read | [Memory Planning](/course/part-7/theory/05-memory-planning#last-use) |
 | Model decoding | Validate version, compute checked sizes and reconstruct finite f64 parameters | [Serialization](/course/part-7/theory/08-serialization#format-validation) |
 
-## Upcoming
+## Part VIII experiments
 
-See [the roadmap](/course/roadmap) for Part VIII research and implementation experiments.
+The [CPU selection experiment](/course/part-8/implementation-experiments/automatic-kernel-selection) observes the threshold and compares measured medians. The [custom Metal kernel](/course/part-8/implementation-experiments/custom-gpu-kernels) combines element-wise addition and ReLU within the existing checked forward boundary.

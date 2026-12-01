@@ -89,6 +89,15 @@ Every important term introduced in the course, in alphabetical order. Each entry
 - **Related.** [Bias](#bias).
 - **Introduced in.** [Part IV theory](/course/part-4/theory/01-what-is-a-neuron#weighted-sum).
 
+### Affine quantization
+
+- **Definition.** Encoding values with a finite integer grid set by a scale and zero point.
+- **Intuition.** Each code marks an evenly spaced step and one code marks zero.
+- **Mathematics.** The code $q$ reconstructs as $s(q-z)$ for scale $s$ and zero point $z$.
+- **Programming.** Specify range, rounding and clipping before narrowing.
+- **Related.** [Quantization scale](#quantization-scale), [Zero point](#zero-point).
+- **Introduced in.** [Quantization](/course/part-8/advanced-theory/quantization#affine-encoding).
+
 ### Aliasing
 
 - **Definition.** Two values that read the same memory.
@@ -104,6 +113,14 @@ Every important term introduced in the course, in alphabetical order. Each entry
 - **Programming.** Layout rules can require padding between fields or allocations.
 - **Related.** [Padding](#padding).
 - **Introduced in.** [GPU Memory Hierarchy](/course/part-6/theory/04-gpu-memory-hierarchy#storage-layout).
+
+### All-reduce
+
+- **Definition.** A collective that reduces corresponding inputs across a group and returns the result to every participant.
+- **Intuition.** Everyone provides a local subtotal and receives the group total.
+- **Programming.** Synchronous data-parallel ranks can use a sum all-reduce on gradient sums and counts.
+- **Related.** [Collective](#collective), [Data parallelism](#data-parallelism).
+- **Introduced in.** [Distributed Training](/course/part-8/advanced-theory/distributed-training#distributed-step).
 
 ### Arc
 
@@ -231,6 +248,14 @@ Every important term introduced in the course, in alphabetical order. Each entry
 - **Programming.** Our CPU kernels use task completion instead of hand-written barriers.
 - **Related.** [Synchronization](#synchronization).
 - **Introduced in.** [Part V](/course/part-5/theory/09-synchronization#partials).
+
+### Baseline
+
+- **Definition.** The stated procedure or configuration against which a candidate is compared.
+- **Intuition.** An improvement has meaning relative to a particular comparison.
+- **Programming.** Keep the baseline's input, output contract and timing boundary comparable to the candidate's.
+- **Related.** [Benchmark](#benchmark), [speedup](#speedup).
+- **Introduced in.** [Reading Research Papers](/course/part-8/research-foundations/reading-research-papers#reading-for-a-decision).
 
 ### Batch
 
@@ -438,6 +463,14 @@ Every important term introduced in the course, in alphabetical order. Each entry
 - **Related.** [Element count](#element-count), [overflow](#overflow).
 - **Introduced in.** [Tensor Shapes and Dimensions](/course/part-3/theory/02-tensor-shapes-and-dimensions#usize).
 
+### Claim boundary
+
+- **Definition.** The set of conditions for which the presented evidence supports a conclusion.
+- **Intuition.** The result belongs to the comparison that produced it.
+- **Programming.** Record relevant hardware, precision, input shape, layout, software and time boundary before generalizing performance.
+- **Related.** [Baseline](#baseline), [benchmark](#benchmark).
+- **Introduced in.** [Reading Research Papers](/course/part-8/research-foundations/reading-research-papers#write-the-claim-boundary).
+
 ### Classification
 
 - **Definition.** Predicting which of a finite list of classes an example belongs to.
@@ -472,6 +505,14 @@ Every important term introduced in the course, in alphabetical order. Each entry
 - **Related.** [Domain](#domain), [range](#range).
 - **Introduced in.** [Understanding Functions §3](/course/theory/01-functions#_3-domain-codomain-and-range).
 
+### Collective
+
+- **Definition.** A communication operation with group-wide semantics.
+- **Intuition.** Each participant plays its role in a shared operation.
+- **Programming.** Match call order, buffer counts and types according to the operation's contract.
+- **Related.** [All-reduce](#all-reduce), [Gradient bucket](#gradient-bucket).
+- **Introduced in.** [Distributed Training](/course/part-8/advanced-theory/distributed-training#distributed-step).
+
 ### Column-major order
 
 - **Definition.** A layout in which the first index changes fastest.
@@ -494,6 +535,15 @@ Every important term introduced in the course, in alphabetical order. Each entry
 - **Programming.** Submit the producer before a dependent consumer on the same queue.
 - **Related.** [Command buffer](#command-buffer).
 - **Introduced in.** [GPU Execution Model](/course/part-6/theory/02-gpu-execution-model#host-commands).
+
+### Compressed sparse row
+
+- **Definition.** A row-oriented storage format for sparse matrices, commonly abbreviated CSR.
+- **Intuition.** Group stored values by row and keep a directory of row boundaries.
+- **Mathematics.** With $m$ rows and $k$ stored elements, CSR uses $m+1$ row offsets and $k$ entries in each of the value and column-index arrays.
+- **Programming.** An empty row has equal start and end offsets.
+- **Related.** [Sparsity](#sparsity).
+- **Introduced in.** [Sparse Tensors](/course/part-8/advanced-theory/sparse-tensors#sparse-structure).
 
 ### Computational graph
 
@@ -552,6 +602,14 @@ Every important term introduced in the course, in alphabetical order. Each entry
 - **Programming.** Independent process repeats can expose variation missed within one run.
 - **Related.** [Sample](#sample).
 - **Introduced in.** [Part V](/workshop/benchmarking#sampling).
+
+### Confounding factor
+
+- **Definition.** A condition that varies with the comparison and supplies an alternative explanation for the observed effect.
+- **Intuition.** If the schedule changes whenever the worker count changes, either can explain a timing difference.
+- **Programming.** Hold worker count fixed when studying a CPU schedule at that count.
+- **Related.** [Paired trial](#paired-trial), [claim boundary](#claim-boundary).
+- **Introduced in.** [Designing Experiments](/course/part-8/research-foundations/designing-experiments#pair-observations).
 
 ### Contiguous
 
@@ -957,6 +1015,14 @@ Every important term introduced in the course, in alphabetical order. Each entry
 - **Related.** [Backend](#backend).
 - **Introduced in.** [Part VII theory](/course/part-7/theory/01-execution-engines#engine-roles).
 
+### Experiment artifact
+
+- **Definition.** A retained source, binary, input, command, environment record or observation that supports rerunning or auditing an experiment.
+- **Intuition.** Preserve the procedure and evidence from which others can reconstruct the result.
+- **Programming.** Keep the actual source changes, dependency lockfile, launch command and trial rows, including undesirable results.
+- **Related.** [Benchmark](#benchmark), [paired trial](#paired-trial).
+- **Introduced in.** [Reproducible Measurements](/course/part-8/research-foundations/reproducible-measurements#record-what-ran).
+
 ### Exploding gradient
 
 - **Definition.** Growth of a gradient through a long product of local derivatives larger than 1.
@@ -1183,6 +1249,14 @@ Every important term introduced in the course, in alphabetical order. Each entry
 - **Related.** [Zero grad](#zero-grad), [Fan-out](#fan-out).
 - **Introduced in.** [Gradient Accumulation](/course/part-2/theory/09-gradient-accumulation#within).
 
+### Gradient bucket
+
+- **Definition.** A buffer grouping gradients for one collective operation.
+- **Intuition.** Combine small transfers to share the setup cost.
+- **Programming.** Bucket size affects when communication can start and how much local computation can overlap it.
+- **Related.** [Collective](#collective), [All-reduce](#all-reduce).
+- **Introduced in.** [Distributed Training](/course/part-8/advanced-theory/distributed-training#communication-cost).
+
 ### Gradient checking
 
 - **Definition.** Comparing a gradient with a numerical estimate of it.
@@ -1259,6 +1333,24 @@ Every important term introduced in the course, in alphabetical order. Each entry
 - **Related.** [Initialization](#initialization).
 - **Introduced in.** [Part IV theory](/course/part-4/theory/09-weight-initialization#xavier-he).
 
+### Hessian
+
+- **Definition.** The matrix of second partial derivatives of a scalar-valued function.
+- **Intuition.** Each entry says how one gradient component changes along one coordinate.
+- **Mathematics.** For $g=\nabla f$, entry $H_{ij}$ is $\partial g_i/\partial x_j$.
+- **Programming.** Dense storage grows quadratically with parameter count.
+- **Related.** [Jacobian](#jacobian), [Hessian-vector product](#hessian-vector-product).
+- **Introduced in.** [Higher-Order Differentiation](/course/part-8/advanced-theory/higher-order-differentiation#differentiate-slope).
+
+### Hessian-vector product
+
+- **Definition.** The result of applying a Hessian matrix to a direction vector.
+- **Intuition.** Follow the change in each gradient coordinate along one direction.
+- **Mathematics.** $H(x)v$ is the derivative of $\nabla f(x+t v)$ with respect to $t$ at $t=0$.
+- **Programming.** A derivative transformation can compute this vector without allocating the full Hessian.
+- **Related.** [Hessian](#hessian), [Higher-order differentiation](#higher-order-differentiation).
+- **Introduced in.** [Higher-Order Differentiation](/course/part-8/advanced-theory/higher-order-differentiation#hessian-vector-product).
+
 ### Hidden layer
 
 - **Definition.** An internal network stage whose output is neither original input nor final output.
@@ -1267,6 +1359,14 @@ Every important term introduced in the course, in alphabetical order. Each entry
 - **Programming.** Sequential composes hidden affine maps and activations before final logits.
 - **Related.** [Layer](#layer).
 - **Introduced in.** [Part IV theory](/course/part-4/theory/04-layers-and-networks#architecture).
+
+### Higher-order differentiation
+
+- **Definition.** Computing derivatives of order two or higher.
+- **Intuition.** Differentiate how the slope changes.
+- **Programming.** A gradient represented as plain numbers needs a differentiable computation or another transformation before it can support differentiation again.
+- **Related.** [Hessian](#hessian), [Gradient accumulation](#gradient-accumulation).
+- **Introduced in.** [Higher-Order Differentiation](/course/part-8/advanced-theory/higher-order-differentiation#differentiate-slope).
 
 ### Host
 
@@ -1367,6 +1467,14 @@ Every important term introduced in the course, in alphabetical order. Each entry
 - **Programming.** It explains why `Fn` does not guarantee purity. `RefCell` will be needed for autograd graphs in Release 0.4.
 - **Related.** [Closure](#closure), [pure function](#pure-function).
 - **Introduced in.** [Rust Building Blocks §3](/course/theory/08-rust-building-blocks#_3-fn-fnmut-fnonce-what-a-closure-may-do).
+
+### Intermediate representation
+
+- **Definition.** A program description used between stages of translation.
+- **Intuition.** Describe the operation dependencies before choosing how to run them.
+- **Programming.** A graph IR can express named values, shapes and uses that guide validation or rewriting.
+- **Related.** [Lowering](#lowering), [Specialization](#specialization).
+- **Introduced in.** [Graph Compilation](/course/part-8/advanced-theory/graph-compilation#graph-ir).
 
 ### Intermediate value
 
@@ -1580,6 +1688,14 @@ Every important term introduced in the course, in alphabetical order. Each entry
 - **Mathematics.** For example $L = (ax + b - t)^2$.
 - **Related.** [Gradient descent](#gradient-descent), [parameter](#parameter).
 - **Introduced in.** [Gradients](/course/theory/05-gradients#_5-why-training-needs-the-gradient).
+
+### Lowering
+
+- **Definition.** Translating higher-level operations into forms supported at a lower abstraction level.
+- **Intuition.** Replace a product operation with target-appropriate instructions or calls.
+- **Programming.** Lowering can choose a library call, a loop or a shader dispatch with explicit buffers.
+- **Related.** [Intermediate representation](#intermediate-representation), [Specialization](#specialization).
+- **Introduced in.** [Graph Compilation](/course/part-8/advanced-theory/graph-compilation#lowering).
 
 ### Machine epsilon
 
@@ -1971,6 +2087,14 @@ Every important term introduced in the course, in alphabetical order. Each entry
 - **Related.** [Remainder](#remainder).
 - **Introduced in.** [Part V](/course/part-5/theory/11-blas#packing).
 
+### Paired trial
+
+- **Definition.** A trial with an observation for each variant on the same fixture.
+- **Intuition.** Having both measurements together permits a direct comparison within that trial.
+- **Programming.** Keep the method order and raw per-variant durations for each pair.
+- **Related.** [Confounding factor](#confounding-factor), [warm-up](#warm-up).
+- **Introduced in.** [Designing Experiments](/course/part-8/research-foundations/designing-experiments#pair-observations).
+
 ### Pairwise summation
 
 - **Definition.** Summing halves separately, then adding the results.
@@ -2115,6 +2239,14 @@ Every important term introduced in the course, in alphabetical order. Each entry
 - **Programming.** Deriva's numerical methods assume pure functions. The `Fn` bound rejects closures that directly modify captured variables, but it cannot rule out every side effect (printing, `Cell`/`RefCell`), so purity stays the caller's responsibility.
 - **Related.** [Function](#function), [closure](#closure).
 - **Introduced in.** [Understanding Functions §5](/course/theory/01-functions#_5-functions-in-programs-vs-functions-in-mathematics).
+
+### Quantization scale
+
+- **Definition.** The positive spacing between adjacent values represented by an affine integer quantizer.
+- **Intuition.** A larger step gives broader range with coarser resolution.
+- **Mathematics.** The distance between reconstructed values for $q$ and $q+1$ is $s$.
+- **Related.** [Affine quantization](#affine-quantization), [Zero point](#zero-point).
+- **Introduced in.** [Quantization](/course/part-8/advanced-theory/quantization#affine-encoding).
 
 ### Range
 
@@ -2539,6 +2671,14 @@ Every important term introduced in the course, in alphabetical order. Each entry
 - **Related.** [Machine epsilon](#machine-epsilon), [step size](#step-size).
 - **Introduced in.** [Numbers Inside a Computer §4](/course/theory/06-numbers-inside-a-computer#_4-spacing-and-machine-epsilon).
 
+### Sparsity
+
+- **Definition.** The presence and pattern of entries that can be represented implicitly, often zeros.
+- **Intuition.** When few slots need explicit values, an index can replace many stored zeros.
+- **Programming.** Storage and execution depend on both the number of entries and where they occur.
+- **Related.** [Compressed sparse row](#compressed-sparse-row).
+- **Introduced in.** [Sparse Tensors](/course/part-8/advanced-theory/sparse-tensors#sparse-structure).
+
 ### Spatial locality
 
 - **Definition.** The tendency of a program to use neighbouring memory soon after.
@@ -2546,6 +2686,14 @@ Every important term introduced in the course, in alphabetical order. Each entry
 - **Programming.** Why row-by-row loops suit row-major data.
 - **Related.** [Cache line](#cache-line).
 - **Introduced in.** [Memory Layout and Strides](/course/part-3/theory/03-memory-layout-and-strides#cache).
+
+### Specialization
+
+- **Definition.** Preparing a program version under restricted execution assumptions.
+- **Intuition.** A plan can use facts it knows in advance about a workload.
+- **Programming.** A specialized plan needs guards for facts such as shape, data type or device.
+- **Related.** [Intermediate representation](#intermediate-representation), [Lowering](#lowering).
+- **Introduced in.** [Graph Compilation](/course/part-8/advanced-theory/graph-compilation#specialization).
 
 ### Speedup
 
@@ -3183,6 +3331,14 @@ Every important term introduced in the course, in alphabetical order. Each entry
 - **Programming.** `value.zero_grad()`.
 - **Related.** [Gradient accumulation](#gradient-accumulation).
 - **Introduced in.** [Gradient Accumulation](/course/part-2/theory/09-gradient-accumulation#zero-grad).
+
+### Zero point
+
+- **Definition.** The integer code that reconstructs zero in an affine quantization scheme.
+- **Intuition.** Move the zero of the code grid to fit an asymmetric range.
+- **Mathematics.** Substituting $q=z$ into $s(q-z)$ yields zero.
+- **Related.** [Affine quantization](#affine-quantization), [Quantization scale](#quantization-scale).
+- **Introduced in.** [Quantization](/course/part-8/advanced-theory/quantization#affine-encoding).
 
 ### Zero stride
 

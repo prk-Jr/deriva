@@ -1,6 +1,6 @@
 # Project Status
 
-**Last updated:** 2026-11-30 (Part VII release)
+**Last updated:** 2026-12-01 (Part VIII release)
 **Continue from:** [`authoring/HANDOFF.md`](authoring/HANDOFF.md)
 
 ## Scope of this repository
@@ -18,17 +18,17 @@ This repository holds the **course**. The Rust engine is not stored here: the le
 | V · CPU & Parallelism | **Published** | 11 theory, 5 implementation, exercises, experiments, checkpoint; benchmarking workshop | `deriva-cpu` (sequential/scoped/Rayon kernels, fixed reductions, six matrix methods and benchmarks) |
 | VI · GPU Computing | **Published** | 10 theory, 6 implementation, exercises, experiments, checkpoint | `deriva-gpu` (native Metal compute, explicit transfers, bounded f32 kernels and CPU comparison) |
 | VII · Deep Learning Systems | **Published** | 8 theory, 6 implementation, exercises, experiments, checkpoint | `deriva-engine` (forward backends, loop fusion, last-use release, model archives and CPU matmul dispatch) |
-| VIII · Research & Advanced Topics | Not written | — | — |
+| VIII · Research & Advanced Topics | **Published** | 3 research foundations, 5 advanced theory, 2 implementation experiments, 1 projects guide | CPU selector and Metal fusion experiments in existing learner crates |
 
 Also published:
 - **Visual Laboratory:** all eight planned instruments (Function, Derivative and Gradient explorers; Computational Graph Inspector; Backpropagation Animator; Tensor Explorer; Neural Network Playground; CPU/GPU Execution Inspector).
 - **Learning Journey:** start, how-to-use, roadmap and progress pages, with opt-in, browser-local completion tracking and no percentages.
 - **Engineering Workshop:** every planned page, including Benchmarking, is published.
-- **Reference Library:** glossary of 357 terms, notation, Rust concepts, algorithms, technology decisions, bibliography.
+- **Reference Library:** glossary of 401 terms, notation, Rust concepts, algorithms, technology decisions, bibliography.
 - **Research Journal:** questions, experiments, findings, future investigations.
-- **Decision records:** 0001–0014.
+- **Decision records:** 0001–0015.
 
-Curriculum: **127 of 138** planned items are available.
+Curriculum: **138 of 138** planned items are available.
 
 ## Earlier verification record (Parts I–III checkpoint)
 
@@ -135,6 +135,24 @@ All 17 manifest pages are in the curriculum. The six implementation lessons prov
 
 The forward executor supports a small set of operations and exposes shape and device errors. It uses the CPU `f64` reference as the correctness source and compares Metal `f32` values with a justified tolerance. Fusion is CPU-only. The memory measurement counts live values. Training dispatch is limited to the existing CPU `f64` matmul forward and two backward products. Model files store bounded, versioned dense architectures and finite `f64` parameters. Restoring a model starts with fresh optimizer state. The 21 paired CPU timing intervals describe one workload and device. Author and independent evidence is retained in the local, ignored Part VII work directory.
 
+## Part VIII verification record (2026-12-01)
+
+All 11 manifest pages are available. Part VIII includes three research foundations lessons, five advanced theory lessons, two kernel experiments and an independent research project guide. The glossary gained 19 entries. [Decision 0015](research/decisions/0015-research-kernel-experiments.md)
+
+| Check | Result |
+| --- | --- |
+| `npm run verify:code -- --parts I,II,III,IV,V,VI,VII,VIII` | Coordinator and independent runs used fresh targets. Each passed 43 implementation lessons and matched 40 deterministic outputs. |
+| Physical Apple M3 Metal | The combined run passed 55 tests, including the two new opt-in tests. The fused sample matched the recorded output. |
+| `npm test` | 85 passed. |
+| `DOCS_BASE=/deriva/ sitecheck.sh` | 171 pages and 36,711 links and assets checked. All 11 Part VIII pages and Learning Progress passed at 375 px with zero problems. |
+| Author and independent mutations | Four CPU and five physical GPU author mutations were caught. Independent review added a scratch probe that detected a two-dispatch substitute that passed numerical checks. |
+
+The CPU experiment compares the existing threshold with three repeated timing runs on one Apple M3 and four Rayon workers. It checks both candidates against the CPU reference and publishes the raw samples. The custom checked Metal kernel is forward-only. It fuses add and ReLU for equal shapes and compares its results against the CPU reference with a stated tolerance. The experiment counts dispatches and does not measure GPU speed. No new registry dependencies were introduced.
+
+The Part VII follow-up added a learner-visible trace of the actual Part V method at the kernel entry point. Both planted backend substitutions failed the named training test. The fresh I–VII replay passed all 41 lessons and matched all 38 outputs. [Dispatch fix](https://github.com/prk-Jr/deriva/commit/c8ac98ce67fb4f2bf3ceaeebde441acbbc13201d) · [Pages deployment](https://github.com/prk-Jr/deriva/actions/runs/46574666930)
+
+Author, timing and independent review records are retained in the local ignored work directory.
+
 ## Known limitations and open decisions
 
 - **Whole-course fact-check not run:** some citations, dates and name origins were written from memory (listed in the handoff).
@@ -149,4 +167,4 @@ The forward executor supports a small set of operations and exposes shape and de
 
 ## Next milestone
 
-Part VIII — Research & Advanced Topics, followed by the whole-course fact-check. Part VIII remains Upcoming.
+The owner will schedule the whole-course fact-check and the subsequent end-to-end review.

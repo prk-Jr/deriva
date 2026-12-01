@@ -130,6 +130,16 @@ Every symbol used in the available lessons, how to read it aloud, what it means,
 | $T_\mathrm{seq}/T_\mathrm{par}$ | Sequential training time divided by parallel training time for the same workload | [Kernel Selection](/course/part-7/theory/06-kernel-selection#training-performance) |
 | $\lvert g-r\rvert\le a+b\lvert r\rvert$ | Comparison of a finite GPU value with the CPU reference using absolute and relative allowances | [Mixed Precision](/course/part-7/theory/07-mixed-precision#gpu-tolerance) |
 
+## Part VIII notation
+
+| Symbol or expression | Meaning in Part VIII | Lesson |
+| --- | --- | --- |
+| $H_{ij}$, $H(x)v$ | Change of gradient component $i$ with coordinate $j$, and the gradient change along direction $v$ | [Higher-Order Differentiation](/course/part-8/advanced-theory/higher-order-differentiation#hessian-vector-product) |
+| $q$, $s$, $z$, $\hat x$ | Integer code, positive quantization scale, zero point and reconstructed value | [Quantization](/course/part-8/advanced-theory/quantization#affine-encoding) |
+| $8mn$, $12k+4(m+1)$ | Dense and CSR array bytes for $m$ rows, $n$ columns and $k$ stored entries under the stated widths | [Sparse Tensors](/course/part-8/advanced-theory/sparse-tensors#csr-example) |
+| $NT_d$, $C+NT_c$ | Totals after $N$ direct and prepared calls, including one-time preparation $C$ only on the second path | [Graph Compilation](/course/part-8/advanced-theory/graph-compilation#specialization) |
+| $n_r$, $g_r$, $\sum_r n_r g_r/\sum_r n_r$ | Rank $r$'s example count and mean gradient, and their sample-weighted global mean | [Distributed Training](/course/part-8/advanced-theory/distributed-training#weighted-gradients) |
+
 ## Reading tips
 
 - Mathematicians use single letters for brevity. Programmers would write `step` where maths writes $h$. Translating each symbol into words is the fastest way to read a formula.

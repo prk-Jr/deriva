@@ -52,7 +52,7 @@ Every topic in Deriva follows the same eight steps, so you always know what come
 
 ## What exists today
 
-Parts I–VII are available. Each includes theory, complete-file implementation lessons, practice and a checkpoint.
+All eight parts are available. Parts I–VII include theory, complete-file implementation lessons, practice and a checkpoint. Part VIII adds research foundations, advanced theory, implementation experiments and projects.
 
 - **Mathematical foundations:** [numerical derivatives](/course/implementation/01-numerical-derivatives), gradients and gradient descent.
 - **Automatic differentiation:** [scalar autograd](/course/part-2/implementation/01-building-a-scalar-value), backward propagation and graph snapshots.
@@ -61,9 +61,10 @@ Parts I–VII are available. Each includes theory, complete-file implementation 
 - **CPU computing:** [sequential and parallel kernels](/course/part-5/implementation/01-sequential-tensor-operations), reductions, matrix experiments and [benchmarking](/workshop/benchmarking).
 - **GPU computing:** [compute shaders on Metal](/course/part-6/implementation/01-gpu-device-initialization), device transfers, element-wise operations, reductions and matrix multiplication.
 - **Deep learning systems:** [forward graph execution](/course/part-7/implementation/02-graph-execution), loop fusion, last-use planning, model serialization and CPU matmul selection in training.
+- **Research and advanced topics:** [research foundations](/course/part-8/research-foundations/reading-research-papers), advanced theory, [kernel experiments](/course/part-8/implementation-experiments/automatic-kernel-selection) and independent projects.
 - **Visual Laboratory:** [eight interactive instruments](/visual-lab/), from functions and derivatives to networks and execution models.
 
-Part VIII, Research & Advanced Topics, remains **Upcoming**. The [Complete Roadmap](/course/roadmap) shows every part and marks what is available. The learner builds the Rust engine from the lessons; this repository holds the course.
+The [Complete Roadmap](/course/roadmap) shows every part and links to its lessons, exercises and projects. The learner builds the Rust engine from the lessons; this repository holds the course.
 
 </div>
 

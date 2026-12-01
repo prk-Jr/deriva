@@ -51,9 +51,7 @@ export interface Section {
 }
 
 /** The part the current release is about. It is expanded in the sidebar. */
-export const CURRENT_PART = 'VII'
-
-const upcoming = (...titles: string[]): Item[] => titles.map((title) => ({ title }))
+export const CURRENT_PART = 'VIII'
 
 const theory = (...items: Item[]): Group => ({ title: 'Theory', kind: 'theory', numbered: true, items })
 const implementation = (...items: Item[]): Group => ({
@@ -299,31 +297,31 @@ export const parts: readonly Part[] = [
         title: 'Research Foundations',
         kind: 'research',
         numbered: false,
-        items: upcoming('Reading Research Papers', 'Designing Experiments', 'Reproducible Measurements'),
+        items: [{ title: 'Reading Research Papers', link: '/course/part-8/research-foundations/reading-research-papers' }, { title: 'Designing Experiments', link: '/course/part-8/research-foundations/designing-experiments' }, { title: 'Reproducible Measurements', link: '/course/part-8/research-foundations/reproducible-measurements' }],
       },
       {
         title: 'Advanced Theory',
         kind: 'research',
         numbered: false,
-        items: upcoming(
-          'Higher-Order Differentiation',
-          'Sparse Tensors',
-          'Quantization',
-          'Graph Compilation',
-          'Distributed Training',
-        ),
+        items: [
+          { title: 'Higher-Order Differentiation', link: '/course/part-8/advanced-theory/higher-order-differentiation' },
+          { title: 'Sparse Tensors', link: '/course/part-8/advanced-theory/sparse-tensors' },
+          { title: 'Quantization', link: '/course/part-8/advanced-theory/quantization' },
+          { title: 'Graph Compilation', link: '/course/part-8/advanced-theory/graph-compilation' },
+          { title: 'Distributed Training', link: '/course/part-8/advanced-theory/distributed-training' },
+        ],
       },
       {
         title: 'Implementation Experiments',
         kind: 'research',
         numbered: false,
-        items: upcoming('Custom GPU Kernels', 'Automatic Kernel Selection'),
+        items: [{ title: 'Custom GPU Kernels', link: '/course/part-8/implementation-experiments/custom-gpu-kernels' }, { title: 'Automatic Kernel Selection', link: '/course/part-8/implementation-experiments/automatic-kernel-selection' }],
       },
       {
         title: 'Research Projects',
         kind: 'research',
         numbered: false,
-        items: upcoming('Independent Research Projects'),
+        items: [{ title: 'Independent Research Projects', link: '/course/part-8/research-projects/independent-research-projects' }],
       },
     ],
   },

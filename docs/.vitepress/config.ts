@@ -84,7 +84,7 @@ export default defineConfig({
     docFooter: { prev: 'Previous', next: 'Next' },
     search: { provider: 'local' },
     footer: {
-      message: 'Deriva · Parts I–VII available',
+      message: 'Deriva · All eight parts available',
       copyright: 'Educational and research project',
     },
   },

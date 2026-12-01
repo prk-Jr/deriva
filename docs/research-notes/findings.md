@@ -131,3 +131,13 @@ The [training experiment](/course/part-7/implementation/06-integrated-training-e
 ### Future investigations
 
 Measure the three products separately to distinguish packing from scheduling costs. Compare the measured retained-slot count with actual resident allocations for graphs with aliased inputs. Add deliberately varied shape and cancellation cases before generalizing the Metal comparison tolerance.
+
+## Part VIII findings
+
+### Does equal estimated work predict the same measured choice?
+
+The [CPU selection experiment](/course/part-8/implementation-experiments/automatic-kernel-selection#cpu-selection-measure) observed the same automatic selection, ParallelPacked, for two shapes with 524,288 scalar products. The many-row shape favored ParallelPacked in all three repeated processes. The few-row shape changed its winner. This comparison varies inner dimension and operand size as well as row count, so it supports further controlled measurements without identifying a single cause.
+
+### What did the custom shader demonstrate?
+
+The [Metal experiment](/course/part-8/implementation-experiments/custom-gpu-kernels) compares a custom fused add and ReLU with the staged GPU route and an independent CPU reference. It checks error behavior and a partial workgroup. The example demonstrates one dispatch in place of two. It does not measure the duration of those dispatches.

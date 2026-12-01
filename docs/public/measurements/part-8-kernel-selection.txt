@@ -1,0 +1,149 @@
+Part VIII · Automatic Kernel Selection · recorded output
+
+Apple M3
+ProductName:		macOS
+ProductVersion:		26.6.2
+BuildVersion:		25G83
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+RAYON_NUM_THREADS=4 ./target/release/examples/automatic_kernel_selection --measure
+
+sample columns: case, trial, first method, Packed ns, ParallelPacked ns
+choice columns: case, Packed median ns, ParallelPacked median ns, selected method
+
+Repetition 1
+small 16×16×16 work=4096 automatic=Packed reference bits match
+sample,small,1,Packed,959,959
+sample,small,2,ParallelPacked,958,958
+sample,small,3,Packed,958,1000
+sample,small,4,ParallelPacked,958,958
+sample,small,5,Packed,958,917
+sample,small,6,ParallelPacked,917,917
+sample,small,7,Packed,916,916
+sample,small,8,ParallelPacked,917,917
+sample,small,9,Packed,916,916
+choice,small,958,917,ParallelPacked
+threshold 64×64×64 work=262144 automatic=ParallelPacked reference bits match
+sample,threshold,1,Packed,26000,33917
+sample,threshold,2,ParallelPacked,68458,68708
+sample,threshold,3,Packed,66666,58791
+sample,threshold,4,ParallelPacked,58250,58083
+sample,threshold,5,Packed,57916,60917
+sample,threshold,6,ParallelPacked,58625,58459
+sample,threshold,7,Packed,33125,25667
+sample,threshold,8,ParallelPacked,25708,25333
+sample,threshold,9,Packed,25292,25458
+choice,threshold,57916,58083,Packed
+many-rows 128×64×64 work=524288 automatic=ParallelPacked reference bits match
+sample,many-rows,1,Packed,53333,37042
+sample,many-rows,2,ParallelPacked,100834,58625
+sample,many-rows,3,Packed,98291,76375
+sample,many-rows,4,ParallelPacked,100500,71625
+sample,many-rows,5,Packed,98167,59500
+sample,many-rows,6,ParallelPacked,89125,156959
+sample,many-rows,7,Packed,53292,40208
+sample,many-rows,8,ParallelPacked,52208,36458
+sample,many-rows,9,Packed,50917,43666
+choice,many-rows,89125,58625,ParallelPacked
+few-rows 16×512×64 work=524288 automatic=ParallelPacked reference bits match
+sample,few-rows,1,Packed,109167,105583
+sample,few-rows,2,ParallelPacked,105625,107083
+sample,few-rows,3,Packed,106125,106667
+sample,few-rows,4,ParallelPacked,106125,105792
+sample,few-rows,5,Packed,106125,105708
+sample,few-rows,6,ParallelPacked,54667,84458
+sample,few-rows,7,Packed,54833,54708
+sample,few-rows,8,ParallelPacked,54625,56166
+sample,few-rows,9,Packed,55083,54583
+choice,few-rows,105625,105583,ParallelPacked
+
+Repetition 2
+small 16×16×16 work=4096 automatic=Packed reference bits match
+sample,small,1,Packed,959,958
+sample,small,2,ParallelPacked,958,958
+sample,small,3,Packed,958,916
+sample,small,4,ParallelPacked,917,958
+sample,small,5,Packed,917,917
+sample,small,6,ParallelPacked,916,958
+sample,small,7,Packed,917,917
+sample,small,8,ParallelPacked,916,917
+sample,small,9,Packed,958,916
+choice,small,917,917,Packed
+threshold 64×64×64 work=262144 automatic=ParallelPacked reference bits match
+sample,threshold,1,Packed,24125,24417
+sample,threshold,2,ParallelPacked,32000,24458
+sample,threshold,3,Packed,42875,43042
+sample,threshold,4,ParallelPacked,43625,44667
+sample,threshold,5,Packed,43167,43042
+sample,threshold,6,ParallelPacked,43167,42791
+sample,threshold,7,Packed,43250,43291
+sample,threshold,8,ParallelPacked,43333,43041
+sample,threshold,9,Packed,43167,43417
+choice,threshold,43167,43042,ParallelPacked
+many-rows 128×64×64 work=524288 automatic=ParallelPacked reference bits match
+sample,many-rows,1,Packed,54833,39666
+sample,many-rows,2,ParallelPacked,52375,38917
+sample,many-rows,3,Packed,50750,39958
+sample,many-rows,4,ParallelPacked,52500,37167
+sample,many-rows,5,Packed,50750,38750
+sample,many-rows,6,ParallelPacked,53333,38583
+sample,many-rows,7,Packed,51500,39500
+sample,many-rows,8,ParallelPacked,77959,36625
+sample,many-rows,9,Packed,85792,67291
+choice,many-rows,52500,38917,ParallelPacked
+few-rows 16×512×64 work=524288 automatic=ParallelPacked reference bits match
+sample,few-rows,1,Packed,52500,52916
+sample,few-rows,2,ParallelPacked,76333,53083
+sample,few-rows,3,Packed,92542,92375
+sample,few-rows,4,ParallelPacked,92250,92584
+sample,few-rows,5,Packed,92000,91750
+sample,few-rows,6,ParallelPacked,92792,91750
+sample,few-rows,7,Packed,64584,55042
+sample,few-rows,8,ParallelPacked,54833,54625
+sample,few-rows,9,Packed,54791,55041
+choice,few-rows,76333,55042,ParallelPacked
+
+Repetition 3
+small 16×16×16 work=4096 automatic=Packed reference bits match
+sample,small,1,Packed,959,959
+sample,small,2,ParallelPacked,958,958
+sample,small,3,Packed,958,958
+sample,small,4,ParallelPacked,1000,958
+sample,small,5,Packed,958,958
+sample,small,6,ParallelPacked,916,958
+sample,small,7,Packed,958,958
+sample,small,8,ParallelPacked,917,958
+sample,small,9,Packed,917,1042
+choice,small,958,958,Packed
+threshold 64×64×64 work=262144 automatic=ParallelPacked reference bits match
+sample,threshold,1,Packed,37875,25459
+sample,threshold,2,ParallelPacked,24458,24417
+sample,threshold,3,Packed,24292,24417
+sample,threshold,4,ParallelPacked,24208,24250
+sample,threshold,5,Packed,24333,24292
+sample,threshold,6,ParallelPacked,24208,24250
+sample,threshold,7,Packed,24250,24333
+sample,threshold,8,ParallelPacked,24291,24167
+sample,threshold,9,Packed,24291,24333
+choice,threshold,24291,24333,Packed
+many-rows 128×64×64 work=524288 automatic=ParallelPacked reference bits match
+sample,many-rows,1,Packed,55125,131959
+sample,many-rows,2,ParallelPacked,50125,53875
+sample,many-rows,3,Packed,51084,40333
+sample,many-rows,4,ParallelPacked,53542,40083
+sample,many-rows,5,Packed,51625,39667
+sample,many-rows,6,ParallelPacked,55125,39416
+sample,many-rows,7,Packed,53167,40792
+sample,many-rows,8,ParallelPacked,82042,48291
+sample,many-rows,9,Packed,76750,59458
+choice,many-rows,53542,40792,ParallelPacked
+few-rows 16×512×64 work=524288 automatic=ParallelPacked reference bits match
+sample,few-rows,1,Packed,54750,55333
+sample,few-rows,2,ParallelPacked,54666,54667
+sample,few-rows,3,Packed,54708,54666
+sample,few-rows,4,ParallelPacked,54792,54791
+sample,few-rows,5,Packed,54791,54583
+sample,few-rows,6,ParallelPacked,54625,54708
+sample,few-rows,7,Packed,54500,54833
+sample,few-rows,8,ParallelPacked,55291,55333
+sample,few-rows,9,Packed,54833,54875
+choice,few-rows,54750,54791,Packed

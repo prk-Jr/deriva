@@ -3,14 +3,14 @@
  * Lesson header showing which track a lesson belongs to, what it requires,
  * and where its companion lesson is. Data comes from the page frontmatter:
  *
- *   track: theory | implementation
+ *   track: theory | implementation | research
  *   lesson: "Part I · Lesson 2"
  *   prerequisites: [{ text, link }]
  *   companions:    [{ text, link }]
  *   status: available | draft
  *
- * Status is lesson metadata written by the author. It is not learner
- * progress: Deriva does not track progress in Release 0.1.
+ * Status is lesson metadata written by the author. Completion is tracked
+ * separately in the learner's browser.
  */
 import { computed } from 'vue'
 import { useData, withBase } from 'vitepress'
@@ -21,11 +21,14 @@ interface LessonLink {
 }
 
 const { frontmatter } = useData()
-const track = computed<'theory' | 'implementation' | undefined>(() => frontmatter.value.track)
+const track = computed<'theory' | 'implementation' | 'research' | undefined>(() => frontmatter.value.track)
 const prerequisites = computed<LessonLink[]>(() => frontmatter.value.prerequisites ?? [])
 const companions = computed<LessonLink[]>(() => frontmatter.value.companions ?? [])
 const trackLabel = computed(() =>
-  track.value === 'theory' ? 'Theory track' : track.value === 'implementation' ? 'Implementation track' : '',
+  track.value === 'theory' ? 'Theory track'
+    : track.value === 'implementation' ? 'Implementation track'
+    : track.value === 'research' ? 'Research track'
+    : '',
 )
 </script>
 
@@ -48,7 +51,7 @@ const trackLabel = computed(() =>
         </dd>
       </div>
       <div v-if="companions.length">
-        <dt>{{ track === 'theory' ? 'Implementation companion' : 'Theory companions' }}</dt>
+        <dt>Companions</dt>
         <dd>
           <a v-for="(c, i) in companions" :key="c.link" :href="withBase(c.link)"
             >{{ c.text }}<span v-if="i < companions.length - 1">, </span></a
@@ -75,6 +78,10 @@ const trackLabel = computed(() =>
 .lesson-meta--implementation {
   --accent: var(--deriva-implementation);
   --accent-soft: var(--deriva-implementation-soft);
+}
+.lesson-meta--research {
+  --accent: var(--vp-c-brand-1);
+  --accent-soft: var(--vp-c-brand-soft);
 }
 .lesson-meta__top {
   display: flex;
