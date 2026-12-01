@@ -643,16 +643,267 @@ pub fn fit_with_backend(
 
 ## Step 4 — Verify dispatch, numerics and continuation {#training-tests}
 
+### Observe Part V calls {#observe-part-v-calls}
+
+Replace the learner's Part V matrix multiplication file with this complete version. The new function returns the closure result and an ordered trace of methods received by `matmul_with` on the calling thread. The reference uses Part III directly, which leaves this trace empty. The trace observes selection at the CPU kernel entry point and does not measure worker scheduling.
+
+| Primitive or library | Why here |
+| --- | --- |
+| `thread_local!` and `RefCell<Option<Vec<Method>>>` | Keep independent traces on concurrent calling threads. `None` makes tracing opt-in. The vector holds the actual method for each call in order. |
+| `LocalKey::replace`, `take` and the `Drop` guard | Suspend an outer trace for a nested capture and restore it even when the inner closure panics. Move out the result list without copying it. |
+| `FnOnce() -> R` and a tuple | Run the original training call once and preserve its return value alongside the observations. |
+| `match`, checked element counts and Rayon slice iterators | Keep the existing Part V shape and scheduling rules. Each selected method retains its allocation policy and per-output arithmetic order. |
+| Slice chunking and packed panels | Keep the original contiguous reads and disjoint output writes described in the Part V matrix multiplication lesson. |
+
+A counter alone would miss a wrong method with the same number of calls. Comparing function addresses would inspect a selected pointer instead of the method that reached the kernel entry point. Logging to stdout on every call would add I/O to normal execution and mix traces from concurrent tests. [Scoped selection](/course/part-7/theory/01-execution-engines#kernel-scope) · [Part V kernels](/course/part-5/implementation/04-optimized-matrix-multiplication)
+
+::: code-group
+
+```rust [crates/deriva-cpu/src/matmul.rs]
+//! One matrix product, six ways to compute it.
+
+use std::cell::RefCell;
+
+use deriva_tensor::shape::element_count;
+use deriva_tensor::{Tensor, TensorError};
+use rayon::prelude::*;
+
+use crate::layout::elements;
+use crate::packing::{MR, NR, kernel, pack_columns, pack_rows};
+
+/// Rows of `a` packed at a time.
+pub const MC: usize = 64;
+
+/// Columns of `a`, and rows of `b`, handled at a time.
+pub const KC: usize = 256;
+
+/// Below this many multiplications [`matmul`] stays on the calling thread.
+pub const PARALLEL_FROM: usize = 64 * 64 * 64;
+
+/// How to compute a product. Each real output receives products in increasing
+/// inner-index order. Finite test data agrees bitwise on the tested build;
+/// NaN payloads and cross-platform equality are not promised.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Method {
+    /// Loops i, j, p: the definition.
+    Textbook,
+    /// Loops i, p, j: consecutive memory. The sequential reference.
+    Rows,
+    /// Loops i, p, j inside tiles of `b`.
+    Blocked,
+    /// Packed panels and a small kernel.
+    Packed,
+    /// `Rows`, with the rows of the result shared between threads.
+    ParallelRows,
+    /// `Packed`, with blocks of rows shared between threads.
+    ParallelPacked,
+}
+
+impl Method {
+    /// Every method, from the simplest to the most elaborate.
+    pub const ALL: [Method; 6] = [
+        Method::Textbook,
+        Method::Rows,
+        Method::Blocked,
+        Method::Packed,
+        Method::ParallelRows,
+        Method::ParallelPacked,
+    ];
+}
+
+thread_local! {
+    static METHOD_TRACE: RefCell<Option<Vec<Method>>> = const { RefCell::new(None) };
+}
+
+struct RestoreTrace(Option<Vec<Method>>);
+
+impl Drop for RestoreTrace {
+    fn drop(&mut self) {
+        METHOD_TRACE.replace(self.0.take());
+    }
+}
+
+/// Runs a closure and returns its result and the Part V matmul methods requested.
+///
+/// The trace records calls to [`matmul_with`] on the calling thread in order,
+/// including calls that return an error. Nested captures keep separate lists.
+/// The previous capture is restored if the closure unwinds.
+pub fn capture_matmul_methods<R>(run: impl FnOnce() -> R) -> (R, Vec<Method>) {
+    let _restore = RestoreTrace(METHOD_TRACE.replace(Some(Vec::new())));
+    let result = run();
+    let methods = METHOD_TRACE.take().unwrap_or_default();
+    (result, methods)
+}
+
+/// The product of an `[m, k]` and a `[k, n]` tensor, with a method chosen
+/// from the size.
+///
+/// # Errors
+///
+/// As [`matmul_with`].
+pub fn matmul(a: &Tensor, b: &Tensor) -> Result<Tensor, TensorError> {
+    let (m, k, n) = sizes(a, b)?;
+    // Saturating: only the comparison matters, so "too large to count" is fine.
+    let work = m.saturating_mul(k).saturating_mul(n);
+    let method = if work < PARALLEL_FROM {
+        Method::Packed
+    } else {
+        Method::ParallelPacked
+    };
+    matmul_with(method, a, b)
+}
+
+/// The product of an `[m, k]` and a `[k, n]` tensor by a given method.
+///
+/// # Errors
+///
+/// [`TensorError::ShapeMismatch`] unless both tensors have rank 2 and the
+/// inner sizes agree, or [`TensorError::SizeOverflow`].
+pub fn matmul_with(method: Method, a: &Tensor, b: &Tensor) -> Result<Tensor, TensorError> {
+    METHOD_TRACE.with_borrow_mut(|trace| {
+        if let Some(methods) = trace {
+            methods.push(method);
+        }
+    });
+    let (m, k, n) = sizes(a, b)?;
+    let mut c = vec![0.0; element_count(&[m, n])?];
+    if k > 0 && !c.is_empty() {
+        let (a, b) = (a.to_contiguous(), b.to_contiguous());
+        let (a, b) = (elements(&a), elements(&b));
+        match method {
+            Method::Textbook => textbook(a, b, &mut c, k, n),
+            Method::Rows => rows(a, b, &mut c, k, n),
+            Method::Blocked => blocked(a, b, &mut c, k, n),
+            Method::Packed => packed(a, b, &mut c, k, n, false),
+            Method::ParallelRows => parallel_rows(a, b, &mut c, k, n),
+            Method::ParallelPacked => packed(a, b, &mut c, k, n, true),
+        }
+    }
+    Tensor::from_vec(c, &[m, n])
+}
+
+fn sizes(a: &Tensor, b: &Tensor) -> Result<(usize, usize, usize), TensorError> {
+    match (a.shape(), b.shape()) {
+        (&[m, k], &[inner, n]) if k == inner => Ok((m, k, n)),
+        _ => Err(TensorError::ShapeMismatch {
+            op: "matmul",
+            left: a.shape().to_vec(),
+            right: b.shape().to_vec(),
+        }),
+    }
+}
+
+fn textbook(a: &[f64], b: &[f64], c: &mut [f64], k: usize, n: usize) {
+    for (a_row, c_row) in a.chunks_exact(k).zip(c.chunks_exact_mut(n)) {
+        for (j, c_ij) in c_row.iter_mut().enumerate() {
+            for (p, &a_ip) in a_row.iter().enumerate() {
+                *c_ij += a_ip * b[p * n + j];
+            }
+        }
+    }
+}
+
+/// Adds `scale` times a row of `b` to a row of the result.
+fn add_scaled(c: &mut [f64], scale: f64, b: &[f64]) {
+    for (c, &b) in c.iter_mut().zip(b) {
+        *c += scale * b;
+    }
+}
+
+fn row_times_matrix(a_row: &[f64], b: &[f64], c_row: &mut [f64], n: usize) {
+    for (&a_ip, b_row) in a_row.iter().zip(b.chunks_exact(n)) {
+        add_scaled(c_row, a_ip, b_row);
+    }
+}
+
+fn rows(a: &[f64], b: &[f64], c: &mut [f64], k: usize, n: usize) {
+    for (a_row, c_row) in a.chunks_exact(k).zip(c.chunks_exact_mut(n)) {
+        row_times_matrix(a_row, b, c_row, n);
+    }
+}
+
+fn parallel_rows(a: &[f64], b: &[f64], c: &mut [f64], k: usize, n: usize) {
+    a.par_chunks_exact(k)
+        .zip(c.par_chunks_exact_mut(n))
+        .for_each(|(a_row, c_row)| row_times_matrix(a_row, b, c_row, n));
+}
+
+/// Order i, p, j on tiles of `b` with at most [`KC`] rows and [`MC`] columns,
+/// so that the same 128 KiB of `b` is reused for every row of `a`.
+fn blocked(a: &[f64], b: &[f64], c: &mut [f64], k: usize, n: usize) {
+    for p0 in (0..k).step_by(KC) {
+        let p1 = k.min(p0 + KC);
+        for j0 in (0..n).step_by(MC) {
+            let j1 = n.min(j0 + MC);
+            for (a_row, c_row) in a.chunks_exact(k).zip(c.chunks_exact_mut(n)) {
+                for p in p0..p1 {
+                    add_scaled(&mut c_row[j0..j1], a_row[p], &b[p * n + j0..p * n + j1]);
+                }
+            }
+        }
+    }
+}
+
+/// Packs `b` block by block; blocks of rows of the result are then independent
+/// tasks, run in parallel or one after the other.
+fn packed(a: &[f64], b: &[f64], c: &mut [f64], k: usize, n: usize, parallel: bool) {
+    let mut b_packed = Vec::new();
+    // Columns p0..p1 of `a` must be finished before the next ones: that keeps
+    // the additions into each element in order.
+    for p0 in (0..k).step_by(KC) {
+        let depth = KC.min(k - p0);
+        pack_columns(&mut b_packed, &b[p0 * n..(p0 + depth) * n], depth, n);
+        let task = |a_packed: &mut Vec<f64>, (block, c): (usize, &mut [f64])| {
+            let rows = c.len() / n;
+            pack_rows(a_packed, &a[block * MC * k + p0..], k, rows, depth);
+            multiply_block(a_packed, &b_packed, c, depth, n);
+        };
+        if parallel {
+            c.par_chunks_mut(MC * n)
+                .enumerate()
+                .for_each_init(Vec::new, task);
+        } else {
+            let mut a_packed = Vec::new();
+            for block in c.chunks_mut(MC * n).enumerate() {
+                task(&mut a_packed, block);
+            }
+        }
+    }
+}
+
+/// Adds packed `a` times packed `b` to the rows of `c`, tile by tile.
+fn multiply_block(a: &[f64], b: &[f64], c: &mut [f64], depth: usize, n: usize) {
+    for (b_strip, j0) in b.chunks_exact(NR * depth).zip((0..n).step_by(NR)) {
+        let width = NR.min(n - j0);
+        for (a_strip, c_rows) in a.chunks_exact(MR * depth).zip(c.chunks_mut(MR * n)) {
+            let mut tile = [[0.0; NR]; MR];
+            for (t, row) in tile.iter_mut().zip(c_rows.chunks_exact(n)) {
+                t[..width].copy_from_slice(&row[j0..j0 + width]);
+            }
+            kernel(&mut tile, a_strip, b_strip);
+            for (t, row) in tile.iter().zip(c_rows.chunks_exact_mut(n)) {
+                row[j0..j0 + width].copy_from_slice(&t[..width]);
+            }
+        }
+    }
+}
+```
+
+:::
+
+### Check the observed calls {#requested-method-test}
+
 | Primitive or library | Why here |
 | --- | --- |
 | `Method::ALL`, fixed seeds and `f64::to_bits` | Compare train/validation losses, validation accuracy and final weights across every CPU choice. Use bit patterns so a signed-zero change would be visible. |
 | Centered finite differences of a weighted scalar | Check both gradients against perturbed evaluations of a non-square product, where a misplaced transpose or reversed order is observable. |
 | NaN, infinities and an empty batch fixture | Check numerical classifications through the recorded CPU path, including the fact that multiplying zero by infinity still forms NaN. |
+| `capture_matmul_methods` and the one-batch fixture | Check the requested Part V method four times in order, covering training forward, both backward products and validation forward. Check the reference leaves the trace empty. |
 | Per-test `Cell<usize>` counter | Prove dispatch happened even though every real kernel is supposed to give the same answers. Isolate the count between test threads. |
 | `catch_unwind` and nested scopes | Check that an inner panic and an ordinary outer return each restore the right previous function. |
 | Loaded weights, repeated batch seed and two Adam instances | Isolate optimizer-state loss when comparing continuation to uninterrupted training. |
 
-Comparing only final accuracy would miss numerical drift and a branch that returns zeros on NaN. The counted hook checks all three autograd call sites, and the trainer scope test checks that fitting shadows and restores the previous selection. Bitwise equality alone would still allow a trainer hardwired to the reference. To check the selected method itself, instrument the Part V `matmul_with` call in a scratch learner workspace and record the method received during a fit. Testing a symmetric square derivative alone could hide a wrong transpose. The finite-difference fixture uses unequal dimensions and output weights so each entry's contribution matters. [Tensor differentiation](/course/part-3/theory/10-tensor-differentiation)
+Comparing only final accuracy would miss numerical drift and a branch that returns zeros on NaN. The counted hook checks all three autograd call sites, and the trainer scope test checks that fitting shadows and restores the previous selection. Bitwise equality alone would still allow a trainer hardwired to the reference. The trace test catches both that bypass and a substituted Part V method, even when the values agree. Testing a symmetric square derivative alone could hide a wrong transpose. The finite-difference fixture uses unequal dimensions and output weights so each entry's contribution matters. [Tensor differentiation](/course/part-3/theory/10-tensor-differentiation)
 
 ::: code-group
 
@@ -662,7 +913,7 @@ Comparing only final accuracy would miss numerical drift and a branch that retur
 use std::cell::Cell;
 use std::panic::catch_unwind;
 
-use deriva_cpu::matmul::Method;
+use deriva_cpu::matmul::{Method, capture_matmul_methods, matmul_with};
 use deriva_engine::{
     CpuBackend,
     model::{HiddenActivation, Model},
@@ -945,6 +1196,73 @@ fn empty_and_infinite_inputs_match_reference_classification() {
         });
     }
 }
+
+#[test]
+fn trainer_calls_the_requested_cpu_method_for_each_product() {
+    let data = Dataset::new(
+        Tensor::from_vec(
+            vec![0.2, 0.5, -0.4, 1.3, 0.7, 0.2, 2.0, 1.0, 0.9, 1.7],
+            &[5, 2],
+        )
+        .unwrap(),
+        vec![0, 1, 2, 1, 0],
+        3,
+    )
+    .unwrap();
+    for backend in cpu_backends() {
+        let model = Model::new(
+            &[2, 3],
+            HiddenActivation::Identity,
+            Init::Xavier,
+            &mut Random::new(7),
+        )
+        .unwrap();
+        let mut optimizer = Adam::new(model.parameters(), AdamSettings::default()).unwrap();
+        let (history, methods) = capture_matmul_methods(|| {
+            fit_with_backend(
+                backend,
+                &model,
+                &mut optimizer,
+                &data,
+                &data,
+                FitSettings {
+                    epochs: 1,
+                    batch_size: 5,
+                    patience: None,
+                },
+                &mut Random::new(9),
+            )
+        });
+        assert_eq!(history.unwrap().len(), 1);
+        let expected = match backend {
+            CpuBackend::Reference => Vec::new(),
+            CpuBackend::PartV(method) => vec![method; 4],
+        };
+        assert_eq!(methods, expected, "requested backend {backend:?}");
+    }
+}
+
+#[test]
+fn matmul_trace_is_nested_and_restored_on_unwind() {
+    let value = Tensor::ones(&[1, 1]).unwrap();
+    let call = |method| matmul_with(method, &value, &value).unwrap();
+    let (_, outer) = capture_matmul_methods(|| {
+        call(Method::Rows);
+        let (_, inner) = capture_matmul_methods(|| call(Method::Packed));
+        assert_eq!(inner, [Method::Packed]);
+        let failed = catch_unwind(|| {
+            capture_matmul_methods(|| {
+                call(Method::Textbook);
+                panic!("test trace restoration");
+            });
+        });
+        assert!(failed.is_err());
+        call(Method::ParallelRows);
+    });
+    assert_eq!(outer, [Method::Rows, Method::ParallelRows]);
+    call(Method::Blocked);
+    assert!(capture_matmul_methods(|| {}).1.is_empty());
+}
 ```
 
 :::
@@ -1200,6 +1518,8 @@ With four Rayon workers, the Apple M3 run used Rust 1.99.1 and an optimized buil
 | Part V ParallelPacked | 21 | 8.912 | 8.655–11.032 |
 
 Every trial matched the CPU reference for loss bits and the saved model bytes. ParallelPacked also changes packing and traversal relative to the reference, so the intervals do not isolate a thread-count effect. They describe this model, build, worker limit and time boundary. Smaller shapes, other CPUs and the rest of the training stack can give different results.
+
+The recorded timing build predates the observation hook. A later run with this file checks the thread-local trace flag at the Part V entry point even when capture is disabled.
 
 ## Investigate {#training-investigate}
 
