@@ -28,6 +28,43 @@ Let $s$ be a power of two giving the workgroup size. Each lane initializes one s
 
 For a group of four loaded with `[2, 3, 5, 7]`, the stride-two step yields 7 and 10, and the stride-one step yields 17. The barriers ensure the numbers consumed in each round were all produced by the preceding round. The lanes with no addition in a round still arrive at its barrier. See [workgroup barriers](./09-gpu-synchronization#workgroup-barriers).
 
+<figure style="margin: 1.5rem 0">
+  <svg data-gpu-diagram="reduction-tree" viewBox="0 0 320 288" role="img" aria-labelledby="reduction-tree-title reduction-tree-desc" style="display: block; width: 100%; max-width: 320px; height: auto; margin: 0 auto" font-family="system-ui, sans-serif">
+    <title id="reduction-tree-title">The live branches of a 64-lane reduction</title>
+    <desc id="reduction-tree-desc">Workgroup zero loads 34 inputs and pads lanes 34 through 63 with zero. Only lanes 0, 1, 32 and 33 start nonzero. Stride 32 pairs lanes 0 and 32 into 7 in lane 0 and lanes 1 and 33 into 10 in lane 1. Strides 16, 8, 4 and 2 add only zero to those two sums. At stride 1, lane 0 adds lane 1 and writes 17 after the final barrier. All 64 lanes reach the initial barrier and all six round barriers.</desc>
+    <g fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M40 91l40 23 40-23 M200 91l40 23 40-23 M80 160v60l80 25 80-25v-60" />
+    </g>
+    <g fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5">
+      <rect x="6" y="43" width="68" height="48" rx="6" />
+      <rect x="86" y="43" width="68" height="48" rx="6" />
+      <rect x="166" y="43" width="68" height="48" rx="6" />
+      <rect x="246" y="43" width="68" height="48" rx="6" />
+      <rect x="43" y="114" width="74" height="46" rx="6" />
+      <rect x="203" y="114" width="74" height="46" rx="6" />
+      <rect x="103" y="245" width="114" height="42" rx="6" />
+    </g>
+    <g fill="currentColor" text-anchor="middle">
+      <text x="160" y="17" font-size="16" font-weight="600">34 inputs in 64 lanes</text>
+      <g font-size="14">
+        <text x="160" y="35">Only the four shown start nonzero</text>
+        <text x="40" y="61">Lane 0</text><text x="40" y="81">2</text>
+        <text x="120" y="61">Lane 32</text><text x="120" y="81">5</text>
+        <text x="200" y="61">Lane 1</text><text x="200" y="81">3</text>
+        <text x="280" y="61">Lane 33</text><text x="280" y="81">7</text>
+        <text x="160" y="132">Stride 32</text>
+        <text x="80" y="132">Lane 0</text><text x="80" y="151">2 + 5 = 7</text>
+        <text x="240" y="132">Lane 1</text><text x="240" y="151">3 + 7 = 10</text>
+        <text x="160" y="184">Strides 16, 8, 4, 2</text>
+        <text x="160" y="204">Add only zeros</text>
+        <text x="160" y="226">Stride 1</text>
+        <text x="160" y="263">Lane 0</text><text x="160" y="281">7 + 10 = 17</text>
+      </g>
+    </g>
+  </svg>
+  <figcaption>In the real 64-lane shader, lanes 34–63 initialize scratch to zero without reading input. All 64 lanes reach seven barriers: one after the initial writes, then one after each of the six strides. Lane zero writes the group sum after the last barrier. <a href="../implementation/04-reduction-kernels">See the reduction kernel.</a></figcaption>
+</figure>
+
 ## 2. From group sums to a total {#algorithms}
 
 Each group writes one partial into a separate storage slot. Groups can run in any order, and a barrier inside one group cannot wait for the others. A second dispatch reads the partials as its inputs, writing to a different buffer. Repeat while there is more than one partial. For 65 elements and group width 64, the stage lengths are 65, 2 and 1. A sum's empty result is the identity, a scalar zero.
@@ -44,7 +81,7 @@ Addition is associative over the reals, and rounding makes grouping visible in f
 
 A shader can use `@builtin(local_invocation_index)` to address scratch. Use a mutable unsigned stride and halve it on every round. A uniform loop exit based solely on that stride allows every invocation to take the same number of barriers. In a one-dimensional dispatch `workgroup_id.x` names the partial written by lane zero.
 
-On the host, update the logical count after each dispatch using ceiling division. An `Option<GpuTensor>` holds the previous owned temporary buffer when there is one. `as_ref().unwrap_or(input)` borrows it if present and falls back to the original borrowed tensor for the first dispatch. Each replacement moves the new output into the option after encoding, with submitted commands retaining the resources they still use. The final shape `[]` represents the scalar, while shape `[groups]` describes an intermediate vector. The next input count must strictly decrease for a group width greater than one and an input count greater than one. Use separate output allocations here. Buffer ping-pong can reduce allocation if the next input and output ranges and lifetimes are carefully controlled.
+On the host, update the logical count after each dispatch using ceiling division. With group width and input count both greater than one, the next input count is strictly smaller. The next dispatch consumes the previous output on the same queue. A partial vector has shape `[groups]`, while the final scalar has shape `[]`. Each pass writes to separate storage. Alternating two reusable buffers could cut allocations if the ranges and lifetimes were managed explicitly. See the [host pass loop in Reduction Kernels](../implementation/04-reduction-kernels).
 
 In the [CPU/GPU Execution Inspector](/visual-lab/cpu-gpu-execution-inspector), choose GPU reduction with eight threads per block. Step through strides four, two and one. Focus on who writes a scratch slot, who reads it next, and which threads are waiting. The inspector ends by copying the block sums to the host and adding them there. In the implementation, subsequent GPU dispatches combine those partials on the device before the scalar is read back.
 

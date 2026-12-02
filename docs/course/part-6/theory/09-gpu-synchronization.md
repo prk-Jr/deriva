@@ -42,6 +42,8 @@ Workgroups may start in any order and need not all be scheduled simultaneously. 
 
 When the CPU needs results, first record and submit a copy from the result storage to a readable staging buffer. Request a read map and drive completion through `Device::poll`. On native wgpu, a wait mode can block for submitted work and invoke completed callbacks. The map callback still returns a `Result`. Successfully waiting for queue work and successfully mapping a particular buffer are distinct events. Read the view only after the map result says the map is ready.
 
+The [upload-to-readback diagram](./05-host-and-device-memory#transfer-steps) puts these calls in context. The queue orders the work, while the channel delivers the separate map result to the caller.
+
 wgpu requires CPU mapping and device use of a buffer to be exclusive. Copy the view to owned bytes before returning from the staging helper or drop it before explicitly unmapping. The readback helper explicitly releases the view, unmaps the buffer and returns the owned copy. [wgpu Buffer mapping](https://docs.rs/wgpu/30.0.2/wgpu/struct.Buffer.html#mapping-buffers), [wgpu Device polling](https://docs.rs/wgpu/30.0.2/wgpu/struct.Device.html#method.poll).
 
 ## 5. Bridge a callback to synchronous Rust {#rust-concurrency}

@@ -51,11 +51,17 @@ An `async fn` produces a `Future`, a state machine that can make progress when p
 
 ## 4. Errors and resource validation {#rust-error-handling}
 
-An enum with typed variants and named fields where useful keeps the reason and relevant data together. `Result<T, OpenError>` keeps startup failures distinct from the `GpuError` and `ComputeError` returned by later operations. `map_err` converts external errors at a boundary, `?` propagates an error, and `From<GpuError>` wraps transfer failures so compute methods can propagate them with `?`. The enums use [`Display` and `Error`](/course/theory/08-rust-building-blocks#rust-error-formatting) to report failures. The [`&'static str` lifetime](/course/theory/08-rust-building-blocks#references-and-lifetimes) fits fixed shader sources and operation labels.
+### Rust errors returned to the caller
 
-wgpu validates resource creation and use at runtime. Error scopes capture errors matching a filter, and the application can install its own uncaptured-error handler. The default uncaptured-error handler panics in native wgpu 30.0.2. On Apple M3 Metal, creating a shader module with an undeclared function produced a validation panic in a check using the default handler. The teaching backend checks its public tensor shape and numeric contracts before dispatch and handles explicit adapter, device and readback failures. [wgpu 30.0.2 error scopes](https://docs.rs/wgpu/30.0.2/wgpu/struct.Device.html#method.push_error_scope), [uncaptured-error handler](https://docs.rs/wgpu/30.0.2/wgpu/struct.Device.html#method.on_uncaptured_error).
+An enum with typed variants and named fields keeps the reason and relevant data together. `Result<T, OpenError>` distinguishes startup failures from the `GpuError` and `ComputeError` returned by later operations. Deriva checks tensor shapes and numeric bounds before dispatch and reports failures through these types. `map_err` converts external errors, `?` propagates them, and `From<GpuError>` lets compute methods propagate transfer errors as `ComputeError`. The enums implement [`Display` and `Error`](/course/theory/08-rust-building-blocks#rust-error-formatting).
 
-Application entry points can use `Box<dyn Error>` to carry several concrete error types under the same reporting interface. Keep the specific enums within the library so a library caller can match the failure stage. For a hardware integration test, `#[test]` registers a Rust harness test and `#[ignore]` makes it an explicit opt-in. A test selected with `--ignored` must actually open and exercise the device or fail. A software or skipped test cannot establish device operation.
+An application entry point can use `Box<dyn Error>` to report several concrete error types through one interface. The library exposes its specific enums so a caller can match the stage that failed.
+
+### Validation errors reported by wgpu
+
+wgpu validates resource creation and use at runtime. With the course's `std` feature enabled, each error goes to the innermost matching scope on that thread. If no scope matches, the uncaptured-error handler receives it. Applications can install their own handler. In native wgpu 30.0.2 the default handler panics. On Apple M3 Metal a shader that called an undeclared function produced this panic during module creation. [wgpu 30.0.2 error scopes](https://docs.rs/wgpu/30.0.2/wgpu/struct.Device.html#method.push_error_scope) · [Uncaptured-error handler](https://docs.rs/wgpu/30.0.2/wgpu/struct.Device.html#method.on_uncaptured_error)
+
+For a hardware integration test, `#[test]` registers a Rust harness test and `#[ignore]` makes it an explicit opt-in. A test selected with `--ignored` must open and exercise the device or fail.
 
 ## 5. Record, finish, submit {#host-commands}
 
@@ -63,7 +69,7 @@ A **shader module** holds validated shader code. A **compute pipeline** configur
 
 ## 6. Reusing pipelines {#pipeline-cache}
 
-Preparing the same pipeline repeatedly can dominate a small experiment. A `HashMap` maps each embedded one-entry shader source to a pipeline on the device that created it. If several entry points shared a source, the key would need to distinguish them. `entry(...).or_insert_with(...)` builds it on a cache miss. Requiring `&mut Gpu` for dispatch makes host cache mutation exclusive through Rust's borrowing rules. A mutex would permit several host callers to share a context, with runtime locking and additional ordering choices. wgpu's reference-counted handles keep the necessary resources alive after recording commands. Compiling each time is simpler and repeatedly pays creation cost. Compiling every variant at open moves that cost to initialization. [wgpu handles](https://docs.rs/wgpu/30.0.2/wgpu/#getting-started).
+Pipeline creation is setup work. Creating the pipeline on its first use and reusing it on the same device pays that cost once per pipeline the program actually uses. Creating every variant at device startup instead moves the cost out of later dispatches and can prepare variants that never run. [Element-wise GPU Operations](/course/part-6/implementation/03-element-wise-gpu-operations) shows where the course stores its pipelines and how it looks them up.
 
 ## Common misconceptions
 

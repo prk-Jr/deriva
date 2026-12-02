@@ -1,6 +1,6 @@
 # Deriva — handoff for the next session
 
-**Checkpoint:** 2026-12-02, after the first P3 release. All eight parts and the Visual Laboratory are available at [prk-jr.github.io/deriva](https://prk-jr.github.io/deriva/). The remaining P3 estimates are in §6.
+**Checkpoint:** 2026-12-02, after both P3 releases. All eight parts and the Visual Laboratory are available at [prk-jr.github.io/deriva](https://prk-jr.github.io/deriva/). The remaining P3 estimates are in §6.
 
 This file lets a new Claude Code thread, or OpenAI Codex, continue without the previous conversation. It adds no rules of its own. The guardrails below are collected from `AGENTS.md`, `PRD.md`, `authoring/SPEC.md` and decisions the owner made during the work, with their source given.
 
@@ -204,18 +204,10 @@ All of these, with evidence in the report:
 
 ## 6. End-to-end review and deferred P3 estimates
 
-The owner’s findings and release reports are retained locally under `authoring/work/e2e-review/`. Batch 3a covers the short P3 items and documents the Part IV dataset-copy and confusion-matrix limits. The Part VI theory 02 error explanation is grouped with the remaining GPU readability work in Batch 3b.
+The owner’s findings and release reports are retained locally under `authoring/work/e2e-review/`. Batch 3a covered the short P3 items and documented the Part IV dataset-copy and confusion-matrix limits. Batch 3b covered Part VI GPU readability, including the four diagrams, the WGSL annotation and the implementation tables. The items below remain deferred.
 
 | Remaining P3 item | Estimated size and risk |
 | --- | --- |
-| Part VI annotated WGSL kernel | 2–4 hours, medium risk of introducing a shader example that teaches unsafe tail or barrier behavior. |
-| Part VI grid, workgroup and ID diagram | 2–3 hours, low risk if the example maps each index by hand. |
-| Part VI upload, submit and readback diagram | 3–5 hours, medium risk of conflating queue completion, mapping and host access. |
-| Part VI reduction and tile-loop diagrams | 4–6 hours, medium risk of showing the wrong active lanes or barrier placement. |
-| Part VI range derivation table, worked chain and collapsible proof | 3–5 hours, medium risk of mixing the observed value with its conservative carried bound. |
-| Part VI ceiling division, overflow and conversion explanation | 2–3 hours, low risk with worked `u32` limits and checked conversion. |
-| Part VI split Rust errors from wgpu error reporting | 1–2 hours, low risk with the existing physical validation evidence. |
-| Part VI primitive tables and relocation of implementation-specific text | 4–6 hours, medium risk of breaking explanation links or moving prerequisites too late. |
 | Part V short snippets for scoped threads, mutexes, atomics and Rayon | 4–6 hours, medium risk because each snippet needs to compile and preserve its synchronization contract. |
 | Part V move the test toolkit after its prerequisites | 2–3 hours, low risk of broken lesson anchors and misplaced dependencies. |
 | Part III reduction, matrix and autograd visuals | 1–2 days, medium risk of visual mappings disagreeing with tensor shapes or gradient order. |

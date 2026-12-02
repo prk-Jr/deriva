@@ -42,10 +42,21 @@ Add `examples/gpu_compare.rs` and `examples/gpu_transfer_study.rs`. The first ca
 
 | Primitive or library API | Why this file uses it |
 | --- | --- |
-| `Tensor::from_vec`, Part III `matmul` and `to_vec` | Reuse the course's existing CPU reference and print values in logical order. Asymmetric inputs and integer values make the expected cell outputs straightforward to verify. [Matrix indices](/course/part-6/theory/08-gpu-matrix-multiplication#matrix-indices) · [Collections and options](/course/theory/08-rust-building-blocks#rust-collections-and-options) |
-| `std::env::args().nth(1).as_deref()` and `Some("--cpu")` | The iterator yields owned strings starting with the executable at position 0. `nth(1)` selects the first learner flag and `as_deref` borrows its `Option<String>` as `Option<&str>` for equality with `Some("--cpu")`. Skip device initialization when that flag is present. [Backend boundary](/course/part-6/theory/01-cpu-vs-gpu-architecture#backend-boundary) |
-| `Gpu::new`, `upload`, resident `matmul`, `download` and `assert_eq!` | Do the same computation through storage and a real queue, then compare the decoded tensor against the CPU result. This integer case fits f32 exactly. [Comparison](/course/part-6/theory/06-gpu-kernels#comparison) |
-| `Result<(), Box<dyn std::error::Error>>`, `?`, `println!` | Keep independent library errors typed until they reach the executable, then display the shapes and values the learner can inspect. [Host errors](/course/part-6/theory/02-gpu-execution-model#rust-error-handling) · [Formatting and errors](/course/theory/08-rust-building-blocks#rust-error-formatting) |
+| `Tensor::from_vec` | Build small asymmetric integer matrices so transposed dimensions or a wrong cell are easy to spot. [Matrix indices](/course/part-6/theory/08-gpu-matrix-multiplication#matrix-indices) |
+| Part III `Tensor::matmul` | Compute the CPU reference before opening a GPU connection. |
+| `to_vec` | Print values in logical order so the output can be compared with the mathematical result. [Collections and options](/course/theory/08-rust-building-blocks#rust-collections-and-options) |
+| `std::env::args()` | Read owned process arguments starting with the executable name. [Backend boundary](/course/part-6/theory/01-cpu-vs-gpu-architecture#backend-boundary) |
+| `nth(1)` | Select the first learner-supplied argument, since position zero holds the executable name. |
+| `as_deref()` | Borrow the optional argument as `Option<&str>` to compare it with a string literal. |
+| `Some("--cpu")` | Select the CPU-only path so the reference can run on a machine without Metal. |
+| `Gpu::new` | Open the real device only after checking whether the learner requested CPU-only mode. [Comparison](/course/part-6/theory/06-gpu-kernels#comparison) |
+| `upload` | Convert and copy both inputs to resident GPU storage. |
+| Resident `Gpu::matmul` | Multiply the resident inputs on the device without intermediate downloads. |
+| `download` | Recover the GPU result as a host tensor for value comparison. |
+| `assert_eq!` | Require exact agreement because the small integer case and its intermediate products fit f32 exactly. |
+| `Result<(), Box<dyn std::error::Error>>` | Hold errors from several subsystems in one CLI return type. [Host errors](/course/part-6/theory/02-gpu-execution-model#rust-error-handling) · [Formatting and errors](/course/theory/08-rust-building-blocks#rust-error-formatting) |
+| `?` | Abort when construction, compute or transfer fails because the example has no valid result to compare. |
+| `println!` | Report the CPU shape and values and, when requested, the GPU values the learner should observe. |
 
 Testing the GPU product against the GPU result from a second call would miss a consistent indexing error. Using only random, noninteger inputs with a loose tolerance would make it harder to diagnose a first mismatch. Automatically falling back to CPU when Metal fails would conceal whether the GPU path actually executed.
 
@@ -105,12 +116,22 @@ GPU values: [58.0, 64.0, 139.0, 154.0]
 
 | Primitive or library API | Why this file uses it |
 | --- | --- |
-| `std::time::Instant`, `.elapsed().as_secs_f64()` and `* 1e6` | Report elapsed host time in microseconds. The monotonic clock measures elapsed time without needing a GPU timestamp feature. [Timing in Rust](/course/part-6/theory/10-gpu-profiling#timing-rust) |
-| Generic `micros<T, E>`, `impl FnOnce() -> Result<T, E>`, and `?` | Measure each distinct closure once and preserve its concrete error. Closures that call several APIs box those errors locally. A failing operation aborts the experiment before emitting its duration. [Timing in Rust](/course/part-6/theory/10-gpu-profiling#timing-rust), [host errors](/course/part-6/theory/02-gpu-execution-model#rust-error-handling) |
-| `black_box(result)` and `drop` after the elapsed time | Keep the result observable to the compiler and put its destructor after the timing boundary. This does not guarantee the removal of optimizer or machine effects. [Timing in Rust](/course/part-6/theory/10-gpu-profiling#timing-rust) |
-| Part III `Tensor::full`, `try_add`, and `assert_eq!` before timing | Build predictable host inputs and compare the two paths before collecting times. The first GPU call at each size warms pipeline and allocation paths. The CPU reference allocates a result, like the GPU wrapper. [Measurement boundaries](/course/part-6/theory/10-gpu-profiling#measurement-boundaries) |
-| `Gpu::wait()` after upload-only and resident-only work | Make each timing include completion even when it returns a device handle. Readback and end-to-end already wait while mapping the result. [Host synchronization](/course/part-6/theory/09-gpu-synchronization#host-synchronization) |
-| Fixed size array, five-trial range and CSV-formatted `println!` | Repeat each boundary at known sizes and keep every interval available for later summaries. Printing happens after measuring all five boundaries in the trial. [Interpreting results](/course/part-6/theory/10-gpu-profiling#interpreting-results) |
+| `Instant::now()` | Sample the host's monotonic clock immediately before each measurement closure. [Timing in Rust](/course/part-6/theory/10-gpu-profiling#timing-rust) |
+| `.elapsed()` | End the interval after the closure returns and before consuming its result. |
+| `.as_secs_f64()` | Obtain seconds including the fractional part because the intervals can be short. |
+| `* 1e6` | Convert seconds to the microseconds printed by the experiment. |
+| `micros<T, E>` | Share one boundary helper across operations with different result and error types. [Host errors](/course/part-6/theory/02-gpu-execution-model#rust-error-handling) |
+| `FnOnce` | Invoke each measurement closure once because one call defines one trial interval. |
+| `?` | Abort on a failed operation before printing its duration as a valid sample. |
+| `black_box` | Give the optimizer a reason to retain the measured result without promising to eliminate all optimizer effects. |
+| `drop` | Destroy that result after measuring so the destructor stays outside the helper's interval. |
+| `Tensor::full` | Construct predictable operands once per size, outside the trial loop. [Measurement boundaries](/course/part-6/theory/10-gpu-profiling#measurement-boundaries) |
+| `try_add` | Use the existing CPU reference and include allocation of its result. |
+| `assert_eq!` | Verify the GPU result before measurement. The preceding GPU add also warms the pipeline before timing. |
+| `Gpu::wait()` | Include completion for upload-only and resident-only measurements because they otherwise return before device work finishes. Mapping already waits in the download paths. [Host synchronization](/course/part-6/theory/09-gpu-synchronization#host-synchronization) |
+| Fixed size array | Run the same boundaries at three declared problem sizes. [Interpreting results](/course/part-6/theory/10-gpu-profiling#interpreting-results) |
+| `1..=5` | Take five trials at each size so the report can show spread as well as a median. |
+| `println!` | Record each complete trial as a CSV row after all five intervals are measured. |
 
 Timing only a call to `gpu.add` would measure submission without a guaranteed finished shader. Device timestamps could isolate GPU execution but would omit the host-side transfer and validation costs this experiment asks about. Running each operation in a new process would add repeated startup and pipeline compilation to the cost of obtaining a ready result. One observation at each size would hide the spread visible in the repeated runs.
 

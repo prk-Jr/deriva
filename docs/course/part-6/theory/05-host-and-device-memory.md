@@ -26,7 +26,7 @@ A CPU tensor carries shape and may represent a strided view. A GPU calculation n
 
 **Host** means the processor running the Rust program. **Device** means the execution context that runs the shader. A discrete GPU may have its own memory, with transfers crossing an interconnect. Apple GPUs use unified physical memory. Visibility depends on the resource's storage mode and on synchronization, so the same memory chips do not eliminate queue commands and staging work. [Apple's resource storage modes](https://developer.apple.com/documentation/metal/choosing-a-resource-storage-mode-for-apple-gpus).
 
-A **resident tensor** retains its storage buffer on the device for later operations. The host-side `GpuTensor` keeps its shape, element count and numeric bound. The wgpu buffer is a handle to a byte allocation. A clone of a wgpu buffer handle keeps the same resource alive without reading or copying its bytes. The course keeps the handle private and gives each context a fresh `Arc<()>` token. A tensor clones that token when created. `Arc::ptr_eq` checks allocation identity, whereas comparing two unit values `()` would always report equality. Keeping the same token alive with the resident tensor also prevents identity reuse while any such tensor exists. A numeric ID would need its own allocation and wraparound policy. Under this design a computation writes to a new output buffer, preserving immutable input values for other consumers.
+A **resident tensor** retains its storage buffer on the device for later operations. The host-side handle keeps the tensor's shape, element count and numeric bound. Cloning a wgpu buffer handle keeps the same allocation alive without copying its bytes. Each tensor belongs to the connection that created it, and operations check that ownership before encoding commands. New results get separate storage so later consumers can keep using either input. See the [ownership checks in Memory Transfers](../implementation/02-memory-transfers).
 
 ## 2. Trace the transfer {#transfer-steps}
 
@@ -36,6 +36,42 @@ A **resident tensor** retains its storage buffer on the device for later operati
 4. To read a result, copy the device buffer to a separate staging buffer marked `COPY_DST | MAP_READ`. After the mapping is ready, copy out the mapped bytes and decode them into the existing CPU tensor type.
 
 With the portable mapping usage rules, a readable staging buffer gives the application a host-readable view without making the shader buffer itself CPU-mapped. Allocating a staging buffer every time keeps its lifetime simple. Reusing a staging allocation needs coordination with outstanding GPU copies and CPU maps. A logical scalar has shape `[]` and one element. A shape with a zero axis has zero elements. Such an empty tensor has a four-byte allocation placeholder and bypasses byte transfer. [wgpu buffers](https://docs.rs/wgpu/30.0.2/wgpu/struct.Buffer.html), [wgpu queue writes](https://docs.rs/wgpu/30.0.2/wgpu/struct.Queue.html#method.write_buffer).
+
+<figure style="margin: 1.5rem 0">
+  <svg data-gpu-diagram="upload-readback" viewBox="0 0 320 368" role="img" aria-labelledby="upload-readback-title upload-readback-desc" style="display: block; width: 100%; max-width: 320px; height: auto; margin: 0 auto" font-family="system-ui, sans-serif">
+    <title id="upload-readback-title">Upload, resident compute and readback</title>
+    <desc id="upload-readback-desc">Host calls in order. Pack the host values as f32, call write_buffer, and submit the upload. Submit a resident kernel on the same queue. Submit the copy to a readable staging buffer. Register a map callback and poll the device. Receive and check the callback's result. Copy the mapped bytes, release the view, unmap, and decode the host tensor.</desc>
+    <g fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5">
+      <rect x="1" y="1" width="318" height="59" rx="8" />
+      <rect x="1" y="78" width="318" height="47" rx="8" />
+      <rect x="1" y="143" width="318" height="47" rx="8" />
+      <rect x="1" y="208" width="318" height="60" rx="8" />
+      <rect x="1" y="286" width="318" height="81" rx="8" />
+    </g>
+    <path d="M160 60v17m-5-5 5 5 5-5 M160 125v17m-5-5 5 5 5-5 M160 190v17m-5-5 5 5 5-5 M160 268v17m-5-5 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <g fill="currentColor" text-anchor="middle">
+      <g font-size="16" font-weight="600">
+        <text x="160" y="19">Upload host values</text>
+        <text x="160" y="98">Submit resident compute</text>
+        <text x="160" y="163">Submit a staging copy</text>
+        <text x="160" y="227">Request the map and poll</text>
+        <text x="160" y="306">Receive and decode</text>
+      </g>
+      <g font-size="14">
+        <text x="160" y="38">Pack f64 as f32, then write_buffer</text>
+        <text x="160" y="54">submit([]) sends the queued upload</text>
+        <text x="160" y="116">The same queue orders both submissions</text>
+        <text x="160" y="181">Result buffer → readable staging buffer</text>
+        <text x="160" y="246">map_async(Read), then Device::poll</text>
+        <text x="160" y="262">The callback sends its map result</text>
+        <text x="160" y="325">recv() checks delivery and map status</text>
+        <text x="160" y="343">Copy bytes, drop the view, unmap</text>
+        <text x="160" y="361">Decode f32 and widen to host f64</text>
+      </g>
+    </g>
+  </svg>
+  <figcaption>Follow the host calls for a nonempty tensor. The callback may run on another thread that advances device work. The host still checks its status before reading the staging buffer.</figcaption>
+</figure>
 
 ## 3. Byte and iterator primitives {#rust-bytes}
 

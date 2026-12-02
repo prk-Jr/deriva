@@ -32,12 +32,38 @@ An untiled kernel assigns one output per invocation and reads both source values
 
 A **tile** is a rectangular subregion processed as a unit. One eight-by-eight workgroup owns one eight-by-eight output tile. For each chunk of eight depth positions, each invocation loads one left value and one right value into the workgroup arrays. WGSL represents each as `array<array<f32, 8>, 8>`, eight rows of eight values indexed as `[row][column]`. If $i$ and $j$ are the local row and column and $d_0$ is the starting depth of the chunk, its two loads are $A_{r,d_0+j}$ and $B_{d_0+i,c}$. With the two tiles ready, invocation $(i,j)$ reads its left tile row and right tile column. It adds the eight products to a private accumulator.
 
-| Phase | Purpose |
-| --- | --- |
-| Populate scratch | Spread input loads across the workgroup, with zero for coordinates past an input's edge. |
-| First barrier | Ensure all tiles are ready before any invocation reads a neighbor's slot. |
-| Accumulate | Reuse scratch to advance each invocation's dot product. |
-| Second barrier | Ensure no invocation overwrites the old tile while another still reads it. |
+<figure style="margin: 1.5rem 0">
+  <svg data-gpu-diagram="tile-loop" viewBox="0 0 320 302" role="img" aria-labelledby="tile-loop-title tile-loop-desc" style="display: block; width: 100%; max-width: 320px; height: auto; margin: 0 auto" font-family="system-ui, sans-serif">
+    <title id="tile-loop-title">The two barriers in one eight-wide depth strip</title>
+    <desc id="tile-loop-desc">Every lane fills one slot in each input tile, using zero for an invalid input. All 64 lanes reach the first barrier before any lane reads scratch. Each lane adds eight products to its private total, then all 64 reach the second barrier before reuse. If another strip remains the lanes return to the load step. After the last strip only valid output coordinates store a result.</desc>
+    <g fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5">
+      <rect x="1" y="1" width="257" height="49" rx="8" />
+      <rect x="1" y="64" width="257" height="49" rx="8" />
+      <rect x="1" y="127" width="257" height="49" rx="8" />
+      <rect x="1" y="190" width="257" height="49" rx="8" />
+      <rect x="1" y="253" width="257" height="48" rx="8" />
+    </g>
+    <path d="M129 50v13m-5-5 5 5 5-5 M129 113v13m-5-5 5 5 5-5 M129 176v13m-5-5 5 5 5-5 M129 239v13m-5-5 5 5 5-5 M258 215h38V26h-37m5-5-5 5 5 5" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <g fill="currentColor" text-anchor="middle">
+      <g font-size="16" font-weight="600">
+        <text x="129" y="21">Fill both shared tiles</text>
+        <text x="129" y="84">First barrier · all lanes</text>
+        <text x="129" y="147">Accumulate in each lane</text>
+        <text x="129" y="210">Second barrier · all lanes</text>
+        <text x="129" y="273">Store after the final strip</text>
+      </g>
+      <g font-size="14">
+        <text x="129" y="41">Use zero for each invalid input</text>
+        <text x="129" y="104">Wait before reading either tile</text>
+        <text x="129" y="167">Add eight products to its own total</text>
+        <text x="129" y="230">Wait before overwriting either tile</text>
+        <text x="129" y="292">Only lanes with valid cells write</text>
+        <text x="314" y="121" transform="rotate(-90 314 121)">Next strip, if any</text>
+      </g>
+    </g>
+  </svg>
+  <figcaption>Both barriers stay inside the depth loop and outside the input guards. The final output guard comes after the loop. <a href="../implementation/05-matrix-multiplication-kernel">See the tiled kernel.</a></figcaption>
+</figure>
 
 For one full eight-by-eight output tile and eight valid depth positions, the untiled loop issues two source-level storage reads per product. That is $64\times8\times2=1024$ storage reads. In the [tiled shader](../implementation/05-matrix-multiplication-kernel), each of 64 invocations loads one element from each input buffer, giving 128 source-level storage reads. The inner loop still reads both operands for each product, now from workgroup scratch. These counts describe buffer accesses in the source. Cache behavior and physical memory traffic require separate measurements.
 
@@ -45,7 +71,7 @@ For one full eight-by-eight output tile and eight valid depth positions, the unt
 
 A product of 9-by-10 and 10-by-11 needs a two-by-two grid of eight-by-eight workgroups. A partial output lane can be useful to its group even when it will never write an output. A lane beyond the output width may still need to load a valid left-tile element. A lane beyond the output height may still need to load a valid right-tile element. Check each input's coordinates independently, write zero for an invalid load, and guard the final output store by both output coordinates.
 
-All invocations execute the same number of depth strips. The last dimension strip for $k=10$ has two valid entries in depth and six zeros. A workgroup barrier belongs outside the input guards. If an output axis is zero, there are no results. If $k=0$ with nonzero output axes, each output equals an empty sum and must be zero.
+All invocations execute the same number of depth strips. The last strip for $k=10$ begins at depth 8 and pads six depth entries with zero. In the bottom-right workgroup, the lane at local $(x,y)=(0,1)$ maps to column 8 and row 9. It writes zero on the left because row 9 is invalid, and still loads $B_{9,8}$ on the right. It reaches both barriers and skips the final output write. If an output axis is zero, there are no results. If $k=0$ with nonzero output axes, each output equals an empty sum and must be zero.
 
 ## 4. Host checks and numeric bounds {#matmul-bounds}
 

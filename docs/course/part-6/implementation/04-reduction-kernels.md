@@ -44,12 +44,24 @@ Add `src/reduction.rs`, `src/shaders/sum.wgsl` and `tests/metal_reduction.rs`. R
 
 | Primitive or library API | Why this file uses it |
 | --- | --- |
-| `include_str!`, `LANES`, `groups_for` and `Job` | Submit the same shader until one group remains. The host width agrees with `@workgroup_size(64)`, and a rounded-up dispatch covers all input lengths. [Reduction primitives](/course/part-6/theory/07-parallel-reductions#reduction-primitives) |
-| `check_device`, `arithmetic_bound`, `SUBNORMAL_MARGIN` and `?` | Enforce ownership and the arithmetic cap before executing. The bound `2.0 * len * max_abs + margin` encloses all partials and the result. Intermediate passes are internal parts of that one checked operation. [Reduction bounds](/course/part-6/theory/07-parallel-reductions#reduction-bounds) |
-| Empty `allocate(&[], 1, 0.0)` | Represent the empty sum as one scalar value. wgpu guarantees newly allocated buffers start at zero, so a write or GPU dispatch is unnecessary for this case. [Reduction algorithms](/course/part-6/theory/07-parallel-reductions#algorithms) · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
-| `Option<GpuTensor>`, `as_ref().unwrap_or(input)`, `loop` | Choose the borrowed original input for the first pass, then borrow the resident partials owned by the loop. The length decreases on every nonfinal pass. [Reduction primitives](/course/part-6/theory/07-parallel-reductions#reduction-primitives) |
-| Shape `&[][..]` or `&[groups as usize]`, and a new allocation | The final one-element result is a scalar, while intermediate partials are one-dimensional. Distinct allocations mean no invocation overwrites a value another group is reading. [Ordered passes](/course/part-6/theory/09-gpu-synchronization#ordered-passes) · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
-| Count casts following admission and the contiguous input binding | Every pass length fits u32 because the original tensor length is bounded and subsequent passes shrink. The input GPU layout already follows row-major value order. [Dispatch arithmetic](/course/part-6/theory/03-threads-and-thread-blocks#dispatch-arithmetic) |
+| `include_str!` | Embed the reduction shader so each pass can select the same compile-time source. [Bindings](/course/part-6/theory/06-gpu-kernels#bindings) |
+| `LANES` | Use 64 inputs per workgroup to match the shader's declared width. [Reduction primitives](/course/part-6/theory/07-parallel-reductions#reduction-primitives) |
+| `groups_for` | Round up and check the grid because the last group may have fewer than 64 inputs. [Dispatch in Rust](/course/part-6/theory/03-threads-and-thread-blocks#dispatch-rust) |
+| `Job` | Pass the current count and resources for one dispatch through the common encoder. [Host commands](/course/part-6/theory/02-gpu-execution-model#host-commands) |
+| `check_device` | Reject a tensor from another connection before using its resource. [Resident tensors](/course/part-6/theory/05-host-and-device-memory#resident-tensors) |
+| `arithmetic_bound` | Reject an input estimate above the admitted cap. Use the bound from the original input once, because the intermediate passes belong to one checked operation. [Reduction bounds](/course/part-6/theory/07-parallel-reductions#reduction-bounds) |
+| `SUBNORMAL_MARGIN` | Include a fixed allowance for absolute rounding error in the estimate `2.0 * len * max_abs + margin`. [Reduction bounds](/course/part-6/theory/07-parallel-reductions#reduction-bounds) |
+| `?` | Return ownership, length, range or grid errors before the affected dispatch. [Host errors](/course/part-6/theory/02-gpu-execution-model#rust-error-handling) |
+| `allocate(&[], 1, 0.0)` | Represent an empty sum as one scalar zero. A newly created wgpu buffer starts zeroed, so this path needs no shader dispatch. [Reduction algorithms](/course/part-6/theory/07-parallel-reductions#algorithms) · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
+| `Option<GpuTensor>` | Own the previous resident partials when there is a previous pass, with `None` on entry. [Reduction primitives](/course/part-6/theory/07-parallel-reductions#reduction-primitives) · [Collections and options](/course/theory/08-rust-building-blocks#rust-collections-and-options) |
+| `as_ref` | Borrow the previous tensor without removing its owned handle from the option. [Collections and options](/course/theory/08-rust-building-blocks#rust-collections-and-options) · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
+| `unwrap_or(input)` | Use the borrowed original input on the first iteration because there is no previous tensor then. [Collections and options](/course/theory/08-rust-building-blocks#rust-collections-and-options) · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
+| `loop` | Repeat dispatch until one group remains. The represented length strictly decreases at every nonfinal iteration. [Reduction primitives](/course/part-6/theory/07-parallel-reductions#reduction-primitives) · [Patterns](/course/theory/08-rust-building-blocks#rust-control-and-patterns) |
+| `&[][..]` | Describe the last one-element result as a scalar with shape `[]`. [Resident tensors](/course/part-6/theory/05-host-and-device-memory#resident-tensors) · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
+| `[groups as usize]` | Describe multiple partials as a vector with one slot per group. [Reduction primitives](/course/part-6/theory/07-parallel-reductions#reduction-primitives) |
+| `allocate` | Give each pass a distinct writable allocation because concurrent groups can still be reading from its input. [Ordered passes](/course/part-6/theory/09-gpu-synchronization#ordered-passes) |
+| `current.len() as u32` | Encode the next logical length in the uniform. The original cap and decreasing pass lengths keep this conversion in range. [Dispatch arithmetic](/course/part-6/theory/03-threads-and-thread-blocks#dispatch-arithmetic) |
+| `Some(output)` | Replace the previous host handle after queue submission. Submitted commands retain the resources they still use. [Ordered passes](/course/part-6/theory/09-gpu-synchronization#ordered-passes) · [Collections and options](/course/theory/08-rust-building-blocks#rust-collections-and-options) |
 
 Downloading each group's partials and finishing on the CPU would be easy to inspect, but would insert a transfer, queue wait and a different arithmetic tree. Reusing the input as writable scratch could let an earlier workgroup overwrite another group's source data. Two reusable scratch allocations could avoid repeated allocation, with a buffer-sizing and lifetime policy to teach before isolating this first reduction.
 
@@ -103,12 +115,22 @@ impl Gpu {
 
 | WGSL primitive | Why this file uses it |
 | --- | --- |
-| `vec4<u32>` uniform, `array<f32>` storage and access modes | Supply the input length and dense arrays for the current input and next partials. The binding order matches the job encoder. [Bindings](/course/part-6/theory/06-gpu-kernels#bindings) |
-| `var<workgroup> partial: array<f32, 64>` | Give invocations in the group shared mutable scratch and let each lane own its initial slot. Different groups have independent copies. [Workgroup storage](/course/part-6/theory/04-gpu-memory-hierarchy#workgroup-storage) |
-| `global_invocation_id`, `local_invocation_index`, `workgroup_id` | Select respectively the global input, local scratch slot, and unique result slot in the partials buffer. [Invocation IDs](/course/part-6/theory/03-threads-and-thread-blocks#invocation-ids) |
-| `var value = 0.0` with a bounds-guarded load | Pad the tail with the sum identity. Even lanes outside the input still write their scratch slots and reach every synchronization point. [Reduction algorithms](/course/part-6/theory/07-parallel-reductions#algorithms) |
-| `workgroupBarrier()` after loading and after each halving stride | Make the initial writes visible before the first combining step and each stage's writes visible before the next. All lanes reach the barriers after reconverging from the conditional arithmetic. [Workgroup barrier](/course/part-6/theory/09-gpu-synchronization#workgroup-barriers), [uniformity](/course/part-6/theory/09-gpu-synchronization#uniformity) |
-| `stride /= 2u`, `lane < stride` and `partial[lane] += partial[lane + stride]` | At each stage, combine two disjoint halves into the lower half. Only the lower lanes write. Lane 0 then writes the group result. [Reduction tree](/course/part-6/theory/07-parallel-reductions#tree) |
+| `vec4<u32>` | Match the four-word host uniform even though reduction needs only the current input length. [Bindings](/course/part-6/theory/06-gpu-kernels#bindings) |
+| `array<f32>` | Match the dense flat current input and next partials buffers. [Address spaces](/course/part-6/theory/04-gpu-memory-hierarchy#address-spaces) |
+| `var<storage, read>` | Give the shader a read-only input because one group may still be reading while another writes its partial. [Ordered passes](/course/part-6/theory/09-gpu-synchronization#ordered-passes) |
+| `var<storage, read_write>` | Allow one writer per group to store its partial in a distinct slot. [Ordered passes](/course/part-6/theory/09-gpu-synchronization#ordered-passes) |
+| `var<workgroup> partial: array<f32, 64>` | Give each lane its own initial scratch slot in memory private to its group. [Workgroup storage](/course/part-6/theory/04-gpu-memory-hierarchy#workgroup-storage) |
+| `@workgroup_size(64)` | Match the width used by the host's ceiling division. [Dispatch arithmetic](/course/part-6/theory/03-threads-and-thread-blocks#dispatch-arithmetic) |
+| `global_invocation_id` | Get the dispatch-wide coordinate that selects this lane's input. [Invocation IDs](/course/part-6/theory/03-threads-and-thread-blocks#invocation-ids) |
+| `local_invocation_index` | Get a 0–63 index in this workgroup's scratch array. [Invocation IDs](/course/part-6/theory/03-threads-and-thread-blocks#invocation-ids) |
+| `workgroup_id` | Select a distinct output slot using the group's x coordinate. [Invocation IDs](/course/part-6/theory/03-threads-and-thread-blocks#invocation-ids) |
+| `var value = 0.0` | Supply the addition identity for padded lanes. They still write scratch and reach every barrier. [Reduction algorithms](/course/part-6/theory/07-parallel-reductions#algorithms) |
+| `if id.x < params.x` | Guard the load so the rounded-up tail cannot access absent elements. [Tail guards](/course/part-6/theory/03-threads-and-thread-blocks#tail-guards) |
+| `workgroupBarrier()` | Make scratch writes visible before the first combine and before each later step. All lanes reach the barrier outside the conditional addition. [Workgroup barriers](/course/part-6/theory/09-gpu-synchronization#workgroup-barriers) · [Uniformity](/course/part-6/theory/09-gpu-synchronization#uniformity) |
+| `stride /= 2u` | Halve the combining distance after each step so only one partial remains. [Reduction tree](/course/part-6/theory/07-parallel-reductions#tree) |
+| `lane < stride` | Select the lanes below the current stride as the only writers for the step. [Reduction tree](/course/part-6/theory/07-parallel-reductions#tree) |
+| `partial[lane] += partial[lane + stride]` | Combine the two slots after the preceding barrier. Each writer has a distinct destination. [Reduction tree](/course/part-6/theory/07-parallel-reductions#tree) |
+| `if lane == 0u` | Store the result once from the single remaining slot. [Reduction tree](/course/part-6/theory/07-parallel-reductions#tree) |
 
 An early return for missing tail inputs would skip barriers reached by other lanes. Putting the barrier inside the adding branch has the same participation problem. A single contended global accumulator would change the operation order and need an atomic approach to floating-point accumulation. Assigning one serial invocation all inputs would avoid both synchronization choices but conceal the tree and use no parallel combination.
 
@@ -152,8 +174,9 @@ fn main(
 
 | Primitive | Why this file uses it |
 | --- | --- |
-| Private `mod reduction` | Compile the inherent `Gpu::sum` method so it is available on the same public type. The shader path and constants stay private. [Visibility](/course/theory/08-rust-building-blocks#_7-visibility-and-documentation) |
-| Existing `pub use` items and `#[cfg(test)] mod probe` | Preserve the learner-facing API and test-only probe across the file replacement. [Kinds of tests](/course/theory/08-rust-building-blocks#_8-three-kinds-of-tests) |
+| `mod reduction` | Compile the inherent `Gpu::sum` method while keeping its shader path and constants private. [Visibility](/course/theory/08-rust-building-blocks#_7-visibility-and-documentation) |
+| `pub use` | Preserve the existing public names across the file replacement. [Visibility](/course/theory/08-rust-building-blocks#_7-visibility-and-documentation) |
+| `#[cfg(test)]` | Keep the raw Metal probe confined to the test build. [Kinds of tests](/course/theory/08-rust-building-blocks#_8-three-kinds-of-tests) |
 
 A public free function called through `reduction::sum` would require passing the connection separately at every call. Putting this pipeline directly in the elementwise module would mix their different dispatch and output contracts.
 
@@ -182,10 +205,19 @@ mod probe;
 
 | Primitive or library API | Why this file uses it |
 | --- | --- |
-| `Tensor::vector`, `Tensor::scalar`, small integer generators and `Tensor::sum` | Use the independent Part III f64 reduction, with inputs small enough that roundoff cannot hide incorrect addends. Include lengths immediately before and after each pass boundary. [Reduction bounds](/course/part-6/theory/07-parallel-reductions#reduction-bounds) |
-| `shape().is_empty()` and `item()` | Check scalar shape independently of there being just one value. The scalar shape is the empty slice. [Resident tensors](/course/part-6/theory/05-host-and-device-memory#resident-tensors) |
-| `Tensor::full`, `Gpu::mul`, `powi(2)` and an absolute error bound | Test a resident chain and compare a noninteger reference whose input is rounded during upload. [Comparison](/course/part-6/theory/06-gpu-kernels#comparison) |
-| `matches!`, explicit `unwrap` and `#[ignore]` | Pin admission and ownership failures and execute the arithmetic cases only on the physical adapter. [Kinds of tests](/course/theory/08-rust-building-blocks#_8-three-kinds-of-tests) |
+| `Tensor::vector` | Build exact small-integer vectors at lengths immediately before and after pass boundaries. [Reduction bounds](/course/part-6/theory/07-parallel-reductions#reduction-bounds) |
+| `Tensor::scalar` | Exercise a scalar input independently of vector and empty shapes. [Resident tensors](/course/part-6/theory/05-host-and-device-memory#resident-tensors) |
+| `Tensor::sum` | Supply the independent f64 reduction for exact comparison on fixtures too small to round. [Comparison](/course/part-6/theory/06-gpu-kernels#comparison) |
+| `is_empty()` | Confirm the returned shape slice is empty, as required for a scalar. [Resident tensors](/course/part-6/theory/05-host-and-device-memory#resident-tensors) |
+| `item()` | Read the scalar value after checking the shape independently. [Resident tensors](/course/part-6/theory/05-host-and-device-memory#resident-tensors) |
+| `Tensor::full` | Fill 257 positions with the same decimal to exercise a rounded upload and a multi-pass sum. [Reduction bounds](/course/part-6/theory/07-parallel-reductions#reduction-bounds) |
+| `Gpu::mul` | Consume the reported sum on-device before any readback to exercise the carried bound through a chain. [Range validation](/course/part-6/theory/06-gpu-kernels#range-validation) |
+| `powi(2)` | Square the independent CPU reference for that chain. [Comparison](/course/part-6/theory/06-gpu-kernels#comparison) |
+| `assert!` | Check a stated absolute tolerance for the decimal chain. [Comparison](/course/part-6/theory/06-gpu-kernels#comparison) |
+| `assert_eq!` | Compare the exact integer sums and check the scalar shape separately. [Comparison](/course/part-6/theory/06-gpu-kernels#comparison) |
+| `matches!` | Match range or wrong-connection rejection instead of accepting any failure. [Host errors](/course/part-6/theory/02-gpu-execution-model#rust-error-handling) · [Patterns](/course/theory/08-rust-building-blocks#rust-control-and-patterns) |
+| `unwrap` | Surface unexpected failures when the operator explicitly runs the hardware tests. [Kinds of tests](/course/theory/08-rust-building-blocks#_8-three-kinds-of-tests) |
+| `#[ignore]` | Make the physical Metal requirement opt-in. [Kinds of tests](/course/theory/08-rust-building-blocks#_8-three-kinds-of-tests) |
 
 Using only the sum of ones could hide a permutation or compensating omission in the tree. An input length of exactly 64 would exercise neither padding nor a second pass. Bit equality for the noninteger chain would overstate the precision expected after f32 narrowing and a changed summation tree.
 

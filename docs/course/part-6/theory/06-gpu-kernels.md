@@ -28,11 +28,28 @@ The keyword `fn` introduces a shader function, following any attributes. An entr
 
 `array<f32>` at the end of storage describes an array sized by the bound range. A fixed-size array such as `array<f32, 64>` is useful for a workgroup tile. A `struct` collects named fields. In these kernels, a `vec4<u32>` carries four 32-bit words for fields such as counts, an operation tag, and padding. A `for` loop's initializer, condition and increment behave like a C-style counted loop. `if` controls which statements execute. `select(a, b, test)` selects the value of `b` when the boolean is true and `a` otherwise. WGSL evaluates all arguments before `select` chooses a value. Keep both arguments safe to evaluate, or use control flow to guard a potentially out-of-bounds read. `abs`, `max` and `exp` are shader built-ins. [WGSL language and built-in functions](https://www.w3.org/TR/WGSL/#builtin-functions).
 
+Read the entry point of the [element-wise kernel](../implementation/03-element-wise-gpu-operations) in execution order. These ten source lines show the add case. The buffer declarations, helper and other switch cases are omitted.
+
+| WGSL line | What happens here |
+| --- | --- |
+| `@compute @workgroup_size(64)` | Dispatch groups of 64 invocations along x. |
+| `fn main(@builtin(global_invocation_id) id: vec3<u32>) {` | Start the same entry point for each invocation with its own dispatch-wide ID. |
+| `let i = id.x;` | Use the x coordinate as the flat tensor index. |
+| `if i >= params.x {` | Compare the index with the logical length supplied by the host. |
+| `return;` | End an out-of-range invocation before any storage read or write. |
+| `}` | The guard ends here. Only valid indices reach the next statement. |
+| `switch params.y {` | Pick an operation using the shared tag. |
+| `case 0u: { out[i] = a[i] + b[i]; }` | Read two inputs at the same index and write that index once. |
+| `}` | Close the switch after the remaining cases in the full source. |
+| `}` | Finish this invocation. No invocation depends on another reaching this point. |
+
+An invocation can return early here because this shader has no workgroup barrier or shared scratch. In the [reduction kernel](../implementation/04-reduction-kernels), tail invocations supply zero and still reach each barrier.
+
 ## 2. Match host bindings {#bindings}
 
 A **bind group** connects numbered shader resource declarations to concrete resources. A `@group(0) @binding(0)` parameter declaration corresponds to an entry for binding 0 in group 0. A `BindGroupEntry` specifies a number and resource. An inferred layout includes resources statically used by the chosen entry point. In a wgpu 30.0.2 check on Apple M3 Metal, the shader declared bindings 0 and 1 but used only binding 0. Creating a bind group with entry 0 succeeded. Supplying both entries caused a validation error and the default handler panicked because the inferred layout contained one binding. Match the entries to the inferred layout returned by `get_bind_group_layout` or supply an explicit layout if several pipelines deliberately share a resource interface. [WebGPU default pipeline layout](https://www.w3.org/TR/webgpu/#default-pipeline-layout).
 
-Rust's `include_str!` embeds a shader file as a static string when compiling the host crate. A separately loaded runtime file would make editing faster but needs deployment paths and error handling. A shader module can have several entry points. The course uses one entry point named `main` per file, which lets the host use the source itself as the cache key. Multiple entry points would require distinguishing the selected entry in that key. Helpers that borrow parameter or buffer references use lifetimes to tie those references to the duration of command construction. [wgpu compute pipelines](https://docs.rs/wgpu/30.0.2/wgpu/struct.ComputePipeline.html).
+A shader module can expose several entry points. A compute pipeline selects one entry point and defines the resource interface for running it. The [element-wise implementation](../implementation/03-element-wise-gpu-operations) shows how the host embeds the WGSL, selects `main` and reuses the pipeline. [wgpu compute pipelines](https://docs.rs/wgpu/30.0.2/wgpu/struct.ComputePipeline.html).
 
 ## 3. One output per invocation {#elementwise}
 
@@ -50,11 +67,28 @@ A host Rust check such as `is_finite` belongs before conversion and dispatch. A 
 
 Let $a$ and $b$ be conservative bounds on the magnitudes of two inputs. Then the exact magnitude of a sum is bounded by $a+b$ and a product by $ab$. A computation with at most $n$ terms of magnitude $a$ has every exact partial sum bounded by $na$, even when cancellation makes the final sum much smaller. Put headroom around these real-arithmetic bounds before storing an estimate for chained work. A symmetric maximum is easy to inspect, and deliberately loses correlation such as one tensor being the negation of another.
 
-The teaching backend caps uploads at magnitude $2^{100}$ and logical tensor length $2^{20}$. The arithmetic kernels use a stricter operand guard of $2^{49}$ on the carried magnitude estimate. Thus each exact product can be at most $2^{98}$, and a dot product over at most $2^{20}$ terms has exact partial magnitude at most $2^{118}$. The single-precision maximum is just below $2^{128}$. The rounding reserve puts the maximum carried dot-product estimate at about $2^{120}$. Sum and element-wise operations have smaller worst-case scales. A resident output can thus exceed the upload cap. It can be downloaded while finite, but it must meet the stricter guard again before becoming an operand of another bounded arithmetic kernel.
+The host caps uploads at magnitude $2^{100}$ and logical tensor length at $2^{20}$. Add, multiply, nonempty sum and nonempty dot products use the stricter operand guard $a,b\le 2^{49}$. Each result carries a conservative estimate in host metadata. Here $S=2^{-126}$, $n$ is the sum's term count, and $k$ is a dot product's depth.
 
-WGSL specifies correctly rounded addition and multiplication. An exactly representable result stays exact unless a permitted subnormal flush or signed-zero change applies. For an inexact result, either neighboring representable value is allowed. Progress through zero padding in the reduction or the tile adds no new normal rounding error because adding a zero to a representable value leaves it representable. A relative allowance of $u=2^{-23}$ covers that spacing. Over at most $2^{20}$ accumulation steps, the factor $(1+u)^{2^{20}}$ is less than $e^{1/8}$, hence less than two. A factor of two also covers normal product rounding. Flush-to-zero reduces the magnitude of affected inputs or results. A subnormal rounding step can instead increase magnitude by at most about $2^{-149}$, the spacing in that range. With at most two potentially inexact operations per nonpadding term and the accumulation factor below two, the aggregate additive allowance fits within $S=2^{-126}$. See [WGSL floating-point accuracy](https://www.w3.org/TR/WGSL/#floating-point-accuracy).
+| Operation | Carried bound | Worst case at the input caps |
+| --- | --- | --- |
+| Element-wise add | $2(a+b)+S$ | About $2^{51}$ carried, with exact magnitude at most $2^{50}$. |
+| Element-wise multiply | $2ab+S$ | About $2^{99}$ carried, with exact magnitude at most $2^{98}$. |
+| Sum | $2na+S$ | About $2^{70}$ carried, with every exact partial at most $2^{69}$. |
+| Matrix multiply | $4kab+S$ | About $2^{120}$ carried, with every exact partial at most $2^{118}$. |
 
-The stored estimates are $2(a+b)+S$ for add, $2ab+S$ for multiply, $2na+S$ for a sum of $n$ terms, and $4kab+S$ for a dot product of depth $k$. These limits leave room for rounding and can conservatively reject a later operation whose actual values would have been safe.
+The largest finite `f32` is just below $2^{128}$. A resident result may exceed the original upload cap and still be finite at download. Before a later bounded arithmetic request the host checks its carried estimate again. ReLU carries the input estimate forward. Stable tanh carries the constant estimate 2.
+
+**Worked chain.** Upload two values of $2^{49}$ and multiply them. The exact product is $2^{98}$. The host computes $2\cdot 2^{98}+S$ in `f64`, which rounds to $2^{99}$. If you then pass that resident product to `add`, the host rejects the carried estimate because it exceeds $2^{49}$. The product itself fits `f32`. The admission rule uses metadata, so it can also reject a safe arithmetic operation when the actual values are smaller than their recorded bound.
+
+::: details Why the rounding allowances fit
+
+WGSL specifies correctly rounded addition and multiplication. For an inexact result, either neighboring representable value is allowed. For a normal result the relative allowance $u=2^{-23}$ covers that spacing. Adding an explicit zero in the reduction or the tile leaves a representable normal value unchanged, so normal rounding growth comes from combining real terms.
+
+Along any accumulation path there are at most $2^{20}$ such additions, and $(1+u)^{2^{20}} < e^{1/8}<2$. This gives the factor of two for sums. A dot product allows another factor of two for rounding a product before it is added. A fused multiply-add rounds the combined operation once. [Contracted arithmetic](../theory/08-gpu-matrix-multiplication#matmul-bounds)
+
+A subnormal rounding step can increase magnitude by at most $2^{-149}$, the spacing in that range. Flushing a subnormal to zero does not increase its magnitude. There are at most two inexact operations per real term. Even if each additive error is amplified by the remaining accumulation steps, $2\cdot2^{20}\cdot2^{-149}\cdot2=2^{-127}$ fits below $S$. The cap keeps all these envelopes below the overflow range. [WGSL floating-point accuracy](https://www.w3.org/TR/WGSL/#floating-point-accuracy)
+
+:::
 
 A per-element preflight for every output could admit more cases but would duplicate work or force readback. Silently clamping large inputs would change mathematical values at the interface. Keeping failures as typed errors makes it possible to distinguish a numeric policy failure from a device setup or mapping failure.
 

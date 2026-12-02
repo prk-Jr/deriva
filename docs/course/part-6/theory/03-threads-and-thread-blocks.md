@@ -32,11 +32,40 @@ An **invocation** is one execution of a compute entry point. A **workgroup** is 
 
 Let $n$ be the count of outputs and $s>0$ be the number of invocations per one-dimensional group. The host needs $g=\lceil n/s\rceil$ groups, where the ceiling rounds up. With $n=65$ and $s=64$, two groups produce IDs 0 through 127. The 63 extra positions must skip accesses. A zero-size operation can return without a dispatch.
 
+<figure style="margin: 1.25rem 0">
+<svg data-gpu-diagram="grid-ids" role="img" aria-labelledby="gpu-grid-ids-title gpu-grid-ids-desc" viewBox="0 0 320 214" style="display: block; width: 100%; max-width: 24rem; height: auto; color: var(--vp-c-text-1)">
+  <title id="gpu-grid-ids-title">Two workgroups cover 65 elements</title>
+  <desc id="gpu-grid-ids-desc">Workgroup zero has 64 valid invocations, local and global IDs zero through 63. Workgroup one has one valid invocation, local ID zero and global ID 64. The other 63 invocations, local IDs one through 63 and global IDs 65 through 127, return before any storage read or write.</desc>
+  <g font-size="14" fill="currentColor">
+    <rect x="2" y="2" width="316" height="94" rx="8" fill="var(--vp-c-bg-soft)" stroke="currentColor"/>
+    <text x="12" y="24" font-weight="600">Workgroup x = 0</text>
+    <rect x="12" y="36" width="296" height="49" rx="5" fill="var(--vp-c-brand-soft)" stroke="currentColor"/>
+    <text x="22" y="56">Local x 0–63 · global x 0–63</text>
+    <text x="22" y="75">64 outputs</text>
+    <rect x="2" y="107" width="316" height="105" rx="8" fill="var(--vp-c-bg-soft)" stroke="currentColor"/>
+    <text x="12" y="129" font-weight="600">Workgroup x = 1</text>
+    <rect x="12" y="141" width="109" height="60" rx="5" fill="var(--vp-c-brand-soft)" stroke="currentColor"/>
+    <text x="22" y="159">Local x 0</text>
+    <text x="22" y="176">Global x 64</text>
+    <text x="22" y="193">1 output</text>
+    <rect x="131" y="141" width="177" height="60" rx="5" fill="none" stroke="currentColor" stroke-dasharray="4 3"/>
+    <text x="141" y="159">Local x 1–63</text>
+    <text x="141" y="176">Global x 65–127</text>
+    <text x="141" y="193">63 skip storage</text>
+  </g>
+</svg>
+<figcaption>The element-wise kernel uses <code>dispatch_workgroups(2, 1, 1)</code> for 65 elements. Each group contains 64 invocations. The boxes group ranges of IDs and their widths are schematic.</figcaption>
+</figure>
+
 Part VI uses a capped one-dimensional grid for flat jobs. A future, larger flat job could fold into rows when one axis cannot hold all groups. Let $g_x$ be the number of groups along x and $g_y$ along y. With a group of shape $(s,1,1)$ there are $p=g_xs$ positions per grid row. For global coordinates $(x,y)$, the serialized position is $i=x+yp$. A similar group-level flattening uses $g_x$ as its row width rather than $p$. Two-dimensional matrix outputs keep both coordinates and use x for the column and y for the row.
 
 ## 3. Check before narrowing {#dispatch-rust}
 
-`usize` represents a host count, while WGSL `u32` is unsigned 32-bit. Rust's `.div_ceil(s)` expresses ceiling division without the intermediate addition in `(n + s - 1) / s`. The denominator must be positive. `u64` or `u128` can represent products when checking how much a grid or buffer could occupy. If the padded grid has $t$ positions, its last index is $t-1$ and fits a `u32` only when $t\le 2^{32}$. For the course's one-dimensional dispatch, the logical cap of $2^{20}$ and width 64 also bound the padded length. For a nonempty matrix product, a row or column dimension is at most $2^{20}$, plus up to seven padded positions. An expanded implementation would also have to check any row-width parameter encoded separately. Keep device axis limits and tensor-to-byte arithmetic explicit even with the cap. A cast with `as` can truncate an oversized integer. `try_from` detects conversion failure when a prior size comparison has not already proved the conversion safe.
+**Round up before converting.** The course starts with a host count of type `usize` and calls `n.div_ceil(s)` to get the number of groups for a positive width `s`. The formula `(n + s - 1) / s` gives the same mathematical result, but the intermediate addition can overflow. [Rust’s `usize::div_ceil`](https://doc.rust-lang.org/std/primitive.usize.html#method.div_ceil)
+
+**Check the padded span in a wider type.** WGSL’s `u32` can hold IDs from 0 to $2^{32}-1$. If a nonempty grid has $t$ positions, its last index is $t-1$, so the bound is $t\le 2^{32}$. For example, suppose a hypothetical grid covers 4,294,967,295 items in groups of six. Padding gives 4,294,967,298 positions. The last ID, 4,294,967,297, exceeds the `u32` maximum even though the item count fits. Compute the product in a sufficiently wide type such as `u64` or `u128` when checking a larger grid. Any separately encoded row width needs its own check.
+
+**Choose a conversion with the right failure mode.** A narrowing cast with `as` discards high bits, so `4_294_967_296_u64 as u32` gives zero. `u32::try_from` returns an error for the same value. The course converts its host group count with `try_from` and separately checks the configured device axis limit. Its $2^{20}$ element cap makes the `as u32` conversion of the element count safe. With groups of 64 the padded flat grid stays within the cap, which is a multiple of 64. A nonempty matrix product can have up to $2^{20}$ entries along a row or column, with at most seven extra positions on a padded axis. Tensor-to-byte arithmetic remains a separate check. [Rust Reference on numeric casts](https://doc.rust-lang.org/reference/expressions/operator-expr.html#numeric-cast)
 
 A square or folded grid can include a whole extra group on its last row. Check tests for one item, one exact group, one extra item, an oversized grid and zero. Checked arithmetic matters even when a particular adapter's storage limit usually prevents the largest synthetic grid.
 

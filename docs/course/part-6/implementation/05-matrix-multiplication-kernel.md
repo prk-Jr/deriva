@@ -45,12 +45,24 @@ Add `src/matmul.rs`, `src/shaders/matmul.wgsl` and `tests/metal_matmul.rs`. Repl
 
 | Primitive or library API | Why this file uses it |
 | --- | --- |
-| Device checks, slice-pattern `let ... else`, and inner dimension comparison | Check both owner tokens, enforce rank two, and reject incompatible inner axes. Equal flat lengths would tell us nothing about matrix compatibility. [Matrix indices](/course/part-6/theory/08-gpu-matrix-multiplication#matrix-indices) · [Control flow and patterns](/course/theory/08-rust-building-blocks#rust-control-and-patterns) |
-| `deriva_tensor::shape::element_count`, `map_err`, `check_len` and `?` | Keep Part III's checked multiplication and size-overflow semantics. Validate the output cap separately because two admissible input shapes can imply an oversized output. [Matrix bounds](/course/part-6/theory/08-gpu-matrix-multiplication#matmul-bounds) · [Formatting and errors](/course/theory/08-rust-building-blocks#rust-error-formatting) |
-| `len == 0`, `k == 0` and `allocate` | A zero output axis means no cells. Zero inner length with positive output axes means every cell is an empty sum and must contain zero. wgpu initializes new allocations to zero, so both cases are handled before dispatch. [Matrix tails](/course/part-6/theory/08-gpu-matrix-multiplication#matrix-tails) |
-| `arithmetic_bound`, `SUBNORMAL_MARGIN` and f64 bound calculation | Validate each operand and carry a bound of `4 * k * a_bound * b_bound + margin`. With operand bounds at most 2⁴⁹ and at most 2²⁰ terms, the magnitude before rounding is at most 2¹¹⁸. The factor of four leaves headroom for rounded products and sequential accumulation, and the additive allowance covers subnormal rounding. [Matrix bounds](/course/part-6/theory/08-gpu-matrix-multiplication#matmul-bounds), [range validation](/course/part-6/theory/06-gpu-kernels#range-validation) |
-| `TILE`, independent `groups_for` calls and `as u32` | Round output columns into the x-axis and output rows into the y-axis. After the zero cases and tensor cap checks, every dimension and valid flat index fits u32 because all corresponding factors are positive and their products are bounded. [Matrix indices](/course/part-6/theory/08-gpu-matrix-multiplication#matrix-indices) |
-| `include_str!` and a `Job` with four uniform words | Pair the fixed geometry and bindings with a cached pipeline. Pass `m`, `k`, `n` in the order read by the shader. [Bindings](/course/part-6/theory/06-gpu-kernels#bindings) |
+| `check_device` | Verify each operand's owner because submitting a foreign buffer would violate its connection boundary. [Matrix indices](/course/part-6/theory/08-gpu-matrix-multiplication#matrix-indices) |
+| Slice pattern with `let ... else` | Read row and column dimensions only when both operands have rank two. [Control flow and patterns](/course/theory/08-rust-building-blocks#rust-control-and-patterns) |
+| Inner dimension comparison | Require the left columns to equal the right rows because each dot product pairs these axes. |
+| `element_count` | Compute the output cells with Part III's checked multiplication. [Matrix bounds](/course/part-6/theory/08-gpu-matrix-multiplication#matmul-bounds) |
+| `map_err` | Preserve the specific Part III error by wrapping it in a GPU tensor error. [Formatting and errors](/course/theory/08-rust-building-blocks#rust-error-formatting) |
+| `check_len` | Enforce the output cap because two admissible inputs can produce an oversized output. |
+| `?` | Stop before allocation or dispatch when an ownership, shape, cap, range or grid check fails. |
+| `len == 0` | Skip dispatch when either output dimension is zero because there are no cells to compute. [Matrix tails](/course/part-6/theory/08-gpu-matrix-multiplication#matrix-tails) |
+| `k == 0` | Skip dispatch when the shared dimension is zero because each output cell is an empty sum. |
+| `allocate` | Produce fresh output storage, which wgpu initializes to zero for either early-return case. |
+| `arithmetic_bound` | Enforce the numerical admission limit on each operand before WGSL arithmetic. [Range validation](/course/part-6/theory/06-gpu-kernels#range-validation) |
+| `SUBNORMAL_MARGIN` | Add an absolute allowance for rounding around the minimum normal single-precision value. |
+| `f64` | Compute the carried bound `4 * k * a_bound * b_bound + margin` on the host with wider arithmetic. At most 2²⁰ terms of magnitude 2⁹⁸ give an exact partial bound of 2¹¹⁸ before the rounding reserve. |
+| `TILE` | Share a strip width of eight with the shader's fixed workgroup geometry. [Matrix indices](/course/part-6/theory/08-gpu-matrix-multiplication#matrix-indices) |
+| `groups_for` | Round columns into dispatch x and rows into dispatch y because workgroups divide the output on both axes. |
+| `as u32` | Encode dimensions for the shader. After the zero cases, the positive dimensions and valid flat indices fit because the tensor size checks bound their products. |
+| `include_str!` | Embed the shader at compilation so job construction needs no runtime file lookup. [Bindings](/course/part-6/theory/06-gpu-kernels#bindings) |
+| `Job` | Bind the cached shader, buffers and workgroup counts. Pass `m`, `k`, `n` as the first three of four uniform words in the order WGSL reads them. |
 
 Combining zero inner length with an empty output buffer would erase the valid `[m, n]` shape and its zeros. Flattening the entire output into a one-dimensional launch would require translating every invocation back into row and column and change how workgroups cooperate. Accepting arbitrary tensor ranks would introduce batch and broadcast rules beyond the two-dimensional tile.
 
@@ -110,12 +122,25 @@ impl Gpu {
 
 | WGSL primitive | Why this file uses it |
 | --- | --- |
-| Uniform `vec4<u32>`, read-only `array<f32>` inputs and writable storage output | Pass dense matrix dimensions and arrays to the fixed binding order. The result owns fresh storage. [Bindings](/course/part-6/theory/06-gpu-kernels#bindings) |
-| `@workgroup_size(8, 8)`, `global_invocation_id` and `local_invocation_id` | The global row and column select an output cell. The two local coordinates select the tile entries staged by this invocation. [Cooperative tiling](/course/part-6/theory/08-gpu-matrix-multiplication#tile) |
-| Two nested `array<array<f32, 8>, 8>` declarations in `var<workgroup>` | Use row-then-column addressing in each shared tile. Each invocation writes one element to each tile, and its neighbors can then read that contribution. [Workgroup storage](/course/part-6/theory/04-gpu-memory-hierarchy#workgroup-storage) |
-| `start += 8u`, `a_col`, `b_row`, guarded loads and zero defaults | Traverse the inner dimension strip by strip. Guard output and inner coordinates before looking up row-major positions `row * k + a_col` and `b_row * n + col`. Missing entries supply the sum identity. [Matrix tails](/course/part-6/theory/08-gpu-matrix-multiplication#matrix-tails) |
-| `workgroupBarrier()` before and after the eight-term inner loop | The first barrier completes the tile loads. The second protects tile values against writes from the next strip until all readers are done. Neither depends on the invocation's coordinates. [Workgroup barriers](/course/part-6/theory/09-gpu-synchronization#workgroup-barriers) |
-| Private `var total`, `+=` and a final guarded write | Accumulate the full dot product in each invocation's own state. After every barrier is passed, commit results only at valid output cells. [Matrix indices](/course/part-6/theory/08-gpu-matrix-multiplication#matrix-indices) |
+| `var<uniform>` | Share the matrix dimensions with every invocation in the dispatch. [Bindings](/course/part-6/theory/06-gpu-kernels#bindings) |
+| `vec4<u32>` | Match the host's four-word layout so `.x`, `.y` and `.z` hold `m`, `k` and `n`. |
+| `array<f32>` | Address dense input and output values using flat row-major indices. |
+| `var<storage, read>` | Allow invocations to read both operands while preventing shader writes to them. |
+| `var<storage, read_write>` | Allow shader stores to go to the result's fresh buffer. |
+| `@workgroup_size(8, 8)` | Assign one 8-by-8 workgroup to one output tile. [Cooperative tiling](/course/part-6/theory/08-gpu-matrix-multiplication#tile) |
+| `global_invocation_id` | Select the output cell through its global row and column. |
+| `local_invocation_id` | Select the invocation's scratch slot inside its workgroup. |
+| `var<workgroup>` | Let neighbors read the entries loaded by other invocations in the same group. [Workgroup storage](/course/part-6/theory/04-gpu-memory-hierarchy#workgroup-storage) |
+| `array<array<f32, 8>, 8>` | Store each scratch tile as eight rows of eight values so indexing uses row before column. |
+| `start += 8u` | Advance the shared dimension by one full strip per loop iteration. [Matrix tails](/course/part-6/theory/08-gpu-matrix-multiplication#matrix-tails) |
+| `a_col` | Offset the strip by local x because each invocation loads one position in its row of the left operand. |
+| `b_row` | Offset the strip by local y because each invocation loads one position in its column of the right operand. |
+| Guarded `if` loads | Check each coordinate before reading its row-major address. A valid output row can share a lane with an invalid output column, so the two loads use separate guards. |
+| Zero defaults | Fill missing tile entries with zero before a barrier because every lane must participate even when its load falls outside the matrix. |
+| `workgroupBarrier()` | Make writes visible before tile reads. The second use waits for readers before the next strip overwrites scratch, and both calls apply to the whole group. [Workgroup barriers](/course/part-6/theory/09-gpu-synchronization#workgroup-barriers) |
+| `var total` | Keep each prospective output cell's running total private to one invocation. |
+| `+=` | Accumulate the eight products from each strip into the same total. |
+| Final `if` guard | Write the result only for a valid output cell after every barrier has been passed. [Matrix indices](/course/part-6/theory/08-gpu-matrix-multiplication#matrix-indices) |
 
 A simple one-invocation-per-cell design could read every term directly from storage and avoid tile synchronization. It would make several neighboring outputs request the same input values through storage. Returning early on the edge would skip tile fills and barriers. An 8-wide tile makes all lane-to-element mappings explicit. A larger tile increases workgroup resources and changes occupancy, so a speed comparison would require a separate measurement.
 
@@ -176,8 +201,9 @@ fn main(
 
 | Primitive | Why this file uses it |
 | --- | --- |
-| Private `mod matmul` | Compile the inherent method alongside the existing reduction. The module name and shader constants remain internal. [Visibility](/course/theory/08-rust-building-blocks#_7-visibility-and-documentation) |
-| Existing exports and test-only probe | Keep the public compute errors, resident types, and the isolated diagnostic available as in prior lessons. [Kinds of tests](/course/theory/08-rust-building-blocks#_8-three-kinds-of-tests) |
+| `mod matmul` | Compile the inherent method while keeping its shader constants and module private. [Visibility](/course/theory/08-rust-building-blocks#_7-visibility-and-documentation) |
+| `pub use` | Retain the existing public types and errors so callers keep the same crate-root imports. |
+| `#[cfg(test)]` | Keep the isolated hardware diagnostic in test builds only. [Kinds of tests](/course/theory/08-rust-building-blocks#_8-three-kinds-of-tests) |
 
 Creating a new matrix connection type would require reuploading buffers or inventing sharing between two GPU abstractions. Making the whole module public would expose a path that callers never need to use.
 
@@ -207,10 +233,22 @@ mod probe;
 
 | Primitive or library API | Why this file uses it |
 | --- | --- |
-| `Tensor::from_vec`, transpose, modular integer generators, `upload` and Part III `matmul` | Cross-check row-major indexing with exact mixed-sign values, different matrix widths, and a host view. The larger multi-strip case exercises repeated reuse of shared tiles. [Matrix indices](/course/part-6/theory/08-gpu-matrix-multiplication#matrix-indices), [matrix tails](/course/part-6/theory/08-gpu-matrix-multiplication#matrix-tails) |
-| `mul_scalar`, `iter().zip()` and absolute-plus-relative tolerance | Use fractional inputs that round during transfer, then compare every f32 result with the independent f64 reference. The absolute term covers reference values near zero. [Comparison](/course/part-6/theory/06-gpu-kernels#comparison) |
-| `Tensor::zeros`, `usize::MAX`, `MAX_ELEMENTS` and `matches!` | Verify the two kinds of empty output, checked output shape overflow, and the element cap without allocating enormous input buffers. Distinguish length and dispatch errors from arithmetic and ownership errors. [Matrix bounds](/course/part-6/theory/08-gpu-matrix-multiplication#matmul-bounds) |
-| `#[ignore]`, `Gpu::new()` and `unwrap()` | Require actual Metal execution for the value and validation checks, independent of performance timing. A failed open fails an explicitly requested test. [Kinds of tests](/course/theory/08-rust-building-blocks#_8-three-kinds-of-tests) |
+| `Tensor::from_vec` | Assign explicit rectangular shapes to known data so swapping an axis changes what the test sees. [Matrix indices](/course/part-6/theory/08-gpu-matrix-multiplication#matrix-indices) |
+| `transpose` | Include a strided host view so the test also exercises upload's logical layout. |
+| Modular integer generators | Vary signs and positions while keeping these fixtures small enough for exact comparison, including the case that needs multiple depth strips. [Matrix tails](/course/part-6/theory/08-gpu-matrix-multiplication#matrix-tails) |
+| `upload` | Make the fixture resident through the normal checked transfer path. |
+| Part III `matmul` | Compute an independent f64 reference so a GPU indexing mistake cannot define the expected result. |
+| `mul_scalar` | Produce fractional values to exercise upload rounding before comparison. [Comparison](/course/part-6/theory/06-gpu-kernels#comparison) |
+| `iter()` | Read outputs in logical order even when a reference originated from a view. |
+| `zip()` | Pair each GPU value with its CPU counterpart so the test checks every corresponding cell. |
+| Absolute-plus-relative tolerance | Allow rounded GPU data a scale-aware error allowance. The absolute term keeps the comparison meaningful near zero. |
+| `Tensor::zeros` | Construct zero-sized inputs that exercise both empty output shapes and empty dot products. [Matrix bounds](/course/part-6/theory/08-gpu-matrix-multiplication#matmul-bounds) |
+| `usize::MAX` | Use an empty input with a huge axis because the output can overflow during size calculation without allocating huge input buffers. |
+| `MAX_ELEMENTS` | Construct a separate cap violation so it is checked independently of arithmetic overflow. |
+| `matches!` | Require the expected shape, length, dispatch, arithmetic or ownership error. |
+| `#[ignore]` | Require explicit opt-in because these value and validation checks run on Metal. [Kinds of tests](/course/theory/08-rust-building-blocks#_8-three-kinds-of-tests) |
+| `Gpu::new()` | Use actual Metal device selection so the tests exercise the learner's hardware path. |
+| `unwrap()` | Fail an explicitly requested hardware test at the first expected-success call that fails. |
 
 Square or symmetric matrices could let a row/column swap or incorrect right-hand stride pass. A single 8-wide strip cannot exercise reuse of the same workgroup storage in a later strip. Inspecting only a result's shape would miss both classes of shader error.
 

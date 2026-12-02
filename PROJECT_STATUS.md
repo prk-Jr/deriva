@@ -1,6 +1,6 @@
 # Project Status
 
-**Last updated:** 2026-12-02 (end-to-end review, Batch 3a)
+**Last updated:** 2026-12-02 (end-to-end review, Batch 3b)
 **Continue from:** [`authoring/HANDOFF.md`](authoring/HANDOFF.md)
 
 ## Scope of this repository
@@ -179,6 +179,10 @@ Node passed 85 tests. The workspace passed 422 tests on Apple M3 with the ignore
 
 The short P3 corrections align explanations with the learner code, restore the full Part III gradient-check table, and refresh the cache and workspace guidance. The Part IV lessons document the dataset-copy cost and the unchecked confusion-matrix allocation. Part VII’s Systems Experiments page keeps its existing route and saved progress key.
 
+## End-to-end review, Batch 3b (2026-12-02)
+
+Part VI now shows how invocations map to indices, how the host submits and reads GPU work, and why every lane reaches the reduction and tiling barriers. The WGSL annotation follows the element-wise source. A bound table and worked chain distinguish the carried estimate from the exact product. The theory separates Rust return values from wgpu validation, and the implementation lessons explain primitives and APIs in separate rows.
+
 ## Known limitations and open decisions
 
 - **Owner decisions pending:** decision 0007 review; the `ln` NaN-gradient gap in both engines; keep or revert the PRD rename. See the handoff, §3.4.
@@ -192,4 +196,4 @@ The short P3 corrections align explanations with the learner code, restore the f
 
 ## Next milestone
 
-Batch 3b covers Part VI readability and diagrams. The handoff lists the other deferred P3 work.
+The handoff lists the eight deferred P3 items, including the fact-check ledger work.
