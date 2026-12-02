@@ -60,7 +60,7 @@ value.grad(); value.set_grad(1.5);
 
 ## Step 1 — The manifest
 
-**Why.** A folder becomes a package when it has a `Cargo.toml`. Autograd is a crate of its own so it can be used and tested without the rest (decision 0001).
+**Why.** A folder becomes a package when it has a `Cargo.toml`. Autograd is a crate of its own so it can be used and tested without the rest. [Decision 0001](/architecture/decisions#_0001-workspace-layout-and-initial-crate-set)
 
 | Part | Why here |
 | --- | --- |

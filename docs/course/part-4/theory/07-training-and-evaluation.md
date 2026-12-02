@@ -95,7 +95,9 @@ Model selection records validation loss after each epoch. [Early stopping](./08-
 
 `Dataset` owns a feature `Tensor` and a `Vec<usize>` of class labels. A label is an index, so `usize` matches indexing; it is not a differentiable floating-point input. Construction checks matrix rank, nonempty examples, label count, label range and finite features. It permits a zero-width feature matrix as a container; the linear layers require positive widths. `Result` propagates validation failures; the `NnError` enum distinguishes invalid settings, shapes and data instead of collapsing them into a string. Tensor errors retain the underlying cause through the error conversion.
 
-`&[usize]` is a borrowed list of row indices. `subset` uses it to gather matching rows and labels into a new dataset. This copy keeps the example clear: a shuffled batch is not generally one contiguous range, and tensor views alone cannot express an arbitrary list of rows. A lazy batch iterator would reduce repeated allocation but introduce another abstraction.
+`&[usize]` is a borrowed list of row indices. `subset` gathers matching rows and labels into a new dataset. Shuffled rows can be scattered or repeated, so a single contiguous view cannot represent every selection.
+
+In the [training loop](../implementation/06-training-loop), each call to `subset` first copies **all** feature values with `Tensor::to_vec`, then copies the selected rows from that temporary vector. With $N$ rows, $D$ features per row and batch size $B$, the first copy alone moves $ND\lceil N/B\rceil$ values per epoch. For a fixed positive feature width and $1\le B\le N$, that grows as $\Theta(N^2/B)$. This is data preparation work, separate from forward and backward computation. Borrowing the contiguous feature slice would let the gather copy just the chosen rows, totaling $ND$ feature values across an epoch.
 
 `chunks(batch_size)` borrows successive groups of indices, including the final short group. `windows(2)` in the MLP constructor instead visits overlapping adjacent width pairs: $[2,8,3]$ yields $[2,8]$ then $[8,3]$. Both are standard slice methods; they express different grouping rules.
 

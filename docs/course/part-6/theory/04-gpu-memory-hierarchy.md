@@ -24,7 +24,7 @@ The CPU lessons distinguish registers, caches and main memory. On the GPU there 
 
 ## 1. Shader address spaces {#address-spaces}
 
-An **address space** specifies where a WGSL variable is visible and which accesses are allowed. A local variable declared inside a function belongs to one invocation. The compiler may keep it in a register or place it elsewhere. Workgroup variables are shared only within one group. Uniform and storage buffers are queue resources bound by the host and visible to eligible invocations of a dispatch.
+An **address space** specifies where a WGSL variable is visible and which accesses are allowed. A local variable declared inside a function belongs to one invocation. The compiler may keep it in a register or place it elsewhere. Workgroup variables are shared only within one group. The host creates uniform and storage buffers through the device and binds them for eligible invocations. The queue schedules work that uses those buffers, such as writes and compute dispatches. [wgpu 30.0.2 buffer creation](https://docs.rs/wgpu/30.0.2/wgpu/struct.Device.html#method.create_buffer) · [Queue submission](https://docs.rs/wgpu/30.0.2/wgpu/struct.Queue.html#method.submit)
 
 | WGSL declaration | Access and role |
 | --- | --- |

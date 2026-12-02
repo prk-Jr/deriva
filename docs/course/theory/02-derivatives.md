@@ -192,7 +192,7 @@ That is exact, for every $h$. Try a cubic, $f(x) = x^3$, whose derivative is $3x
 - Forward: $\dfrac{(x+h)^3 - x^3}{h} = 3x^2 + 3xh + h^2$. The error is $3xh + h^2$. It shrinks **in proportion to $h$**.
 - Central: $\dfrac{(x+h)^3 - (x-h)^3}{2h} = 3x^2 + h^2$. The error is $h^2$. It shrinks **in proportion to $h^2$**.
 
-By placing its points symmetrically, the central difference cancels the error term that is proportional to $h$. Halving $h$ roughly halves the forward-difference error, but roughly quarters the central-difference error. This error, which comes from using a finite $h$ instead of a limit, is called **truncation error**.
+By placing its points symmetrically, the central difference cancels the error term that is proportional to $h$. Halving $h$ roughly halves the forward-difference error, but roughly quarters the central-difference error. This error, which comes from using a finite $h$ instead of a limit, is called **truncation error**. The exponent of the leading power of $h$ in that error is the [order of accuracy](/glossary/#order-of-accuracy). The forward difference is first order and the central difference is second order when their corresponding leading terms are nonzero.
 
 ### Why smaller is not always better
 

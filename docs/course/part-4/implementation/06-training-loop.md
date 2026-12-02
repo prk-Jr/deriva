@@ -330,6 +330,8 @@ Convert scores into class decisions and summarize mistakes separately from the d
 
 Taking softmax first would add exponentiation and normalization even though finite logits already determine the largest class score. A flat confusion buffer would also work but would require translating each class pair to an offset. Zipping unchecked inputs would silently ignore unmatched predictions or labels.
 
+The confusion-matrix helper is intended for the small class counts in these exercises. It checks that the two label slices have equal, nonzero lengths, then allocates the dense `classes`-by-`classes` result before checking individual class indices. The quadratic allocation has no preflight size check and can fail before an out-of-range label is reported. An API that accepts arbitrary class counts would need a checked cell and byte budget before allocation, plus a way to report allocation failure.
+
 ::: code-group
 
 ```rust [crates/deriva-nn/src/metrics.rs]

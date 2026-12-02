@@ -70,7 +70,7 @@ Milliseconds, median of seven; two runs.
 | 500 | 87.84 / 103.73 | 17.09 / 17.57 | 62.24 / 63.98 |
 | 512 | 433.14 / 444.21 | 18.23 / 18.72 | 572.05 / 636.25 |
 
-i, p, j was fastest everywhere: about 6 times faster than the definition's order at 128, 5 to 6 at 500 and 24 at 512. At 128 the matrices are small, so cache misses cannot be the whole story; independent additions that the compiler can process together probably contribute.
+i, p, j was fastest everywhere: about 6 times faster than the definition's order at 128, 5 to 6 at 500 and 24 at 512. At 128, each matrix occupies 128 KiB, and the two inputs and one output occupy 384 KiB together. The timing does not isolate cache misses from opportunities for the compiler to process independent output updates together.
 
 The surprise is 512 against 500. Only 7% more operations, but i, j, p took over four times as long and j, p, i over nine. A column of a 512-wide matrix has elements exactly 4096 bytes apart, a power of two. Caches place lines by some of the address bits, so such columns compete for the same few places (*conflict misses*). That is a plausible explanation; this experiment does not prove it. Part V returns to it. The practical lesson: **do not benchmark only powers of two.**
 :::
@@ -136,7 +136,7 @@ These include both the clone and its drop. `Arc` costs about 2 ns more than `Rc`
 ::: details Reference results
 With `BLOCK` 1, the pairwise error was `1.78e-15` for $n = 100$ and exactly 0 for every other $n$ in the table, against up to `2.33e-10` with blocks of 32. Equal values make it a favourable case: the two halves are nearly identical. All tests still passed. The block exists for speed, which must be weighed against this loss.
 
-Adding `0.1_f32` ten million times gave `1087937`; `f64` gave `999999.999838975`. Once the `f32` sum is large, its spacing is comparable to 0.1, and every addition is rounded noticeably and in the same direction for long stretches.
+Adding `0.1_f32` ten million times gave `1087937`; `f64` gave `999999.9998389754`. Once the `f32` sum is large, its spacing is comparable to 0.1, and every addition is rounded noticeably and in the same direction for long stretches.
 :::
 
 ## Experiment 6 — The step of a gradient check {#gradient-check-step}
@@ -179,9 +179,20 @@ fn main() -> Result<(), TensorError> {
 ```
 
 ::: details Reference results
-| $h$ | `1e-1` | `1e-2` | `1e-3` | `1e-4` | `1e-5` | `1e-6` | `1e-8` | `1e-10` | `1e-12` |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Worst error | `3.88e-3` | `3.90e-5` | `3.90e-7` | `3.90e-9` | `4.78e-11` | `1.29e-10` | `3.89e-9` | `1.31e-6` | `1.91e-4` |
+| $h$ | Worst error |
+| --- | ---: |
+| `1e-1` | `3.88e-3` |
+| `1e-2` | `3.90e-5` |
+| `1e-3` | `3.90e-7` |
+| `1e-4` | `3.90e-9` |
+| `1e-5` | `4.78e-11` |
+| `1e-6` | `1.29e-10` |
+| `1e-7` | `8.70e-10` |
+| `1e-8` | `3.89e-9` |
+| `1e-9` | `1.33e-7` |
+| `1e-10` | `1.31e-6` |
+| `1e-11` | `1.32e-5` |
+| `1e-12` | `1.91e-4` |
 
 The error falls a hundredfold per tenfold decrease of $h$, as for any second-order method, until rounding takes over. $10^{-5}$ is best, which is the step used by the gradient tests. Their tolerance of $10^{-7}$ leaves room for larger values.
 :::

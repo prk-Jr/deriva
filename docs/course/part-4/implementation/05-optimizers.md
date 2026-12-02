@@ -27,7 +27,7 @@ Update existing parameter leaves with SGD, momentum, coupled weight decay and Ad
 | Prerequisite | Use here |
 | --- | --- |
 | [Optimizers](/course/part-4/theory/06-optimizers) | Keep gradient buffers distinct from momentum and moment state. |
-| [Overfitting and Regularization](/course/part-4/theory/08-overfitting-and-regularization) | Implement coupled decay and parameter-only early stopping with stated limitations. |
+| [Overfitting and Regularization](/course/part-4/theory/08-overfitting-and-regularization) | Implement coupled weight decay here. [Training Loop](/course/part-4/implementation/06-training-loop) implements parameter-only early stopping. |
 
 Complete [Loss Functions](/course/part-4/implementation/04-loss-functions) first; files accumulate across lessons.
 

@@ -47,7 +47,7 @@ Measured on an Apple M3 with macOS 26.6.2, Rust 1.99.1, wgpu 30.0.2 and the rele
 | 4096 | 2.042 [1.625, 3.791] | 235.625 [209.875, 876.459] | 294.791 [243.167, 1710.750] | 236.875 [209.083, 401.625] | 415.584 [380.667, 629.917] |
 | 262144 | 212.000 [95.583, 540.250] | 2084.833 [1994.875, 2402.084] | 466.291 [369.959, 1989.375] | 1293.375 [1200.291, 2543.458] | 3327.584 [3079.625, 4339.791] |
 
-In these samples, the median end-to-end time exceeded the median resident time at all three input sizes. At 32 elements the sum of the isolated medians exceeds the end-to-end median. The isolated phases wait separately and use independent samples, while end-to-end waits at readback. These intervals describe this program and workload. The CPU and GPU also use different precisions and implementations.
+For the three measured sizes (32, 4096 and 262144 elements), the end-to-end median was higher than the resident median. At each measured size, the sum of the three isolated GPU phase medians exceeded the end-to-end median. The isolated phases wait separately and use independent samples, while end-to-end waits at readback. These trials give no comparison at unmeasured sizes. The CPU and GPU also use different precisions and implementations.
 
 ## 4. Change one boundary and measure again
 

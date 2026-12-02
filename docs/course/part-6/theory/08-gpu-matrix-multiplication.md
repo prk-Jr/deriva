@@ -39,7 +39,7 @@ A **tile** is a rectangular subregion processed as a unit. One eight-by-eight wo
 | Accumulate | Reuse scratch to advance each invocation's dot product. |
 | Second barrier | Ensure no invocation overwrites the old tile while another still reads it. |
 
-For a full tile and one full strip, 64 invocations each need two values for eight products, for 1024 input reads in the untiled source. The tiled source loads two groups of 64 values from storage and uses workgroup memory for reuse, so 128 storage reads cover the strip. Hardware caches, barriers, hardware lanes and occupancy all matter to the measured speed. The count compares source-level traffic only.
+For one full eight-by-eight output tile and eight valid depth positions, the untiled loop issues two source-level storage reads per product. That is $64\times8\times2=1024$ storage reads. In the [tiled shader](../implementation/05-matrix-multiplication-kernel), each of 64 invocations loads one element from each input buffer, giving 128 source-level storage reads. The inner loop still reads both operands for each product, now from workgroup scratch. These counts describe buffer accesses in the source. Cache behavior and physical memory traffic require separate measurements.
 
 ## 3. Preserve participation at edges {#matrix-tails}
 

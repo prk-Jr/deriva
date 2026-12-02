@@ -2,7 +2,7 @@
 
 How the Deriva engine you build is organised into Cargo packages and crates, and why. For the vocabulary (crate, package, module, workspace), see [Rust Building Blocks §1](/course/theory/08-rust-building-blocks#_1-how-cargo-organises-code).
 
-## Today: after implementation lesson 1
+## After the first Part I implementation lesson {#today-after-implementation-lesson-1}
 
 ```text
 deriva/
@@ -19,11 +19,13 @@ deriva/
 └── scripts/check.sh
 ```
 
-Create the learner project separately from the course clone in [Step 0](/course/implementation/01-numerical-derivatives#create-learner-project). Apply [Step 1](/course/implementation/01-numerical-derivatives#step-1-—-turn-the-repository-into-a-workspace) from the learner project’s root to start building this layout.
+Create the learner project separately from the course clone in [Step 0](/course/implementation/01-numerical-derivatives#create-learner-project). Apply [Step 1](/course/implementation/01-numerical-derivatives#step-1-—-turn-the-repository-into-a-workspace) from the learner project’s root. The later steps of that lesson add the examples package and the check script.
 
-## The planned crates
+## Crates built in Parts I–VII {#the-planned-crates}
 
-Each crate below is created in the learner workspace by the lesson that first needs it. The dependencies are the ones used in the published implementation lessons.
+The tree above is the starting layout. The learner workspace's `crates/*` pattern adds each subsequent crate as you create it. The completed workspace also keeps the standalone `deriva-examples` package for Part I. Later lessons put examples in the crate they exercise. Part VIII adds experiments to the existing CPU and GPU crates.
+
+The course repository holds the lessons and a separate docs tool in `xtask/`. Build the engine in the learner workspace. The table lists runtime dependencies from the learner manifests, excluding test and benchmark dependencies.
 
 | Crate | Responsibility | Learner engine’s runtime dependencies | Arrives in |
 | --- | --- | --- | --- |

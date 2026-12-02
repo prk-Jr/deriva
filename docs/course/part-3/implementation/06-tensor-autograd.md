@@ -71,7 +71,7 @@ loss.backward()?   v.zero_grad()   v.set_value(tensor)?
 **Design notes.**
 
 - **Saved tensors.** `Op::Mul(a, b)` keeps clones of its operands. `set_value` can then replace a parameter without changing graphs already built.
-- **Constants drop their history**, so computing with data alone builds no graph.
+- **Constants drop their history.** When every operand has `requires_grad() == false`, the result is stored as a constant leaf. `is_leaf()` checks the stored operation, so it returns true for this result as well as for variables created directly with `Var::new` or `Var::constant`.
 - **`negate` and `mean` are combinations** of existing operations. Fewer rules, fewer bugs.
 - **Operations return `Result`** where shapes can disagree. There are no operators on `Var`: each `?` marks a place where shapes matter.
 - **`set_value` is allowed only on leaves**; changing a computed value would contradict its history.
@@ -791,7 +791,7 @@ fn a_linear_layer_can_be_fitted_by_gradient_descent() {
 | `fn(&[Var]) -> Result<Var, TensorError>` | A function pointer type, so cases fit in arrays · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) · [Function pointers and type arguments](/course/theory/08-rust-building-blocks#rust-function-pointers) |
 | `weighted_sum` | Different weights keep mistakes from cancelling ([Theory 10 §8](/course/part-3/theory/10-tensor-differentiation#gradient-checking)) |
 
-The step $h = 10^{-5}$ and the tolerance $10^{-7}$ (relative to the larger of 1 and the gradient) suit values of moderate size; see the [step-size experiment](/course/part-3/practice/experiments#gradient-check-step). Inputs avoid 0, where relu has no derivative.
+The step $h = 10^{-5}$ and the tolerance $10^{-7}$ (scaled by the larger of 1 and the magnitude of the finite-difference estimate) suit values of moderate size; see the [step-size experiment](/course/part-3/practice/experiments#gradient-check-step). Inputs avoid 0, where relu has no derivative.
 
 *Alternative not chosen:* random inputs, which could land on a kink or pole.
 

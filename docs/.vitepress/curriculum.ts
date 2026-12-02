@@ -287,7 +287,7 @@ export const parts: readonly Part[] = [
           { title: 'Model Serialization', link: '/course/part-7/implementation/05-model-serialization' },
           { title: 'Integrated Training Engine', link: '/course/part-7/implementation/06-integrated-training-engine' },
       ),
-      practice(exercises('Systems Exercises', '/course/part-7/practice/exercises'), experiments('Operator Fusion Experiments', '/course/part-7/practice/experiments')),
+      practice(exercises('Systems Exercises', '/course/part-7/practice/exercises'), experiments('Systems Experiments', '/course/part-7/practice/experiments')),
     ],
     checkpoint: { title: 'Part VII Checkpoint', link: '/course/part-7/practice/checkpoint' },
   },

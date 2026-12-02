@@ -1,6 +1,6 @@
 # Deriva — handoff for the next session
 
-**Checkpoint:** 2026-12-01, after the end-to-end review corrections. All eight parts and the Visual Laboratory are available at [prk-jr.github.io/deriva](https://prk-jr.github.io/deriva/). P3 estimates are recorded below for the owner to prioritize.
+**Checkpoint:** 2026-12-02, after the first P3 release. All eight parts and the Visual Laboratory are available at [prk-jr.github.io/deriva](https://prk-jr.github.io/deriva/). The remaining P3 estimates are in §6.
 
 This file lets a new Claude Code thread, or OpenAI Codex, continue without the previous conversation. It adds no rules of its own. The guardrails below are collected from `AGENTS.md`, `PRD.md`, `authoring/SPEC.md` and decisions the owner made during the work, with their source given.
 
@@ -204,9 +204,9 @@ All of these, with evidence in the report:
 
 ## 6. End-to-end review and deferred P3 estimates
 
-The owner’s findings and both batch reports are retained locally under `authoring/work/e2e-review/`. P3 remains deferred. The estimates below include verification effort and identify the main risk for each item.
+The owner’s findings and release reports are retained locally under `authoring/work/e2e-review/`. Batch 3a covers the short P3 items and documents the Part IV dataset-copy and confusion-matrix limits. The Part VI theory 02 error explanation is grouped with the remaining GPU readability work in Batch 3b.
 
-| P3 item | Estimated size and risk |
+| Remaining P3 item | Estimated size and risk |
 | --- | --- |
 | Part VI annotated WGSL kernel | 2–4 hours, medium risk of introducing a shader example that teaches unsafe tail or barrier behavior. |
 | Part VI grid, workgroup and ID diagram | 2–3 hours, low risk if the example maps each index by hand. |
@@ -218,39 +218,9 @@ The owner’s findings and both batch reports are retained locally under `author
 | Part VI primitive tables and relocation of implementation-specific text | 4–6 hours, medium risk of breaking explanation links or moving prerequisites too late. |
 | Part V short snippets for scoped threads, mutexes, atomics and Rayon | 4–6 hours, medium risk because each snippet needs to compile and preserve its synchronization contract. |
 | Part V move the test toolkit after its prerequisites | 2–3 hours, low risk of broken lesson anchors and misplaced dependencies. |
-| Part V cache inspection commands and typical line sizes | 1–2 hours, low risk if OS commands and hardware examples are distinguished. |
 | Part III reduction, matrix and autograd visuals | 1–2 days, medium risk of visual mappings disagreeing with tensor shapes or gradient order. |
 | Part III checkpoint replacement bugs and spoiler removal | 4–8 hours, medium risk because each bug needs a distinct failing diagnostic and verified answer. |
-| Part IV dataset subset copy cost or contiguous slice change | 1–2 hours to document the cost, or 4–6 hours for a code change with tests. Medium risk of changing logical row order or handling of views. |
-| Part IV checked confusion-matrix allocation | 2–4 hours, medium risk because overflow and allocation errors should remain distinguishable. |
-| Part VII model save restriction | 30–60 minutes, low risk if the text follows the actual construction and save API. |
-| Part VII worker-limit wording | 30 minutes, low risk. Check the command and fixture rather than inferring core placement. |
-| Part VII duplicate practice title | 1–2 hours, low risk if the route and saved progress key stay stable. |
 | Part VII kernel-selection output format | 2–4 hours, medium risk if consumers assume the current mixed format. |
-| Part I checkpoint numbering | 30–60 minutes, low risk of mismatched answer numbers. |
-| Part I gradient-descent validation order | 30–60 minutes, low risk with direct code comparison. |
-| Part I `signum(0.0)` note | 30 minutes, low risk after verifying signed-zero behavior. |
-| Part I exercise evaluation point | 30 minutes, low risk after recomputing the answer at `x = 1`. |
-| Part I use or remove the order-of-accuracy term | 30–60 minutes, low risk of leaving a glossary link without context. |
-| Part I “del” terminology | 30 minutes, low risk with a primary notation source. |
-| Part II finite-difference threshold wording | 30–60 minutes, low risk if tied to the actual experiment. |
 | Part II tanh-neuron Lab numbers | 1–3 hours, medium risk of mixing the lesson and instrument fixtures. |
-| Part II decision 0001 link | 15 minutes, low risk with an anchor check. |
-| Part II `f64` trait list | 30 minutes, low risk with a current Rust trait check. |
-| Part III full summation value | 30–60 minutes, low risk if reproduced on the recorded stack. |
-| Part III indexing bullet and `Index` wording | 30–60 minutes, low risk of overstating the indexing contract. |
-| Part III `is_leaf` constant-only case | 30–60 minutes, low risk with the constant-only fixture. |
-| Part III tolerance wording | 30 minutes, low risk by naming the estimate read in code. |
-| Part III missing gradient-check table rows | 1–2 hours, low risk if transcribed from the complete original run. |
-| Part III matrix-size wording | 30 minutes, low risk with a workload-specific description. |
-| Part III graph reuse wording | 30 minutes, low risk if reuse is scoped to shared handles. |
-| Part III `#f32` destination | 15 minutes, low risk with a link check. |
-| Part IV `slope` doc comment | 30–60 minutes, low risk after comparing the actual convention. |
-| Part IV optimizer lesson’s early-stopping pointer | 30 minutes, low risk with a destination check. |
-| Part V `--quiet` command consistency | 30–60 minutes, low risk after replaying the documented invocation. |
-| Part V workshop crate-structure refresh | 1–2 hours, low risk if crate ownership and the learner path remain clear. |
 | Part V workshop concurrency and determinism testing | 2–3 hours, medium risk of conflating data-race safety with numerical reproducibility. |
-| Part VI buffer ownership wording | 30–60 minutes, low risk with wgpu’s device and queue API definitions. |
-| Part VI tiled matmul read-count wording | 1–2 hours, low risk if logical reads are distinguished from physical memory traffic. |
-| Part VI experiment size claim | 30–60 minutes, low risk by stating exactly which observed sizes support it. |
 | Fact-check ledger source and line hygiene | 1–2 days, medium audit risk because baseline line numbers and indirect citations need distinct treatment. |

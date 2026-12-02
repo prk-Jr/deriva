@@ -1,6 +1,6 @@
 # Project Status
 
-**Last updated:** 2026-12-01 (end-to-end review, Batch 2)
+**Last updated:** 2026-12-02 (end-to-end review, Batch 3a)
 **Continue from:** [`authoring/HANDOFF.md`](authoring/HANDOFF.md)
 
 ## Scope of this repository
@@ -175,6 +175,10 @@ On Apple M3 Metal, the pinned Naga and wgpu versions accepted two shader modules
 
 Node passed 85 tests. The workspace passed 422 tests on Apple M3 with the ignored tests enabled. The `/deriva/` build resolved 36,967 internal links across 171 pages. Chrome at 375 px passed all 93 changed routes and replayed a learner-exported graph in all five affected embeds and instruments.
 
+## End-to-end review, Batch 3a (2026-12-02)
+
+The short P3 corrections align explanations with the learner code, restore the full Part III gradient-check table, and refresh the cache and workspace guidance. The Part IV lessons document the dataset-copy cost and the unchecked confusion-matrix allocation. Part VII’s Systems Experiments page keeps its existing route and saved progress key.
+
 ## Known limitations and open decisions
 
 - **Owner decisions pending:** decision 0007 review; the `ln` NaN-gradient gap in both engines; keep or revert the PRD rename. See the handoff, §3.4.
@@ -188,4 +192,4 @@ Node passed 85 tests. The workspace passed 422 tests on Apple M3 with the ignore
 
 ## Next milestone
 
-The owner can prioritize the deferred P3 depth, visualization and readability findings using the estimates in the handoff.
+Batch 3b covers Part VI readability and diagrams. The handoff lists the other deferred P3 work.

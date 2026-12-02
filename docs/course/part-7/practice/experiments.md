@@ -14,7 +14,7 @@ companions:
     link: /course/part-7/theory/05-memory-planning
 ---
 
-# Operator Fusion Experiments
+# Systems Experiments {#operator-fusion-experiments}
 
 <LessonMeta />
 

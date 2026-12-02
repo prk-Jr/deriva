@@ -178,6 +178,8 @@ After copying the remaining files in this lesson, run `cargo test -p deriva-nn` 
 
 Check every activation’s values and slopes away from kinks, the chosen zero slopes, saturation, invalid settings, and nonlinear NaN/negative-infinite/positive-infinite gradient paths.
 
+The test helper `at(f, z)` returns the output value. Despite its doc comment, `slope(f, z)` returns only the scalar input gradient after backpropagation. At a kink that gradient follows the engine’s chosen backward rule.
+
 | Primitive or library | Why here | Theory |
 | --- | --- | --- |
 | Arrays of activation variants | Run the same mathematical checks through each Layer implementation. | [Explanation](/course/part-4/theory/03-activation-functions#element-wise) |

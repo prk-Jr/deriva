@@ -113,7 +113,7 @@ Splitting a sum between threads changes its grouping, and so its last digits. Pa
 
 ## 7. `f32` and `f64` {#f32}
 
-`f32` has 24 significant bits, about 7 decimal digits, and $\varepsilon = 2^{-23} \approx 1.2 \times 10^{-7}$. Each value occupies 4 bytes instead of 8 for `f64`. Adding `0.1` ten million times in `f32` gave `1087937` instead of a million, an error of almost 9%. The `f64` sum was `999999.999838975`.
+`f32` has 24 significant bits, about 7 decimal digits, and $\varepsilon = 2^{-23} \approx 1.2 \times 10^{-7}$. Each value occupies 4 bytes instead of 8 for `f64`. Adding `0.1` ten million times in `f32` gave `1087937` instead of a million, an error of almost 9%. The `f64` sum was `999999.9998389754`.
 
 Deriva uses `f64` for the reference implementation and CPU training. Parts VI and VII introduce checked `f32` GPU execution for forward operations.
 

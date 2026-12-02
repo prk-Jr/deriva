@@ -1544,7 +1544,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 
 :::
 
-Run these separately so compilation is outside the sampling window. The default shell command selects four Rayon workers before the first operation initializes the pool.
+Run these separately so compilation is outside the sampling window. The command below sets `RAYON_NUM_THREADS=4` for this process before the first parallel operation initializes the global Rayon pool.
 
 ```bash
 cargo build --release -p deriva-engine --example engine_training_perf

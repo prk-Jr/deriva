@@ -34,24 +34,24 @@ Write a short answer to each, or say it aloud as if teaching someone.
 
 Continue with the second half of Part I:
 
-1. State the chain rule in words. Where is each local derivative evaluated?
-2. Why do contributions from several paths add?
-3. What does $\frac{\partial f}{\partial x}$ hold fixed, and how does a Rust closure express that?
-4. What is the gradient, and why does it point in the direction of steepest ascent?
-5. Write the gradient descent update and explain each symbol.
-6. For $f(x) = \frac{c}{2}x^2$, which learning rates converge, and why?
-7. Why does a large condition number slow gradient descent?
-8. Why does backpropagation beat numerical gradients for large models?
+8. State the chain rule in words. Where is each local derivative evaluated?
+9. Why do contributions from several paths add?
+10. What does $\frac{\partial f}{\partial x}$ hold fixed, and how does a Rust closure express that?
+11. What is the gradient, and why does it point in the direction of steepest ascent?
+12. Write the gradient descent update and explain each symbol.
+13. For $f(x) = \frac{c}{2}x^2$, which learning rates converge, and why?
+14. Why does a large condition number slow gradient descent?
+15. Why does backpropagation beat numerical gradients for large models?
 
 ::: details What a good answer includes
-1. The slope of the outside, at the inside's value, times the slope of the inside. Each is evaluated at the value flowing into its own piece.
-2. Moving the shared input moves every intermediate, and for small changes the output's change is the sum of their separate effects.
-3. Every other input, at its current value. A captured variable is a held-fixed input.
-4. The vector of partial derivatives. The slope along a unit vector $\mathbf{u}$ is $\nabla f \cdot \mathbf{u} = \lVert \nabla f\rVert\cos\theta$, largest at $\theta = 0$.
-5. $\mathbf{x}_{k+1} = \mathbf{x}_k - \eta\,\nabla f(\mathbf{x}_k)$: the next point, the current point, the learning rate, and the gradient at the current point.
-6. $0 < \eta < 2/c$, because each step multiplies $x$ by $1 - \eta c$, whose size must be below 1.
-7. The steepest direction limits the rate, and that rate barely moves the shallow direction.
-8. It reuses intermediate slopes, so all $n$ components cost a small constant multiple of one evaluation, against about $2n$ evaluations. It also has no step $h$, and so no truncation error.
+8. The slope of the outside, at the inside's value, times the slope of the inside. Each is evaluated at the value flowing into its own piece.
+9. Moving the shared input moves every intermediate, and for small changes the output's change is the sum of their separate effects.
+10. Every other input, at its current value. A captured variable is a held-fixed input.
+11. The vector of partial derivatives. The slope along a unit vector $\mathbf{u}$ is $\nabla f \cdot \mathbf{u} = \lVert \nabla f\rVert\cos\theta$, largest at $\theta = 0$.
+12. $\mathbf{x}_{k+1} = \mathbf{x}_k - \eta\,\nabla f(\mathbf{x}_k)$: the next point, the current point, the learning rate, and the gradient at the current point.
+13. $0 < \eta < 2/c$, because each step multiplies $x$ by $1 - \eta c$, whose size must be below 1.
+14. The steepest direction limits the rate, and that rate barely moves the shallow direction.
+15. It reuses intermediate slopes, so all $n$ components cost a small constant multiple of one evaluation, against about $2n$ evaluations. It also has no step $h$, and so no truncation error.
 :::
 
 ## 2. Implement independently
@@ -306,34 +306,34 @@ These counts were observed the same way, against the code of lesson 3, with a cl
 
 ## 4. Explain the architectural decisions
 
-8. Why is Deriva a Cargo workspace already, when one crate would do for now?
-9. Why does the library return `Result` instead of NaN or panicking?
-10. Why does the caller choose `h`, instead of the library picking a default?
-11. Why is there no `thiserror`, `approx` or `proptest` dependency?
-12. Why does the central difference compute `/ h * 0.5` instead of `/ (2.0 * h)`?
+16. Why is Deriva a Cargo workspace already, when one crate would do for now?
+17. Why does the library return `Result` instead of NaN or panicking?
+18. Why does the caller choose `h`, instead of the library picking a default?
+19. Why is there no `thiserror`, `approx` or `proptest` dependency?
+20. Why does the central difference compute `/ h * 0.5` instead of `/ (2.0 * h)`?
 
 ::: details What a good answer includes
-8. Later crates (autograd, tensors, neural networks) will depend on `deriva-core`; starting as a workspace avoids moving files later ([decision 0001](/architecture/decisions#_0001-workspace-layout-and-initial-crate-set)).
-9. NaN spreads silently, and a panic takes the decision away from the caller. `Result` forces the caller to handle failure and says why ([Rust Building Blocks §5](/course/theory/08-rust-building-blocks#_5-handling-failure-result-enum-and)).
-10. Choosing $h$ is the central experiment of the module; a hidden default would hide the trade-off ([decision 0002](/architecture/decisions#_0002-numerical-differentiation-api)).
-11. Each would save a little code, but none is needed yet, and every dependency must be justified (PRD §6.6).
-12. `2.0 * h` overflows when $h$ is near `f64::MAX`. Where `2.0 * h` is finite, the two forms give identical results, with two exceptions: when the result is subnormal (halving then rounds a second time, so `5e-324 * 2 / 1.5` halved gives `0` where dividing by `3` gives `5e-324`), and when the division by `h` itself overflows, where the halved form is infinite (and reported as `NonFiniteResult`) although the true answer may be finite.
+16. Later crates (autograd, tensors, neural networks) will depend on `deriva-core`; starting as a workspace avoids moving files later ([decision 0001](/architecture/decisions#_0001-workspace-layout-and-initial-crate-set)).
+17. NaN spreads silently, and a panic takes the decision away from the caller. `Result` forces the caller to handle failure and says why ([Rust Building Blocks §5](/course/theory/08-rust-building-blocks#_5-handling-failure-result-enum-and)).
+18. Choosing $h$ is the central experiment of the module; a hidden default would hide the trade-off ([decision 0002](/architecture/decisions#_0002-numerical-differentiation-api)).
+19. Each would save a little code, but none is needed yet, and every dependency must be justified (PRD §6.6).
+20. `2.0 * h` overflows when $h$ is near `f64::MAX`. Where `2.0 * h` is finite, the two forms give identical results, with two exceptions: when the result is subnormal (halving then rounds a second time, so `5e-324 * 2 / 1.5` halved gives `0` where dividing by `3` gives `5e-324`), and when the division by `h` itself overflows, where the halved form is infinite (and reported as `NonFiniteResult`) although the true answer may be finite.
 :::
 
 And for the second half of Part I:
 
-1. Why does `gradient.rs` call `central_difference` through a closure instead of containing its own formula?
-2. Why does `central_gradient` take `&[f64]` and return `Vec<f64>`?
-3. Why does `gradient_descent` receive the gradient as a function?
-4. Why is divergence a `StopReason` rather than a `DescentError`?
-5. Why does `descent_step` use `&mut [f64]`, and why does it panic where `gradient_descent` returns an error?
+21. Why does `gradient.rs` call `central_difference` through a closure instead of containing its own formula?
+22. Why does `central_gradient` take `&[f64]` and return `Vec<f64>`?
+23. Why does `gradient_descent` receive the gradient as a function?
+24. Why is divergence a `StopReason` rather than a `DescentError`?
+25. Why does `descent_step` use `&mut [f64]`, and why does it panic where `gradient_descent` returns an error?
 
 ::: details What a good answer includes
-1. A partial derivative *is* an ordinary derivative of a one-input slice. Reuse keeps the formula and its validation in one place, at the price of $2n$ evaluations and one allocation per evaluation ([design notes](/course/implementation/02-numerical-gradients#design-notes)).
-2. A slice accepts arrays and vectors without copying and cannot be modified; the result is new, and its length is known only at run time.
-3. So numerical, hand-written and (later) automatic gradients all work, without changing the optimizer.
-4. It is a legitimate outcome of the experiment, worth returning with its history. Errors mean the request could not be carried out.
-5. The old point is not needed, so it updates in place without allocating. Mismatched lengths in a direct call are a programming bug; a gradient *function* supplied by the caller can misbehave at run time, so that is reported.
+21. A partial derivative *is* an ordinary derivative of a one-input slice. Reuse keeps the formula and its validation in one place, at the price of $2n$ evaluations and one allocation per evaluation ([design notes](/course/implementation/02-numerical-gradients#design-notes)).
+22. A slice accepts arrays and vectors without copying and cannot be modified; the result is new, and its length is known only at run time.
+23. So numerical, hand-written and (later) automatic gradients all work, without changing the optimizer.
+24. It is a legitimate outcome of the experiment, worth returning with its history. Errors mean the request could not be carried out.
+25. The old point is not needed, so it updates in place without allocating. Mismatched lengths in a direct call are a programming bug; a gradient *function* supplied by the caller can misbehave at run time, so that is reported.
 :::
 
 ## Completion criteria

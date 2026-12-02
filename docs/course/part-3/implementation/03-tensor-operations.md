@@ -656,7 +656,7 @@ pub use tensor::Tensor;
 
 ## Step 6 — Property-style tests
 
-**Why.** Example tests check cases you thought of. **Property tests** check laws, such as $a + b = b + a$, on many generated inputs. Values are small whole numbers, so every sum and product is exact and `==` is valid ([Theory 9 §6](/course/part-3/theory/09-numerical-precision-in-tensor-computing#f32)).
+**Why.** Example tests check cases you thought of. **Property tests** check laws, such as $a + b = b + a$, on many generated inputs. Values are small whole numbers, so every sum and product is exact and `==` is valid ([Theory 9 §6](/course/part-3/theory/09-numerical-precision-in-tensor-computing#_6-matrix-products-and-parallel-sums)).
 
 | Primitive | Why here |
 | --- | --- |

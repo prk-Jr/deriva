@@ -31,7 +31,7 @@ By the end of this lesson you should be able to:
 A small network layer with 100 inputs and 50 outputs has $100 \times 50 = 5000$ weights. As separate numbers, they need 5000 names and 5000 graph nodes. As one block, they need a single name and a single operation. Grouping helps in three ways:
 
 - **Notation.** $Y = XW$ replaces thousands of sums.
-- **Graph size.** Part III records a node for a tensor operation on many elements. Part II records separate nodes for scalar operations. Either graph can reuse nodes.
+- **Graph size.** Part III records a node for a tensor operation on many elements. Part II records separate nodes for scalar operations. In both parts, cloning an existing handle lets two later operations refer to the same node. Repeating the expression creates another node.
 - **Hardware.** Storing neighbouring elements side by side can improve cache reuse and help processors load groups of numbers efficiently. Parts V and VI show where that layout helps.
 
 ## 2. Scalar: one number {#scalar}

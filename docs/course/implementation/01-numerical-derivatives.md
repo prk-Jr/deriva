@@ -1286,7 +1286,7 @@ Edit `examples/01-foundations/numerical_derivative.rs`, run it again, and record
 1. **Change the function.** Use `f64::exp` for both `function` and `derivative`. Does the best `h` move?
 2. **Move the point.** Set `x = 100.0`. Where is the best step now? Input spacing grows with $|x|$. Use the [step-size model](/course/theory/07-floating-point-precision#_2-why-the-best-step-is-where-it-is) to distinguish this effect from rounding of the function value.
 3. **A quadratic.** Use `|x: f64| x * x` with derivative `|x: f64| 2.0 * x`. The central column should show almost no truncation error. Which error remains?
-4. **A corner.** Use `f64::abs` with derivative `f64::signum` at `x = 0.0`. Explain the results with [Derivatives §5](/course/theory/02-derivatives#_5-when-the-derivative-does-not-exist).
+4. **A corner.** Use `f64::abs` and set the example’s derivative function to `f64::signum` at `x = 0.0`. The “exact” line then prints `1.000000000000000` because `f64::signum(0.0)` returns `1.0`. The absolute-value function has no derivative there. Explain the results with [Derivatives §5](/course/theory/02-derivatives#_5-when-the-derivative-does-not-exist).
 5. **Predict, then run.** For $x^3$ at $x = 2$ with $h = 0.1$, the theory predicts forward error $3xh + h^2 = 0.61$ and central error $h^2 = 0.01$. Write a small program to check.
 6. **The realised step.** Change the forward difference to divide by `(right - x)` instead of `h`, and compare the results for very small `h`. Does it help?
 

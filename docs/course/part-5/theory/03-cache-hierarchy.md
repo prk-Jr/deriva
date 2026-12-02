@@ -28,6 +28,11 @@ A **cache hit** finds requested data in a cache; a **cache miss** needs another 
 
 Caches move data in **cache lines**, fixed-size regions on a particular implementation. Spatial locality means nearby addresses are used close together in time; temporal locality means the same address is reused. Part III introduced [row-major layout](/course/part-3/theory/03-memory-layout-and-strides). Walking one row uses consecutive values; walking a column generally skips values. A miss can fetch neighbors that a row walk will soon use, while a column walk may leave most of them unused.
 
+64-byte data cache lines are common on x86 processors. The Apple M3 used in this course reports a 128-byte cache line. Check your own machine before choosing a line size for a calculation. [Intel optimization manual, cache parameters](https://cdrdv2-public.intel.com/814199/356477-Optimization-Reference-Manual-V2-002.pdf#page=33)
+
+- On macOS, run `sysctl hw.cachelinesize hw.l1icachesize hw.l1dcachesize hw.l2cachesize` for the reported line size and cache capacities. On Apple silicon with multiple core types, inspect the `hw.perflevel` entries with `sysctl -a | grep '^hw\.perflevel'` before attributing a capacity to every core. [Apple XNU hardware queries](https://github.com/apple-oss-distributions/xnu/blob/main/bsd/kern/kern_mib.c)
+- On Linux, run `lscpu --caches` to see cache capacities and topology. With glibc, `getconf LEVEL1_DCACHE_LINESIZE` queries the L1 data line size in bytes when available. Check whether the reported size is for one cache or a summary across shared caches. [util-linux lscpu manual](https://man7.org/linux/man-pages/man1/lscpu.1.html) · [glibc getconf source](https://github.com/bminor/glibc/blob/master/posix/getconf.c)
+
 ## 2. Count a working set {#working-set}
 
 The **working set** is the data actively reused during a phase. Let $r$ and $c$ denote tile rows and columns. An `f64` tile occupies $8rc$ bytes of values. A $4\times8$ tile therefore contains 32 numbers and 256 bytes. This does not establish how many physical cache lines it occupies: starting alignment, actual line size and simultaneous other data matter.

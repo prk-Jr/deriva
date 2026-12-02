@@ -57,7 +57,7 @@ Let $f(x) = x^3$, whose derivative is $3x^2$, so $f'(1) = 3$.
 ## D. Investigate numerical error
 
 10. Estimate the rounding error of the forward difference for $\sin$ at $x = 1$ with $h = 10^{-12}$ using $\varepsilon\,|f(x)|/h$ ([Precision §2](/course/theory/07-floating-point-precision#_2-why-the-best-step-is-where-it-is)). Compare with the error the example program prints for that row.
-11. The central difference of $x^2$ is *exactly* $2x$ in algebra, yet at $h = 10^{-8}$ the computed error is about $6.6 \times 10^{-9}$. Where does that error come from?
+11. The central difference of $x^2$ is *exactly* $2x$ in algebra, yet at $x = 1$ and $h = 10^{-8}$ the computed error is about $6.6 \times 10^{-9}$. Where does that error come from?
 
 ::: details Answers
 10. $2.2 \times 10^{-16} \times 0.84 / 10^{-12} \approx 1.9 \times 10^{-4}$. The program prints `4.32e-5`. The estimate is about four times too high, which is close enough: the formula is an order-of-magnitude estimate, neither a bound nor a prediction of exact digits.

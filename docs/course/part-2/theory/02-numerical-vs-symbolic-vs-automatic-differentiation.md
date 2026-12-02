@@ -106,7 +106,7 @@ Training uses AD. Tests of new operations use gradient checking. Symbolic ideas 
 - **"AD is symbolic differentiation by a program."** No formula for the derivative is ever built.
 - **"AD is always cheap."** Reverse mode is cheap in time for one output. It can be expensive in memory.
 - **"If the gradient check passes, the code is right."** It is right at those points, for those expressions, within that tolerance.
-- **"A smaller $h$ makes the check stricter."** Below about $10^{-5}$ rounding makes the *referee* unreliable.
+- **"A smaller $h$ makes the check stricter."** Rounding can make the finite-difference estimate worse as $h$ shrinks. In the first [Gradient Checking Experiment](/course/part-2/practice/experiments), $10^{-6}$ gave the closest central-difference agreement among the steps tested. That step depends on the expression and input values.
 
 ## Knowledge check
 

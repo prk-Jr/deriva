@@ -20,6 +20,8 @@ companions:
 
 A saved model needs enough information to rebuild its computation and recover its trained numbers. This lesson saves a bounded sequence of dense layers with the same activation between every pair of layers. It reuses the Part IV `Sequential` model for evaluation and training.
 
+Start a savable network with `Model::new`, which keeps the layer widths and activation alongside the parameters. `Model::to_bytes` is available on these models and on models reconstructed by `Model::from_bytes`. An arbitrary Part IV `Sequential` has no archive method or conversion to this format.
+
 ## Learning objective {#learning-objective}
 
 Predict a model's storage layout from its widths, then load it and show that it evaluates the same input to the same logits. Reject a malformed file before exposing any reconstructed model.

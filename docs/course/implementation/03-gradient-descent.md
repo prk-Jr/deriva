@@ -114,13 +114,13 @@ pub use gradient::{GradientError, central_gradient, forward_gradient, norm};
 
 **Divergence is a result, not an error.** The caller asked what happens at this learning rate, and "it exploded" is an answer, worth returning with its history. Errors are kept for calls that could not be carried out: invalid settings, or a gradient function that failed or returned the wrong length.
 
-**Three stopping criteria**, checked in a fixed order:
+**Checks in execution order.** Before evaluating the objective, validate that the learning rate is finite and positive, then that the tolerance is finite and nonnegative. At each point:
 
-1. *Not finite* (value, point or gradient): `Diverged`. This comes first because `NaN <= tolerance` is false, so a NaN gradient could never satisfy the next test.
-2. *Gradient length at most the tolerance*: `Converged`. A start that is already flat takes no steps.
-3. *Budget used*: `StepLimit`. Checked after convergence, so a run that converges on its last permitted step counts as converged.
-
-The check for the wrong gradient length is an error rather than a stopping reason, and sits between.
+1. Check the objective value and point coordinates for finiteness. A non-finite entry stops with `Diverged`.
+2. Evaluate the gradient and propagate a gradient-function error. If the function succeeds, check its result length against the point and report `GradientLength` on a mismatch.
+3. Check gradient entries for finiteness. A non-finite entry stops with `Diverged`. A NaN gradient would fail the next comparison because `NaN <= tolerance` is false.
+4. Stop with `Converged` if the gradient length is at most the tolerance. A start that is already flat takes no steps.
+5. Stop with `StepLimit` if the budget is used. Checking convergence first lets a run that converges on its last permitted step report `Converged`.
 
 **`descent_step` mutates in place.** The old point is not needed again, and the `&mut point` at the call site announces the change ([Gradients §8](/course/theory/05-gradients#borrowing)).
 

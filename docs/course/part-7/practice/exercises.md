@@ -93,4 +93,4 @@ Scheduling and joining tasks take time even on cores with spare capacity. Packin
 
 ## Next {#next}
 
-Continue to [Operator Fusion Experiments](/course/part-7/practice/experiments).
+Continue to [Systems Experiments](/course/part-7/practice/experiments).

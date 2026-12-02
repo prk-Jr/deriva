@@ -71,7 +71,7 @@ $$
 when the limit exists. Only $x$ moves; $y$ is the same in both terms.
 :::
 
-- $\partial$ is a rounded "d", read "partial" or "del". Read $\frac{\partial f}{\partial x}$ as "partial f, partial x".
+- $\partial$ is a rounded “d”, read “partial”. Read $\frac{\partial f}{\partial x}$ as “partial f, partial x”. The name *del* belongs to $\nabla$, the differential operator used in the [gradient lesson](/course/theory/05-gradients). [NIST DLMF, Del Operator](https://dlmf.nist.gov/1.6.E19)
 - The new symbol is a warning label: *there are other inputs, and they are being held fixed*. Plain $\frac{df}{dx}$ is used when $x$ is the only input.
 - It is called *partial* because it tells you only part of the story, one direction out of many.
 

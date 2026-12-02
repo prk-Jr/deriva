@@ -234,6 +234,8 @@ cargo bench -p deriva-cpu --bench cpu_execution -- --test
 cargo bench -p deriva-cpu --bench cpu_execution
 ```
 
+To reproduce the smoke-test transcript below, use `cargo bench --quiet -p deriva-cpu --bench cpu_execution -- --test`. Cargo's `--quiet` suppresses its log messages. Criterion still prints the individual case results. [Cargo bench display options](https://doc.rust-lang.org/cargo/commands/cargo-bench.html#display-options)
+
 ::: code-group
 
 ```text [Output of: cargo bench --quiet -p deriva-cpu --bench cpu_execution -- --test]
