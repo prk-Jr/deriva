@@ -4,6 +4,7 @@ description = "N-dimensional f64 tensors with shapes, strides and automatic diff
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+license.workspace = true
 
 # The library itself uses only the standard library.
 [dependencies]

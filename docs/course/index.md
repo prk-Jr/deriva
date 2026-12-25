@@ -36,5 +36,5 @@ Track what you have finished on [Learning Progress](/course/progress).
 Read [How to Use This Course](/course/how-to-use) for the learning cycle, lesson statuses and progress tracking. See the [Complete Roadmap](/course/roadmap) for every part and lesson.
 
 ::: info You write the code
-The repository does not contain the Rust engine. You build it from the implementation lessons, which give every file in full along with the reasoning behind each choice. The lesson replay compiles the complete files, runs their portable tests and compares recorded deterministic outputs. The GPU lessons give separate commands for the opt-in Metal tests and identify the hardware used for their observations.
+You build the Rust engine yourself, in your own project, from the implementation lessons. The repository's `reference-engine/` folder holds the finished engine generated from those lessons, for comparison when you are stuck. The lessons give every file in full along with the reasoning behind each choice. The lesson replay compiles the complete files, runs their portable tests and compares recorded deterministic outputs. The GPU lessons give separate commands for the opt-in Metal tests and identify the hardware used for their observations.
 :::

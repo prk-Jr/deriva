@@ -4,6 +4,7 @@ description = "Foundational mathematical and numerical utilities for the Deriva 
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+license.workspace = true
 
 # No dependencies: Part I needs only `f64` arithmetic from the standard library.
 [dependencies]

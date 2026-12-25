@@ -79,6 +79,7 @@ description = "Metal compute lessons for Deriva tensors"
 version.workspace = true
 edition.workspace = true
 rust-version = "1.87"
+license.workspace = true
 
 [dependencies]
 deriva-tensor = { path = "../deriva-tensor" }

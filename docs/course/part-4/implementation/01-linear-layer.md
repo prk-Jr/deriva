@@ -120,6 +120,7 @@ description = "Neural-network layers, losses, optimizers and training for Deriva
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+license.workspace = true
 
 [dependencies]
 deriva-tensor = { path = "../deriva-tensor" }

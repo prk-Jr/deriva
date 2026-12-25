@@ -78,6 +78,8 @@ NaN means "something went wrong", and it must reach the place where you look. Tw
 - **`f64::max` returns the other operand when one is NaN**, so `f64::NAN.max(0.0)` is `0`. A relu written as `x.max(0.0)` would turn a broken network into one that looks merely inactive: value 0, and gradient 0 too, because `NaN > 0.0` is false. We write the comparison so that NaN takes the branch that keeps `x`.
 - **`f64::powf` defines `NaN.powf(0.0)` and `1.0.powf(NaN)` as `1`.** `pow` therefore checks for NaN first. Its derivative needs the same check, because `1 * x.powf(0.0)` is 1 even at NaN.
 
+The order of operations matters too. The slope of $x / y$ with respect to $y$ is $-x/y^2$, but computing `y * y` first overflows to infinity once $|y|$ exceeds about $10^{154}$, and underflows to 0 below about $10^{-154}$, even when the slope itself is an ordinary number: at $x = 10^{-200}$, $y = 10^{-170}$ it is $-10^{140}$, yet `-x / (y * y)` gives $-\infty$. Writing it as `-(x / y) / y` keeps every intermediate within range whenever the result is.
+
 The opposite failure is a derivative formula that stays finite where the value is NaN. `(-1.0_f64).ln()` is NaN, but $1/x$ at $-1$ is $-1$, so the backward pass would report an ordinary gradient for a broken value. `log` therefore returns a NaN slope for negative inputs. At $0$ the value is $-\infty$ and $1/x$ is infinite too, which already shows the problem.
 
 What should the *derivative* be at NaN? No number is right. Returning 0 would silently stop learning, so we choose NaN. The other operations already produce a NaN value for a NaN input, and a test covers all of them. Addition, subtraction and negation keep constant local derivatives ($1$ or $-1$), which are correct whatever the input. Their NaN shows in the value.
@@ -212,7 +214,9 @@ impl Op {
             (Op::Add, [_, _]) => vec![1.0, 1.0],
             (Op::Sub, [_, _]) => vec![1.0, -1.0],
             (Op::Mul, [x, y]) => vec![*y, *x],
-            (Op::Div, [x, y]) => vec![1.0 / y, -x / (y * y)],
+            // -x / y² as -(x / y) / y: y * y alone overflows or underflows for
+            // |y| beyond about 1e154 or below about 1e-154, while the slope fits.
+            (Op::Div, [x, y]) => vec![1.0 / y, -(x / y) / y],
             (Op::Neg, [_]) => vec![-1.0],
             (Op::Pow(exponent), [x]) if x.is_nan() || exponent.is_nan() => vec![f64::NAN],
             // x^0 is the constant 1. Without this arm, x = 0 would compute
@@ -277,6 +281,11 @@ mod tests {
         assert_eq!(Op::Sub.local_derivatives(&[2.0, 3.0]), [1.0, -1.0]);
         assert_eq!(Op::Mul.local_derivatives(&[2.0, 3.0]), [3.0, 2.0]);
         assert_eq!(Op::Div.local_derivatives(&[3.0, 2.0]), [0.5, -0.75]);
+        // y * y would underflow here (1e-340 is below every f64), giving -inf.
+        assert_eq!(
+            Op::Div.local_derivatives(&[1e-200, 1e-170]),
+            [1e170, -1e140]
+        );
         assert_eq!(Op::Pow(3.0).local_derivatives(&[2.0]), [12.0]);
         assert_eq!(Op::Log.local_derivatives(&[4.0]), [0.25]);
         assert_eq!(Op::Tanh.local_derivatives(&[0.0]), [1.0]);
