@@ -129,7 +129,7 @@ The recipe is always: name the intermediates, compute values forward, write the 
 
 **Example 1.** $y = (3x + 1)^2$ at $x = 2$.
 
-| | Value | Local derivative | At this point |
+| Aspect | Value | Local derivative | At this point |
 | --- | --- | --- | --- |
 | $u = 3x + 1$ | $7$ | $\frac{du}{dx} = 3$ | $3$ |
 | $y = u^2$ | $49$ | $\frac{dy}{du} = 2u$ | $14$ |

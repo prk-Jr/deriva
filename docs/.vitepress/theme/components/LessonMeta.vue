@@ -33,7 +33,7 @@ const trackLabel = computed(() =>
 </script>
 
 <template>
-  <aside v-if="track" class="lesson-meta" :class="`lesson-meta--${track}`">
+  <aside v-if="track" class="lesson-meta" :class="`lesson-meta--${track}`" aria-label="Lesson details">
     <div class="lesson-meta__top">
       <span class="lesson-meta__track">{{ trackLabel }}</span>
       <span v-if="frontmatter.lesson" class="lesson-meta__lesson">{{ frontmatter.lesson }}</span>
@@ -98,7 +98,7 @@ const trackLabel = computed(() =>
   color: var(--accent);
 }
 .lesson-meta__lesson {
-  color: var(--vp-c-text-2);
+  color: var(--vp-c-text-1);
 }
 .lesson-meta dl {
   margin: 0;

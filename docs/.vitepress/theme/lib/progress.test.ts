@@ -3,6 +3,28 @@ import { describe, it } from 'node:test'
 import { trackables } from '../../curriculum.ts'
 import * as progress from '../progress.ts'
 
+describe('setCompleted', () => {
+  it('reports whether the browser stored the choice', () => {
+    const store = new Map<string, string>()
+    const storage = {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => void store.set(key, value),
+    }
+    const global = globalThis as { window?: unknown }
+    global.window = { localStorage: storage, dispatchEvent: () => true }
+    try {
+      assert.equal(progress.setCompleted('/course/theory/01-functions', true), true)
+      assert.ok(progress.loadCompleted().has('/course/theory/01-functions'))
+      storage.setItem = () => {
+        throw new Error('storage blocked')
+      }
+      assert.equal(progress.setCompleted('/course/theory/02-derivatives', true), false)
+    } finally {
+      delete global.window
+    }
+  })
+})
+
 describe('normalisePath', () => {
   it('preserves canonical paths and removes HTML or index suffixes at the site root', () => {
     assert.equal(progress.normalisePath('/course/theory/01-functions'), '/course/theory/01-functions')

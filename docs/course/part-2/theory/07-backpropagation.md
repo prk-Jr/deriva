@@ -100,7 +100,7 @@ Every closure has its own type, so storing different ones in one field needs a t
 
 **An enum of operations.** The node stores *which* operation it is, and one `match` holds every rule.
 
-| | `Box<dyn Fn>` per node | `enum Op` |
+| Aspect | `Box<dyn Fn>` per node | `enum Op` |
 | --- | --- | --- |
 | Adding an operation | Anywhere, without touching the engine | Edit the enum and its `match`es |
 | Forgetting a rule | Found when run | `forward` and `local_derivatives` end in a panic arm; `arity` and `name` fail to compile |

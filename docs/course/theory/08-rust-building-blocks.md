@@ -170,7 +170,7 @@ let fs: Vec<Box<dyn Fn(f64) -> f64>> = vec![Box::new(f64::sin), Box::new(|x| x *
 
 A reference `&dyn Fn` points to a callable value and carries a pointer to a table of methods (a *vtable*). The method selected through that table depends on the underlying type. This is called **dynamic dispatch**.
 
-| | Generic `F: Fn` | `&dyn Fn` |
+| Aspect | Generic `F: Fn` | `&dyn Fn` |
 | --- | --- | --- |
 | Compiled copies | One per closure type | One |
 | Call cost | Known concrete type allows inlining | Indirect table lookup unless the optimizer can resolve it |

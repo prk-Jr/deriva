@@ -29,7 +29,7 @@
   /* Track identity: theory and implementation are visually distinct. */
   --deriva-theory: #7c3aed;
   --deriva-theory-soft: rgba(124, 58, 237, 0.1);
-  --deriva-implementation: #b45309;
+  --deriva-implementation: #9a4508;
   --deriva-implementation-soft: rgba(180, 83, 9, 0.1);
 }
 
@@ -163,6 +163,35 @@
 }
 .dv-legend-item {
   white-space: nowrap;
+}
+
+/* Code-block language labels: the default text-3 colour is below 4.5:1. */
+:root {
+  --vp-code-lang-color: var(--vp-c-text-2);
+}
+
+/* Brand buttons (the home page's main link): the default uses brand-3, which
+   is below 4.5:1 against white text in light mode and in dark mode. */
+:root {
+  --vp-button-brand-bg: var(--vp-c-brand-1);
+  --vp-button-brand-hover-bg: var(--vp-c-brand-2);
+  --vp-button-brand-active-bg: var(--vp-c-brand-2);
+}
+.dark {
+  --vp-button-brand-text: #0b2a2e;
+  --vp-button-brand-hover-text: #0b2a2e;
+  --vp-button-brand-active-text: #0b2a2e;
+  --vp-button-brand-bg: var(--vp-c-brand-3);
+  --vp-button-brand-hover-bg: var(--vp-c-brand-2);
+  --vp-button-brand-active-bg: var(--vp-c-brand-2);
+}
+
+/* Touch screens have no hover, so the copy button must stay visible: the
+   lessons expect whole files to be copied. */
+@media (hover: none) {
+  .vp-doc div[class*='language-'] > button.copy {
+    opacity: 1;
+  }
 }
 
 /* Long code-block titles (file paths, "Output of: <command>") must not push

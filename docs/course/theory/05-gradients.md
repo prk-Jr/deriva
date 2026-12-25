@@ -203,7 +203,7 @@ fn stepped(point: &[f64], gradient: &[f64], rate: f64) -> Vec<f64> { /* new Vec 
 fn step(point: &mut [f64], gradient: &[f64], rate: f64) { /* changes point */ }
 ```
 
-| | Return a new `Vec` | Modify through `&mut` |
+| Aspect | Return a new `Vec` | Modify through `&mut` |
 | --- | --- | --- |
 | Old value afterwards | Still available | Overwritten |
 | Allocation | One per call | None |

@@ -24,8 +24,10 @@
 .lab input[type='range'] { width: 100%; accent-color: var(--vp-c-brand-1); }
 .lab-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.75rem 0; }
 .lab-button { padding: 0.3rem 0.8rem; border: 1px solid var(--vp-c-divider); border-radius: 6px; background: var(--vp-c-bg); color: var(--vp-c-text-1); }
-.lab-button:hover:not(:disabled) { border-color: var(--vp-c-brand-1); }
-.lab-button:disabled { opacity: 0.45; cursor: not-allowed; }
+/* aria-disabled keeps a button focusable when it stops applying, so keyboard
+   focus is not dropped to the page when Next reaches the last step. */
+.lab-button:hover:not(:disabled):not([aria-disabled='true']) { border-color: var(--vp-c-brand-1); }
+.lab-button:disabled, .lab-button[aria-disabled='true'] { opacity: 0.45; cursor: not-allowed; }
 .lab-button[aria-pressed='true'] { border-color: var(--vp-c-brand-1); background: var(--vp-c-brand-soft); font-weight: 600; }
 .lab :focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 1px; }
 .lab-scroll { overflow-x: auto; max-width: 100%; }

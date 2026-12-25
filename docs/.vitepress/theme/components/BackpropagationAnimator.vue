@@ -74,12 +74,12 @@ const detail = computed(() => snapshot.value?.nodes.find((n) => n.id === selecte
     <SnapshotPicker v-model:example="example" :errors="errors" @file="openFile" />
     <p v-if="snapshot && total === 0" class="lab-error">This snapshot has no backward steps. Open it in the Computational Graph Inspector instead.</p>
     <div class="lab-buttons" role="group" aria-label="Playback">
-      <button type="button" class="lab-button" :disabled="done === 0" @click="go(0)">Restart</button>
-      <button type="button" class="lab-button" :disabled="done === 0" @click="go(done - 1)">Previous</button>
+      <button type="button" class="lab-button" :aria-disabled="done === 0" @click="done === 0 || go(0)">Restart</button>
+      <button type="button" class="lab-button" :aria-disabled="done === 0" @click="done === 0 || go(done - 1)">Previous</button>
       <button type="button" class="lab-button" :disabled="!playing && done >= total" @click="playing ? pause() : play()">{{ playing ? 'Pause' : 'Play' }}</button>
-      <button type="button" class="lab-button" :disabled="done >= total" @click="go(done + 1)">Next</button>
+      <button type="button" class="lab-button" :aria-disabled="done >= total" @click="done >= total || go(done + 1)">Next</button>
     </div>
-    <div class="lab-panel" aria-live="polite">
+    <div class="lab-panel" :aria-live="playing ? 'off' : 'polite'">
       <p><b>Step {{ done }} of {{ total }}</b></p>
       <template v-if="!step"><p>The forward values are known and every gradient is 0. Press Next to seed the output.</p></template>
       <template v-else-if="step.kind === 'seed'">

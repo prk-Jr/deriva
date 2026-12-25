@@ -83,7 +83,7 @@ const current = computed(() => losses.value[losses.value.length - 1])
       <label class="lab-field"><span>Dataset</span>
         <select v-model="dataset"><option value="xor">XOR (4 points)</option><option value="rings">Disc and ring (80 points)</option></select>
       </label>
-      <label class="lab-field"><span>hidden units = <output>{{ hidden }}</output></span><input v-model.number="hidden" type="range" min="1" max="8" step="1" /></label>
+      <label class="lab-field"><span>hidden units = <output>{{ hidden }}</output></span><input v-model.number="hidden" type="range" min="1" max="8" step="1" aria-label="Hidden units" /></label>
       <NumberControl v-model="rate" label="Learning rate" scale="log" :min="-2" :max="1" :typed-max="100" />
       <label class="lab-field"><span>seed</span>
         <select v-model.number="seed"><option v-for="s in 5" :key="s" :value="s">{{ s }}</option></select>
