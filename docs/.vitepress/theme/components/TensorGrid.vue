@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** A tensor drawn as one grid per leading index. Cells hold the stored value. */
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { elementCount, indices, offsetOf, type View } from '../lib/tensor.ts'
 
 const props = defineProps<{ view: View; label: string; marked: number | null }>()
@@ -11,17 +11,47 @@ const blocks = computed(() => {
   const size = elementCount(props.view.shape.slice(-2))
   return Array.from({ length: all.length / size }, (_, b) => all.slice(b * size, (b + 1) * size))
 })
+
+// Roving tabindex: one cell per grid is in the tab order; arrow keys, Home
+// and End move between cells. A 4 x 3 grid is one tab stop, not twelve.
+const blockSize = computed(() => blocks.value[0]?.length ?? 0)
+const count = computed(() => blocks.value.length * blockSize.value)
+const active = ref(0)
+watch(count, () => {
+  active.value = 0
+})
+const cells: HTMLButtonElement[] = []
+function moveFrom(event: KeyboardEvent, from: number): void {
+  const steps: Record<string, number> = {
+    ArrowRight: from + 1,
+    ArrowLeft: from - 1,
+    ArrowDown: from + columns.value,
+    ArrowUp: from - columns.value,
+    Home: 0,
+    End: count.value - 1,
+  }
+  const to = steps[event.key]
+  if (to === undefined || to < 0 || to >= count.value) return
+  event.preventDefault()
+  active.value = to
+  cells[to]?.focus()
+}
 </script>
 
 <template>
   <div class="lab-scroll">
     <div v-for="(block, b) in blocks" :key="b" class="tg-block">
       <div v-if="view.shape.length > 2" class="tg-name">[{{ b }}, :, :]</div>
-      <div class="tg-grid" :style="{ gridTemplateColumns: `repeat(${columns}, 2.3rem)` }" role="group" :aria-label="label">
+      <div class="tg-grid" :style="{ gridTemplateColumns: `repeat(${columns}, 2.3rem)` }" role="group" :aria-label="`${label} (arrow keys move between elements)`">
         <button
-          v-for="index in block" :key="index.join()" type="button" class="tg-cell"
+          v-for="(index, j) in block" :key="index.join()" type="button" class="tg-cell"
+          :ref="(el) => { if (el) cells[b * blockSize + j] = el as HTMLButtonElement }"
+          :tabindex="b * blockSize + j === active ? 0 : -1"
           :class="{ 'tg-on': marked === offsetOf(view, index) }" :aria-label="`index [${index.join(', ')}], memory ${offsetOf(view, index)}`"
-          @click="emit('pick', offsetOf(view, index), index)" @focus="emit('pick', offsetOf(view, index), index)" @mouseenter="emit('pick', offsetOf(view, index), index)"
+          @click="emit('pick', offsetOf(view, index), index)"
+          @focus="active = b * blockSize + j; emit('pick', offsetOf(view, index), index)"
+          @mouseenter="emit('pick', offsetOf(view, index), index)"
+          @keydown="moveFrom($event, b * blockSize + j)"
         >{{ offsetOf(view, index) }}</button>
       </div>
     </div>
