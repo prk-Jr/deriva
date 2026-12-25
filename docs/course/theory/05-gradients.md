@@ -130,7 +130,9 @@ $$
 
 This is **gradient descent**. One step on $x^2 + 10y^2$ from $(10, 1)$ with $\eta = 0.04$: the gradient is $(20, 20)$, the step is $(-0.8, -0.8)$, and the new point is $(9.2, 0.2)$. The value falls from $110$ to $84.64 + 0.4 = 85.04$.
 
-Because the step is $\eta$ *times the gradient*, steps shrink by themselves as the slope flattens. Watch it happen, and watch it fail, in the [Gradient Explorer](/visual-lab/gradient-explorer).
+Because the step is $\eta$ *times the gradient*, steps shrink by themselves as the slope flattens. Watch it happen, and watch it fail, in the [Gradient Explorer](/visual-lab/gradient-explorer), also embedded here:
+
+<GradientExplorer />
 
 ### When to stop {#stopping}
 

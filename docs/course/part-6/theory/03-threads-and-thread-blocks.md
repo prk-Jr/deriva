@@ -75,6 +75,8 @@ For a simple map, let only invocations with `i < count` load and store. For coop
 
 In the [CPU/GPU Execution Inspector](/visual-lab/cpu-gpu-execution-inspector), select GPU element-wise with 10 elements and 8 threads per block. Mark the IDs 0 through 15 and identify the six that must skip reading and writing. Switch to reduction and predict what these positions contribute.
 
+<CpuGpuExecutionInspector />
+
 ## Common misconceptions
 
 - **“`dispatch_workgroups(64, 1, 1)` always launches 64 invocations.”** The arguments count workgroups. With 64 invocations per workgroup, the dispatch launches 4,096 invocations.

@@ -71,7 +71,9 @@ where $s_k$ is the stride of axis $k$ and $o$ is the **offset**: the position of
 NumPy reports strides in **bytes** (an `f64` is 8 bytes, so `[24, 8]`). PyTorch and Deriva count **elements**.
 :::
 
-Try it in the [Tensor Explorer](/visual-lab/tensor-explorer): predict a position, then select the element.
+Try it in the Tensor Explorer below: predict a position, then select the element. Broadcasting, which it also shows on its [own page](/visual-lab/tensor-explorer), comes two lessons later.
+
+<TensorExplorer :broadcasting="false" />
 
 ## 4. Deriving the row-major strides {#deriving-strides}
 
