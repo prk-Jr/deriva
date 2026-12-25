@@ -63,6 +63,43 @@ jobs:
           VERIFY_TARGET_DIR: ${{ runner.temp }}/lesson-target
         run: npm run verify:code
 
+  checkpoints:
+    name: Verify checkpoint bugs (Parts I–III)
+    # Each checkpoint asks the learner to make a documented one-line change and
+    # predict which tests fail. This applies every change to the lesson code
+    # and checks the failing tests are exactly the ones in checkpoint-bugs.json.
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+      - name: Install stable Rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustc --version
+      - name: Cache Cargo downloads and build output
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            ${{ runner.temp }}/checkpoint-target
+          key: checkpoints-${{ runner.os }}-${{ hashFiles('docs/course/**/*.md', 'docs/scripts/checkpoint-bugs.json') }}
+          restore-keys: checkpoints-${{ runner.os }}-
+      - name: Apply every documented bug and compare the failing tests
+        working-directory: docs
+        env:
+          VERIFY_TARGET_DIR: ${{ runner.temp }}/checkpoint-target
+        run: npm run checkpoints:check
+
   verify-macos:
     name: Verify lesson code on macOS (weekly)
     # macOS runners are sometimes unavailable for a while, so this job never

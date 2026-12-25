@@ -1,0 +1,330 @@
+{
+  "description": "Debugging exercises in the checkpoints: each bug is one documented change to the lesson code. `fails` is the exact set of tests it makes fail; checkpoint-bugs.mjs applies each bug to a snapshot of the lessons and compares. Regenerate with `npm run checkpoints:record`, then make the page text agree.",
+  "groups": [
+    {
+      "name": "Part I, lesson 1 (bugs A–C)",
+      "page": "course/practice/part-1-checkpoint.md",
+      "throughLesson": "course/implementation/01-numerical-derivatives.md",
+      "cargoArgs": [
+        "--workspace"
+      ],
+      "docTests": false,
+      "bugs": {
+        "A": {
+          "file": "crates/deriva-core/src/differentiation.rs",
+          "find": "finite_result((f_right - f_left) / h * 0.5)",
+          "replace": "finite_result((f_right - f_left) / h)",
+          "fails": [
+            "central_difference_agrees_with_analytic_derivatives",
+            "central_difference_beats_forward_difference_at_the_same_step",
+            "central_difference_is_second_order_accurate",
+            "closures_that_capture_their_environment_are_supported",
+            "differentiation::tests::central_difference_handles_huge_steps_without_overflow",
+            "differentiation::tests::central_difference_is_exact_for_a_parabola"
+          ]
+        },
+        "B": {
+          "file": "crates/deriva-core/src/differentiation.rs",
+          "find": "finite_result((f_right - f_here) / h)",
+          "replace": "finite_result((f_here - f_right) / h)",
+          "fails": [
+            "differentiation::tests::forward_difference_is_exact_for_a_line",
+            "differentiation::tests::forward_difference_on_a_parabola_overshoots_by_exactly_h",
+            "evaluation_outside_the_domain_is_reported_not_returned_as_nan",
+            "extremely_small_steps_lose_accuracy_to_rounding",
+            "forward_difference_agrees_with_analytic_derivatives",
+            "forward_difference_is_first_order_accurate"
+          ]
+        },
+        "C": {
+          "file": "crates/deriva-core/src/differentiation.rs",
+          "find": "if !h.is_finite() || h <= 0.0 {",
+          "replace": "if h < 0.0 {",
+          "fails": [
+            "differentiation::tests::rejects_zero_negative_and_non_finite_steps",
+            "invalid_inputs_are_rejected_by_both_methods"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Part I, lessons 2–3 (bugs D–H)",
+      "page": "course/practice/part-1-checkpoint.md",
+      "throughPart": "I",
+      "cargoArgs": [
+        "--workspace"
+      ],
+      "docTests": false,
+      "bugs": {
+        "D": {
+          "file": "crates/deriva-core/src/gradient.rs",
+          "find": "point[index] = value;",
+          "replace": "point[0] = value;",
+          "fails": [
+            "a_diverging_descent_breaks_the_numerical_gradient_first",
+            "analytic_gradients_pass_a_gradient_check",
+            "central_gradient_agrees_with_analytic_gradients",
+            "forward_gradient_agrees_with_analytic_gradients",
+            "gradient::tests::central_gradient_is_exact_for_a_quadratic",
+            "gradient::tests::forward_gradient_overshoots_a_quadratic_in_each_coordinate",
+            "gradient::tests::gradient_has_one_entry_per_input",
+            "gradient::tests::other_inputs_are_held_fixed",
+            "gradient::tests::with_coordinate_changes_one_entry_of_a_copy",
+            "halving_the_step_reveals_the_order_of_accuracy"
+          ]
+        },
+        "E": {
+          "file": "crates/deriva-core/src/gradient.rs",
+          "find": "vector.iter().map(|v| v * v).sum::<f64>().sqrt()",
+          "replace": "vector.iter().map(|v| v * v).sum::<f64>()",
+          "fails": [
+            "descent::tests::a_rate_of_one_quarter_halves_x_every_step",
+            "gradient::tests::norm_is_the_euclidean_length",
+            "halving_the_step_reveals_the_order_of_accuracy",
+            "rosenbrock_is_solved_with_patience"
+          ]
+        },
+        "F": {
+          "file": "crates/deriva-core/src/descent.rs",
+          "find": "*coordinate -= learning_rate * partial;",
+          "replace": "*coordinate += learning_rate * partial;",
+          "fails": [
+            "a_numerical_gradient_reaches_the_same_minimum",
+            "descent::tests::a_rate_above_one_diverges",
+            "descent::tests::a_rate_of_one_bounces_forever",
+            "descent::tests::a_rate_of_one_half_lands_on_the_minimum_in_one_step",
+            "descent::tests::a_rate_of_one_quarter_halves_x_every_step",
+            "descent::tests::step_moves_against_the_gradient",
+            "rosenbrock_is_solved_with_patience",
+            "small_rates_decrease_the_function_at_every_step",
+            "the_stability_limit_is_where_the_theory_puts_it"
+          ]
+        },
+        "G": {
+          "file": "crates/deriva-core/src/descent.rs",
+          "find": "if norm(&slope) <= settings.tolerance {",
+          "replace": "if slope[0].abs() <= settings.tolerance {",
+          "fails": [
+            "a_diverging_descent_breaks_the_numerical_gradient_first",
+            "far_above_the_limit_the_numbers_overflow"
+          ]
+        },
+        "H": {
+          "file": "crates/deriva-core/src/gradient.rs",
+          "find": "        if !coordinate.is_finite() {",
+          "replace": "        if index == 0 && !coordinate.is_finite() {",
+          "fails": [
+            "gradient::tests::names_the_non_finite_coordinate_even_when_it_is_not_first"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Part II (bugs A–J)",
+      "page": "course/part-2/practice/checkpoint.md",
+      "throughPart": "II",
+      "cargoArgs": [
+        "-p",
+        "deriva-autograd"
+      ],
+      "docTests": true,
+      "bugs": {
+        "A": {
+          "file": "crates/deriva-autograd/src/op.rs",
+          "find": "(Op::Mul, [x, y]) => vec![*y, *x],",
+          "replace": "(Op::Mul, [x, y]) => vec![*x, *y],",
+          "fails": [
+            "addition_and_multiplication",
+            "backward::tests::calling_backward_twice_doubles_leaf_gradients",
+            "backward::tests::contributions_arrive_before_a_shared_node_sends_its_own",
+            "backward::tests::the_running_example_has_the_gradients_worked_out_by_hand",
+            "every_operation_in_one_expression",
+            "every_parameter_gradient_matches_a_finite_difference",
+            "op::tests::local_derivatives_match_hand_calculations",
+            "several_paths_of_different_lengths",
+            "shared_inputs_accumulate",
+            "snapshot::tests::the_backward_stage_records_accumulation",
+            "subtraction_division_and_negation",
+            "the_network_learns_xor"
+          ]
+        },
+        "B": {
+          "file": "crates/deriva-autograd/src/backward.rs",
+          "find": "let grad_after = grad_before + contribution;",
+          "replace": "let grad_after = contribution;",
+          "fails": [
+            "backward::tests::a_node_used_twice_by_one_operation_receives_both_contributions",
+            "backward::tests::calling_backward_twice_doubles_leaf_gradients",
+            "backward::tests::contributions_arrive_before_a_shared_node_sends_its_own",
+            "backward::tests::the_running_example_has_the_gradients_worked_out_by_hand",
+            "backward::tests::zero_grad_clears_the_whole_graph",
+            "every_operation_in_one_expression",
+            "every_parameter_gradient_matches_a_finite_difference",
+            "several_paths_of_different_lengths",
+            "shared_inputs_accumulate",
+            "the_network_learns_xor"
+          ]
+        },
+        "C": {
+          "file": "crates/deriva-autograd/src/backward.rs",
+          "find": "for value in order.iter().filter(|value| value.op() != Op::Input) {\n            value.set_grad(0.0);",
+          "replace": "for value in order.iter().filter(|value| value.op() != Op::Input) {\n            let _ = value;",
+          "fails": [
+            "backward::tests::calling_backward_twice_doubles_leaf_gradients"
+          ]
+        },
+        "D": {
+          "file": "crates/deriva-autograd/src/backward.rs",
+          "find": "for node in order.iter().rev() {",
+          "replace": "for node in order.iter() {",
+          "fails": [
+            "backward::tests::calling_backward_twice_doubles_leaf_gradients",
+            "backward::tests::contributions_arrive_before_a_shared_node_sends_its_own",
+            "backward::tests::the_running_example_has_the_gradients_worked_out_by_hand",
+            "crates/deriva-autograd/src/lib.rs - (line 5)",
+            "every_operation_in_one_expression",
+            "every_parameter_gradient_matches_a_finite_difference",
+            "several_paths_of_different_lengths",
+            "shared_inputs_accumulate",
+            "snapshot::tests::the_backward_stage_records_accumulation",
+            "subtraction_division_and_negation",
+            "the_network_learns_xor"
+          ]
+        },
+        "E": {
+          "file": "crates/deriva-autograd/src/op.rs",
+          "find": "(Op::Tanh, [x]) => vec![1.0 - x.tanh().powi(2)],",
+          "replace": "(Op::Tanh, [x]) => vec![1.0 - x.tanh()],",
+          "fails": [
+            "crates/deriva-autograd/src/lib.rs - (line 5)",
+            "every_operation_in_one_expression",
+            "every_parameter_gradient_matches_a_finite_difference",
+            "exponential_logarithm_and_tanh",
+            "the_network_learns_xor"
+          ]
+        },
+        "F": {
+          "file": "crates/deriva-autograd/src/op.rs",
+          "find": "(Op::Div, [x, y]) => vec![1.0 / y, -(x / y) / y],",
+          "replace": "(Op::Div, [x, y]) => vec![1.0 / y, (x / y) / y],",
+          "fails": [
+            "every_operation_in_one_expression",
+            "op::tests::local_derivatives_match_hand_calculations",
+            "subtraction_division_and_negation"
+          ]
+        },
+        "G": {
+          "file": "crates/deriva-autograd/src/op.rs",
+          "find": "            (Op::Pow(0.0), [_]) => vec![0.0],\n",
+          "replace": "",
+          "fails": [
+            "op::tests::the_zero_power_is_constant_even_at_zero"
+          ]
+        },
+        "H": {
+          "file": "crates/deriva-autograd/src/backward.rs",
+          "find": "let order = topological_order(self);",
+          "replace": "let mut order = crate::graph::reachable(self);\n        order.reverse();",
+          "fails": [
+            "backward::tests::contributions_arrive_before_a_shared_node_sends_its_own"
+          ]
+        },
+        "I": {
+          "file": "crates/deriva-autograd/src/backward.rs",
+          "find": "self.set_grad(self.grad() + 1.0);",
+          "replace": "self.set_grad(1.0);",
+          "fails": [
+            "backward::tests::a_leaf_root_accumulates_its_seed_across_calls"
+          ]
+        },
+        "J": {
+          "file": "crates/deriva-autograd/src/op.rs",
+          "find": "(Op::Relu, [x]) => {\n                if *x <= 0.0 {\n                    0.0\n                } else {\n                    *x\n                }\n            }",
+          "replace": "(Op::Relu, [x]) => x.max(0.0),",
+          "fails": [
+            "op::tests::a_nan_input_is_never_hidden_by_the_value"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Part III (bugs A–G)",
+      "page": "course/part-3/practice/checkpoint.md",
+      "throughPart": "III",
+      "cargoArgs": [
+        "-p",
+        "deriva-tensor"
+      ],
+      "docTests": true,
+      "bugs": {
+        "A": {
+          "file": "crates/deriva-tensor/src/backward.rs",
+          "find": "let sum = accumulate(pass.remove(&key), extra)?;",
+          "replace": "let sum = extra;",
+          "fails": [
+            "a_diamond_is_not_counted_twice",
+            "a_two_layer_network_with_softmax_and_cross_entropy",
+            "a_variable_used_twice_receives_both_contributions",
+            "an_old_graph_keeps_the_values_it_was_computed_with",
+            "crates/deriva-tensor/src/lib.rs - (line 6)"
+          ]
+        },
+        "B": {
+          "file": "crates/deriva-tensor/src/indexing.rs",
+          "find": "let base = self.to_contiguous();",
+          "replace": "let base = self.clone();",
+          "fails": [
+            "indexing::tests::reshape_copies_only_when_it_must",
+            "shape_operations"
+          ]
+        },
+        "C": {
+          "file": "crates/deriva-tensor/src/backward.rs",
+          "find": "let to_b = -&to_a.try_mul(a)?.try_div(b)?;",
+          "replace": "let to_b = to_a.try_mul(a)?.try_div(b)?;",
+          "fails": [
+            "a_two_layer_network_with_softmax_and_cross_entropy",
+            "binary_operations_with_every_kind_of_broadcast"
+          ]
+        },
+        "D": {
+          "file": "crates/deriva-tensor/src/broadcast.rs",
+          "find": "let missing = shape.len() - self.rank();",
+          "replace": "let missing = 0;",
+          "fails": [
+            "a_two_layer_network_with_softmax_and_cross_entropy",
+            "binary_operations_with_every_kind_of_broadcast",
+            "broadcast::tests::broadcast_to_is_a_view_with_zero_strides",
+            "broadcast_addition_matches_the_definition",
+            "summing_back_is_the_mirror_image_of_stretching"
+          ]
+        },
+        "E": {
+          "file": "crates/deriva-tensor/src/reduce.rs",
+          "find": "values.iter().fold(f64::NEG_INFINITY, |best, &x| {",
+          "replace": "values.iter().fold(0.0, |best, &x| {",
+          "fails": [
+            "reduce::tests::max_handles_negatives_and_propagates_nan",
+            "the_maximum_is_an_element_and_bounds_every_element"
+          ]
+        },
+        "F": {
+          "file": "crates/deriva-tensor/src/indexing.rs",
+          "find": "view.offset += start * self.strides[axis];",
+          "replace": "",
+          "fails": [
+            "views_compose"
+          ]
+        },
+        "G": {
+          "file": "crates/deriva-tensor/src/backward.rs",
+          "find": "} else if var.requires_grad() && visited.insert(Rc::as_ptr(&var.node)) {",
+          "replace": "} else if var.requires_grad() {\n            visited.insert(Rc::as_ptr(&var.node));",
+          "fails": [
+            "backward::tests::order_lists_each_shared_node_once_after_its_parents"
+          ]
+        }
+      }
+    }
+  ]
+}
