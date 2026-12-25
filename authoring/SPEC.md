@@ -66,7 +66,7 @@ Then `# Title`, `<LessonMeta />`, an intro paragraph, `## Learning objectives`, 
 :::
 ````
 
-Only use `Output of:` for deterministic stdout (no timings, no thread-order-dependent text, no unseeded randomness). Benchmark numbers go in normal ```text blocks labelled "measured on Apple Silicon (M-series), Rust 1.99.1; your numbers will differ".
+Only use `Output of:` for deterministic stdout (no timings, no thread-order-dependent text, no unseeded randomness). If the output is deterministic on one platform but differs on others (for example last digits from the system maths library), title it `Output of (macOS): <command>`: CI on Linux then runs the command without comparing it, and the weekly macOS job compares it exactly. Benchmark numbers go in normal ```text blocks labelled "measured on Apple Silicon (M-series), Rust 1.99.1; your numbers will differ".
 
 Headings containing math (`$…$`) or code get unpredictable anchors: add an explicit id, `## Title with $x$ {#short-id}`. Do not write `{{` in prose (Vue interpolation). Use `$…$` / `$$…$$` for maths (MathJax).
 
