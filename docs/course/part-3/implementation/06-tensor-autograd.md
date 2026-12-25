@@ -759,13 +759,14 @@ fn relu_does_not_hide_nan_in_the_backward_pass() {
 #[test]
 fn ln_does_not_hide_its_domain_in_the_backward_pass() {
     // ln is NaN for a negative input; g / x alone would give the finite -1 at -1.
-    let x = Var::new(Tensor::vector(&[-1.0, 0.5, 2.0]));
+    // At 0, ln is -inf and its slope +inf, which already shows the problem.
+    let x = Var::new(Tensor::vector(&[-1.0, 0.0, 0.5, 2.0]));
     let y = x.ln();
     assert!(y.value().to_vec()[0].is_nan());
     y.sum().backward().unwrap();
     let grad = x.grad().unwrap().to_vec();
     assert!(grad[0].is_nan(), "{grad:?}");
-    assert_eq!(grad[1..], [2.0, 0.5]);
+    assert_eq!(grad[1..], [f64::INFINITY, 2.0, 0.5]);
 }
 
 #[test]
@@ -925,6 +926,10 @@ fn unary_operations() {
     check("negate", |v| Ok(v[0].negate()), &[mixed(&[2, 3])]);
     check("add_scalar", |v| Ok(v[0].add_scalar(2.5)), &[mixed(&[3])]);
     check("mul_scalar", |v| Ok(v[0].mul_scalar(-1.5)), &[mixed(&[3])]);
+    // A gradient check compares the backward pass with the same forward function,
+    // so a wrong forward value would pass it. Pin one value exactly.
+    let x = Var::new(Tensor::vector(&[2.0, -3.0]));
+    assert_eq!(x.negate().value().to_vec(), [-2.0, 3.0]);
 }
 
 #[test]

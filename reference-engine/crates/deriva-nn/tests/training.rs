@@ -222,6 +222,31 @@ fn early_stopping_restores_the_best_parameters() {
     assert_eq!(records.len(), 4);
     let restored = evaluate(&model, &validation).unwrap().loss;
     assert_eq!(restored, records[0].validation.loss);
+
+    // A tie is not an improvement: with zero features every loss is equal, so
+    // patience counts from the first epoch and training stops after epoch 3.
+    let flat = Dataset::new(matrix(&[0.0, 0.0], &[2, 1]), vec![0, 1], 2).unwrap();
+    let model = Linear::from_tensors(
+        Tensor::zeros(&[1, 2]).unwrap(),
+        Tensor::zeros(&[2]).unwrap(),
+    )
+    .unwrap();
+    let mut optimizer = sgd(&model, 0.1);
+    let settings = FitSettings {
+        epochs: 10,
+        batch_size: 2,
+        patience: Some(2),
+    };
+    let records = fit(
+        &model,
+        &mut optimizer,
+        &flat,
+        &flat,
+        settings,
+        &mut Random::new(1),
+    )
+    .unwrap();
+    assert_eq!(records.len(), 3);
 }
 
 #[test]
@@ -267,6 +292,20 @@ fn a_loss_that_is_not_finite_stops_training_before_the_update() {
     assert_eq!(steps.get(), 0);
     assert_eq!(model.bias().value().to_vec(), [0.0, 0.0]);
     assert!(evaluate(&model, &data).is_err());
+
+    // Finite logits can still give a loss that overflows when the examples are
+    // summed: each loss here is 1.7e308.
+    let weight = matrix(&[0.0, -1.7e308], &[1, 2]);
+    let model = Linear::from_tensors(weight, Tensor::zeros(&[2]).unwrap()).unwrap();
+    let data = Dataset::new(matrix(&[1.0, 1.0], &[2, 1]), vec![1, 1], 2).unwrap();
+    let steps = Cell::new(0);
+    let mut optimizer = Counting {
+        inner: sgd(&model, 0.1),
+        steps: &steps,
+    };
+    let result = train_epoch(&model, &mut optimizer, &data, 2, &mut Random::new(1));
+    assert_eq!(result, Err(NnError::NotFinite { what: "the loss" }));
+    assert_eq!(steps.get(), 0);
 }
 
 #[test]

@@ -400,5 +400,19 @@ mod tests {
             to_json(&d, "g", Stage::Backward(&steps)),
             Err(SnapshotError::Inconsistent(_))
         ));
+
+        // A gradient that no recorded step explains is refused too: here d keeps
+        // the 1 from an earlier pass, and the new steps start at c.
+        let a = Value::new(2.0).with_name("a");
+        let b = Value::new(3.0).with_name("b");
+        let c = (&a * &b).with_name("c");
+        let d = (&c + &a).with_name("d");
+        d.backward();
+        c.zero_grad();
+        let steps = c.backward_with_trace();
+        assert!(matches!(
+            to_json(&d, "g", Stage::Backward(&steps)),
+            Err(SnapshotError::Inconsistent(id)) if id == "d"
+        ));
     }
 }

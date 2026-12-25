@@ -422,6 +422,8 @@ mod tests {
     fn an_empty_narrow_at_the_end_is_allowed() {
         let empty = matrix().narrow(0, 2, 0).unwrap();
         assert_eq!(empty.shape(), &[0, 3]);
+        // An empty view keeps its offset, so it never points past the storage.
+        assert_eq!(empty.offset(), 0);
         assert_eq!(empty.as_slice(), Some(&[][..]));
         assert!(empty.to_vec().is_empty());
     }
