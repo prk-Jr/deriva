@@ -167,6 +167,7 @@ description = "Foundational mathematical and numerical utilities for the Deriva 
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+license.workspace = true
 
 # No dependencies: Part I needs only `f64` arithmetic from the standard library.
 [dependencies]
@@ -1075,6 +1076,7 @@ description = "Runnable examples that accompany the Deriva course."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+license.workspace = true
 publish = false
 
 [lib]
@@ -1308,11 +1310,13 @@ Experiments 1, 4 and 5 can also be explored visually in the [Derivative Explorer
 
 ## Keeping this lesson honest {#keeping-this-lesson-honest}
 
-The code on this page is not stored anywhere else in the repository. You create it. To prove it works as shown, the docs include a verification script that:
+You create the code on this page yourself; the lessons are its only source. The repository's `reference-engine/` folder is generated from them, for comparison. To prove the code works as shown, the course repository includes a verification script that:
 
 1. extracts every code block whose title is a file path into an empty temporary project (when a file appears twice, as `Cargo.toml` does, the last version wins),
 2. runs `cargo fmt --check`, `cargo clippy -- -D warnings` and `cargo test --workspace`, and
 3. runs every command shown in an `Output of:` block, comparing the output with the page byte for byte.
+
+Run it from your clone of the course repository, not from your learner project:
 
 ```bash
 cd docs

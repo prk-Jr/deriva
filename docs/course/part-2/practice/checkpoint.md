@@ -144,7 +144,7 @@ Each change introduces one bug into the finished engine. Predict which tests fai
 
 **Bug E**, in `op.rs`: `(Op::Tanh, [x]) => vec![1.0 - x.tanh()]`
 
-**Bug F**, in `op.rs`: `(Op::Div, [x, y]) => vec![1.0 / y, x / (y * y)]`
+**Bug F**, in `op.rs`: `(Op::Div, [x, y]) => vec![1.0 / y, (x / y) / y]`
 
 **Bug G**, in `op.rs`: delete the line `(Op::Pow(0.0), [_]) => vec![0.0],`
 

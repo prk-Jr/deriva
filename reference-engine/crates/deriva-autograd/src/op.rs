@@ -118,7 +118,9 @@ impl Op {
             (Op::Add, [_, _]) => vec![1.0, 1.0],
             (Op::Sub, [_, _]) => vec![1.0, -1.0],
             (Op::Mul, [x, y]) => vec![*y, *x],
-            (Op::Div, [x, y]) => vec![1.0 / y, -x / (y * y)],
+            // -x / y² as -(x / y) / y: y * y alone overflows or underflows for
+            // |y| beyond about 1e154 or below about 1e-154, while the slope fits.
+            (Op::Div, [x, y]) => vec![1.0 / y, -(x / y) / y],
             (Op::Neg, [_]) => vec![-1.0],
             (Op::Pow(exponent), [x]) if x.is_nan() || exponent.is_nan() => vec![f64::NAN],
             // x^0 is the constant 1. Without this arm, x = 0 would compute
@@ -183,6 +185,11 @@ mod tests {
         assert_eq!(Op::Sub.local_derivatives(&[2.0, 3.0]), [1.0, -1.0]);
         assert_eq!(Op::Mul.local_derivatives(&[2.0, 3.0]), [3.0, 2.0]);
         assert_eq!(Op::Div.local_derivatives(&[3.0, 2.0]), [0.5, -0.75]);
+        // y * y would underflow here (1e-340 is below every f64), giving -inf.
+        assert_eq!(
+            Op::Div.local_derivatives(&[1e-200, 1e-170]),
+            [1e170, -1e140]
+        );
         assert_eq!(Op::Pow(3.0).local_derivatives(&[2.0]), [12.0]);
         assert_eq!(Op::Log.local_derivatives(&[4.0]), [0.25]);
         assert_eq!(Op::Tanh.local_derivatives(&[0.0]), [1.0]);

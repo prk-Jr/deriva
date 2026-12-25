@@ -2,7 +2,7 @@
 
 This folder is the complete Deriva engine as it stands at the end of Part VIII: every file the implementation lessons print, applied in course order.
 
-**Build your own engine first.** The course is designed for you to type each file yourself in your own project, outside this clone ([Numerical Derivatives, Step 0](../docs/course/implementation/01-numerical-derivatives.md#step-0--create-your-learner-project-create-learner-project)). Use this folder to compare when you are stuck, or to check a finished part. It contains the answers to every checkpoint.
+**Build your own engine first.** The course is designed for you to type each file yourself in your own project, outside this clone ([Numerical Derivatives, Step 0](../docs/course/implementation/01-numerical-derivatives.md#step-0--create-your-learner-project-create-learner-project)). Use this folder to compare when you are stuck, or to check a finished part. It holds every file the implementation lessons print, including their tests; checkpoint and exercise solutions are not in it and stay on their own pages.
 
 ## Compare with the state after your current part
 

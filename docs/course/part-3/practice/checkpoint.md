@@ -155,7 +155,7 @@ values.iter().fold(0.0, |best, &x| {
 ```
 
 ::: details Answers
-**A. No accumulation within a pass.** A value used twice keeps only its last contribution. 4 tests fail: `a_diamond_is_not_counted_twice`, `a_variable_used_twice_receives_both_contributions`, `an_old_graph_keeps_the_values_it_was_computed_with` and `a_two_layer_network_with_softmax_and_cross_entropy`.
+**A. No accumulation within a pass.** A value used twice keeps only its last contribution. 4 tests and the crate's documentation test (`src/lib.rs`) fail: `a_diamond_is_not_counted_twice`, `a_variable_used_twice_receives_both_contributions`, `an_old_graph_keeps_the_values_it_was_computed_with` and `a_two_layer_network_with_softmax_and_cross_entropy`.
 
 **B. Reshape never copies.** Wrong for non-contiguous tensors only. 2 tests fail: `reshape_copies_only_when_it_must` and the gradient check `shape_operations`.
 
