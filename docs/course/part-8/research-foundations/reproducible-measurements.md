@@ -92,6 +92,6 @@ The first supports rebuilding and code inspection. The second identifies the bin
 
 ## Next {#reproduction-next}
 
-Continue to [Higher-Order Differentiation](/course/part-8/advanced-theory/higher-order-differentiation), the first advanced theory lesson.
+Continue to [Evaluating on Held-Out Data](/course/part-8/research-foundations/held-out-evaluation), which applies the same care to model accuracy on a small real dataset.
 
 New term from this lesson: [Experiment artifact](/glossary/d-f#experiment-artifact).

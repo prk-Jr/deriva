@@ -340,4 +340,4 @@ A next run can rotate the case order and change the worker count while preservin
 
 ## Next {#cpu-selection-next}
 
-Continue to [Independent Research Projects](/course/part-8/research-projects/independent-research-projects) to design a comparison of your own.
+Continue to [Capstone: Iris Classifier](/course/part-8/implementation-experiments/iris-capstone) to run the whole engine on a real dataset.

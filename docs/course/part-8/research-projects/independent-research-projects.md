@@ -13,6 +13,8 @@ companions:
     link: /course/part-8/implementation-experiments/automatic-kernel-selection
   - text: Custom GPU Kernels
     link: /course/part-8/implementation-experiments/custom-gpu-kernels
+  - text: "Capstone: Iris Classifier"
+    link: /course/part-8/implementation-experiments/iris-capstone
 ---
 
 # Independent Research Projects

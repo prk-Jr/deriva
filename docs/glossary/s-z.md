@@ -283,6 +283,15 @@ next: false
 - **Related.** [Variance](#variance).
 - **Introduced in.** [Part IV theory](/course/part-4/theory/09-weight-initialization#variance).
 
+### Standard error
+
+- **Definition.** The typical spread of an estimate around the quantity it estimates.
+- **Intuition.** How far one measurement could plausibly be from the true value.
+- **Mathematics.** For an accuracy $p$ measured on $n$ independent rows, approximately $\sqrt{p(1-p)/n}$.
+- **Programming.** Computed by hand from the printed correct count; the course code does not report it.
+- **Related.** [Accuracy](/glossary/a-c#accuracy), [Held-out data](/glossary/g-m#held-out-data).
+- **Introduced in.** [Evaluating on Held-Out Data](/course/part-8/research-foundations/held-out-evaluation#heldout-granularity).
+
 ### Standardization
 
 - **Definition.** Centering and scaling features using statistics fitted on training data.
@@ -331,6 +340,15 @@ next: false
 - **Programming.** A storage binding may declare read-only data or read/write output.
 - **Related.** [Address space](/glossary/a-c#address-space), [uniform buffer](#uniform-buffer).
 - **Introduced in.** [GPU Memory Hierarchy](/course/part-6/theory/04-gpu-memory-hierarchy#address-spaces).
+
+### Stratified split
+
+- **Definition.** A split that takes the same fraction of each class separately.
+- **Intuition.** Keep every species represented in proportion on both sides.
+- **Mathematics.** Removes class-count variation between splits; other variation remains.
+- **Programming.** Shuffle each class's row indices separately, then take a fixed number from each.
+- **Related.** [Held-out data](/glossary/g-m#held-out-data), [Cross-validation](/glossary/a-c#cross-validation).
+- **Introduced in.** [Evaluating on Held-Out Data](/course/part-8/research-foundations/held-out-evaluation#heldout-stratification).
 
 ### Stride
 

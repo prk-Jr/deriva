@@ -19,7 +19,7 @@ The current figures were measured during the end-to-end corrections. Earlier rec
 | Final cumulative I–VIII replay | 43 lessons passed, 40 outputs matched |
 | Apple M3 Metal | 422 workspace tests passed with ignored tests enabled, including the Part VI–VIII hardware cases |
 | Phone-width Chrome | 47 changed routes passed for Batch 1 and 93 for Batch 2 at 375 px |
-| Curriculum | 138 of 138 items available |
+| Curriculum | 140 of 140 items available |
 
 Environment: macOS on Apple Silicon, Rust 1.99.1, Node 24.12.0 for the local correction pass and Node 22 in Pages CI.
 
@@ -31,7 +31,7 @@ What exists:
 - `docs/.vitepress/curriculum.ts`: the single source for sidebar, roadmap and progress pages. An item with a `link` is available; without one it is Upcoming.
 - `docs/scripts/verify-lesson-code.mjs`: extracts every complete file from the implementation lessons, in course order, into one temporary project; runs the checks after each lesson; diffs every `Output of:` block.
 - `docs/scripts/check-links.mjs`: links, anchors and static files in a built site.
-- `research/decisions/0001–0015`: decision records.
+- `research/decisions/0001–0017`: decision records.
 - Part IV evidence: `authoring/work/additions/part-4/{COMPLETION,REPORT,REVIEW,implementation-evidence,mutation-evidence,coordinator-evidence}.md` plus raw captures (git-ignored). Preserve these for the final review.
 - Part V evidence: `authoring/work/additions/part-5/` includes completion/review, runtime/mutation logs, benchmark raw/derived data and explicit source/binary provenance limitations (git-ignored). Preserve it.
 - Part VI evidence is retained locally in the ignored authoring scratch directory. The public findings page records the tested Metal stack and measured results.
