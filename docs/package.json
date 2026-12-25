@@ -15,7 +15,9 @@
     "test:e2e": "playwright test",
     "reference:check": "node scripts/reference-engine.mjs check",
     "reference:write": "node scripts/reference-engine.mjs write",
-    "reference:snapshot": "node scripts/reference-engine.mjs snapshot"
+    "reference:snapshot": "node scripts/reference-engine.mjs snapshot",
+    "checkpoints:check": "node scripts/checkpoint-bugs.mjs",
+    "checkpoints:record": "node scripts/checkpoint-bugs.mjs --record"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

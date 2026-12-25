@@ -110,6 +110,7 @@ Conventions that are easy to miss:
 
 - In implementation lessons, a complete file is a code block titled with its path, inside a single-tab `::: code-group` (VitePress shows titles only in code groups). `verify:code` extracts these blocks; when a path repeats, the last block wins.
 - Real command output goes in a block titled `Output of: <command>`; `verify:code` runs the command and diffs the output. Output that depends on the platform (for example digits from the system maths library) is titled `Output of (macOS): <command>`; other platforms run the command but compare it only on macOS. Re-capture output whenever lesson code changes.
+- The checkpoints' debugging exercises (one documented change, "which tests fail?") are specified in `docs/scripts/checkpoint-bugs.json` and checked in CI by `npm run checkpoints:check`. After changing such an exercise, or tests it affects, run `npm run checkpoints:record` and make the checkpoint text agree.
 - After changing any lesson file block, run `npm run reference:write` and commit the regenerated `reference-engine/`, otherwise pull-request CI and the deployment workflow fail at `reference:check`.
 - The docs build fails on links to missing pages, but not on broken `#anchors`; run `npm run check:links` after building. Headings containing math get unpredictable slugs, so give them an explicit id (`## Title {#id}`).
 - The sidebar, roadmap and progress page are generated from `docs/.vitepress/curriculum.ts`. To publish an item, write its page and add its `link` there. Items without a link show as Upcoming.
