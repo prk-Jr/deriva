@@ -1198,7 +1198,7 @@ Expected output. On other platforms the last digits can differ, because `f64::si
 
 ::: code-group
 
-```text [Output of: cargo run --quiet --example numerical_derivative]
+```text [Output of (macOS): cargo run --quiet --example numerical_derivative]
 Estimating d/dx sin(x) at x = 1
 Exact value cos(1) = 0.540302305868140
 

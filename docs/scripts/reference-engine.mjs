@@ -21,7 +21,7 @@
  */
 import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
-import { OUTPUT_PREFIX, ROMAN, docsRoot, isSafeProjectPath, lessonsInOrder, titledBlocks } from './lesson-files.mjs'
+import { ROMAN, docsRoot, isSafeProjectPath, lessonsInOrder, outputBlock, titledBlocks } from './lesson-files.mjs'
 
 // REFERENCE_ENGINE_DIR lets the tests point check/write at a scratch copy.
 const REFERENCE = resolve(process.env.REFERENCE_ENGINE_DIR ?? join(docsRoot, '..', 'reference-engine'))
@@ -36,7 +36,7 @@ function extract(partsFilter) {
   const files = new Map()
   for (const { path } of lessonsInOrder(partsFilter)) {
     for (const block of titledBlocks(readFileSync(path, 'utf8'))) {
-      if (block.title.startsWith(OUTPUT_PREFIX)) continue
+      if (outputBlock(block.title)) continue
       if (!isSafeProjectPath(block.title)) throw new Error(`${path}: unsafe file path ${block.title}`)
       files.set(block.title, block.body)
     }

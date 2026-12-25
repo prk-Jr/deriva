@@ -17,6 +17,9 @@
  *      lesson has created it), otherwise cargo fmt, clippy and test.
  *   4. It runs the command named in every block titled
  *      "Output of: <command>" and compares standard output byte for byte.
+ *      A block titled "Output of (macOS): <command>" is compared only on that
+ *      platform; elsewhere the command must still succeed, and the skip is
+ *      reported.
  *
  * Usage (from docs/):
  *   npm run verify:code                     every part, cumulatively
@@ -33,7 +36,7 @@ import { spawnSync } from 'node:child_process'
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
-import { OUTPUT_PREFIX, isSafeProjectPath, lessonsInOrder, titledBlocks } from './lesson-files.mjs'
+import { isSafeProjectPath, lessonsInOrder, outputBlock, titledBlocks } from './lesson-files.mjs'
 
 const args = process.argv.slice(2)
 let partsFilter = null
@@ -53,6 +56,8 @@ function run(command, cwd) {
 }
 
 let failures = 0
+/** Platform-specific outputs that ran but were not compared on this platform. */
+const skipped = []
 function fail(message) {
   failures += 1
   console.error(`FAIL: ${message}`)
@@ -66,8 +71,9 @@ for (const { part, path } of lessons) {
   const files = new Map()
   const outputs = []
   for (const block of titledBlocks(readFileSync(path, 'utf8'))) {
-    if (block.title.startsWith(OUTPUT_PREFIX)) {
-      outputs.push({ command: block.title.slice(OUTPUT_PREFIX.length).trim(), expected: block.body })
+    const output = outputBlock(block.title)
+    if (output) {
+      outputs.push({ ...output, expected: block.body })
     } else {
       files.set(block.title, block.body)
     }
@@ -111,11 +117,16 @@ for (const { part, path } of lessons) {
     }
   }
 
-  for (const { command, expected } of outputs) {
+  for (const { command, expected, platform, platformName } of outputs) {
     const result = run(command, project)
     if (result.status !== 0) {
       process.stderr.write(result.stderr.slice(-4000))
       fail(`${basename(path)}: ${command} exited with ${result.status}`)
+    } else if (platform && platform !== process.platform) {
+      // Recorded on another platform (for example last digits from its maths
+      // library): the command ran successfully, but its exact output is checked there.
+      skipped.push(`${basename(path)}: ${command} (recorded on ${platformName})`)
+      console.log(`Ran successfully; exact output is compared only on ${platformName}.`)
     } else if (result.stdout !== expected) {
       fail(`${basename(path)}: output of "${command}" differs from the lesson`)
       console.error('--- lesson\n' + expected + '--- actual\n' + result.stdout)
@@ -129,5 +140,8 @@ if (!process.env.VERIFY_KEEP) rmSync(project, { recursive: true, force: true })
 if (failures > 0) {
   console.error(`\n${failures} check(s) failed.`)
   process.exit(1)
+}
+if (skipped.length > 0) {
+  console.log(`\nNot compared on ${process.platform} (${skipped.length}):\n  ${skipped.join('\n  ')}`)
 }
 console.log(`\nAll lesson code verified (${lessons.length} lesson file(s)).`)

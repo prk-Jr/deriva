@@ -6,7 +6,9 @@
  *
  * A file block is a fenced code block titled with a path, for example
  * ```rust [crates/deriva-core/src/lib.rs]. A block titled
- * "Output of: <command>" records the output of a command instead.
+ * "Output of: <command>" records the output of a command instead;
+ * "Output of (macOS): <command>" records output that depends on the
+ * platform (for example last digits from the system maths library).
  */
 import { existsSync, readdirSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -14,7 +16,22 @@ import { fileURLToPath } from 'node:url'
 
 export const docsRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 export const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII']
-export const OUTPUT_PREFIX = 'Output of:'
+/** Platforms a recorded output can be tied to, mapped to `process.platform`. */
+const PLATFORMS = { macOS: 'darwin', Linux: 'linux', Windows: 'win32' }
+
+/**
+ * Parses a recorded-output block title. Returns null for any other title.
+ * `platform` is null when the output must match everywhere.
+ */
+export function outputBlock(title) {
+  const match = /^Output of(?: \(([A-Za-z]+)\))?: (.+)$/.exec(title)
+  if (!match) return null
+  const [, platformName, command] = match
+  if (platformName && !(platformName in PLATFORMS)) {
+    throw new Error(`unknown platform "${platformName}" in block title: ${title}`)
+  }
+  return { command: command.trim(), platform: platformName ? PLATFORMS[platformName] : null, platformName: platformName ?? null }
+}
 
 const OPEN = /^```([\w-]*)\s+\[([^\]]+)\]\s*$/
 
