@@ -47,6 +47,43 @@ jobs:
       - name: Check internal links and anchors
         run: npm run check:links
 
+  engine:
+    name: Engine (fmt, clippy, tests)
+    # The reference engine's own checks: cargo fmt --check, clippy with
+    # warnings denied, and every unit, integration and doc test. Linux is
+    # enough here; recorded example outputs are compared on macOS by the
+    # Lesson code workflow. Metal GPU tests are #[ignore] and stay manual.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: reference-engine
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install stable Rust with rustfmt and clippy
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt,clippy
+          rustup default stable
+          rustc --version
+          cargo --version
+      - name: Cache Cargo downloads and build output
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            reference-engine/target
+          key: engine-${{ runner.os }}-${{ hashFiles('reference-engine/Cargo.lock', 'reference-engine/**/*.rs', 'reference-engine/**/Cargo.toml') }}
+          restore-keys: engine-${{ runner.os }}-
+      - name: Cargo.lock matches the manifests
+        run: cargo fetch --locked
+      - name: Format, lint and test
+        run: scripts/check.sh
+
   browser:
     name: Browser tests (Playwright)
     runs-on: ubuntu-latest
