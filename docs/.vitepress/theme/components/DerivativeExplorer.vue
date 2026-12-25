@@ -23,6 +23,7 @@ import {
   type Estimate,
   type Point,
 } from '../lib/finite-difference.ts'
+import NumberControl from './NumberControl.vue'
 
 type Reveal = 'function' | 'secant' | 'full'
 
@@ -48,23 +49,18 @@ const available = computed(() =>
 const functionId = ref(findFunction(props.initialFunction).id)
 const fn = computed(() => findFunction(functionId.value))
 const x = ref(fn.value.defaultX)
-/** log10(h); the slider moves h by powers of ten. */
-const hExponent = ref(-0.5)
+/** The step h. Its slider is logarithmic; any positive value can be typed. */
+const h = ref(0.3)
 const showCentral = ref(true)
 
 watch(functionId, () => {
   x.value = fn.value.defaultX
 })
 
-// Range inputs compute min + n·step in floating point, so dragging back to
-// the middle of [-3, 3] can yield 4.4e-16 instead of 0. Snap to a clean
-// value so special points such as the corner of |x| are reachable exactly.
-watch(x, (value) => {
-  const snapped = Number(value.toFixed(9))
-  if (snapped !== value) x.value = snapped
-})
+// NumberControl rounds slider positions (dragging back to the middle of
+// [-3, 3] gives exactly 0, not 4.4e-16), so the corner of |x| is reachable.
+// Typed values such as 1e-12 are kept exactly.
 
-const h = computed(() => 10 ** hExponent.value)
 const showSecant = computed(() => props.reveal !== 'function')
 const showFull = computed(() => props.reveal === 'full')
 
@@ -77,9 +73,11 @@ const central = computed<Estimate>(() => centralDifference(fn.value.f, x.value, 
 
 // ----- view window -----------------------------------------------------
 // The window depends only on the function, so axes stay still while the
-// learner drags x or h.
+// learner drags x or h. A typed x outside the function's usual range widens
+// the window to include it.
 const view = computed(() => {
-  const [lo, hi] = fn.value.xRange
+  const lo = Math.min(fn.value.xRange[0], x.value)
+  const hi = Math.max(fn.value.xRange[1], x.value)
   const pad = (hi - lo) * 0.08
   const xMin = lo - pad
   const xMax = hi + pad
@@ -160,10 +158,6 @@ function fmtError(estimate: Estimate): string {
   if (!estimate.ok || exact.value === null) return '—'
   return Math.abs(estimate.value - exact.value).toExponential(2)
 }
-const hLabel = computed(() => {
-  const e = hExponent.value
-  return Number.isInteger(e) ? `1e${e}` : h.value.toExponential(2)
-})
 // A power-of-ten step (0.01 for every built-in function) keeps round values
 // such as x = 2 reachable; a step like range / 400 = 0.015 would skip them.
 const xStep = computed(() => {
@@ -184,33 +178,17 @@ const xStep = computed(() => {
         </select>
       </label>
 
-      <label class="dx-field dx-range">
-        <span>
-          x = <output>{{ fmt(x) }}</output>
-        </span>
-        <input
-          type="range"
-          v-model.number="x"
-          :min="fn.xRange[0]"
-          :max="fn.xRange[1]"
-          :step="xStep"
-          aria-label="Point x"
-        />
-      </label>
+      <NumberControl
+        v-model="x"
+        label="Point x"
+        :min="fn.xRange[0]"
+        :max="fn.xRange[1]"
+        :step="xStep"
+        :typed-min="-100"
+        :typed-max="100"
+      />
 
-      <label class="dx-field dx-range" v-if="showSecant">
-        <span>
-          step h = <output>{{ hLabel }}</output>
-        </span>
-        <input
-          type="range"
-          v-model.number="hExponent"
-          min="-12"
-          max="0"
-          step="0.5"
-          aria-label="Step size h, as a power of ten"
-        />
-      </label>
+      <NumberControl v-if="showSecant" v-model="h" label="Step h" scale="log" :min="-12" :max="0" :typed-max="1e3" />
 
       <label class="dx-check" v-if="showFull">
         <input type="checkbox" v-model="showCentral" />
@@ -323,7 +301,7 @@ const xStep = computed(() => {
 }
 .dx-controls {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
   gap: 0.75rem 1rem;
   align-items: end;
   margin-bottom: 0.75rem;

@@ -268,7 +268,7 @@ These are the rounding errors from [Precision §2](/course/theory/07-floating-po
 
 | Code | What it is | Why here | Theory |
 | --- | --- | --- | --- |
-| `use std::fmt;` | Imports the formatting module | To implement `Display` | [§6](/course/theory/08-rust-building-blocks#_6-derive-and-why-f64-is-not-eq) |
+| `use std::fmt;` | Imports the formatting module | To implement `Display` | [Formatting and errors](/course/theory/08-rust-building-blocks#rust-error-formatting) |
 | `#[derive(Debug, Clone, Copy, PartialEq)]` | Generated trait implementations | Printing, cheap copies, `assert_eq!` in tests; `Eq` is impossible with `f64` | [§6](/course/theory/08-rust-building-blocks#_6-derive-and-why-f64-is-not-eq) |
 | `pub enum DerivativeError { … }` | An enum with named fields per variant | Each failure carries the values that caused it | [§5](/course/theory/08-rust-building-blocks#_5-handling-failure-result-enum-and) |
 | `impl fmt::Display` / `impl std::error::Error` | Human-readable message; standard error trait | Makes the type a proper Rust error | [Formatting and errors](/course/theory/08-rust-building-blocks#rust-error-formatting) |
@@ -542,8 +542,9 @@ mod tests {
     }
 
     // ----- exactness on simple functions -------------------------------
-    // These tests use h = 0.5, a power of two, so every intermediate value
-    // is exactly representable and the results can be compared with `==`.
+    // Most of these tests use h = 0.5, a power of two, so every intermediate
+    // value is exactly representable and the results can be compared with
+    // `==`. The constant-function test is exact for any step: 7 - 7 = 0.
 
     #[test]
     fn forward_difference_is_exact_for_a_line() {
@@ -740,7 +741,7 @@ mod tests {
 | `rejects_overflowing_quotients` | Finite samples with an infinite quotient are refused |
 | `error_messages_explain_the_problem` | Messages are readable |
 
-The four exactness tests use $h = 0.5$, a power of two. Every intermediate value is exactly representable, so they can use `assert_eq!` (exact equality) instead of a tolerance ([Numbers §3](/course/theory/06-numbers-inside-a-computer#_3-most-decimals-are-not-exact)).
+Three of the four exactness tests use $h = 0.5$, a power of two; the constant-function test is exact for any step, because $7 - 7 = 0$. With $h = 0.5$ every intermediate value is exactly representable, so they can use `assert_eq!` (exact equality) instead of a tolerance ([Numbers §3](/course/theory/06-numbers-inside-a-computer#_3-most-decimals-are-not-exact)).
 
 ### Run the unit tests
 
@@ -983,7 +984,7 @@ fn invalid_inputs_are_rejected_by_both_methods() {
 
 Notes on the code:
 
-- The `Case` table stores different noncapturing functions in fields of one pointer type. The `Method` alias and the explicit type in `forward_difference::<fn(f64) -> f64>` let `halving_ratio` accept either derivative routine. See [Function pointers and explicit type arguments](/course/theory/08-rust-building-blocks#rust-function-pointers) for these conversions.
+- The `Case` table stores different noncapturing functions in fields of one pointer type. The `Method` alias lets `halving_ratio` accept either derivative routine. In `invalid_inputs_are_rejected_by_both_methods`, the explicit type in `forward_difference::<fn(f64) -> f64>` gives the two-element array a single function-pointer element type. See [Function pointers and explicit type arguments](/course/theory/08-rust-building-blocks#rust-function-pointers) for these conversions.
 - Tolerances are chosen from the expected error size: `1e-4` for the forward difference at $h = 10^{-6}$, and `1e-8` for the central difference at $h = 10^{-5}$.
 - The order-of-accuracy tests check the *shape* of the error, not just its size. A buggy formula can pass a single tolerance check by luck, but it is very unlikely to land in the ranges `[1.8, 2.2]` and `[3.8, 4.2]`.
 
@@ -1092,7 +1093,7 @@ workspace = true
 
 :::
 
-Cargo requires every package to have at least one target of its own, so the package also gets an empty library:
+The package also gets an empty library. Cargo does not require one, because example targets count as targets, but it keeps `deriva-examples` a conventional library-plus-examples package and gives its documentation comment a home:
 
 ::: code-group
 

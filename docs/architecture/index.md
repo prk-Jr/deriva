@@ -20,7 +20,7 @@ Part VII adds a [forward executor](/course/part-7/implementation/02-graph-execut
 
 ## Rust workspace
 
-The repository ships with a small Rust library scaffold. [Implementation lesson 1](/course/implementation/01-numerical-derivatives) creates the initial learner workspace; later lessons add crates incrementally:
+You build the engine in your own project, outside the course repository. [Implementation lesson 1](/course/implementation/01-numerical-derivatives) creates it and turns it into the initial workspace; later lessons add crates incrementally:
 
 ```text
 Cargo.toml                 learner workspace manifest

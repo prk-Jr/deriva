@@ -168,7 +168,8 @@ impl Var {
         self.node.requires_grad
     }
 
-    /// Whether this variable was created directly, not by an operation.
+    /// Whether this variable has no recorded operation: it was created
+    /// directly, or every operand of the operation that made it was constant.
     pub fn is_leaf(&self) -> bool {
         matches!(self.node.op, Op::Leaf)
     }

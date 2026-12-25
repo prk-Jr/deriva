@@ -9,21 +9,21 @@ import {
   type Vec2,
 } from '../lib/gradient.ts'
 import { usePlayer } from '../lib/use-player.ts'
+import NumberControl from './NumberControl.vue'
 
 const uid = useId()
 const surfaceId = ref(SURFACES[0].id)
 const surface = computed(() => findSurface(surfaceId.value))
 const start = ref<Vec2>(surface.value.start)
-const rateExponent = ref(-1)
-const hExponent = ref(-5)
+const rate = ref(surface.value.learningRate)
+const h = ref(1e-5)
 const steps = ref(0)
-const rate = computed(() => Number((10 ** rateExponent.value).toPrecision(3)))
 const MAX_STEPS = 500
 
 // The whole path is a function of the start, the rate and the step count.
 const path = computed(() => gradientDescent(surface.value, start.value, rate.value, steps.value))
 const here = computed(() => path.value.steps[path.value.steps.length - 1])
-const numeric = computed(() => numericalGradient(surface.value.f, here.value.point.x, here.value.point.y, 10 ** hExponent.value))
+const numeric = computed(() => numericalGradient(surface.value.f, here.value.point.x, here.value.point.y, h.value))
 
 function advance(): boolean {
   if (path.value.diverged || steps.value >= MAX_STEPS) return false
@@ -38,9 +38,9 @@ function reset(): void {
 watch(surfaceId, () => {
   reset()
   start.value = surface.value.start
-  rateExponent.value = Math.log10(surface.value.learningRate)
+  rate.value = surface.value.learningRate
 })
-watch(rateExponent, reset)
+watch(rate, reset)
 
 // ----- drawing ---------------------------------------------------------
 const W = 600
@@ -88,10 +88,12 @@ const arrow = computed(() => {
 })
 
 // ----- moving the point ------------------------------------------------
-const clamp = (v: number, [lo, hi]: readonly [number, number]): number => Number(Math.min(hi, Math.max(lo, v)).toFixed(3))
-function move(x: number, y: number): void {
+const clamp = (v: number, [lo, hi]: readonly [number, number]): number => Math.min(hi, Math.max(lo, v))
+/** Drags and arrow keys round to 3 decimals; typed values (`exact`) are kept as typed. */
+function move(x: number, y: number, exact = false): void {
   reset()
-  start.value = { x: clamp(x, surface.value.xRange), y: clamp(y, surface.value.yRange) }
+  const fit = (v: number, range: readonly [number, number]): number => (exact ? clamp(v, range) : Number(clamp(v, range).toFixed(3)))
+  start.value = { x: fit(x, surface.value.xRange), y: fit(y, surface.value.yRange) }
 }
 const svg = ref<SVGSVGElement | null>(null)
 let dragging = false
@@ -123,18 +125,10 @@ const error = (e: Estimate, exact: number): string => (e.ok ? Math.abs(e.value -
       <label class="lab-field"><span>Function</span>
         <select v-model="surfaceId"><option v-for="s in SURFACES" :key="s.id" :value="s.id">{{ s.label }}</option></select>
       </label>
-      <label class="lab-field"><span>start x = <output>{{ formatNumber(start.x) }}</output></span>
-        <input type="range" :min="surface.xRange[0]" :max="surface.xRange[1]" step="0.01" :value="start.x" @input="move(Number(($event.target as HTMLInputElement).value), start.y)" />
-      </label>
-      <label class="lab-field"><span>start y = <output>{{ formatNumber(start.y) }}</output></span>
-        <input type="range" :min="surface.yRange[0]" :max="surface.yRange[1]" step="0.01" :value="start.y" @input="move(start.x, Number(($event.target as HTMLInputElement).value))" />
-      </label>
-      <label class="lab-field"><span>learning rate η = <output>{{ formatNumber(rate) }}</output></span>
-        <input v-model.number="rateExponent" type="range" min="-4" max="0" step="0.05" :aria-valuetext="formatNumber(rate)" />
-      </label>
-      <label class="lab-field"><span>step h = <output>1e{{ hExponent }}</output></span>
-        <input v-model.number="hExponent" type="range" min="-12" max="0" step="1" :aria-valuetext="`1e${hExponent}`" />
-      </label>
+      <NumberControl label="Start x" :model-value="start.x" :min="surface.xRange[0]" :max="surface.xRange[1]" :typed-min="surface.xRange[0]" :typed-max="surface.xRange[1]" @update:model-value="move($event, start.y, true)" />
+      <NumberControl label="Start y" :model-value="start.y" :min="surface.yRange[0]" :max="surface.yRange[1]" :typed-min="surface.yRange[0]" :typed-max="surface.yRange[1]" @update:model-value="move(start.x, $event, true)" />
+      <NumberControl v-model="rate" label="Learning rate η" scale="log" :min="-4" :max="0" :typed-max="10" />
+      <NumberControl v-model="h" label="Step h" scale="log" :min="-12" :max="0" :typed-max="1e3" />
     </div>
     <p>{{ surface.note }}</p>
     <svg ref="svg" class="lab-plot ge-plot" :viewBox="`0 0 ${W} ${H}`" role="group" :aria-label="`${surface.label} seen from above`" @pointermove="drag" @pointerup="release" @pointercancel="release">

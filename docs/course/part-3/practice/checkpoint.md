@@ -165,9 +165,9 @@ values.iter().fold(0.0, |best, &x| {
 
 **E. The wrong identity.** All-negative input reports 0. 2 tests fail: `max_handles_negatives_and_propagates_nan` and `the_maximum_is_an_element_and_bounds_every_element`.
 
-**F. The offset is lost.** A range that does not start at 0 reads from 0. Only 1 test fails: `views_compose`. One test stands between this bug and you; what other test would you add?
+**F. The offset is lost.** A range that does not start at 0 reads from 0. Only 1 test of the lessons' code fails: `views_compose` (2 if your narrowed-diagonal test from section 2 is present). One test stands between this bug and you; what other test would you add?
 
-**G. Nodes listed several times.** Only 1 test fails: `order_lists_each_shared_node_once_after_its_parents` (5 entries instead of 3). Every gradient is still *correct*, because `pass.remove` finds nothing on repeat visits. But a chain of $n$ steps that each use the previous value twice is walked about $2^n$ times. Correct results do not mean a correct algorithm.
+**G. Nodes listed several times.** Only 1 test fails: `order_lists_each_shared_node_once_after_its_parents` (5 entries instead of 3). Every gradient is still *correct*: each repeat visit passes on only the contributions that arrived since the previous visit, and because every backward rule is linear in the incoming gradient and stored gradients add, the pieces sum to the right total. But a chain of $n$ steps that each use the previous value twice is walked about $2^n$ times. Correct results do not mean a correct algorithm.
 
 These failures were observed by making each change to the lessons' code.
 :::

@@ -72,7 +72,7 @@ Milliseconds, median of seven; two runs.
 
 i, p, j was fastest everywhere: about 6 times faster than the definition's order at 128, 5 to 6 at 500 and 24 at 512. At 128, each matrix occupies 128 KiB, and the two inputs and one output occupy 384 KiB together. The timing does not isolate cache misses from opportunities for the compiler to process independent output updates together.
 
-The surprise is 512 against 500. Only 7% more operations, but i, j, p took over four times as long and j, p, i over nine. A column of a 512-wide matrix has elements exactly 4096 bytes apart, a power of two. Caches place lines by some of the address bits, so such columns compete for the same few places (*conflict misses*). That is a plausible explanation; this experiment does not prove it. Part V returns to it. The practical lesson: **do not benchmark only powers of two.**
+The surprise is 512 against 500. Only 7% more operations, but i, j, p took over four times as long and j, p, i over nine. A column of a 512-wide matrix has elements exactly 4096 bytes apart, a power of two. Caches place lines by some of the address bits, so such columns compete for the same few places (*conflict misses*). That is a plausible explanation; this experiment does not prove it. The practical lesson: **do not benchmark only powers of two.**
 :::
 
 ## Experiment 4 — The cost of sharing {#sharing-cost}

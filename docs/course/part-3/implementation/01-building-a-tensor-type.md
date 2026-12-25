@@ -190,7 +190,7 @@ pub enum TensorError {
         /// The reduction's name.
         op: &'static str,
     },
-    /// `backward` was called on a value with more than one element.
+    /// `backward` was called on a value that does not have exactly one element.
     NonScalarBackward {
         /// The shape of that value.
         shape: Vec<usize>,

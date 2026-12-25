@@ -72,7 +72,7 @@ In training, forgetting it means each update uses the sum of *all* past gradient
 | Training task | With `zero_grad` | Without |
 | --- | --- | --- |
 | One neuron, target $-0.5$, loss after 20 steps | `0.000000` | `0.250000` (stuck at output $-1$) |
-| XOR network, seed 7, loss after 200 steps | `1.89e-3` | `0` (rounded), largest parameter `95.4` instead of `2.3` |
+| XOR network, seed 7, loss after 200 steps | `1.89e-3` | `0` (rounded), largest parameter `94.9` instead of `2.3` |
 
 The neuron overshot into the flat end of $\tanh$, where gradients vanish, and stayed there. The XOR network reached a *lower* loss: accumulated gradients kept pushing in the same direction, which happened to suit this problem, and the weights grew about forty-fold.
 

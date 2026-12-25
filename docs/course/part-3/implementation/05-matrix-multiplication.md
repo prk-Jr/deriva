@@ -213,7 +213,7 @@ pub use tensor::Tensor;
 
 ## Step 3 — Testing with laws
 
-**Why.** Four laws and an independent version of the definition, 200 random cases each.
+**Why.** Three laws (associativity, the transpose of a product, the identity) and two comparisons with an independent version of the definition, 200 random cases each, plus one fixed counterexample to commutativity.
 
 | Primitive | Why here |
 | --- | --- |

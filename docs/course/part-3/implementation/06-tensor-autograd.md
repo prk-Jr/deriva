@@ -161,7 +161,8 @@ impl Var {
         self.node.requires_grad
     }
 
-    /// Whether this variable was created directly, not by an operation.
+    /// Whether this variable has no recorded operation: it was created
+    /// directly, or every operand of the operation that made it was constant.
     pub fn is_leaf(&self) -> bool {
         matches!(self.node.op, Op::Leaf)
     }
@@ -391,7 +392,7 @@ impl fmt::Debug for Var {
 - Each stack entry carries a flag. First visit: push the node again with `true`, then its parents. The second time, its parents are done, so it joins the order.
 - `sum_to_shape` appears **once**, after every rule. For operations that do not broadcast it changes nothing.
 - **`relu_slope` is NaN at NaN.** `NaN > 0.0` is false, so a rule without the check would return gradient 0: the value would show the failure and the gradient would hide it. Multiplying by the slope, instead of choosing between `g` and `0.0`, also keeps a NaN that *arrives* from later operations ([Theory 10 §4](/course/part-3/theory/10-tensor-differentiation#relu-nan)). Part II's engine makes the same choice.
-- The gradients of a pass live in their own map and are added to the stored ones at the end. Adding straight into the stored gradients would let a second pass propagate the first pass's totals again.
+- The gradients of a pass live in their own map, and each node's total is added to its stored gradient when that node is visited. Adding straight into the stored gradients would let a second pass propagate the first pass's totals again.
 - Stored gradients are made contiguous, so `as_slice` works for optimizers.
 
 *Alternatives not chosen:* closures instead of an enum; recursion instead of a stack.

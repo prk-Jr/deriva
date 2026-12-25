@@ -14,7 +14,7 @@
   background: var(--vp-c-bg-soft);
   font-size: 0.875rem;
 }
-.lab-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr)); gap: 0.75rem 1rem; align-items: end; margin-bottom: 0.75rem; }
+.lab-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 0.75rem 1rem; align-items: end; margin-bottom: 0.75rem; }
 .lab-field { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; color: var(--vp-c-text-2); }
 .lab-field output, .lab-mono { font-family: var(--vp-font-family-mono); color: var(--vp-c-text-1); }
 .lab-field select, .lab-field input[type='text'], .lab-field input[type='number'], .lab-field input[type='file'] {

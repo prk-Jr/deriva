@@ -48,7 +48,7 @@ The map implementation creates the output vector outside the scope, partitions i
 
 ## 4. Follow assignments without assuming timing {#inspect}
 
-In the [inspector](/visual-lab/cpu-gpu-execution-inspector), increase CPU workers from one to three for twelve elements. Count four elements per worker. Real threads need not advance together or finish in worker-number order. Keeping ownership separate from timing makes the reasoning valid even when the scheduler changes its choices.
+In the [inspector](/visual-lab/cpu-gpu-execution-inspector), increase CPU workers from one to four for twelve elements. Count three elements per worker. Real threads need not advance together or finish in worker-number order. Keeping ownership separate from timing makes the reasoning valid even when the scheduler changes its choices.
 
 ## Common misconceptions
 

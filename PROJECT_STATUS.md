@@ -1,6 +1,6 @@
 # Project Status
 
-**Last updated:** 2026-12-02 (end-to-end review, Batch 3b)
+**Last updated:** 2026-12-25 (second correctness review and Visual Lab number controls)
 **Continue from:** [`authoring/HANDOFF.md`](authoring/HANDOFF.md)
 
 ## Scope of this repository
@@ -182,6 +182,12 @@ The short P3 corrections align explanations with the learner code, restore the f
 ## End-to-end review, Batch 3b (2026-12-02)
 
 Part VI now shows how invocations map to indices, how the host submits and reads GPU work, and why every lane reaches the reduction and tiling barriers. The WGSL annotation follows the element-wise source. A bound table and worked chain distinguish the carried estimate from the exact product. The theory separates Rust return values from wgpu validation, and the implementation lessons explain primitives and APIs in separate rows.
+
+## Second correctness review and Visual Lab controls (2026-12-25)
+
+Eight read-only reviewers (one per part, Parts VII and VIII together, plus one for cross-cutting pages and the Visual Lab maths) looked only for incorrect claims. Each finding was checked against the lesson source before it was fixed, and the disputed numbers were rerun (the Part II largest-parameter values, the Cargo example-only package, the descent rates). A few figures are the reviewers' own measurements, not rerun: the 2 MiB copy time, Bug F's second failing test, and Experiment 5 still passing `cargo test`. In total: more than 40 corrections across Parts I–VII, the glossary, references, research notes, decision records 0001 and 0003, and the README. Part VIII had no findings. Lesson code changed only in doc comments (Parts I, III and VII), with no change to recorded output.
+
+The Derivative Explorer, Gradient Explorer and Neural Network Playground now pair each slider with a typed number box (`NumberControl.vue`, `lib/controls.ts` with tests). Log sliders stop at 1–9 times each power of ten, so displayed values are round; typed values can go beyond the slider range within stated bounds (except the Gradient Explorer's start point, which stays inside the plotted area), and invalid input is rejected with a message. The Gradient Explorer experiment now uses rates 0.3, 0.4, 0.33 and 0.34, rechecked with the instrument maths.
 
 ## Known limitations and open decisions
 

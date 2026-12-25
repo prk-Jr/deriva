@@ -318,7 +318,7 @@ Terms used in the course, in alphabetical order. Each entry gives a definition, 
 
 - **Definition.** Splitting a computation into tiles that fit in the cache.
 - **Intuition.** Work at a desk in small piles instead of walking to the archive for each page.
-- **Programming.** Planned for Part V.
+- **Programming.** Implemented in [Optimized Matrix Multiplication](/course/part-5/implementation/04-optimized-matrix-multiplication).
 - **Related.** [Loop order](#loop-order), [cache line](#cache-line).
 - **Introduced in.** [Matrix Multiplication](/course/part-3/theory/08-matrix-multiplication#loop-orders).
 
@@ -3330,7 +3330,7 @@ Terms used in the course, in alphabetical order. Each entry gives a definition, 
 ### Workspace
 
 - **Definition.** Several packages built together, sharing one `Cargo.lock` and one `target/` folder.
-- **Programming.** The Deriva repository root. Future crates are added to `members`.
+- **Programming.** The root of your learner project, created outside the course clone in [Numerical Derivatives, Step 0](/course/implementation/01-numerical-derivatives#create-learner-project). New crates under `crates/` join through the `crates/*` pattern in `members`.
 - **Related.** [Package](#package), [virtual manifest](#virtual-manifest).
 - **Introduced in.** [Rust Building Blocks §1](/course/theory/08-rust-building-blocks#_1-how-cargo-organises-code).
 

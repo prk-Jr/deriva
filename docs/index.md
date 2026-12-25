@@ -26,7 +26,7 @@ features:
     link: /visual-lab/
     linkText: Visual Laboratory
   - title: Implement in Rust
-    details: You build each concept yourself from complete files, with the reasoning behind every choice. All lesson code is checked automatically.
+    details: You build each concept yourself from complete files, with the reasoning behind every choice. All lesson code is compiled, tested and its recorded output compared by a verification script.
     link: /course/implementation/01-numerical-derivatives
     linkText: Numerical Derivatives in Rust
   - title: Experiment and record
