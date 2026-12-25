@@ -1,6 +1,6 @@
 # Project Status
 
-**Last updated:** 2026-12-25 (second correctness review and Visual Lab number controls)
+**Last updated:** 2026-12-25 (pull-request CI and browser tests)
 **Continue from:** [`authoring/HANDOFF.md`](authoring/HANDOFF.md)
 
 ## Scope of this repository
@@ -188,6 +188,10 @@ Part VI now shows how invocations map to indices, how the host submits and reads
 Eight read-only reviewers (one per part, Parts VII and VIII together, plus one for cross-cutting pages and the Visual Lab maths) looked only for incorrect claims. Each finding was checked against the lesson source before it was fixed, and the disputed numbers were rerun (the Part II largest-parameter values, the Cargo example-only package, the descent rates). A few figures are the reviewers' own measurements, not rerun: the 2 MiB copy time, Bug F's second failing test, and Experiment 5 still passing `cargo test`. In total: more than 40 corrections across Parts I–VII, the glossary, references, research notes, decision records 0001 and 0003, and the README. Part VIII had no findings. Lesson code changed only in doc comments (Parts I, III and VII), with no change to recorded output.
 
 The Derivative Explorer, Gradient Explorer and Neural Network Playground now pair each slider with a typed number box (`NumberControl.vue`, `lib/controls.ts` with tests). Log sliders stop at 1–9 times each power of ten, so displayed values are round; typed values can go beyond the slider range within stated bounds (except the Gradient Explorer's start point, which stays inside the plotted area), and invalid input is rejected with a message. The Gradient Explorer experiment now uses rates 0.3, 0.4, 0.33 and 0.34, rechecked with the instrument maths.
+
+## Pull-request CI and browser tests (2026-12-25)
+
+Pull requests now run checks before merging. `ci.yml` runs the visualization unit tests, the site build, the link check and a Playwright suite (`docs/tests/e2e/`, 60 tests: page and instrument smoke tests, lab number controls, lesson progress) at 375 px in light and dark. `lessons.yml` runs `verify:code` on Linux when lesson or script files change, on pushes to `main` and weekly. `@playwright/test` 1.65.2 is the only new dependency (development only). Two planted regressions (accepting `h = 0`, rounding typed values to four digits) were each caught by the intended browser tests.
 
 ## Known limitations and open decisions
 

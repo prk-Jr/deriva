@@ -11,9 +11,11 @@
     "preview": "vitepress preview",
     "test": "node --test \".vitepress/theme/lib/*.test.ts\"",
     "verify:code": "node scripts/verify-lesson-code.mjs",
-    "check:links": "node scripts/check-links.mjs"
+    "check:links": "node scripts/check-links.mjs",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.2",
     "markdown-it-mathjax3": "4.3.2",
     "vitepress": "1.6.4",
     "vue": "3.5.45"

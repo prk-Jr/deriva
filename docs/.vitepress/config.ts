@@ -6,6 +6,8 @@ const base = (process.env.DOCS_BASE || '/').replace(/([^/])$/, '$1/')
 
 export default defineConfig({
   base,
+  // Playwright writes Markdown failure reports here; they are not pages.
+  srcExclude: ['test-results/**', 'playwright-report/**', 'tests/**'],
   title: 'Deriva',
   description:
     'Understand, visualize, implement and experiment: a deep-learning engine built from first principles in Rust.',
