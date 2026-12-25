@@ -62,6 +62,11 @@ jobs:
         env:
           VERIFY_TARGET_DIR: ${{ runner.temp }}/lesson-target
         run: npm run verify:code
+      - name: Verify the code on practice pages (checkpoint solutions, experiments)
+        working-directory: docs
+        env:
+          VERIFY_TARGET_DIR: ${{ runner.temp }}/lesson-target
+        run: npm run verify:practice
 
   checkpoints:
     name: Verify checkpoint bugs (Parts I–III)
