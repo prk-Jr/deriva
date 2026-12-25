@@ -226,7 +226,7 @@ pub use differentiation::{DerivativeError, central_difference, forward_differenc
 - `pub use` re-exports the three public items ([Rust Building Blocks §7](/course/theory/08-rust-building-blocks#_7-visibility-and-documentation)).
 
 ::: warning This will not compile yet
-`lib.rs` refers to `differentiation.rs`, which you create in step 4. If you run `cargo build` now, you get `error[E0583]: file not found for module 'differentiation'`. That is expected.
+`lib.rs` refers to `differentiation.rs`, which you create in step 4. If you run `cargo build` now, you get `error[E0583]: file not found for module 'differentiation'`. That is expected: the first milestone in step 4 gives you a short `differentiation.rs` to run before the complete one.
 :::
 
 ## Step 4 — The implementation: `differentiation.rs`
@@ -279,6 +279,137 @@ These are the rounding errors from [Precision §2](/course/theory/07-floating-po
 | `x.is_finite()` | `false` for NaN and ±infinity | One check covers all special values | [Numbers §5](/course/theory/06-numbers-inside-a-computer#_5-the-special-values) |
 | `(f_right - f_left) / h * 0.5` | Central-difference formula that avoids forming `2.0 * h` | Doubling a large finite step can overflow. The subtraction or division can still overflow, and halving a result near zero can introduce another rounding. | [Numbers §5](/course/theory/06-numbers-inside-a-computer#_5-the-special-values) |
 | `#[cfg(test)] mod tests` | Unit tests included when rustc builds a test target with `--test`, as Cargo does for unit tests | Can test private helpers | [§8](/course/theory/08-rust-building-blocks#_8-three-kinds-of-tests) |
+
+### Milestone 1: a first version you can run {#milestone-first-version}
+
+Before the full file, run a short version that has both formulas and only the step check. Save it as `crates/deriva-core/src/differentiation.rs` (the tab title says `(milestone 1)` only to mark it as an intermediate version). `lib.rs` from step 3 now compiles, and its documentation example runs.
+
+::: code-group
+
+```rust [crates/deriva-core/src/differentiation.rs (milestone 1)]
+//! Numerical differentiation with finite differences (first version).
+//!
+//! A *finite difference* estimates a derivative by evaluating the function a
+//! small, finite step `h` away from `x` and dividing by `h`. This first
+//! version has both formulas and one check, so you can run tests early.
+//! The complete file later in the lesson replaces it.
+
+use std::fmt;
+
+/// Reasons a finite-difference estimate cannot be computed.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum DerivativeError {
+    /// The step `h` is not a finite, strictly positive number.
+    InvalidStep {
+        /// The rejected step.
+        h: f64,
+    },
+}
+
+impl fmt::Display for DerivativeError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::InvalidStep { h } => {
+                write!(f, "step must be finite and greater than zero (h = {h})")
+            }
+        }
+    }
+}
+
+impl std::error::Error for DerivativeError {}
+
+/// Estimates `f'(x)` with the **forward difference** `(f(x + h) - f(x)) / h`.
+///
+/// # Errors
+///
+/// Returns [`DerivativeError::InvalidStep`] when `h` is not a finite
+/// positive number.
+pub fn forward_difference<F>(f: F, x: f64, h: f64) -> Result<f64, DerivativeError>
+where
+    F: Fn(f64) -> f64,
+{
+    validate_step(h)?;
+    Ok((f(x + h) - f(x)) / h)
+}
+
+/// Estimates `f'(x)` with the **central difference** `(f(x + h) - f(x - h)) / (2h)`.
+///
+/// # Errors
+///
+/// Returns [`DerivativeError::InvalidStep`] when `h` is not a finite
+/// positive number.
+pub fn central_difference<F>(f: F, x: f64, h: f64) -> Result<f64, DerivativeError>
+where
+    F: Fn(f64) -> f64,
+{
+    validate_step(h)?;
+    Ok((f(x + h) - f(x - h)) / h * 0.5)
+}
+
+/// Rejects zero, negative, NaN and infinite steps.
+fn validate_step(h: f64) -> Result<(), DerivativeError> {
+    if !h.is_finite() || h <= 0.0 {
+        return Err(DerivativeError::InvalidStep { h });
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn forward_difference_is_exact_for_a_line() {
+        // f(x) = 2x + 1 has slope 2 everywhere; h = 0.5 keeps every value exact.
+        let slope = forward_difference(|x| 2.0 * x + 1.0, 3.0, 0.5).unwrap();
+        assert_eq!(slope, 2.0);
+    }
+
+    #[test]
+    fn central_difference_is_exact_for_a_parabola() {
+        // f(x) = x² has slope 2x, so 6 at x = 3, and the central
+        // difference is exact on quadratics.
+        let slope = central_difference(|x| x * x, 3.0, 0.5).unwrap();
+        assert_eq!(slope, 6.0);
+    }
+
+    #[test]
+    fn rejects_zero_negative_and_non_finite_steps() {
+        for h in [0.0, -1.0, f64::NAN, f64::INFINITY] {
+            assert!(forward_difference(|x| x, 1.0, h).is_err(), "h = {h}");
+            assert!(central_difference(|x| x, 1.0, h).is_err(), "h = {h}");
+        }
+    }
+}
+```
+
+:::
+
+Run the tests of the `deriva-core` package. You should see three unit tests and the documentation example in `lib.rs` pass; the `test` lines may appear in a different order, and the timings may differ:
+
+::: code-group
+
+```text [Output of (milestone 1): cargo test -p deriva-core]
+
+running 3 tests
+test differentiation::tests::rejects_zero_negative_and_non_finite_steps ... ok
+test differentiation::tests::forward_difference_is_exact_for_a_line ... ok
+test differentiation::tests::central_difference_is_exact_for_a_parabola ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test crates/deriva-core/src/lib.rs - (line 8) ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+all doctests ran in 0.80s; merged doctests compilation took 0.42s
+```
+
+:::
+
+If this fails, the problem is in the workspace setup from steps 1 to 3, which is much easier to find now than after the full file. The complete file below replaces this one entirely: paste it over the whole file.
 
 ### The file
 
@@ -1313,8 +1444,9 @@ Experiments 1, 4 and 5 can also be explored visually in the [Derivative Explorer
 You create the code on this page yourself; the lessons are its only source. The repository's `reference-engine/` folder is generated from them, for comparison. To prove the code works as shown, the course repository includes a verification script that:
 
 1. extracts every code block whose title is a file path into an empty temporary project (when a file appears twice, as `Cargo.toml` does, the last version wins),
-2. runs `cargo fmt --check`, `cargo clippy -- -D warnings` and `cargo test --workspace`, and
-3. runs every command shown in an `Output of:` block, comparing the output with the page byte for byte.
+2. runs `cargo fmt --check`, `cargo clippy -- -D warnings` and `cargo test --workspace`,
+3. runs every command shown in an `Output of:` block, comparing the output with the page byte for byte, and
+4. before that, stops at each milestone, such as the short `differentiation.rs` in step 4: it writes the files in page order up to that point, runs the same checks, and compares the milestone's output (for `cargo test`, ignoring the order of the `test` lines and the timings).
 
 Run it from your clone of the course repository, not from your learner project:
 

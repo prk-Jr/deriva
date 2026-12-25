@@ -22,7 +22,7 @@ import { spawnSync } from 'node:child_process'
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
-import { docsRoot, isSafeProjectPath, lessonsInOrder, titledBlocks } from './lesson-files.mjs'
+import { docsRoot, finalFiles, lessonsInOrder } from './lesson-files.mjs'
 
 const SPEC = join(docsRoot, 'scripts', 'checkpoint-bugs.json')
 const record = process.argv.includes('--record')
@@ -40,15 +40,11 @@ function lessonsFor(group) {
   return all.slice(0, index + 1)
 }
 
-/** Writes the project as it stands after those lessons (later blocks replace earlier ones). */
+/** Writes the project as it stands after those lessons (later blocks replace earlier ones; milestone versions are skipped). */
 function writeProject(lessons, project) {
   const files = new Map()
   for (const { path } of lessons) {
-    for (const block of titledBlocks(readFileSync(path, 'utf8'))) {
-      if (block.title.startsWith('Output of')) continue
-      if (!isSafeProjectPath(block.title)) throw new Error(`${path}: unsafe file path ${block.title}`)
-      files.set(block.title, block.body)
-    }
+    for (const [file, content] of finalFiles(readFileSync(path, 'utf8'))) files.set(file, content)
   }
   for (const [file, content] of files) {
     const target = join(project, file)

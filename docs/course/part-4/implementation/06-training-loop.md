@@ -62,9 +62,11 @@ The crate root registers the data, metrics, synthetic-data and training modules.
 
 Putting the implementations inline in `lib.rs` would mix data handling and the training loop into the public API index. Exposing only the module paths would require existing callers to rewrite imports such as `deriva_nn::Linear` and would tie those calls to the layout of the source files.
 
+So that you can run something after each file, start with a crate root that adds only the data module. Save it as `crates/deriva-nn/src/lib.rs` (the `(milestone 1)` in the tab title only marks it as an intermediate version); the milestones below extend it, and Step 5 gives the complete file shown in this table.
+
 ::: code-group
 
-```rust [crates/deriva-nn/src/lib.rs]
+```rust [crates/deriva-nn/src/lib.rs (milestone 1)]
 //! Neural networks on the tensor engine.
 //!
 //! ```
@@ -83,13 +85,10 @@ pub mod init;
 pub mod layer;
 pub mod linear;
 pub mod loss;
-pub mod metrics;
 pub mod optimizer;
 pub mod random;
 pub mod sequential;
 pub mod sgd;
-pub mod synthetic;
-pub mod train;
 
 pub use activation::Activation;
 pub use adam::{Adam, AdamSettings};
@@ -103,12 +102,9 @@ pub use optimizer::Optimizer;
 pub use random::Random;
 pub use sequential::Sequential;
 pub use sgd::{Sgd, SgdSettings};
-pub use train::{EpochRecord, Evaluation, FitSettings, evaluate, fit, train_epoch};
 ```
 
 :::
-
-After copying the remaining files, run `cargo test -p deriva-nn --doc` from the learner workspace root to check the crate-level example. The shared executable and exact stdout appear in Step 9.
 
 ## Step 2 — src/data.rs
 
@@ -315,7 +311,59 @@ impl Standardizer {
 
 :::
 
-After copying the remaining files in this lesson, run `cargo test -p deriva-nn` to check this file in context, then `cargo run --quiet --example nn_training` for the exact stdout shown below.
+### Milestone 1: split and standardize a dataset {#milestone-dataset}
+
+Run the data module before writing anything else. Save this short program as `crates/deriva-nn/examples/nn_training.rs`; Step 9 replaces it with the complete training example.
+
+::: code-group
+
+```rust [crates/deriva-nn/examples/nn_training.rs (milestone 1)]
+//! A first look at a dataset: rows stay with their labels when split, and
+//! the standardizer fitted on training rows is reused for validation rows.
+use deriva_nn::{Dataset, NnError, Random, Standardizer};
+use deriva_tensor::Tensor;
+
+fn main() -> Result<(), NnError> {
+    // Row i is [i, 10i] with label i % 2, so the first column names the row.
+    let rows = 6;
+    let data = (0..rows)
+        .flat_map(|i| [i as f64, 10.0 * i as f64])
+        .collect();
+    let labels = (0..rows).map(|i| i % 2).collect();
+    let all = Dataset::new(Tensor::from_vec(data, &[rows, 2])?, labels, 2)?;
+    println!(
+        "examples: {}; width: {}; classes: {}",
+        all.examples(),
+        all.width(),
+        all.classes()
+    );
+    let parts = all.split(&[4, 2], &mut Random::new(3))?;
+    for (name, part) in ["train", "validation"].into_iter().zip(&parts) {
+        let ids: Vec<f64> = part.features().to_vec().into_iter().step_by(2).collect();
+        println!("{name}: rows {ids:?}; labels {:?}", part.labels());
+    }
+    let scaler = Standardizer::fit(&parts[0])?;
+    let scaled = scaler.apply(&parts[1])?.features().to_vec();
+    let shown: Vec<String> = scaled.iter().map(|v| format!("{v:.3}")).collect();
+    println!("validation, standardized: [{}]", shown.join(", "));
+    Ok(())
+}
+```
+
+:::
+
+Run it from the learner workspace root. Every row keeps its label after the shuffle (odd row numbers have label 1), and the validation rows are scaled with the mean and spread measured on the four training rows, so they need not come out at mean 0:
+
+::: code-group
+
+```text [Output of (milestone 1): cargo run --quiet --example nn_training]
+examples: 6; width: 2; classes: 2
+train: rows [1.0, 4.0, 5.0, 2.0]; labels [1, 0, 1, 0]
+validation: rows [3.0, 0.0]; labels [1, 0]
+validation, standardized: [0.000, 0.000, -1.897, -1.897]
+```
+
+:::
 
 ## Step 3 — src/metrics.rs
 
@@ -421,7 +469,7 @@ fn check_lengths(predicted: &[usize], labels: &[usize]) -> Result<(), NnError> {
 
 :::
 
-After copying the remaining files in this lesson, run `cargo test -p deriva-nn` to check this file in context, then `cargo run --quiet --example nn_training` for the exact stdout shown below.
+Milestone 2, after the next step, runs this file.
 
 ## Step 4 — src/synthetic.rs
 
@@ -488,7 +536,114 @@ pub fn spirals(
 
 :::
 
-After copying the remaining files in this lesson, run `cargo test -p deriva-nn` to check this file in context, then `cargo run --quiet --example nn_training` for the exact stdout shown below.
+### Milestone 2: metrics and the spiral dataset {#milestone-metrics}
+
+Expose the two new modules, then run a second short version of the example. Replace `crates/deriva-nn/src/lib.rs` with this version (Step 5 completes it):
+
+::: code-group
+
+```rust [crates/deriva-nn/src/lib.rs (milestone 2)]
+//! Neural networks on the tensor engine.
+//!
+//! ```
+//! use deriva_nn::{Layer, Linear};
+//! use deriva_tensor::{Tensor, Var};
+//! let model = Linear::from_tensors(Tensor::zeros(&[2, 3])?, Tensor::zeros(&[3])?)?;
+//! assert_eq!(model.forward(&Var::constant(Tensor::zeros(&[4, 2])?))?.shape(), [4, 3]);
+//! # Ok::<(), deriva_nn::NnError>(())
+//! ```
+
+pub mod activation;
+pub mod adam;
+pub mod data;
+pub mod error;
+pub mod init;
+pub mod layer;
+pub mod linear;
+pub mod loss;
+pub mod metrics;
+pub mod optimizer;
+pub mod random;
+pub mod sequential;
+pub mod sgd;
+pub mod synthetic;
+
+pub use activation::Activation;
+pub use adam::{Adam, AdamSettings};
+pub use data::{Dataset, Standardizer};
+pub use error::NnError;
+pub use init::Init;
+pub use layer::Layer;
+pub use linear::Linear;
+pub use loss::{cross_entropy, log_softmax, mean_squared_error};
+pub use optimizer::Optimizer;
+pub use random::Random;
+pub use sequential::Sequential;
+pub use sgd::{Sgd, SgdSettings};
+```
+
+:::
+
+Then replace `crates/deriva-nn/examples/nn_training.rs` with this program, which scores four fixed examples and counts the spiral points; Step 9 replaces it again:
+
+::: code-group
+
+```rust [crates/deriva-nn/examples/nn_training.rs (milestone 2)]
+//! Metrics on fixed scores, and the size of the generated spiral dataset.
+use deriva_nn::metrics::{accuracy, confusion_matrix, predictions};
+use deriva_nn::synthetic::spirals;
+use deriva_nn::{NnError, Random};
+use deriva_tensor::Tensor;
+
+fn main() -> Result<(), NnError> {
+    // Four examples, three class scores each; the largest score wins.
+    let scores = Tensor::from_vec(
+        vec![
+            2.0, 1.0, 0.0, // class 0
+            0.0, 3.0, 1.0, // class 1
+            1.0, 1.0, 0.5, // a tie between 0 and 1 goes to 0
+            0.0, 0.0, 4.0, // class 2
+        ],
+        &[4, 3],
+    )?;
+    let predicted = predictions(&scores)?;
+    let labels = [0, 1, 2, 2];
+    println!("predicted: {predicted:?}; labels: {labels:?}");
+    println!("accuracy: {:.3}", accuracy(&predicted, &labels)?);
+    println!("confusion (row = true class, column = predicted):");
+    for row in confusion_matrix(&predicted, &labels, 3)? {
+        println!("  {row:?}");
+    }
+    let spiral = spirals(60, 3, 0.1, &mut Random::new(7))?;
+    let per_class: Vec<usize> = (0..spiral.classes())
+        .map(|class| spiral.labels().iter().filter(|&&l| l == class).count())
+        .collect();
+    println!(
+        "spirals: {} examples of width {}; per class {per_class:?}",
+        spiral.examples(),
+        spiral.width()
+    );
+    Ok(())
+}
+```
+
+:::
+
+Run `cargo run --quiet --example nn_training`. Three of the four predictions are right, the tie in the third row goes to class 0, and the spiral generator gives 60 two-feature points per class:
+
+::: code-group
+
+```text [Output of (milestone 2): cargo run --quiet --example nn_training]
+predicted: [0, 1, 0, 2]; labels: [0, 1, 2, 2]
+accuracy: 0.750
+confusion (row = true class, column = predicted):
+  [1, 0, 0]
+  [0, 1, 0]
+  [1, 0, 1]
+spirals: 180 examples of width 2; per class [60, 60, 60]
+```
+
+:::
 
 ## Step 5 — src/train.rs
 
@@ -679,7 +834,55 @@ fn finite_loss(loss: &Var) -> Result<f64, NnError> {
 
 :::
 
-After copying the remaining files in this lesson, run `cargo test -p deriva-nn` to check this file in context, then `cargo run --quiet --example nn_training` for the exact stdout shown below.
+### The complete crate root {#training-crate-root}
+
+With `train.rs` in place, replace `crates/deriva-nn/src/lib.rs` with the complete version that Step 1 describes. It adds the `train` module and puts the training names at the crate root:
+
+::: code-group
+
+```rust [crates/deriva-nn/src/lib.rs]
+//! Neural networks on the tensor engine.
+//!
+//! ```
+//! use deriva_nn::{Layer, Linear};
+//! use deriva_tensor::{Tensor, Var};
+//! let model = Linear::from_tensors(Tensor::zeros(&[2, 3])?, Tensor::zeros(&[3])?)?;
+//! assert_eq!(model.forward(&Var::constant(Tensor::zeros(&[4, 2])?))?.shape(), [4, 3]);
+//! # Ok::<(), deriva_nn::NnError>(())
+//! ```
+
+pub mod activation;
+pub mod adam;
+pub mod data;
+pub mod error;
+pub mod init;
+pub mod layer;
+pub mod linear;
+pub mod loss;
+pub mod metrics;
+pub mod optimizer;
+pub mod random;
+pub mod sequential;
+pub mod sgd;
+pub mod synthetic;
+pub mod train;
+
+pub use activation::Activation;
+pub use adam::{Adam, AdamSettings};
+pub use data::{Dataset, Standardizer};
+pub use error::NnError;
+pub use init::Init;
+pub use layer::Layer;
+pub use linear::Linear;
+pub use loss::{cross_entropy, log_softmax, mean_squared_error};
+pub use optimizer::Optimizer;
+pub use random::Random;
+pub use sequential::Sequential;
+pub use sgd::{Sgd, SgdSettings};
+pub use train::{EpochRecord, Evaluation, FitSettings, evaluate, fit, train_epoch};
+```
+
+:::
 
 ## Step 6 — tests/data.rs
 
@@ -840,7 +1043,31 @@ fn noise_moves_points_by_about_its_size() {
 
 :::
 
-After copying the remaining files in this lesson, run `cargo test -p deriva-nn` to check this file in context, then `cargo run --quiet --example nn_training` for the exact stdout shown below.
+### Milestone 3: run the data tests {#milestone-data-tests}
+
+Every module now exists, so the crate builds with its complete root. Run the dataset tests you just saved; all eight pass (the order of the `test` lines and the timing can differ):
+
+::: code-group
+
+```text [Output of (milestone 3): cargo test -p deriva-nn --test data]
+
+running 8 tests
+test a_split_shuffles_and_shares_no_row ... ok
+test a_standardizer_uses_only_what_it_was_fitted_on ... ok
+test a_constant_feature_becomes_zero_and_not_nan ... ok
+test a_subset_keeps_rows_and_labels_together ... ok
+test unusable_data_is_refused ... ok
+test spirals_are_balanced_and_lie_on_their_arms ... ok
+test views_are_accepted_as_features ... ok
+test noise_moves_points_by_about_its_size ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+```
+
+:::
+
+The remaining tests and the complete example follow. After each of them, `cargo test -p deriva-nn` checks the new file in context.
 
 ## Step 7 — tests/training.rs
 
@@ -1211,7 +1438,7 @@ fn every_batch_clears_the_previous_batchs_gradient() {
 
 :::
 
-After copying the remaining files in this lesson, run `cargo test -p deriva-nn` to check this file in context, then `cargo run --quiet --example nn_training` for the exact stdout shown below.
+After copying it, run `cargo test -p deriva-nn` to check this file in context; Step 9 gives the complete example and its exact output.
 
 ## Step 8 — tests/edge_cases.rs
 
@@ -1291,7 +1518,7 @@ fn overflowing_standardization_does_not_turn_huge_features_into_zero() {
 
 :::
 
-After copying the remaining files in this lesson, run `cargo test -p deriva-nn` to check this file in context, then `cargo run --quiet --example nn_training` for the exact stdout shown below.
+After copying it, run `cargo test -p deriva-nn` to check this file in context; Step 9 gives the complete example and its exact output.
 
 ## Step 9 — Run and inspect
 

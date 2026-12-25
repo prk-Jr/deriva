@@ -68,6 +68,28 @@ Then `# Title`, `<LessonMeta />`, an intro paragraph, `## Learning objectives`, 
 
 Only use `Output of:` for deterministic stdout (no timings, no thread-order-dependent text, no unseeded randomness). If the output is deterministic on one platform but differs on others (for example last digits from the system maths library), title it `Output of (macOS): <command>`: CI on Linux then runs the command without comparing it, and the weekly macOS job compares it exactly. Benchmark numbers go in normal ```text blocks labelled "measured on Apple Silicon (M-series), Rust 1.99.1; your numbers will differ".
 
+**Milestones.** A long implementation lesson should let the learner run something every couple of hundred pasted lines instead of only at the end. A milestone is a point where the files written so far, possibly with a smaller intermediate version of some file, build and run with a stated result. Write the intermediate version as a complete file titled `<path> (milestone N)`, and record what the learner sees in a block titled `Output of (milestone N): <command>` (or `Output of (milestone N, macOS): <command>`):
+
+````markdown
+::: code-group
+
+```rust [crates/deriva-tensor/examples/tensor_autograd.rs (milestone 1)]
+…entire first version…
+```
+
+:::
+
+::: code-group
+
+```text [Output of (milestone 1): cargo run --quiet --example tensor_autograd]
+…exact stdout…
+```
+
+:::
+````
+
+Rules, enforced by the verifier: every milestone has at least one `Output of (milestone N)` block; milestones are numbered 1, 2, … in page order; every `(milestone N)` file is followed later in the same lesson by the untagged final block for the same path (only untagged blocks reach later lessons, checkpoints and `reference-engine/`). At milestone N the verifier writes every file block of the page up to the last block tagged N, in page order, runs the full checks (`scripts/check.sh`), then compares the milestone's outputs. Prefer a small first version of the lesson's own example with exact, platform-independent numbers; a `cargo test` command is also allowed, and for milestone outputs only the order of the `test … ok` lines and the timings are ignored. An intermediate file must keep everything that earlier lessons' code and tests use, and be clippy- and fmt-clean. In one or two sentences, say which path to save it under (without the suffix), what to run, what to expect, and that the complete file later replaces it. Give milestone headings explicit ids.
+
 Headings containing math (`$…$`) or code get unpredictable anchors: add an explicit id, `## Title with $x$ {#short-id}`. Do not write `{{` in prose (Vue interpolation). Use `$…$` / `$$…$$` for maths (MathJax).
 
 ## Code rules

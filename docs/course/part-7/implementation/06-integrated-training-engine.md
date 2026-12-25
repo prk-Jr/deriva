@@ -587,6 +587,47 @@ mod tests {
 
 :::
 
+### Milestone 1: the tensor crate still passes {#milestone-tensor-recheck}
+
+With both replacements saved, the workspace builds again. Run the tensor autograd and gradient-check suites, which exercise matrix-product nodes through the new saved-kernel path; every test should pass, as it did before the change (the order of the `test` lines and the timings may differ):
+
+::: code-group
+
+```text [Output of (milestone 1): cargo test -p deriva-tensor --test autograd --test gradient_check]
+
+running 13 tests
+test a_diamond_is_not_counted_twice ... ok
+test a_variable_used_twice_receives_both_contributions ... ok
+test detach_stops_the_gradient ... ok
+test gradients_accumulate_across_passes_until_cleared ... ok
+test backward_on_a_constant_does_nothing ... ok
+test a_broadcast_operand_gets_a_gradient_of_its_own_shape ... ok
+test an_old_graph_keeps_the_values_it_was_computed_with ... ok
+test ln_does_not_hide_its_domain_in_the_backward_pass ... ok
+test stored_gradients_are_contiguous ... ok
+test relu_has_slope_zero_at_zero ... ok
+test relu_does_not_hide_nan_in_the_backward_pass ... ok
+test misuse_is_reported ... ok
+test a_linear_layer_can_be_fitted_by_gradient_descent ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+
+running 7 tests
+test inputs_that_are_views ... ok
+test unary_operations ... ok
+test shape_operations ... ok
+test matrix_multiplication ... ok
+test a_two_layer_network_with_softmax_and_cross_entropy ... ok
+test reductions ... ok
+test binary_operations_with_every_kind_of_broadcast ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+```
+
+:::
+
 ## Step 3 — Expose a CPU-only training entry point {#training-entry}
 
 The complete crate root keeps the forward, optimization and model APIs. It adds the small training wrapper in the next file.
@@ -655,6 +696,76 @@ pub fn fit_with_backend(
         fit(model, optimizer, train, validation, settings, random)
     })
 }
+```
+
+:::
+
+### Milestone 2: train with every CPU kernel {#milestone-train-every-kernel}
+
+The trainer entry point already works with the Part V kernels you have. Save this short program as `crates/deriva-engine/examples/engine_training.rs`; it takes one training step from the same starting weights with the reference and each of the six Part V methods, and counts the methods whose loss and weights match the reference bit for bit. Step 7 replaces it with the complete example.
+
+::: code-group
+
+```rust [crates/deriva-engine/examples/engine_training.rs (milestone 2)]
+//! Compares one CPU training step across every Part V matrix kernel.
+
+use std::error::Error;
+
+use deriva_cpu::matmul::Method;
+use deriva_engine::{
+    CpuBackend,
+    model::{HiddenActivation, Model},
+    training::fit_with_backend,
+};
+use deriva_nn::{Adam, AdamSettings, Dataset, FitSettings, Init, Layer, Random};
+use deriva_tensor::Tensor;
+
+fn main() -> Result<(), Box<dyn Error>> {
+    let data = Dataset::new(
+        Tensor::from_vec(vec![-1.0, 0.3, -0.2, -0.7, 0.5, 0.8, 0.1, -0.4], &[4, 2])?,
+        vec![0, 0, 1, 1],
+        2,
+    )?;
+    let settings = FitSettings {
+        epochs: 1,
+        batch_size: data.examples(),
+        patience: None,
+    };
+    let mut results = Vec::new();
+    for backend in std::iter::once(CpuBackend::Reference).chain(Method::ALL.map(CpuBackend::PartV))
+    {
+        let model = Model::new(
+            &[2, 3, 2],
+            HiddenActivation::Tanh,
+            Init::Xavier,
+            &mut Random::new(9),
+        )?;
+        let mut optimizer = Adam::new(model.parameters(), AdamSettings::default())?;
+        let history = fit_with_backend(
+            backend,
+            &model,
+            &mut optimizer,
+            &data,
+            &data,
+            settings,
+            &mut Random::new(31),
+        )?;
+        results.push((history[0].train_loss.to_bits(), model.to_bytes()?));
+    }
+    let agree = results[1..].iter().filter(|r| **r == results[0]).count();
+    println!("Part V methods matching the CPU reference: {agree}");
+    Ok(())
+}
+```
+
+:::
+
+Run it; all six methods should match:
+
+::: code-group
+
+```text [Output of (milestone 2): cargo run --quiet -p deriva-engine --example engine_training]
+Part V methods matching the CPU reference: 6
 ```
 
 :::
@@ -909,7 +1020,7 @@ fn multiply_block(a: &[f64], b: &[f64], c: &mut [f64], depth: usize, n: usize) {
 
 ## Step 5 — Recheck the earlier crates {#recheck-training-crates}
 
-After the three replacements, run `cargo test -p deriva-tensor -p deriva-cpu -p deriva-nn` from the learner workspace root. These suites cover the original tensor API, CPU kernels and neural-network behavior before the integration tests exercise the new entry point. Expect these summaries.
+After the three replacements, run `cargo test -p deriva-tensor -p deriva-cpu -p deriva-nn` from the learner workspace root. Milestone 1 ran two of the tensor suites; this reruns all three crates now that `matmul.rs` has changed too. These suites cover the original tensor API, CPU kernels and neural-network behavior before the integration tests exercise the new entry point. Expect these summaries.
 
 | Crate and test binary | Expected summary |
 | --- | --- |
@@ -1436,7 +1547,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 
 :::
 
-Run `cargo run --quiet -p deriva-engine --example engine_training`. A true comparison before the next update establishes that loading preserved the model. The false comparison after the update shows that the next Adam step depends on the state omitted by the archive.
+This complete file replaces the milestone 2 version. Run `cargo run --quiet -p deriva-engine --example engine_training`. A true comparison before the next update establishes that loading preserved the model. The false comparison after the update shows that the next Adam step depends on the state omitted by the archive.
 
 ::: code-group
 

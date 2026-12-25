@@ -69,32 +69,22 @@ Start the crate by exposing the modules for errors, initialization, layers and r
 
 **Alternatives.** A single source file would avoid module declarations but would put sampling, error formatting and layer arithmetic together. Module-qualified imports alone would require callers to know which files define the layer and its trait.
 
-After copying this lesson’s files, run `cargo test -p deriva-nn --doc`. The documentation test asserts the shape `[4, 3]` and prints no model values.
+The crate root grows with the lesson. Start with a version that declares only the error module, so that you can build and test the crate after step 3; its documentation test checks one error message. Save it as `crates/deriva-nn/src/lib.rs` (the `(milestone 1)` in the tab title only marks it as an intermediate version). The complete crate root, with the table above, comes at the end of step 7 and replaces this file.
 
 ::: code-group
 
-```rust [crates/deriva-nn/src/lib.rs]
+```rust [crates/deriva-nn/src/lib.rs (milestone 1)]
 //! Neural networks on the tensor engine.
 //!
 //! ```
-//! use deriva_nn::{Layer, Linear};
-//! use deriva_tensor::{Tensor, Var};
-//! let model = Linear::from_tensors(Tensor::zeros(&[2, 3])?, Tensor::zeros(&[3])?)?;
-//! assert_eq!(model.forward(&Var::constant(Tensor::zeros(&[4, 2])?))?.shape(), [4, 3]);
-//! # Ok::<(), deriva_nn::NnError>(())
+//! use deriva_nn::NnError;
+//! let error = NnError::Zero { what: "inputs" };
+//! assert_eq!(error.to_string(), "the number of inputs must be at least 1");
 //! ```
 
 pub mod error;
-pub mod init;
-pub mod layer;
-pub mod linear;
-pub mod random;
 
 pub use error::NnError;
-pub use init::Init;
-pub use layer::Layer;
-pub use linear::Linear;
-pub use random::Random;
 ```
 
 :::
@@ -135,7 +125,7 @@ workspace = true
 
 :::
 
-After copying the remaining files in this lesson, run `cargo test -p deriva-nn` to check this file in context, then `cargo run --quiet --example nn_linear` for the exact stdout shown below.
+You run this manifest for the first time at the end of step 3.
 
 ## Step 3 — src/error.rs
 
@@ -266,7 +256,28 @@ impl From<TensorError> for NnError {
 
 :::
 
-After copying the remaining files in this lesson, run `cargo test -p deriva-nn` to check this file in context, then `cargo run --quiet --example nn_linear` for the exact stdout shown below.
+### Milestone 1: build and test the new crate {#milestone-nn-error}
+
+The crate now has a manifest, a root and one module. Run its tests: there are no unit tests yet, and the documentation test in `lib.rs` checks the message of one error. The `test` lines and timings may differ:
+
+::: code-group
+
+```text [Output of (milestone 1): cargo test -p deriva-nn]
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test crates/deriva-nn/src/lib.rs - (line 3) ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+all doctests ran in 0.75s; merged doctests compilation took 0.35s
+```
+
+:::
 
 ## Step 4 — src/random.rs
 
@@ -421,7 +432,7 @@ mod tests {
 
 :::
 
-After copying the remaining files in this lesson, run `cargo test -p deriva-nn` to check this file in context, then `cargo run --quiet --example nn_linear` for the exact stdout shown below.
+You run these tests at the end of step 5, together with the initialization tests.
 
 ## Step 5 — src/init.rs
 
@@ -535,7 +546,53 @@ mod tests {
 
 :::
 
-After copying the remaining files in this lesson, run `cargo test -p deriva-nn` to check this file in context, then `cargo run --quiet --example nn_linear` for the exact stdout shown below.
+### Milestone 2: run the sampling tests {#milestone-nn-sampling}
+
+Replace `crates/deriva-nn/src/lib.rs` with this version, which also declares and re-exports `random` and `init`. It is still intermediate: the complete file at the end of step 7 replaces it.
+
+::: code-group
+
+```rust [crates/deriva-nn/src/lib.rs (milestone 2)]
+//! Neural networks on the tensor engine.
+//!
+//! ```
+//! use deriva_nn::NnError;
+//! let error = NnError::Zero { what: "inputs" };
+//! assert_eq!(error.to_string(), "the number of inputs must be at least 1");
+//! ```
+
+pub mod error;
+pub mod init;
+pub mod random;
+
+pub use error::NnError;
+pub use init::Init;
+pub use random::Random;
+```
+
+:::
+
+Run the unit tests of the library. Expect the five generator tests from step 4 and the three initialization tests from this step to pass (in any order):
+
+::: code-group
+
+```text [Output of (milestone 2): cargo test -p deriva-nn --lib]
+
+running 8 tests
+test init::tests::bad_sizes_and_spreads_are_reported ... ok
+test init::tests::standard_deviations_follow_the_formulas ... ok
+test random::tests::below_reaches_every_value_about_equally_often ... ok
+test random::tests::matches_the_fixed_seed_sequence ... ok
+test init::tests::samples_have_the_promised_shape_and_spread ... ok
+test random::tests::every_order_of_three_items_is_about_equally_likely ... ok
+test random::tests::uniform_numbers_have_the_right_range_mean_and_variance ... ok
+test random::tests::normal_numbers_have_mean_0_variance_1_and_two_tails ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+```
+
+:::
 
 ## Step 6 — src/layer.rs
 
@@ -583,7 +640,7 @@ pub trait Layer {
 
 :::
 
-After copying the remaining files in this lesson, run `cargo test -p deriva-nn` to check this file in context, then `cargo run --quiet --example nn_linear` for the exact stdout shown below.
+`layer.rs` is not declared in `lib.rs` yet, so it is first compiled at the end of step 7.
 
 ## Step 7 — src/linear.rs
 
@@ -694,7 +751,39 @@ impl Layer for Linear {
 
 :::
 
-After copying the remaining files in this lesson, run `cargo test -p deriva-nn` to check this file in context, then `cargo run --quiet --example nn_linear` for the exact stdout shown below.
+### The complete crate root {#nn-crate-root}
+
+Replace `crates/deriva-nn/src/lib.rs` with its complete version from step 1's table: every module is declared, and `Linear`, `Layer`, `Init`, `Random` and `NnError` are re-exported at the crate root. Its documentation test builds a layer and checks that a batch of four rows gives shape `[4, 3]`; run `cargo test -p deriva-nn --doc` to see it pass.
+
+::: code-group
+
+```rust [crates/deriva-nn/src/lib.rs]
+//! Neural networks on the tensor engine.
+//!
+//! ```
+//! use deriva_nn::{Layer, Linear};
+//! use deriva_tensor::{Tensor, Var};
+//! let model = Linear::from_tensors(Tensor::zeros(&[2, 3])?, Tensor::zeros(&[3])?)?;
+//! assert_eq!(model.forward(&Var::constant(Tensor::zeros(&[4, 2])?))?.shape(), [4, 3]);
+//! # Ok::<(), deriva_nn::NnError>(())
+//! ```
+
+pub mod error;
+pub mod init;
+pub mod layer;
+pub mod linear;
+pub mod random;
+
+pub use error::NnError;
+pub use init::Init;
+pub use layer::Layer;
+pub use linear::Linear;
+pub use random::Random;
+```
+
+:::
+
+After copying the remaining files in this lesson, run `cargo test -p deriva-nn` to check these files in context, then `cargo run --quiet --example nn_linear` for the exact stdout shown below.
 
 ## Step 8 — tests/support/mod.rs
 
