@@ -32,7 +32,11 @@ concurrency:
 jobs:
   verify:
     name: Verify lesson code (all parts)
-    runs-on: ubuntu-latest
+    # macOS, because the recorded outputs were produced there: f64::sin comes
+    # from the platform maths library, so Part I's table differs in its last
+    # digits on Linux (documented in Floating-Point Precision §3). A Linux run
+    # matched the other 39 recorded outputs and passed every lesson check.
+    runs-on: macos-latest
     timeout-minutes: 90
     steps:
       - name: Check out repository

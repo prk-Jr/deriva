@@ -191,7 +191,7 @@ The Derivative Explorer, Gradient Explorer and Neural Network Playground now pai
 
 ## Pull-request CI and browser tests (2026-12-25)
 
-Pull requests now run checks before merging. `ci.yml` runs the visualization unit tests, the site build, the link check and a Playwright suite (`docs/tests/e2e/`, 60 tests: page and instrument smoke tests, lab number controls, lesson progress) at 375 px in light and dark. `lessons.yml` runs `verify:code` on Linux when lesson or script files change, on pushes to `main` and weekly. `@playwright/test` 1.65.2 is the only new dependency (development only). Two planted regressions (accepting `h = 0`, rounding typed values to four digits) were each caught by the intended browser tests.
+Pull requests now run checks before merging. `ci.yml` runs the visualization unit tests, the site build, the link check and a Playwright suite (`docs/tests/e2e/`, 60 tests: page and instrument smoke tests, lab number controls, lesson progress) at 375 px in light and dark. `lessons.yml` runs `verify:code` on macOS when lesson or script files change, on pushes to `main` and weekly. A first run on Linux passed every lesson check and matched 39 of 40 recorded outputs; Part I's `sin` table differed in its last digits, as Floating-Point Precision §3 explains, so the job uses the platform the outputs were recorded on. `@playwright/test` 1.65.2 is the only new dependency (development only). Two planted regressions (accepting `h = 0`, rounding typed values to four digits) were each caught by the intended browser tests.
 
 ## Known limitations and open decisions
 
