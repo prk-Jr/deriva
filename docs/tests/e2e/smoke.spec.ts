@@ -51,3 +51,15 @@ for (const name of INSTRUMENTS) {
     expect(await horizontalOverflow(page)).toBe(0)
   })
 }
+
+test('lessons show their measured size', async ({ page, consoleProblems }) => {
+  void consoleProblems
+  await open(page, '/course/implementation/01-numerical-derivatives')
+  const details = page.getByRole('complementary', { name: 'Lesson details' })
+  await expect(details).toContainText(/About [\d,]+ words · [\d,]+ lines of code in \d+ files/)
+  await open(page, '/course/theory/01-functions')
+  const theory = page.getByRole('complementary', { name: 'Lesson details' })
+  await expect(theory).toContainText(/About [\d,]+ words/)
+  // Theory lessons have no files to type.
+  await expect(theory).not.toContainText('lines of code')
+})

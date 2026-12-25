@@ -14,6 +14,7 @@
  */
 import { computed } from 'vue'
 import { useData, withBase } from 'vitepress'
+import { describeSize, type PageSize } from '../lib/page-size.ts'
 
 interface LessonLink {
   text: string
@@ -24,6 +25,10 @@ const { frontmatter } = useData()
 const track = computed<'theory' | 'implementation' | 'research' | undefined>(() => frontmatter.value.track)
 const prerequisites = computed<LessonLink[]>(() => frontmatter.value.prerequisites ?? [])
 const companions = computed<LessonLink[]>(() => frontmatter.value.companions ?? [])
+const size = computed(() => {
+  const measured = frontmatter.value.size as PageSize | undefined
+  return measured ? describeSize(measured) : ''
+})
 const trackLabel = computed(() =>
   track.value === 'theory' ? 'Theory track'
     : track.value === 'implementation' ? 'Implementation track'
@@ -49,6 +54,10 @@ const trackLabel = computed(() =>
           </template>
           <span v-else>None. This is a starting point.</span>
         </dd>
+      </div>
+      <div v-if="size">
+        <dt>Size</dt>
+        <dd>{{ size }}</dd>
       </div>
       <div v-if="companions.length">
         <dt>Companions</dt>

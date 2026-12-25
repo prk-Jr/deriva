@@ -1,6 +1,10 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+
 import { defineConfig } from 'vitepress'
 
 import { buildSidebar } from './sidebar'
+import { pageSize } from './theme/lib/page-size.ts'
 
 const base = (process.env.DOCS_BASE || '/').replace(/([^/])$/, '$1/')
 
@@ -28,6 +32,13 @@ export default defineConfig({
     // Higher-contrast code colours than the defaults: every token meets
     // WCAG AA (4.5:1) against the code background in both modes.
     theme: { light: 'github-light-high-contrast', dark: 'github-dark-default' },
+  },
+
+  // Lessons show their measured size (words, lines of code to type).
+  transformPageData(pageData, { siteConfig }) {
+    if (!pageData.frontmatter.track) return
+    const source = readFileSync(resolve(siteConfig.srcDir, pageData.relativePath), 'utf8')
+    pageData.frontmatter.size = pageSize(source)
   },
 
   themeConfig: {
