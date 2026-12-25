@@ -4,6 +4,13 @@ import { computed, ref, useId, watch } from 'vue'
 import { buildTimeline, type Device, type Operation } from '../lib/execution-model.ts'
 import { usePlayer } from '../lib/use-player.ts'
 
+const props = withDefaults(
+  defineProps<{
+    /** Offer CPU threads only (Part V, before GPU blocks are taught in Part VI). */
+    cpuOnly?: boolean
+  }>(),
+  { cpuOnly: false },
+)
 const uid = useId()
 const device = ref<Device>('cpu')
 const operation = ref<Operation>('elementwise')
@@ -31,7 +38,7 @@ watch([device, operation, elements, workers], () => go(0))
   <figure class="lab" :aria-labelledby="`${uid}-c`">
     <p class="ex-model"><b>This is a model, not a measurement.</b> It shows how work can be divided. It says nothing about how long anything takes.</p>
     <div class="lab-controls">
-      <label class="lab-field"><span>Device</span><select v-model="device"><option value="cpu">CPU threads</option><option value="gpu">GPU blocks</option></select></label>
+      <label v-if="!props.cpuOnly" class="lab-field"><span>Device</span><select v-model="device"><option value="cpu">CPU threads</option><option value="gpu">GPU blocks</option></select></label>
       <label class="lab-field"><span>Operation</span><select v-model="operation"><option value="elementwise">element-wise: out[i] = 2 × in[i]</option><option value="reduction">reduction: sum of in[i]</option></select></label>
       <label class="lab-field"><span>elements = <output>{{ elements }}</output></span><input v-model.number="elements" type="range" min="1" max="16" step="1" aria-label="Elements" /></label>
       <label class="lab-field"><span>{{ device === 'cpu' ? 'threads' : 'threads per block' }}</span><select v-model.number="workers"><option v-for="w in [1, 2, 4, 8]" :key="w" :value="w">{{ w }}</option></select></label>

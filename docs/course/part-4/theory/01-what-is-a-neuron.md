@@ -103,6 +103,8 @@ A learned feature can appear in a hidden layer: its output becomes an input to l
 
 **Investigation.** In the [Neural Network Playground](/visual-lab/neural-network-playground), reset the seed, train briefly, then reset again. Predict which numbers repeat before running. The playground already shows a full network; identify only the input, weighted connections and hidden-unit outputs for now.
 
+<NeuralNetworkPlayground />
+
 ::: details Answers
 
 An input is supplied per example; a weight persists across examples and training adjusts it. The calculation is $z=-2+6-1=3$, so ReLU returns 3. Matrix multiplication computes the same weighted sums and Part III already provides its backward rule. Resetting to the same seed and settings repeats the browser model's initialization; repeating the same step sequence repeats its run. This is a browser demonstration, not execution of the Rust lesson.

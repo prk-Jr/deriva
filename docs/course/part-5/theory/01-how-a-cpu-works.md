@@ -56,6 +56,8 @@ The tensor wrapper must first respect logical order. A transposed or broadcast t
 
 Open the [CPU/GPU Execution Inspector](/visual-lab/cpu-gpu-execution-inspector). Select CPU and element-wise work, then begin with one worker. Trace one element from input to its output. The diagram assigns work; it does not show real instructions, caches, registers or measured execution. Keep its values visible as you later add workers. The [sequential lesson](../implementation/01-sequential-tensor-operations) supplies the runnable reference; correctness comes before changing execution strategy.
 
+<CpuGpuExecutionInspector cpu-only />
+
 ## 5. Test the numerical contract deliberately {#test-primitives}
 
 The implementation's tests use a small deterministic input generator so failures can be replayed. Part IV's [random primitives](/course/part-4/theory/09-weight-initialization#rust-random) explain wrapping integer arithmetic, shifts and XOR. Here `wrapping_add` and `wrapping_mul` explicitly compute modulo $2^{64}$ on `u64`, even in debug builds. `>>` shifts bits right; `^` XORs corresponding bits. Keeping the top 53 bits gives an integer $v$ with $0\le v<2^{53}$. Converting that integer to `f64` is exact; dividing by $2^{53}$ places it on a finite grid in $[0,1)$. Scaling then supplies varied finite test values. This is reproducible test data, not a claim of cryptographic quality or a perfect continuous distribution. `powi(e)` raises a float to an integer exponent, useful for mixed-magnitude cases; its result must still be checked for overflow or rounding where relevant.

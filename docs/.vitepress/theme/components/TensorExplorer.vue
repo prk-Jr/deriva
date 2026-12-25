@@ -7,6 +7,13 @@ import {
 } from '../lib/tensor.ts'
 import TensorGrid from './TensorGrid.vue'
 
+const props = withDefaults(
+  defineProps<{
+    /** Show the broadcasting section (hide it before broadcasting is taught). */
+    broadcasting?: boolean
+  }>(),
+  { broadcasting: true },
+)
 const uid = useId()
 const SHAPES: readonly (readonly number[])[] = [[6], [2, 3], [3, 4], [2, 3, 4]]
 const shapeIndex = ref(2)
@@ -117,6 +124,7 @@ const aligned = computed(() => {
     </div>
     <p>Each element stores its own memory position. <span class="lab-mono">#k</span> is the order in which the view reads it, and a dot marks an element the view skips. Read order: <span class="lab-mono">{{ order.join(' ') }}</span></p>
 
+    <template v-if="props.broadcasting">
     <p class="lab-heading">Broadcasting</p>
     <div class="lab-controls">
       <label class="lab-field"><span>Shape of A</span><input v-model="textA" type="text" /></label>
@@ -144,6 +152,7 @@ const aligned = computed(() => {
         <div><p class="lab-heading">B</p><TensorGrid :view="views.b" label="B" :marked="offsetOf(views.rb, safeIndex)" /></div>
         <div><p class="lab-heading">Result (pick an element)</p><TensorGrid :view="views.out" label="Result" :marked="offsetOf(views.out, safeIndex)" @pick="(_, i) => (outIndex = i)" /></div>
       </div>
+    </template>
     </template>
     <figcaption :id="`${uid}-c`">Strides count elements, not bytes. Every grid shows memory positions in that tensor's own storage.</figcaption>
   </figure>

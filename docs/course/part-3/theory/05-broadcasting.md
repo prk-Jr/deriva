@@ -68,7 +68,9 @@ $$
 
 `[3]` with strides `[1]` becomes a view of shape `[100, 3]` with strides `[0, 1]`. Three data values appear at 300 logical positions. Deriva shares the data storage and creates new shape and stride metadata.
 
-The result is never contiguous when a stretched axis has more than one position (and there are elements), so a loop over it uses the general iterator. Explore it in the [Tensor Explorer](/visual-lab/tensor-explorer).
+The result is never contiguous when a stretched axis has more than one position (and there are elements), so a loop over it uses the general iterator. Explore it in the [Tensor Explorer](/visual-lab/tensor-explorer), whose broadcasting section is below the view controls:
+
+<TensorExplorer />
 
 ## 4. Accidental broadcasting {#accidental}
 
