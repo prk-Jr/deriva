@@ -17,7 +17,8 @@
     "reference:write": "node scripts/reference-engine.mjs write",
     "reference:snapshot": "node scripts/reference-engine.mjs snapshot",
     "checkpoints:check": "node scripts/checkpoint-bugs.mjs",
-    "checkpoints:record": "node scripts/checkpoint-bugs.mjs --record"
+    "checkpoints:record": "node scripts/checkpoint-bugs.mjs --record",
+    "verify:practice": "node scripts/verify-practice.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
