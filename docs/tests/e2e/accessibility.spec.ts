@@ -107,3 +107,32 @@ test('Mark complete says so when the browser blocks storage', async ({ page, con
   await expect(box).not.toBeChecked()
   await expect(page.getByRole('status').filter({ hasText: 'blocking' })).toContainText('cannot be saved')
 })
+
+test('a tensor grid is one tab stop, and arrow keys move between elements', async ({ page, consoleProblems }) => {
+  void consoleProblems
+  await open(page, '/visual-lab/tensor-explorer')
+  const grid = page.getByRole('group', { name: /^View elements/ })
+  const cells = grid.getByRole('button')
+  expect(await cells.count()).toBeGreaterThan(1)
+  expect(await grid.locator('button[tabindex="0"]').count()).toBe(1)
+  await cells.first().focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(cells.nth(1)).toBeFocused()
+  await expect(cells.nth(1)).toHaveAttribute('tabindex', '0')
+  await page.keyboard.press('End')
+  await expect(cells.last()).toBeFocused()
+  await page.keyboard.press('Home')
+  await expect(cells.first()).toBeFocused()
+})
+
+test('the Derivative Explorer announces what the plot shows after a change', async ({ page, consoleProblems }) => {
+  void consoleProblems
+  await open(page, '/visual-lab/derivative-explorer')
+  const box = page.getByLabel('Step h', { exact: true })
+  await box.fill('0.5')
+  await box.press('Enter')
+  const summary = page.locator('.dx-sr')
+  await expect(summary).toHaveAttribute('aria-live', 'polite')
+  await expect(summary).toContainText('forward estimate 2.5 with h = 0.5')
+  await expect(summary).toContainText('exact derivative 2')
+})
