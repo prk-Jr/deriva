@@ -170,4 +170,4 @@ for (input, local) in zip(inputs, locals): input.grad += grad * local
 
 Continue to [Topological Sorting](/course/part-2/theory/08-topological-sorting).
 
-New terms from this lesson: [Backpropagation](/glossary/#backpropagation), [Neuron](/glossary/#neuron), [Weight](/glossary/#weight), [Bias](/glossary/#bias), [Learning rate](/glossary/#learning-rate), [Graph snapshot](/glossary/#graph-snapshot).
+New terms from this lesson: [Backpropagation](/glossary/a-c#backpropagation), [Neuron](/glossary/n-r#neuron), [Weight](/glossary/s-z#weight), [Bias](/glossary/a-c#bias), [Learning rate](/glossary/g-m#learning-rate), [Graph snapshot](/glossary/g-m#graph-snapshot).

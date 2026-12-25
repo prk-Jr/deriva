@@ -84,4 +84,4 @@ Resident inputs and outputs avoid data conversion and transfers inside the timed
 
 [GPU Device Initialization](/course/part-6/implementation/01-gpu-device-initialization) continues the course.
 
-New terms from this lesson: [Profiling](/glossary/#profiling), [Timestamp query](/glossary/#timestamp-query).
+New terms from this lesson: [Profiling](/glossary/n-r#profiling), [Timestamp query](/glossary/s-z#timestamp-query).

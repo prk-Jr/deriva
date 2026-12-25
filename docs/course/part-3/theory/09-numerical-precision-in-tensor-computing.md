@@ -175,4 +175,4 @@ shifted:  [0.2689, 0.7311]
 
 Continue to [Tensor Differentiation](/course/part-3/theory/10-tensor-differentiation).
 
-New terms from this lesson: [unit roundoff](/glossary/#unit-roundoff), [absorption](/glossary/#absorption), [naive summation](/glossary/#naive-summation), [pairwise summation](/glossary/#pairwise-summation), [Kahan summation](/glossary/#kahan-summation), [softmax](/glossary/#softmax).
+New terms from this lesson: [unit roundoff](/glossary/s-z#unit-roundoff), [absorption](/glossary/a-c#absorption), [naive summation](/glossary/n-r#naive-summation), [pairwise summation](/glossary/n-r#pairwise-summation), [Kahan summation](/glossary/g-m#kahan-summation), [softmax](/glossary/s-z#softmax).

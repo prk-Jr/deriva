@@ -154,4 +154,4 @@ Multiply, add, tanh, divide: four operation steps, plus leaves for `x` and `1.0`
 
 Continue to [Numerical vs Symbolic vs Automatic Differentiation](/course/part-2/theory/02-numerical-vs-symbolic-vs-automatic-differentiation).
 
-New terms from this lesson: [Automatic differentiation](/glossary/#automatic-differentiation), [Evaluation trace](/glossary/#evaluation-trace), [Primitive operation](/glossary/#primitive-operation), [Forward mode](/glossary/#forward-mode), [Reverse mode](/glossary/#reverse-mode), [Gradient checking](/glossary/#gradient-checking).
+New terms from this lesson: [Automatic differentiation](/glossary/a-c#automatic-differentiation), [Evaluation trace](/glossary/d-f#evaluation-trace), [Primitive operation](/glossary/n-r#primitive-operation), [Forward mode](/glossary/d-f#forward-mode), [Reverse mode](/glossary/n-r#reverse-mode), [Gradient checking](/glossary/g-m#gradient-checking).

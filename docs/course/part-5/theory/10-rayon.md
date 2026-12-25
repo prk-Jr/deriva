@@ -89,4 +89,4 @@ Reusing workers amortizes thread startup. The minimum counts 4 lanes, representi
 
 [BLAS](/course/part-5/theory/11-blas) continues the theory. [The implementation companion](/course/part-5/implementation/02-parallel-tensor-operations) makes these contracts executable.
 
-New terms from this lesson: [rayon](/glossary/#rayon), [thread pool](/glossary/#thread-pool), [work stealing](/glossary/#work-stealing), [indexed parallel iterator](/glossary/#indexed-parallel-iterator), [oversubscription](/glossary/#oversubscription), [scratch buffer](/glossary/#scratch-buffer).
+New terms from this lesson: [rayon](/glossary/n-r#rayon), [thread pool](/glossary/s-z#thread-pool), [work stealing](/glossary/s-z#work-stealing), [indexed parallel iterator](/glossary/g-m#indexed-parallel-iterator), [oversubscription](/glossary/n-r#oversubscription), [scratch buffer](/glossary/s-z#scratch-buffer).

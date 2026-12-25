@@ -83,4 +83,4 @@ The final offset gives the exclusive end of the last row. CSR uses $12(10)+4(5)=
 
 [Quantization](./quantization) changes how values are encoded rather than which positions carry explicit storage.
 
-New terms from this lesson: [Sparsity](/glossary/#sparsity), [Compressed sparse row](/glossary/#compressed-sparse-row).
+New terms from this lesson: [Sparsity](/glossary/s-z#sparsity), [Compressed sparse row](/glossary/a-c#compressed-sparse-row).

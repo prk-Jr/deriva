@@ -137,4 +137,4 @@ The loss averages over a batch. Softmax divides by a sum over classes. Accuracy 
 
 Continue to [Matrix Multiplication](/course/part-3/theory/08-matrix-multiplication), or build this in [Tensor Operations](/course/part-3/implementation/03-tensor-operations).
 
-New terms from this lesson: [reduction](/glossary/#reduction), [lane](/glossary/#lane), [identity element](/glossary/#identity-element), [associative](/glossary/#associative).
+New terms from this lesson: [reduction](/glossary/n-r#reduction), [lane](/glossary/g-m#lane), [identity element](/glossary/g-m#identity-element), [associative](/glossary/a-c#associative).

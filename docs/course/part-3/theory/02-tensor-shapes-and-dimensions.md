@@ -165,4 +165,4 @@ Layers are chosen so shapes connect: a layer of shape `[784, 128]` must be follo
 
 Continue to [Memory Layout and Strides](/course/part-3/theory/03-memory-layout-and-strides).
 
-New terms from this lesson: [shape](/glossary/#shape), [element count](/glossary/#element-count), [reshape](/glossary/#reshape), [slice](/glossary/#slice), [checked arithmetic](/glossary/#checked-arithmetic).
+New terms from this lesson: [shape](/glossary/s-z#shape), [element count](/glossary/d-f#element-count), [reshape](/glossary/n-r#reshape), [slice](/glossary/s-z#slice), [checked arithmetic](/glossary/a-c#checked-arithmetic).

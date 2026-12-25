@@ -85,4 +85,4 @@ A map has independent outputs; a reduction needs a combine stage. The groupings 
 
 [Work Partitioning](/course/part-5/theory/08-work-partitioning) continues the theory. [The implementation companion](/course/part-5/implementation/03-parallel-reductions) makes these contracts executable.
 
-New terms from this lesson: [data parallelism](/glossary/#data-parallelism), [deterministic reduction](/glossary/#deterministic-reduction).
+New terms from this lesson: [data parallelism](/glossary/d-f#data-parallelism), [deterministic reduction](/glossary/d-f#deterministic-reduction).

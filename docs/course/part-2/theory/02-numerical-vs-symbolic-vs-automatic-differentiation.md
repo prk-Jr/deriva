@@ -158,4 +158,4 @@ pass only if |auto - num| / scale < 1e-8
 
 Continue to [Computational Graphs](/course/part-2/theory/03-computational-graphs).
 
-New terms from this lesson: [Numerical differentiation](/glossary/#numerical-differentiation), [Symbolic differentiation](/glossary/#symbolic-differentiation), [Expression swell](/glossary/#expression-swell), [Gradient checking](/glossary/#gradient-checking).
+New terms from this lesson: [Numerical differentiation](/glossary/n-r#numerical-differentiation), [Symbolic differentiation](/glossary/s-z#symbolic-differentiation), [Expression swell](/glossary/d-f#expression-swell), [Gradient checking](/glossary/g-m#gradient-checking).

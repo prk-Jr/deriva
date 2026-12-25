@@ -149,4 +149,4 @@ The output already *is* $e^x$, so no second call to `exp` is needed. Deriva reco
 
 Continue to [Backpropagation](/course/part-2/theory/07-backpropagation).
 
-New terms from this lesson: [Local derivative](/glossary/#local-derivative), [Upstream gradient](/glossary/#upstream-gradient), [Multivariable chain rule](/glossary/#multivariable-chain-rule), [Subgradient](/glossary/#subgradient), [ReLU](/glossary/#relu), [Hyperbolic tangent](/glossary/#hyperbolic-tangent).
+New terms from this lesson: [Local derivative](/glossary/g-m#local-derivative), [Upstream gradient](/glossary/s-z#upstream-gradient), [Multivariable chain rule](/glossary/g-m#multivariable-chain-rule), [Subgradient](/glossary/s-z#subgradient), [ReLU](/glossary/n-r#relu), [Hyperbolic tangent](/glossary/g-m#hyperbolic-tangent).

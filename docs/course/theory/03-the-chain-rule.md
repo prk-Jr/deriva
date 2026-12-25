@@ -290,4 +290,4 @@ You have finished this lesson when you can:
 
 Continue to [Partial Derivatives](/course/theory/04-partial-derivatives), which extends derivatives to functions with more than one input.
 
-New terms from this lesson: [function composition](/glossary/#function-composition), [intermediate value](/glossary/#intermediate-value), [chain rule](/glossary/#chain-rule), [Leibniz notation](/glossary/#leibniz-notation), [local derivative](/glossary/#local-derivative), [product rule](/glossary/#product-rule), [vanishing gradient](/glossary/#vanishing-gradient), [exploding gradient](/glossary/#exploding-gradient).
+New terms from this lesson: [function composition](/glossary/d-f#function-composition), [intermediate value](/glossary/g-m#intermediate-value), [chain rule](/glossary/a-c#chain-rule), [Leibniz notation](/glossary/g-m#leibniz-notation), [local derivative](/glossary/g-m#local-derivative), [product rule](/glossary/n-r#product-rule), [vanishing gradient](/glossary/s-z#vanishing-gradient), [exploding gradient](/glossary/d-f#exploding-gradient).

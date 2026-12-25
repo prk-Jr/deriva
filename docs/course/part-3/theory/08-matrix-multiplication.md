@@ -185,4 +185,4 @@ The implementation works on flat slices. `a.chunks_exact(k)` yields consecutive 
 
 Continue to [Numerical Precision in Tensor Computing](/course/part-3/theory/09-numerical-precision-in-tensor-computing).
 
-New terms from this lesson: [dot product](/glossary/#dot-product), [matrix multiplication](/glossary/#matrix-multiplication), [transpose](/glossary/#transpose), [flop](/glossary/#flop), [loop order](/glossary/#loop-order), [blocking](/glossary/#blocking).
+New terms from this lesson: [dot product](/glossary/d-f#dot-product), [matrix multiplication](/glossary/g-m#matrix-multiplication), [transpose](/glossary/s-z#transpose), [flop](/glossary/d-f#flop), [loop order](/glossary/g-m#loop-order), [blocking](/glossary/a-c#blocking).

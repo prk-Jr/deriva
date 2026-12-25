@@ -128,4 +128,4 @@ Residency avoids repeated packing, staging and waiting. The matrix has 15 elemen
 
 [GPU Kernels](/course/part-6/theory/06-gpu-kernels) continues the course.
 
-New terms from this lesson: [Host](/glossary/#host), [Device memory](/glossary/#device-memory), [Resident tensor](/glossary/#resident-tensor), [Staging buffer](/glossary/#staging-buffer), [Buffer mapping](/glossary/#buffer-mapping), [Unified memory](/glossary/#unified-memory).
+New terms from this lesson: [Host](/glossary/g-m#host), [Device memory](/glossary/d-f#device-memory), [Resident tensor](/glossary/n-r#resident-tensor), [Staging buffer](/glossary/s-z#staging-buffer), [Buffer mapping](/glossary/a-c#buffer-mapping), [Unified memory](/glossary/s-z#unified-memory).

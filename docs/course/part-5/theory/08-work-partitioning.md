@@ -87,4 +87,4 @@ Partitions must cover all outputs and not overlap. Balanced sizes are 3,3,3,2; c
 
 [Synchronization](/course/part-5/theory/09-synchronization) continues the theory. [The implementation companion](/course/part-5/implementation/02-parallel-tensor-operations) makes these contracts executable.
 
-New terms from this lesson: [work partitioning](/glossary/#work-partitioning), [grain size](/glossary/#grain-size), [load balance](/glossary/#load-balance).
+New terms from this lesson: [work partitioning](/glossary/s-z#work-partitioning), [grain size](/glossary/g-m#grain-size), [load balance](/glossary/g-m#load-balance).

@@ -170,4 +170,4 @@ return true
 
 Continue to [Gradient Accumulation](/course/part-2/theory/09-gradient-accumulation).
 
-New terms from this lesson: [Topological order](/glossary/#topological-order), [Depth-first search](/glossary/#depth-first-search), [Post-order](/glossary/#post-order), [Hash set](/glossary/#hash-set), [Stack overflow](/glossary/#stack-overflow).
+New terms from this lesson: [Topological order](/glossary/s-z#topological-order), [Depth-first search](/glossary/d-f#depth-first-search), [Post-order](/glossary/n-r#post-order), [Hash set](/glossary/g-m#hash-set), [Stack overflow](/glossary/s-z#stack-overflow).

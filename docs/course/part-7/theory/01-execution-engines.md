@@ -94,4 +94,4 @@ Intermediates can be held in device-associated values between calls. The shapes 
 
 [Dynamic vs Static Computational Graphs](./02-dynamic-vs-static-computational-graphs) continues the course.
 
-New terms from this lesson: [Execution engine](/glossary/#execution-engine), [Associated type](/glossary/#associated-type), [Scoped kernel selection](/glossary/#scoped-kernel-selection).
+New terms from this lesson: [Execution engine](/glossary/d-f#execution-engine), [Associated type](/glossary/a-c#associated-type), [Scoped kernel selection](/glossary/s-z#scoped-kernel-selection).

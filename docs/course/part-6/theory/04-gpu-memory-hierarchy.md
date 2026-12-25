@@ -83,4 +83,4 @@ The shader controls scratch allocation, addressing and ordering. Hardware contro
 
 [Host and Device Memory](/course/part-6/theory/05-host-and-device-memory) continues the course.
 
-New terms from this lesson: [Address space](/glossary/#address-space), [Alignment](/glossary/#alignment), [Coalescing](/glossary/#coalescing), [Uniform buffer](/glossary/#uniform-buffer), [Storage buffer](/glossary/#storage-buffer).
+New terms from this lesson: [Address space](/glossary/a-c#address-space), [Alignment](/glossary/a-c#alignment), [Coalescing](/glossary/a-c#coalescing), [Uniform buffer](/glossary/s-z#uniform-buffer), [Storage buffer](/glossary/s-z#storage-buffer).

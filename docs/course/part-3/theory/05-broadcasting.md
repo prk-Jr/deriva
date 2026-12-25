@@ -149,4 +149,4 @@ Adding biases, scaling by a scalar, normalising each column by its mean, dividin
 
 Continue to [Element-wise Operations](/course/part-3/theory/06-element-wise-operations).
 
-New terms from this lesson: [broadcasting](/glossary/#broadcasting), [zero stride](/glossary/#zero-stride).
+New terms from this lesson: [broadcasting](/glossary/a-c#broadcasting), [zero stride](/glossary/s-z#zero-stride).

@@ -51,7 +51,7 @@ Let $f(x) = x^3$, whose derivative is $3x^2$, so $f'(1) = 3$.
 
 ::: details Answers
 8. Forward: $3x^2 + 3xh + h^2 = 3 + 0.3 + 0.01 = 3.31$ (error $0.31$). Central: $3x^2 + h^2 = 3.01$ (error $0.01$).
-9. Forward: $3 + 0.15 + 0.0025 = 3.1525$ (error $0.1525$, about $2.03$ times smaller). Central: $3.0025$ (error $0.0025$, exactly $4$ times smaller). Halving $h$ halves a first-order error and quarters a second-order one ([Glossary: order of accuracy](/glossary/#order-of-accuracy)).
+9. Forward: $3 + 0.15 + 0.0025 = 3.1525$ (error $0.1525$, about $2.03$ times smaller). Central: $3.0025$ (error $0.0025$, exactly $4$ times smaller). Halving $h$ halves a first-order error and quarters a second-order one ([Glossary: order of accuracy](/glossary/n-r#order-of-accuracy)).
 :::
 
 ## D. Investigate numerical error

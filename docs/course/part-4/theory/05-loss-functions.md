@@ -136,4 +136,4 @@ Confidence can improve without changing the largest score. The one-row gradient 
 
 [Optimizers](./06-optimizers) turns these gradients into parameter updates. [Loss Functions in Rust](../implementation/04-loss-functions) implements and gradient-checks the objectives.
 
-New terms from this lesson: [regression](/glossary/#regression), [classification](/glossary/#classification), [target](/glossary/#target), [logit](/glossary/#logit), [cross-entropy](/glossary/#cross-entropy), [one-hot encoding](/glossary/#one-hot-encoding), [argmax](/glossary/#argmax), [accuracy](/glossary/#accuracy).
+New terms from this lesson: [regression](/glossary/n-r#regression), [classification](/glossary/a-c#classification), [target](/glossary/s-z#target), [logit](/glossary/g-m#logit), [cross-entropy](/glossary/a-c#cross-entropy), [one-hot encoding](/glossary/n-r#one-hot-encoding), [argmax](/glossary/a-c#argmax), [accuracy](/glossary/a-c#accuracy).

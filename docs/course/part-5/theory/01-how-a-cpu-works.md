@@ -97,4 +97,4 @@ The kernel isolates arithmetic and permits reusable output; the wrapper owns lay
 
 [Cores and Threads](/course/part-5/theory/02-cores-and-threads) continues the theory. [The implementation companion](/course/part-5/implementation/01-sequential-tensor-operations) makes these contracts executable.
 
-New terms from this lesson: [cpu](/glossary/#cpu), [instruction](/glossary/#instruction), [instruction set architecture](/glossary/#instruction-set-architecture), [microarchitecture](/glossary/#microarchitecture), [register](/glossary/#register), [kernel](/glossary/#kernel).
+New terms from this lesson: [cpu](/glossary/a-c#cpu), [instruction](/glossary/g-m#instruction), [instruction set architecture](/glossary/g-m#instruction-set-architecture), [microarchitecture](/glossary/g-m#microarchitecture), [register](/glossary/n-r#register), [kernel](/glossary/g-m#kernel).

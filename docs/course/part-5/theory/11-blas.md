@@ -97,4 +97,4 @@ Continue to [Sequential Tensor Operations](/course/part-5/implementation/01-sequ
 
 [Optimized Matrix Multiplication](/course/part-5/implementation/04-optimized-matrix-multiplication) makes the BLAS contracts executable. [The benchmarking workshop](/workshop/benchmarking) turns performance questions into controlled experiments.
 
-New terms from this lesson: [blas](/glossary/#blas), [gemm](/glossary/#gemm), [packing](/glossary/#packing), [panel](/glossary/#panel), [microkernel](/glossary/#microkernel), [padding](/glossary/#padding), [leading dimension](/glossary/#leading-dimension).
+New terms from this lesson: [blas](/glossary/a-c#blas), [gemm](/glossary/g-m#gemm), [packing](/glossary/n-r#packing), [panel](/glossary/n-r#panel), [microkernel](/glossary/g-m#microkernel), [padding](/glossary/n-r#padding), [leading dimension](/glossary/g-m#leading-dimension).

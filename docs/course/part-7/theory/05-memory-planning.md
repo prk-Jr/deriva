@@ -77,4 +77,4 @@ It releases the intermediate after the consuming call has read it and returned. 
 
 [Kernel Selection](./06-kernel-selection) continues the course.
 
-New terms from this lesson: [Memory planning](/glossary/#memory-planning), [Value liveness](/glossary/#value-liveness), [Last-use release](/glossary/#last-use-release).
+New terms from this lesson: [Memory planning](/glossary/g-m#memory-planning), [Value liveness](/glossary/s-z#value-liveness), [Last-use release](/glossary/g-m#last-use-release).

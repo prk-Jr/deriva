@@ -1341,4 +1341,4 @@ You have finished this lesson when you have:
 - Read a recorded experiment: [Step size and accuracy](/research-notes/0001-step-size).
 - Continue to [The Chain Rule](/course/theory/03-the-chain-rule).
 
-New terms from this lesson: [crate root](/glossary/#crate-root), [virtual manifest](/glossary/#virtual-manifest), [function pointer](/glossary/#function-pointer), [type alias](/glossary/#type-alias), [order of accuracy](/glossary/#order-of-accuracy).
+New terms from this lesson: [crate root](/glossary/a-c#crate-root), [virtual manifest](/glossary/s-z#virtual-manifest), [function pointer](/glossary/d-f#function-pointer), [type alias](/glossary/s-z#type-alias), [order of accuracy](/glossary/n-r#order-of-accuracy).

@@ -81,4 +81,4 @@ The error is part of the runner's declared behavior. There are three operand use
 
 [Operator Fusion](./04-operator-fusion) continues the course.
 
-New terms from this lesson: [Graph rewrite](/glossary/#graph-rewrite), [Dead-code elimination](/glossary/#dead-code-elimination), [Use count](/glossary/#use-count).
+New terms from this lesson: [Graph rewrite](/glossary/g-m#graph-rewrite), [Dead-code elimination](/glossary/d-f#dead-code-elimination), [Use count](/glossary/s-z#use-count).

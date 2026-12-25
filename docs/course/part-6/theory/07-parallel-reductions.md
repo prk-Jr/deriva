@@ -116,4 +116,4 @@ Separate slots give every partial one writer and permit arbitrary scheduling of 
 
 [GPU Matrix Multiplication](/course/part-6/theory/08-gpu-matrix-multiplication) continues the course.
 
-New terms from this lesson: [Partial sum](/glossary/#partial-sum), [Reduction tree](/glossary/#reduction-tree).
+New terms from this lesson: [Partial sum](/glossary/n-r#partial-sum), [Reduction tree](/glossary/n-r#reduction-tree).

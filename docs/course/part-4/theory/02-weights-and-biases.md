@@ -111,4 +111,4 @@ The learning rate is configured by the experimenter rather than updated through 
 
 [Activation Functions](./03-activation-functions) explains nonlinearities and their gradients. [Linear Layer](../implementation/01-linear-layer) implements the shape convention and parameter handles.
 
-New terms from this lesson: [parameter](/glossary/#parameter), [hyperparameter](/glossary/#hyperparameter), [bias](/glossary/#bias), [weight](/glossary/#weight).
+New terms from this lesson: [parameter](/glossary/n-r#parameter), [hyperparameter](/glossary/g-m#hyperparameter), [bias](/glossary/a-c#bias), [weight](/glossary/s-z#weight).

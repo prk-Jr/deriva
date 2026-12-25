@@ -92,4 +92,4 @@ A separate channel scale keeps a large channel from determining the grid used fo
 
 [Graph Compilation](./graph-compilation) shows how a system can prepare an execution plan for a known representation and backend.
 
-New terms from this lesson: [Affine quantization](/glossary/#affine-quantization), [Quantization scale](/glossary/#quantization-scale), [Zero point](/glossary/#zero-point).
+New terms from this lesson: [Affine quantization](/glossary/a-c#affine-quantization), [Quantization scale](/glossary/n-r#quantization-scale), [Zero point](/glossary/s-z#zero-point).

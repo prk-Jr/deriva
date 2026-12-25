@@ -164,4 +164,4 @@ A `Vec<f64>` or `[f64]` guarantees its elements are consecutive, so it is the na
 
 Continue to [Contiguous vs Non-contiguous Memory](/course/part-3/theory/04-contiguous-vs-non-contiguous-memory).
 
-New terms from this lesson: [memory layout](/glossary/#memory-layout), [row-major order](/glossary/#row-major-order), [column-major order](/glossary/#column-major-order), [stride](/glossary/#stride), [offset](/glossary/#offset), [cache line](/glossary/#cache-line), [spatial locality](/glossary/#spatial-locality).
+New terms from this lesson: [memory layout](/glossary/g-m#memory-layout), [row-major order](/glossary/n-r#row-major-order), [column-major order](/glossary/a-c#column-major-order), [stride](/glossary/s-z#stride), [offset](/glossary/n-r#offset), [cache line](/glossary/a-c#cache-line), [spatial locality](/glossary/s-z#spatial-locality).

@@ -222,4 +222,4 @@ Continue to [Building a Tensor Type](/course/part-3/implementation/01-building-a
 
 The final implementation in this part, [Tensor Autograd](/course/part-3/implementation/06-tensor-autograd), builds on that tensor type.
 
-New terms from this lesson: [Jacobian](/glossary/#jacobian), [vector–Jacobian product](/glossary/#vector-jacobian-product), [saved tensor](/glossary/#saved-tensor), [gradient checking](/glossary/#gradient-checking), [tape](/glossary/#tape), [raw pointer](/glossary/#raw-pointer).
+New terms from this lesson: [Jacobian](/glossary/g-m#jacobian), [vector–Jacobian product](/glossary/s-z#vector-jacobian-product), [saved tensor](/glossary/s-z#saved-tensor), [gradient checking](/glossary/g-m#gradient-checking), [tape](/glossary/s-z#tape), [raw pointer](/glossary/n-r#raw-pointer).
