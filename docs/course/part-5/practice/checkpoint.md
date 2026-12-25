@@ -28,21 +28,125 @@ A worker can run many tasks, and tasks can be stolen. Slice borrowing proves dis
 
 ## 2. Implement independently: fixed-tree dot product
 
-Write `crates/deriva-cpu/tests/checkpoint_dot.rs`. Implement a function taking two borrowed f64 slices and returning their dot product, or an explicit unequal-length error. Use fixed 4096-element chunks, pairwise sums of products in each chunk, indexed parallel collect, then one pairwise sum of partials. Cover the final short chunk, empty input, mismatch, NaN, infinity×zero and worker counts 1,2,3,7.
+Write `crates/deriva-cpu/tests/fixed_dot/mod.rs`, with a function taking two borrowed f64 slices and returning their dot product, or an explicit unequal-length error:
+
+```rust
+pub fn fixed_dot(a: &[f64], b: &[f64]) -> Result<f64, &'static str>
+```
+
+Use fixed 4096-element chunks, pairwise sums of products in each chunk, indexed parallel collect, then one pairwise sum of partials. Cover the final short chunk, empty input, mismatch, NaN, infinity×zero and worker counts 1,2,3,7.
 
 A simpler sequential loop is a useful first reference but has a different arithmetic tree. An unordered parallel sum is concise but cannot define this grouping. The Vec of products deliberately makes allocation visible; optimizing it is a later measured question. `Result` distinguishes mismatched lengths from a legitimate NaN result. The [indexed-order explanation](/course/part-5/theory/10-rayon#indexed-order) and [reduction tree](/course/part-5/theory/07-data-parallelism#reductions) justify the primitives used here.
+
+A file in a subfolder of `tests/` is not a test program of its own. The **acceptance test file** below declares yours with `mod fixed_dot;`, runs its tests alongside your own, and compares the result for a three-chunk input with a value recorded from the task's tree, so it does not contain the algorithm. Save it next to the folder and run:
+
+::: code-group
+
+```rust [crates/deriva-cpu/tests/checkpoint_fixed_dot.rs]
+//! Acceptance tests for the Part V checkpoint: a fixed-tree dot product.
+//!
+//! Your solution goes in `tests/fixed_dot/mod.rs` and must define
+//! `pub fn fixed_dot(a: &[f64], b: &[f64]) -> Result<f64, &'static str>`.
+
+mod fixed_dot;
+
+use deriva_cpu::layout::CHUNK;
+use fixed_dot::fixed_dot;
+
+/// Two full chunks and a short final chunk of 3 elements. Large and small
+/// products make the result depend on how the additions are grouped.
+fn fixture() -> (Vec<f64>, Vec<f64>) {
+    let n = 2 * CHUNK + 3;
+    let a = (0..n)
+        .map(|i| {
+            if i % 3 == 0 {
+                1e16
+            } else {
+                1.0 + (i % 7) as f64 * 0.1
+            }
+        })
+        .collect();
+    let b = (0..n)
+        .map(|i| if i % 2 == 0 { 1.0 } else { -1.0 })
+        .collect();
+    (a, b)
+}
+
+/// Recorded from the task's tree. Other groupings give other answers:
+/// a left-to-right loop 1.4, one pairwise sum of all products 72.0, and
+/// left-to-right sums inside each chunk 2.0.
+const FIXED_TREE_RESULT: f64 = 150.0;
+
+#[test]
+fn the_result_follows_the_fixed_tree_for_every_worker_count() {
+    let (a, b) = fixture();
+    for workers in [1, 2, 3, 7] {
+        let pool = rayon::ThreadPoolBuilder::new()
+            .num_threads(workers)
+            .build()
+            .unwrap();
+        let result = pool.install(|| fixed_dot(&a, &b)).unwrap();
+        assert_eq!(
+            result.to_bits(),
+            FIXED_TREE_RESULT.to_bits(),
+            "{workers} workers gave {result}"
+        );
+    }
+}
+
+#[test]
+fn small_inputs_are_exact() {
+    assert_eq!(fixed_dot(&[1.0, 2.0, 3.0], &[4.0, 5.0, 6.0]), Ok(32.0));
+    assert_eq!(fixed_dot(&[], &[]), Ok(0.0));
+}
+
+#[test]
+fn unequal_lengths_are_an_error() {
+    assert!(fixed_dot(&[1.0], &[]).is_err());
+    assert!(fixed_dot(&[1.0, 2.0], &[3.0]).is_err());
+    let long = vec![1.0; CHUNK + 1];
+    assert!(fixed_dot(&long, &long[..CHUNK]).is_err());
+}
+
+#[test]
+fn non_finite_values_stay_visible() {
+    assert!(fixed_dot(&[1.0, f64::NAN], &[1.0, 1.0]).unwrap().is_nan());
+    assert!(fixed_dot(&[f64::INFINITY], &[0.0]).unwrap().is_nan());
+    assert_eq!(fixed_dot(&[f64::INFINITY], &[1.0]), Ok(f64::INFINITY));
+    let mut a = vec![1.0; 2 * CHUNK + 3];
+    a[2 * CHUNK + 1] = f64::NAN; // in the short final chunk
+    assert!(fixed_dot(&a, &vec![1.0; a.len()]).unwrap().is_nan());
+}
+```
+
+:::
+
+```bash
+cargo test -p deriva-cpu --test checkpoint_fixed_dot
+```
 
 :::: details Verified reference file
 
 ::: code-group
 
-```rust [crates/deriva-cpu/tests/checkpoint_dot.rs]
-//! Checkpoint reference: a fixed-tree dot product with explicit length checks.
+```rust [crates/deriva-cpu/tests/fixed_dot/mod.rs]
+//! Part V checkpoint reference: a fixed-tree dot product.
+//!
+//! `tests/checkpoint_fixed_dot.rs` declares this file with `mod fixed_dot;`
+//! and calls [`fixed_dot`].
+
 use deriva_cpu::layout::CHUNK;
 use deriva_tensor::summation::pairwise_sum;
 use rayon::prelude::*;
 
-fn fixed_dot(a: &[f64], b: &[f64]) -> Result<f64, &'static str> {
+/// The dot product of `a` and `b`, grouped in a fixed tree: a pairwise sum
+/// of products in each `CHUNK`-element chunk, then a pairwise sum of the
+/// chunk results in order. The tree does not depend on the worker count.
+///
+/// # Errors
+///
+/// `"dot lengths differ"` when the slices have different lengths.
+pub fn fixed_dot(a: &[f64], b: &[f64]) -> Result<f64, &'static str> {
     if a.len() != b.len() {
         return Err("dot lengths differ");
     }
@@ -58,7 +162,7 @@ fn fixed_dot(a: &[f64], b: &[f64]) -> Result<f64, &'static str> {
 }
 
 #[test]
-fn dot_covers_remainders_and_worker_counts() {
+fn dot_matches_its_own_tree_built_sequentially() {
     let n = 2 * CHUNK + 3;
     let a: Vec<f64> = (0..n)
         .map(|i| if i % 3 == 0 { 1e16 } else { 1.0 })
@@ -75,24 +179,12 @@ fn dot_covers_remainders_and_worker_counts() {
         })
         .collect();
     let expected = pairwise_sum(&expected);
-    for count in [1, 2, 3, 7] {
-        rayon::ThreadPoolBuilder::new()
-            .num_threads(count)
-            .build()
-            .unwrap()
-            .install(|| {
-                assert_eq!(fixed_dot(&a, &b).unwrap().to_bits(), expected.to_bits());
-            });
-    }
-    assert_eq!(fixed_dot(&[1.0, 2.0, 3.0], &[4.0, 5.0, 6.0]), Ok(32.0));
+    assert_eq!(fixed_dot(&a, &b).unwrap().to_bits(), expected.to_bits());
 }
+
 #[test]
-fn dot_empty_mismatch_and_nonfinite() {
-    assert_eq!(fixed_dot(&[], &[]), Ok(0.0));
+fn dot_errors_and_signed_zero() {
     assert_eq!(fixed_dot(&[1.0], &[]), Err("dot lengths differ"));
-    assert!(fixed_dot(&[f64::NAN], &[1.0]).unwrap().is_nan());
-    assert!(fixed_dot(&[f64::INFINITY], &[0.0]).unwrap().is_nan());
-    assert_eq!(fixed_dot(&[f64::INFINITY], &[1.0]), Ok(f64::INFINITY));
     assert_eq!(
         fixed_dot(&[-0.0], &[1.0]).unwrap().to_bits(),
         0.0f64.to_bits()
@@ -102,13 +194,7 @@ fn dot_empty_mismatch_and_nonfinite() {
 
 :::
 
-Run:
-
-```bash
-cargo test -p deriva-cpu --test checkpoint_dot
-```
-
-The reference was executed with two tests passing. The mismatch and nonfinite cases check classification/error contracts; finite values are compared by bits on the tested build/platform.
+With the acceptance file in place, the command above runs six tests: four acceptance tests and the reference's two. They passed when executed, and CI runs them with `scripts/check.sh`. The mismatch and nonfinite cases check classification/error contracts; finite values are compared by bits, which is safe here because IEEE-754 addition and multiplication are exactly specified and Rust does not fuse them.
 
 ::::
 
@@ -118,7 +204,7 @@ Make an owned scratch copy of the reference. Replace both `par_chunks(CHUNK)` ca
 
 ::: details Observed diagnosis
 
-The variant discards the final short piece. `dot_covers_remainders_and_worker_counts` fails because the fixed-tree dot omits valid products; `dot_empty_mismatch_and_nonfinite` fails because a one-element NaN input is discarded and returns the empty identity. Restoring non-exact chunks includes the tail. No tolerance adjustment can repair missing work.
+The variant discards the final short piece. Four of the six tests fail. `the_result_follows_the_fixed_tree_for_every_worker_count` reports `1 workers gave 10000000000000146` instead of 150, because the products of the 3-element tail are missing; the reference's `dot_matches_its_own_tree_built_sequentially` fails for the same reason. `small_inputs_are_exact` gets `Ok(0.0)` instead of `Ok(32.0)`: an input shorter than one chunk is all tail, so nothing is summed. `non_finite_values_stay_visible` fails because a NaN in the tail is discarded. Restoring non-exact chunks includes the tail. No tolerance adjustment can repair missing work.
 
 :::
 
@@ -126,7 +212,7 @@ Now remove the unequal-length validation. Explain how zipped iterators can hide 
 
 ::: details Observed diagnosis
 
-`dot_empty_mismatch_and_nonfinite` fails: the mismatch returns a computed value instead of `Err("dot lengths differ")`. Shape/length validation is a semantic contract, not merely a memory-safety requirement.
+`unequal_lengths_are_an_error` and the reference's `dot_errors_and_signed_zero` fail: the mismatch returns a computed value (`Ok(0.0)` for `[1.0]` and `[]`) instead of an error. Shape/length validation is a semantic contract, not merely a memory-safety requirement.
 
 :::
 
@@ -143,7 +229,7 @@ A strong answer identifies a concrete cost and rejected alternative for every de
 ## Completion criteria
 
 - [ ] Explain all six prompts without reading the answers.
-- [ ] Implement the dot product before opening the reference.
+- [ ] Implement the dot product before opening the reference, and pass the acceptance tests.
 - [ ] Execute the reference and both buggy variants, then repair them.
 - [ ] Defend one alternative you might measure next without claiming an unmeasured speedup.
 
