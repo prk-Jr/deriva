@@ -1113,4 +1113,4 @@ The compiler messages were captured from real attempts.
 - Continue to [Foundations Exercises](/course/practice/foundations-exercises).
 - Then Part II, Automatic Differentiation, computes exact gradients without any step $h$.
 
-New terms from this lesson: [gradient checking](/glossary/#gradient-checking), [Rosenbrock function](/glossary/#rosenbrock-function), [struct update syntax](/glossary/#struct-update-syntax), [optimizer](/glossary/#optimizer).
+New terms from this lesson: [gradient checking](/glossary/g-m#gradient-checking), [Rosenbrock function](/glossary/n-r#rosenbrock-function), [struct update syntax](/glossary/s-z#struct-update-syntax), [optimizer](/glossary/n-r#optimizer).

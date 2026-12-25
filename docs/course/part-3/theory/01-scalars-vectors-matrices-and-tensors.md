@@ -172,4 +172,4 @@ A **batch** is a group of examples processed together. Putting it on the first a
 
 Continue to [Tensor Shapes and Dimensions](/course/part-3/theory/02-tensor-shapes-and-dimensions).
 
-New terms from this lesson: [scalar](/glossary/#scalar), [vector](/glossary/#vector), [matrix](/glossary/#matrix), [tensor](/glossary/#tensor), [axis](/glossary/#axis), [rank](/glossary/#rank), [batch](/glossary/#batch).
+New terms from this lesson: [scalar](/glossary/s-z#scalar), [vector](/glossary/s-z#vector), [matrix](/glossary/g-m#matrix), [tensor](/glossary/s-z#tensor), [axis](/glossary/a-c#axis), [rank](/glossary/n-r#rank), [batch](/glossary/a-c#batch).

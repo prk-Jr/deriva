@@ -116,4 +116,4 @@ Validation chooses how much fitting to retain and therefore changes the selected
 
 [Weight Initialization](./09-weight-initialization) explains the model's starting point. [First Classification Model](../implementation/08-first-classification-model) puts splitting, fitting and selection together.
 
-New terms from this lesson: [generalization](/glossary/#generalization), [underfitting](/glossary/#underfitting), [overfitting](/glossary/#overfitting), [weight decay](/glossary/#weight-decay), [early stopping](/glossary/#early-stopping), [patience](/glossary/#patience).
+New terms from this lesson: [generalization](/glossary/g-m#generalization), [underfitting](/glossary/s-z#underfitting), [overfitting](/glossary/n-r#overfitting), [weight decay](/glossary/s-z#weight-decay), [early stopping](/glossary/d-f#early-stopping), [patience](/glossary/n-r#patience).

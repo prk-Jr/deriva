@@ -125,4 +125,4 @@ You have finished this lesson when you can:
 
 Continue to [Rust Building Blocks](/course/theory/08-rust-building-blocks), which introduces the Rust language features used in the implementation.
 
-New terms from this lesson: [catastrophic cancellation](/glossary/#catastrophic-cancellation), [rounding error](/glossary/#rounding-error), [truncation error](/glossary/#truncation-error), [correctly rounded](/glossary/#correctly-rounded).
+New terms from this lesson: [catastrophic cancellation](/glossary/a-c#catastrophic-cancellation), [rounding error](/glossary/n-r#rounding-error), [truncation error](/glossary/s-z#truncation-error), [correctly rounded](/glossary/a-c#correctly-rounded).

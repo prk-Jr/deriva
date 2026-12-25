@@ -140,4 +140,4 @@ Its nonlinear activations prevent general affine collapse. The count is $(3\cdot
 
 [Loss Functions](./05-loss-functions) turns network outputs into a scalar objective. [Multilayer Perceptron](../implementation/03-multilayer-perceptron) implements the sequence and intermediate inspection.
 
-New terms from this lesson: [layer](/glossary/#layer), [hidden layer](/glossary/#hidden-layer), [multilayer perceptron](/glossary/#multilayer-perceptron), [dynamic dispatch](/glossary/#dynamic-dispatch), [XOR](/glossary/#xor).
+New terms from this lesson: [layer](/glossary/g-m#layer), [hidden layer](/glossary/g-m#hidden-layer), [multilayer perceptron](/glossary/g-m#multilayer-perceptron), [dynamic dispatch](/glossary/d-f#dynamic-dispatch), [XOR](/glossary/s-z#xor).

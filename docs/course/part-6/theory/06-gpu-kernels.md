@@ -149,4 +149,4 @@ The host check runs before data enters shader semantics. The exponential uses $-
 
 [Parallel Reductions](/course/part-6/theory/07-parallel-reductions) continues the course.
 
-New terms from this lesson: [Shader](/glossary/#shader), [Bind group](/glossary/#bind-group), [Finite math assumption](/glossary/#finite-math-assumption), [Subnormal](/glossary/#subnormal).
+New terms from this lesson: [Shader](/glossary/s-z#shader), [Bind group](/glossary/a-c#bind-group), [Finite math assumption](/glossary/d-f#finite-math-assumption), [Subnormal](/glossary/s-z#subnormal).

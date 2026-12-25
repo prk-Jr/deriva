@@ -85,4 +85,4 @@ Queue order provides the dependency between dispatches. All eight invocations re
 
 [GPU Profiling](/course/part-6/theory/10-gpu-profiling) continues the course.
 
-New terms from this lesson: [Uniform control flow](/glossary/#uniform-control-flow), [Callback](/glossary/#callback), [Channel](/glossary/#channel).
+New terms from this lesson: [Uniform control flow](/glossary/s-z#uniform-control-flow), [Callback](/glossary/a-c#callback), [Channel](/glossary/a-c#channel).

@@ -89,4 +89,4 @@ The map can assign outputs independently. A chain must wait for each predecessor
 
 [GPU Execution Model](/course/part-6/theory/02-gpu-execution-model) continues the course.
 
-New terms from this lesson: [GPU](/glossary/#gpu), [Subgroup](/glossary/#subgroup), [Branch divergence](/glossary/#branch-divergence), [Backend](/glossary/#backend).
+New terms from this lesson: [GPU](/glossary/g-m#gpu), [Subgroup](/glossary/s-z#subgroup), [Branch divergence](/glossary/a-c#branch-divergence), [Backend](/glossary/a-c#backend).

@@ -37,7 +37,7 @@ With $d$ input features, the same recipe is
 
 $$z = \sum_{i=1}^{d} w_i x_i + b.$$
 
-Here $d$ is the number of features, $i$ visits their positions from 1 to $d$, and $\sum$ means add the terms. This is the [dot product](/glossary/#dot-product) plus a bias, using Part III's vector operations.
+Here $d$ is the number of features, $i$ visits their positions from 1 to $d$, and $\sum$ means add the terms. This is the [dot product](/glossary/d-f#dot-product) plus a bias, using Part III's vector operations.
 
 ## 2. Why add an activation? {#activation}
 
@@ -119,4 +119,4 @@ An input is supplied per example; a weight persists across examples and training
 
 [Weights and Biases](./02-weights-and-biases) turns scalar parameters into tensors and explains how a batch shares them. The [Linear Layer implementation](../implementation/01-linear-layer) builds that computation.
 
-New terms from this lesson: [feature](/glossary/#feature), [pre-activation](/glossary/#pre-activation), [activation function](/glossary/#activation-function), [affine function](/glossary/#affine-function), [dense layer](/glossary/#dense-layer).
+New terms from this lesson: [feature](/glossary/d-f#feature), [pre-activation](/glossary/n-r#pre-activation), [activation function](/glossary/a-c#activation-function), [affine function](/glossary/a-c#affine-function), [dense layer](/glossary/d-f#dense-layer).

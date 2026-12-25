@@ -69,7 +69,7 @@ Whenever $|x| < h$, the two samples fall on different sides of the corner and th
 | `18` | `8.881784e-16` | `9.278091e-16` |
 | `20` | `0` | `1.699342e-17` |
 
-At 18 the gradient is off by about 4%, and at 20 it is lost entirely. The formula $1 - \tanh^2 x$ subtracts nearly equal numbers: [catastrophic cancellation](/glossary/#catastrophic-cancellation). AD has no truncation error, but it inherits the rounding error of each local formula. The central difference reported `0` at both points, so a gradient check would not notice.
+At 18 the gradient is off by about 4%, and at 20 it is lost entirely. The formula $1 - \tanh^2 x$ subtracts nearly equal numbers: [catastrophic cancellation](/glossary/a-c#catastrophic-cancellation). AD has no truncation error, but it inherits the rounding error of each local formula. The central difference reported `0` at both points, so a gradient check would not notice.
 :::
 
 ## Experiment 4 — How does the learning rate matter?

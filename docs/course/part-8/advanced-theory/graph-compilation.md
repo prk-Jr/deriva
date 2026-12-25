@@ -81,4 +81,4 @@ Graph construction records dependencies and meaning. Lowering expresses that mea
 
 [Distributed Training](./distributed-training) considers the boundaries between cooperating workers.
 
-New terms from this lesson: [Intermediate representation](/glossary/#intermediate-representation), [Lowering](/glossary/#lowering), [Specialization](/glossary/#specialization).
+New terms from this lesson: [Intermediate representation](/glossary/g-m#intermediate-representation), [Lowering](/glossary/g-m#lowering), [Specialization](/glossary/s-z#specialization).

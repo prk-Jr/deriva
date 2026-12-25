@@ -87,4 +87,4 @@ The checked boundary returns an input error. The difference is $3\times10^{-6}$ 
 
 [Serialization](./08-serialization) continues the course.
 
-New terms from this lesson: [Mixed precision](/glossary/#mixed-precision), [Absolute tolerance](/glossary/#absolute-tolerance), [Relative tolerance](/glossary/#relative-tolerance), [Master weights](/glossary/#master-weights).
+New terms from this lesson: [Mixed precision](/glossary/g-m#mixed-precision), [Absolute tolerance](/glossary/a-c#absolute-tolerance), [Relative tolerance](/glossary/n-r#relative-tolerance), [Master weights](/glossary/g-m#master-weights).

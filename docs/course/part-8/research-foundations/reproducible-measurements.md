@@ -94,4 +94,4 @@ The first supports rebuilding and code inspection. The second identifies the bin
 
 Continue to [Higher-Order Differentiation](/course/part-8/advanced-theory/higher-order-differentiation), the first advanced theory lesson.
 
-New term from this lesson: [Experiment artifact](/glossary/#experiment-artifact).
+New term from this lesson: [Experiment artifact](/glossary/d-f#experiment-artifact).

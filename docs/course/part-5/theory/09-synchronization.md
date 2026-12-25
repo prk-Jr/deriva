@@ -87,4 +87,4 @@ Private partials reduce contention and make arithmetic order explicit. Both read
 
 [Rayon](/course/part-5/theory/10-rayon) continues the theory. [The implementation companion](/course/part-5/implementation/03-parallel-reductions) makes these contracts executable.
 
-New terms from this lesson: [synchronization](/glossary/#synchronization), [data race](/glossary/#data-race), [logical race](/glossary/#logical-race), [mutex](/glossary/#mutex), [mutex guard](/glossary/#mutex-guard), [poisoning](/glossary/#poisoning), [atomic operation](/glossary/#atomic-operation), [memory ordering](/glossary/#memory-ordering), [barrier](/glossary/#barrier), [deadlock](/glossary/#deadlock).
+New terms from this lesson: [synchronization](/glossary/s-z#synchronization), [data race](/glossary/d-f#data-race), [logical race](/glossary/g-m#logical-race), [mutex](/glossary/g-m#mutex), [mutex guard](/glossary/g-m#mutex-guard), [poisoning](/glossary/n-r#poisoning), [atomic operation](/glossary/a-c#atomic-operation), [memory ordering](/glossary/g-m#memory-ordering), [barrier](/glossary/a-c#barrier), [deadlock](/glossary/d-f#deadlock).

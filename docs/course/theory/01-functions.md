@@ -208,4 +208,4 @@ You have finished this lesson when you can:
 
 Continue to [Understanding Derivatives](/course/theory/02-derivatives). It asks how fast a function's output changes when its input changes.
 
-New terms from this lesson: [function](/glossary/#function), [input](/glossary/#input), [output](/glossary/#output), [domain](/glossary/#domain), [codomain](/glossary/#codomain), [range](/glossary/#range), [real numbers](/glossary/#real-numbers), [graph](/glossary/#graph), [pure function](/glossary/#pure-function), [NaN](/glossary/#nan).
+New terms from this lesson: [function](/glossary/d-f#function), [input](/glossary/g-m#input), [output](/glossary/n-r#output), [domain](/glossary/d-f#domain), [codomain](/glossary/a-c#codomain), [range](/glossary/n-r#range), [real numbers](/glossary/n-r#real-numbers), [graph](/glossary/g-m#graph), [pure function](/glossary/n-r#pure-function), [NaN](/glossary/n-r#nan).

@@ -159,4 +159,4 @@ With `t = self.value.tanh()`: value `t`, tangent `(1.0 - t * t) * self.tangent`.
 
 Continue to [Reverse-Mode Differentiation](/course/part-2/theory/05-reverse-mode-differentiation).
 
-New terms from this lesson: [Tangent](/glossary/#tangent), [Seed](/glossary/#seed), [Dual number](/glossary/#dual-number), [Jacobian](/glossary/#jacobian).
+New terms from this lesson: [Tangent](/glossary/s-z#tangent), [Seed](/glossary/s-z#seed), [Dual number](/glossary/d-f#dual-number), [Jacobian](/glossary/g-m#jacobian).

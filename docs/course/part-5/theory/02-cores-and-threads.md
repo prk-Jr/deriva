@@ -81,4 +81,4 @@ Tensor storage uses shareable immutable data; the graph uses single-threaded int
 
 [Cache Hierarchy](/course/part-5/theory/03-cache-hierarchy) continues the theory. [The implementation companion](/course/part-5/implementation/02-parallel-tensor-operations) makes these contracts executable.
 
-New terms from this lesson: [core](/glossary/#core), [thread](/glossary/#thread), [send](/glossary/#send), [sync](/glossary/#sync), [scoped thread](/glossary/#scoped-thread), [join](/glossary/#join), [simultaneous multithreading](/glossary/#simultaneous-multithreading).
+New terms from this lesson: [core](/glossary/a-c#core), [thread](/glossary/s-z#thread), [send](/glossary/s-z#send), [sync](/glossary/s-z#sync), [scoped thread](/glossary/s-z#scoped-thread), [join](/glossary/g-m#join), [simultaneous multithreading](/glossary/s-z#simultaneous-multithreading).

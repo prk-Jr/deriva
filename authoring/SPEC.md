@@ -20,7 +20,7 @@ Deriva is an educational + research course where the learner (an experienced pro
 - `docs/course/theory/02-derivatives.md`, `docs/course/theory/08-rust-building-blocks.md` (theory style).
 - `docs/course/implementation/01-numerical-derivatives.md` (implementation style and the code baseline: workspace, `crates/deriva-core`, `scripts/check.sh`).
 - `docs/course/practice/*.md` (practice, experiments, checkpoint style).
-- `docs/glossary/index.md` (entry format), `docs/reference/*.md`.
+- `docs/glossary/*.md` (entry format; one page per letter range), `docs/reference/*.md`.
 
 ## Page formats
 
@@ -96,8 +96,8 @@ For practice/checkpoint reference results and debugging answers: run them in a s
 ## Files you may and may not edit
 
 - Edit only the pages assigned to you in the manifest (and new files under your own part's directory, e.g. `docs/course/part-2/…`; the Lab agent owns `docs/visual-lab/*`, `docs/.vitepress/theme/components/*` for new instruments, `docs/.vitepress/theme/lib/*`, `docs/public/snapshots/*` and `docs/.vitepress/theme/index.ts`; the Part I agent owns `docs/course/theory/0[3-5]-*.md`, `docs/course/implementation/0[2-3]-*.md` and may update `docs/course/practice/*.md` to cover the new Part I material).
-- **Never edit:** `docs/.vitepress/curriculum.ts`, `config.ts`, `sidebar.ts`, `docs/glossary/index.md`, `docs/reference/*`, `docs/research-notes/*`, `research/*`, `README.md`, `PROJECT_STATUS.md`, `AGENTS.md`, other parts' pages. The coordinator merges your additions.
-- Links: link freely to existing pages and to pages **you** create. Link to glossary anchors you are adding (`/glossary/#your-term`) — the coordinator will merge them. Do not link to other parts' unwritten pages; mention them in plain text ("Part III, Tensor Computing").
+- **Never edit:** `docs/.vitepress/curriculum.ts`, `config.ts`, `sidebar.ts`, `docs/glossary/*`, `docs/reference/*`, `docs/research-notes/*`, `research/*`, `README.md`, `PROJECT_STATUS.md`, `AGENTS.md`, other parts' pages. The coordinator merges your additions.
+- Links: link freely to existing pages and to pages **you** create. Link to glossary anchors you are adding as `/glossary/<section>#your-term`, where the section is `a-c`, `d-f`, `g-m`, `n-r` or `s-z` by the term's first letter. The coordinator will merge them. Do not link to other parts' unwritten pages; mention them in plain text ("Part III, Tensor Computing").
 
 ## Hand-off files (write these; coordinator merges)
 
@@ -152,7 +152,7 @@ Versioned JSON, independent of the frontend (PRD §6.7). Version 1:
 4. Explicit heading ids must be unique on the page and differ from the H1's automatic slug. Avoid em dashes in headings you link to.
 5. Citations only if you checked them (Crossref/DOI/official page); otherwise leave them out.
 6. Verify cumulatively: `npm run verify:code -- --parts I,II,III,<yours>` with your own VERIFY_TARGET_DIR.
-7. Glossary: read docs/glossary/index.md first (parts I–III are merged); do not redefine existing terms.
+7. Glossary: read docs/glossary/*.md first; do not redefine existing terms.
 8. The tensor API is summarised in `authoring/reference/part-3-tensor-api.md`; the code is in docs/course/part-3/implementation. Do not modify deriva-tensor unless your brief allows it.
 9. Do not delete files outside your own scratch folder; do not start or kill servers by name pattern; do not contact the network except for crates and citation checks. No personal data in any request.
 10. Other agents work in parallel: verify only parts I, II, III and your own.

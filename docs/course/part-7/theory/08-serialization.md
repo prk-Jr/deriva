@@ -87,4 +87,4 @@ Continue to [Execution Backend Abstraction](/course/part-7/implementation/01-exe
 
 Later, [Model Serialization](../implementation/05-model-serialization) implements the archive format.
 
-New terms from this lesson: [Serialization](/glossary/#serialization), [Wire format](/glossary/#wire-format), [Magic number](/glossary/#magic-number), [Model-only file](/glossary/#model-only-file), [Training checkpoint](/glossary/#training-checkpoint).
+New terms from this lesson: [Serialization](/glossary/s-z#serialization), [Wire format](/glossary/s-z#wire-format), [Magic number](/glossary/g-m#magic-number), [Model-only file](/glossary/g-m#model-only-file), [Training checkpoint](/glossary/s-z#training-checkpoint).

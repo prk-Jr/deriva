@@ -77,3 +77,10 @@ test('reading a lesson does not download the linked pages', async ({ page, conso
   // Only the lesson's own page chunk, not the lessons it links to.
   expect(chunks.filter((c) => !c.startsWith('course_theory_03-the-chain-rule'))).toEqual([])
 })
+
+test('an old single-page glossary link still reaches its term', async ({ page, consoleProblems }) => {
+  void consoleProblems
+  await page.goto('glossary/#absorption', { waitUntil: 'networkidle' })
+  await expect(page).toHaveURL(/\/glossary\/a-c#absorption$/)
+  await expect(page.locator('#absorption')).toBeVisible()
+})

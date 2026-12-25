@@ -176,4 +176,4 @@ Activations, adding biases, errors in a loss, optimizer updates, masks and norma
 
 Continue to [Reductions](/course/part-3/theory/07-reductions).
 
-New terms from this lesson: [element-wise operation](/glossary/#element-wise-operation), [Hadamard product](/glossary/#hadamard-product), [iterator](/glossary/#iterator), [associated type](/glossary/#associated-type), [operator overloading](/glossary/#operator-overloading).
+New terms from this lesson: [element-wise operation](/glossary/d-f#element-wise-operation), [Hadamard product](/glossary/g-m#hadamard-product), [iterator](/glossary/g-m#iterator), [associated type](/glossary/a-c#associated-type), [operator overloading](/glossary/n-r#operator-overloading).

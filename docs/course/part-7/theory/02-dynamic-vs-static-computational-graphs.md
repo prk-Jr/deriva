@@ -86,4 +86,4 @@ The tensor operands are available as their nodes execute, starting at input bind
 
 [Graph Optimization](./03-graph-optimization) continues the course.
 
-New terms from this lesson: [Eager execution](/glossary/#eager-execution), [Static graph](/glossary/#static-graph), [Ordered execution plan](/glossary/#ordered-execution-plan).
+New terms from this lesson: [Eager execution](/glossary/d-f#eager-execution), [Static graph](/glossary/s-z#static-graph), [Ordered execution plan](/glossary/n-r#ordered-execution-plan).

@@ -79,4 +79,4 @@ The reference fixes the intended semantics and supplies an independent compariso
 
 [Mixed Precision](./07-mixed-precision) continues the course.
 
-New terms from this lesson: [Kernel selection](/glossary/#kernel-selection), [Dispatch instrumentation](/glossary/#dispatch-instrumentation), [Speedup](/glossary/#speedup).
+New terms from this lesson: [Kernel selection](/glossary/g-m#kernel-selection), [Dispatch instrumentation](/glossary/d-f#dispatch-instrumentation), [Speedup](/glossary/s-z#speedup).

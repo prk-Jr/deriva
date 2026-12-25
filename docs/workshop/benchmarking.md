@@ -134,4 +134,4 @@ Process repeats can expose drift and setup variation that a within-run interval 
 
 [Benchmarking CPU Execution](/course/part-5/implementation/05-benchmarking-cpu-execution) provides the complete harness and measured record. [Part V experiments](/course/part-5/practice/experiments) change one factor at a time.
 
-New terms from this lesson: [benchmark](/glossary/#benchmark), [warm-up](/glossary/#warm-up), [sample](/glossary/#sample), [confidence interval](/glossary/#confidence-interval).
+New terms from this lesson: [benchmark](/glossary/a-c#benchmark), [warm-up](/glossary/s-z#warm-up), [sample](/glossary/s-z#sample), [confidence interval](/glossary/a-c#confidence-interval).

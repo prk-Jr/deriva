@@ -114,4 +114,4 @@ The first barrier protects tile production and the second protects consumers bef
 
 [GPU Synchronization](/course/part-6/theory/09-gpu-synchronization) continues the course.
 
-New terms from this lesson: [Tile](/glossary/#tile), [Contracted arithmetic](/glossary/#contracted-arithmetic).
+New terms from this lesson: [Tile](/glossary/s-z#tile), [Contracted arithmetic](/glossary/a-c#contracted-arithmetic).

@@ -83,4 +83,4 @@ One report might include upload and readback while the other starts with residen
 
 [Designing Experiments](/course/part-8/research-foundations/designing-experiments) turns your reading note into a runnable comparison.
 
-New terms from this lesson: [Baseline](/glossary/#baseline), [Claim boundary](/glossary/#claim-boundary).
+New terms from this lesson: [Baseline](/glossary/a-c#baseline), [Claim boundary](/glossary/a-c#claim-boundary).
