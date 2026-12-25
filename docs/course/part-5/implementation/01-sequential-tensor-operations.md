@@ -78,6 +78,7 @@ description = "CPU kernels for deriva-tensor, checked against sequential referen
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+license.workspace = true
 
 [dependencies]
 deriva-tensor = { path = "../deriva-tensor" }

@@ -221,7 +221,7 @@ export function localDerivative(
     case 'div':
       return slot === 0
         ? { value: 1 / v, rule: `∂(u / v)/∂u = 1/v = ${f(1 / v)}` }
-        : { value: -u / (v * v), rule: `∂(u / v)/∂v = −u/v² = ${f(-u / (v * v))}` }
+        : { value: -(u / v) / v, rule: `∂(u / v)/∂v = −u/v² = ${f(-(u / v) / v)}` }
     case 'neg':
       return { value: -1, rule: '∂(−u)/∂u = −1' }
     case 'pow':

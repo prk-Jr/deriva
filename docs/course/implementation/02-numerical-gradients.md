@@ -771,6 +771,7 @@ description = "Runnable examples that accompany the Deriva course."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+license.workspace = true
 publish = false
 
 [lib]
