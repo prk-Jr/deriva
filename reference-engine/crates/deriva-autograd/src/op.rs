@@ -126,6 +126,8 @@ impl Op {
             (Op::Pow(0.0), [_]) => vec![0.0],
             (Op::Pow(exponent), [x]) => vec![exponent * x.powf(exponent - 1.0)],
             (Op::Exp, [x]) => vec![x.exp()],
+            // ln is NaN below zero, so its slope is too; 1 / x would give -1 at -1.
+            (Op::Log, [x]) if *x < 0.0 => vec![f64::NAN],
             (Op::Log, [x]) => vec![1.0 / x],
             (Op::Tanh, [x]) => vec![1.0 - x.tanh().powi(2)],
             (Op::Relu, [x]) if x.is_nan() => vec![f64::NAN],
@@ -200,6 +202,8 @@ mod tests {
     fn leaving_the_domain_gives_f64_special_values() {
         assert!(Op::Log.forward(&[-1.0]).is_nan());
         assert!(Op::Div.forward(&[1.0, 0.0]).is_infinite());
+        // The slope must be NaN where the value is: 1 / x alone gives -1 at -1.
+        assert!(Op::Log.local_derivatives(&[-1.0])[0].is_nan());
     }
 
     #[test]

@@ -1,6 +1,6 @@
 # Project Status
 
-**Last updated:** 2026-12-25 (generated reference engine, checked in pull-request CI)
+**Last updated:** 2026-12-25 (ln gradient NaN outside its domain)
 **Continue from:** [`authoring/HANDOFF.md`](authoring/HANDOFF.md)
 
 ## Scope of this repository
@@ -197,9 +197,13 @@ Pull requests now run checks before merging. `ci.yml` runs the visualization uni
 
 `reference-engine/` holds the finished engine (Parts I–VIII, 165 files) generated from the lesson file blocks by `docs/scripts/reference-engine.mjs`, which shares its extraction with `verify-lesson-code.mjs` through `lesson-files.mjs` (decision 0016). `npm run reference:check` runs in pull-request CI and the deployment workflow and fails when the folder differs from the lessons; `reference:write` regenerates it; `reference:snapshot -- --through <part>` writes the project after a part (cumulative lists only). The CI `Engine (fmt, clippy, tests)` job runs the folder's `scripts/check.sh` on every pull request, after `cargo fetch --locked`. `scripts/reference-engine.test.mjs` (12 tests, in `npm test`) runs the script against scratch copies: drift detection, repair, ignored OS files, the lock-file reminder and snapshot rules. The unused root `cargo new` scaffold was removed. The folder passes its own `scripts/check.sh` and, on Apple M3, the opt-in Metal tests.
 
+## ln gradient outside its domain (2026-12-25)
+
+`ln` of a negative number is NaN, but both engines returned the finite `1/x` (−1 at −1) as its slope, so a broken value came with an ordinary-looking gradient. Part II's `Op::Log` now returns NaN for negative inputs, and the Part III and Part VII `backward.rs` replace negative elements by NaN before dividing (`ln_domain`), which keeps every other result bit-identical. The Visual Lab's graph rule matches. Tests: an extra assertion in Part II's domain test (counts unchanged), a new `ln_does_not_hide_its_domain_in_the_backward_pass` in `deriva-tensor/tests/autograd.rs` (now 13; Part III integration total 44), and a lab test. Each failed before the fix.
+
 ## Known limitations and open decisions
 
-- **Owner decisions pending:** decision 0007 review; the `ln` NaN-gradient gap in both engines; keep or revert the PRD rename. See the handoff, §3.4.
+- **Owner decisions pending:** decision 0007 review; keep or revert the PRD rename. See the handoff, §3.4.
 - **Known engine limits:** deep graphs overflow the stack on drop (Parts II and III, documented).
 - **Part IV limits:** distinct untied parameter handles; rank-based weight-decay policy; parameter-only early-stop restoration; evaluation still creates a transient graph; biased finite-bit index sampling; platform-dependent transcendental rounding. Small synthetic successes do not establish broader generalization.
 - **Pre-existing homepage warning:** the VitePress 1.6.4 `VPHomeContent.vue` wrapper emits a Vue hydration-style warning (`--vp-offset`). Reproduced in the earlier prepublication build as well as the updated homepage. HTTP 200, no overflow; all Part IV pages are clean. No dependency or theme workaround was introduced.

@@ -392,6 +392,7 @@ impl fmt::Debug for Var {
 - Each stack entry carries a flag. First visit: push the node again with `true`, then its parents. The second time, its parents are done, so it joins the order.
 - `sum_to_shape` appears **once**, after every rule. For operations that do not broadcast it changes nothing.
 - **`relu_slope` is NaN at NaN.** `NaN > 0.0` is false, so a rule without the check would return gradient 0: the value would show the failure and the gradient would hide it. Multiplying by the slope, instead of choosing between `g` and `0.0`, also keeps a NaN that *arrives* from later operations ([Theory 10 §4](/course/part-3/theory/10-tensor-differentiation#relu-nan)). Part II's engine makes the same choice.
+- **`ln_domain` keeps ln's gradient NaN where its value is NaN.** For a negative element, `ln` gives NaN but `g / x` alone would give an ordinary number (−1 at −1), hiding the failure. Replacing negative elements by NaN before dividing changes nothing else: every other element still gets exactly `g / x` ([Theory 10 §4](/course/part-3/theory/10-tensor-differentiation#relu-nan)). Part II's `log` makes the same choice.
 - The gradients of a pass live in their own map, and each node's total is added to its stored gradient when that node is visited. Adding straight into the stored gradients would let a second pass propagate the first pass's totals again.
 - Stored gradients are made contiguous, so `as_slice` works for optimizers.
 
@@ -449,7 +450,7 @@ fn parent_gradients(node: &Node, g: &Tensor) -> Result<Vec<Tensor>, TensorError>
         Op::AddScalar => vec![g.clone()],
         Op::MulScalar(c) => vec![g.mul_scalar(*c)],
         Op::Exp(result) => vec![g.try_mul(result)?],
-        Op::Ln(x) => vec![g.try_div(x)?],
+        Op::Ln(x) => vec![g.try_div(&x.map(ln_domain))?],
         Op::Tanh(result) => vec![g.zip_with(result, "tanh", |g, y| g * (1.0 - y * y))?],
         Op::Relu(x) => vec![g.try_mul(&x.map(relu_slope))?],
         Op::Sum => vec![g.broadcast_to(&parent_shape(0))?],
@@ -462,6 +463,13 @@ fn parent_gradients(node: &Node, g: &Tensor) -> Result<Vec<Tensor>, TensorError>
         Op::Reshape => vec![g.reshape(&parent_shape(0))?],
         Op::Transpose(a, b) => vec![g.transpose(*a, *b)?],
     })
+}
+
+/// ln is NaN for a negative input, so its slope must be NaN there too.
+/// Dividing by NaN gives NaN; any other input is returned unchanged, so
+/// `g / x` keeps its exact value where ln is defined.
+fn ln_domain(x: f64) -> f64 {
+    if x < 0.0 { f64::NAN } else { x }
 }
 
 /// The slope of relu. NaN has no slope, and answering 0 would hide it.
@@ -749,6 +757,18 @@ fn relu_does_not_hide_nan_in_the_backward_pass() {
 }
 
 #[test]
+fn ln_does_not_hide_its_domain_in_the_backward_pass() {
+    // ln is NaN for a negative input; g / x alone would give the finite -1 at -1.
+    let x = Var::new(Tensor::vector(&[-1.0, 0.5, 2.0]));
+    let y = x.ln();
+    assert!(y.value().to_vec()[0].is_nan());
+    y.sum().backward().unwrap();
+    let grad = x.grad().unwrap().to_vec();
+    assert!(grad[0].is_nan(), "{grad:?}");
+    assert_eq!(grad[1..], [2.0, 0.5]);
+}
+
+#[test]
 fn a_linear_layer_can_be_fitted_by_gradient_descent() {
     // Targets come from y = 2 x0 - x1 + 0.5, so the minimum loss is zero.
     let xs = [0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 1.0, 1.0];
@@ -975,7 +995,7 @@ fn a_two_layer_network_with_softmax_and_cross_entropy() {
 cargo test -p deriva-tensor
 ```
 
-You should see 43 unit tests, 43 integration tests (12, 4, 7, 7, 6 and 7) and 2 doc tests pass.
+You should see 43 unit tests, 44 integration tests (13, 4, 7, 7, 6 and 7) and 2 doc tests pass.
 
 ::: info Do the tests really detect errors?
 A test suite that passes proves little until you have seen it fail. While writing this lesson, 21 deliberate bugs were introduced one at a time, from a missing transpose to a wrong sign. Each made at least one test fail. That still proves nothing about bugs nobody thought of: an independent review found that relu's gradient at NaN was 0, which no test covered. The rule was corrected and `relu_does_not_hide_nan_in_the_backward_pass` added. Some of them are yours to find in the [checkpoint](/course/part-3/practice/checkpoint).
