@@ -146,7 +146,7 @@ RefCell already borrowed
 
 A guard is active until it is dropped, so keep guards short. The runtime borrow check uses extra state. For example, a `RefCell<f64>` occupied 16 bytes on the course machine.
 
-| | `Cell` | `RefCell` | `Mutex` (Part V) |
+| Aspect | `Cell` | `RefCell` | `Mutex` (Part V) |
 | --- | --- | --- | --- |
 | Access | Copies in and out | References through guards | References through guards |
 | Rule enforced by | No references exist | Run-time counter, panics | Lock, waits |

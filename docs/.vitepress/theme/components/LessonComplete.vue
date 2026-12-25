@@ -9,6 +9,8 @@ import { loadCompleted, setCompleted } from '../progress'
 const props = defineProps<{ path: string }>()
 const completed = ref(false)
 const ready = ref(false)
+/** Set when the browser refuses to store progress, so the tick is not silently lost. */
+const blocked = ref(false)
 
 onMounted(() => {
   completed.value = loadCompleted().has(props.path)
@@ -16,9 +18,15 @@ onMounted(() => {
 })
 
 function toggle(event: Event): void {
-  const checked = (event.target as HTMLInputElement).checked
-  completed.value = checked
-  setCompleted(props.path, checked)
+  const box = event.target as HTMLInputElement
+  if (setCompleted(props.path, box.checked)) {
+    completed.value = box.checked
+    blocked.value = false
+  } else {
+    // Nothing was saved: undo the tick and say why.
+    box.checked = completed.value
+    blocked.value = true
+  }
 }
 </script>
 
@@ -34,6 +42,11 @@ function toggle(event: Event): void {
         </span>
       </span>
     </label>
+    <p class="blocked" role="status">
+      <template v-if="blocked">
+        Your browser is blocking this site's storage, so progress cannot be saved here.
+      </template>
+    </p>
   </section>
 </template>
 
@@ -57,6 +70,14 @@ input {
   height: 1.1rem;
   accent-color: var(--deriva-completed);
   flex-shrink: 0;
+}
+.blocked:empty {
+  display: none;
+}
+.blocked {
+  margin: 0.6rem 0 0;
+  font-size: 0.85rem;
+  color: var(--vp-c-danger-1);
 }
 .hint {
   display: block;

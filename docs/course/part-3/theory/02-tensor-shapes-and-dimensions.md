@@ -98,7 +98,7 @@ let count = shape.iter().try_fold(1_usize, |n, &d| n.checked_mul(d));
 
 **`&[T]`**, a **slice**, is a borrowed view of consecutive values someone else owns: a pointer and a length. It is called a slice because it can be a piece of a larger list.
 
-| | `Vec<usize>` | `&[usize]` | `[usize; 2]` |
+| Aspect | `Vec<usize>` | `&[usize]` | `[usize; 2]` |
 | --- | --- | --- | --- |
 | Owns the values | Yes | No | Yes |
 | Length known | At run time | At run time | At compile time |

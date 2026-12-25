@@ -1,6 +1,7 @@
 ---
 track: research
 lesson: Part VIII · Research Projects
+next: false
 status: available
 prerequisites:
   - text: Designing Experiments

@@ -69,7 +69,7 @@ For a scalar result and elementary operations with bounded local derivative cost
 
 ## 5. Side by side {#comparison}
 
-| | Numerical | Symbolic | Automatic (reverse) |
+| Aspect | Numerical | Symbolic | Automatic (reverse) |
 | --- | --- | --- | --- |
 | Produces | An approximate number | A formula | A number |
 | Error | Truncation and rounding | None until evaluated | Rounding only |

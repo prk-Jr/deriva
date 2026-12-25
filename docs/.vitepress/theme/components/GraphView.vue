@@ -88,10 +88,23 @@ watch(
   { flush: 'post' },
 )
 
+/**
+ * The accessible name starts with the node's visible text (label, id, value
+ * and grad as drawn, to 4 digits), so speech and voice control match what is
+ * on screen, then adds the operation, the full-precision numbers and any
+ * accumulation shown under the node. Each drawn <text> ends with a space
+ * inside its expression: Vue removes whitespace between and at the end of
+ * elements, and without it the words would
+ * run together ("avalue") for tools that read the visible text.
+ */
 function describe(n: SnapshotNode): string {
+  const shown = (x: number): string => formatNumber(Number(x.toPrecision(4)))
+  const visible = [n.label, ...(n.label !== n.id ? [n.id] : []), `value ${shown(n.value)}`]
+  if (props.grads) visible.push(`grad ${shown(props.grads.get(n.id) ?? 0)}`)
   const what = n.op === 'input' ? `input ${n.label}` : `${n.op} of ${n.inputs.join(' and ')}`
   const grad = props.grads ? `, gradient ${formatNumber(props.grads.get(n.id) ?? 0)}` : ''
-  return `${n.id}: ${what}, value ${formatNumber(n.value)}${grad}`
+  const sum = props.sums.has(n.id) ? `, ${props.sums.get(n.id)}` : ''
+  return `${visible.join(' ')}. ${what}, value ${formatNumber(n.value)}${grad}${sum}`
 }
 </script>
 
@@ -118,14 +131,14 @@ function describe(n: SnapshotNode): string {
         @click="emit('select', n.id)" @keydown.enter.prevent="emit('select', n.id)" @keydown.space.prevent="emit('select', n.id)"
       >
         <rect class="gv-box" :width="NW" :height="NH" :rx="n.op === 'input' ? 20 : 6" />
-        <text :x="NW / 2" y="22" text-anchor="middle" class="gv-title">{{ n.label }}</text>
-        <text v-if="n.label !== n.id" :x="NW - 8" y="16" text-anchor="end" class="gv-id">{{ n.id }}</text>
-        <text :x="NW / 2" y="45" text-anchor="middle">value {{ formatNumber(Number(n.value.toPrecision(4))) }}</text>
+        <text :x="NW / 2" y="22" text-anchor="middle" class="gv-title">{{ `${n.label} ` }}</text>
+        <text v-if="n.label !== n.id" :x="NW - 8" y="16" text-anchor="end" class="gv-id">{{ `${n.id} ` }}</text>
+        <text :x="NW / 2" y="45" text-anchor="middle">{{ `value ${formatNumber(Number(n.value.toPrecision(4)))} ` }}</text>
         <template v-if="grads">
           <line x1="12" :x2="NW - 12" y1="53" y2="53" class="gv-rule" />
-          <text :x="NW / 2" y="71" text-anchor="middle" class="gv-grad">grad {{ formatNumber(Number((grads.get(n.id) ?? 0).toPrecision(4))) }}</text>
+          <text :x="NW / 2" y="71" text-anchor="middle" class="gv-grad">{{ `grad ${formatNumber(Number((grads.get(n.id) ?? 0).toPrecision(4)))} ` }}</text>
         </template>
-        <text v-if="sums.has(n.id)" :x="NW / 2" :y="NH + 16" text-anchor="middle" class="gv-grad">{{ sums.get(n.id) }}</text>
+        <text v-if="sums.has(n.id)" :x="NW / 2" :y="NH + 16" text-anchor="middle" class="gv-grad">{{ `${sums.get(n.id)} ` }}</text>
       </g>
       <text v-if="flowEdge" :x="flowEdge.lx" :y="flowEdge.ly" text-anchor="middle" class="gv-label">{{ flow?.label }}</text>
     </svg>

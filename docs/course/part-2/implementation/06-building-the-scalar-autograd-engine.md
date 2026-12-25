@@ -615,7 +615,7 @@ mod tests {
 
 **JSON** (JavaScript Object Notation) has objects `{}`, arrays `[]`, strings, numbers, booleans and `null`. **`serde`** is Rust's standard serialization framework: a derive macro generates code describing your types, and `serde_json` turns that into text.
 
-| | By hand | `serde` + `serde_json` |
+| Aspect | By hand | `serde` + `serde_json` |
 | --- | --- | --- |
 | Dependencies | None | Two crates, plus those they need (macro crates among them) |
 | Reading JSON | Not supported | Supported |

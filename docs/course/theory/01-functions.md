@@ -1,6 +1,9 @@
 ---
 track: theory
 lesson: Part I · Theory lesson 1
+prev:
+  text: Start Here
+  link: /course/
 status: available
 prerequisites: []
 companions:

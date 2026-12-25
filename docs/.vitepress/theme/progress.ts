@@ -25,11 +25,12 @@ export function loadCompleted(): Set<string> {
   }
 }
 
-export function setCompleted(path: string, completed: boolean): void {
+/** Returns false if the browser refused to store the choice (blocked site data). */
+export function setCompleted(path: string, completed: boolean): boolean {
   const current = loadCompleted()
   if (completed) current.add(path)
   else current.delete(path)
-  saveCompleted(current)
+  return saveCompleted(current)
 }
 
 export function saveCompleted(paths: Set<string>): boolean {

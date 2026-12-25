@@ -155,7 +155,7 @@ const error = (e: Estimate, exact: number): string => (e.ok ? Math.abs(e.value -
     <div class="lab-buttons">
       <button type="button" class="lab-button" :disabled="path.diverged || steps >= MAX_STEPS" @click="pause(); advance()">Step</button>
       <button type="button" class="lab-button" :disabled="!playing && (path.diverged || steps >= MAX_STEPS)" @click="toggle">{{ playing ? 'Pause' : 'Play' }}</button>
-      <button type="button" class="lab-button" :disabled="steps === 0" @click="reset">Reset</button>
+      <button type="button" class="lab-button" :aria-disabled="steps === 0" @click="steps === 0 || reset()">Reset</button>
     </div>
     <p :aria-live="playing ? 'off' : 'polite'">
       Step {{ path.steps.length - 1 }}: f = <span class="lab-mono">{{ formatNumber(here.value) }}</span>, |∇f| = <span class="lab-mono">{{ formatNumber(norm(here.grad)) }}</span>.

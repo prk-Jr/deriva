@@ -137,7 +137,7 @@ function revert(): void {
   background: var(--vp-c-bg); color: var(--vp-c-text-1);
   font-family: var(--vp-font-family-mono); font-size: 0.85rem;
 }
-.nc-box:focus { outline: 2px solid var(--vp-c-brand-1); outline-offset: 1px; }
+.nc-box:focus, .nc-slider:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 1px; }
 .nc-box[aria-invalid='true'] { border-color: var(--vp-c-danger-1); }
 .nc-error { margin: 0; font-size: 0.8rem; color: var(--vp-c-danger-1); }
 </style>

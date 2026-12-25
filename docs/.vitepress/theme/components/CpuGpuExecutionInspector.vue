@@ -33,16 +33,16 @@ watch([device, operation, elements, workers], () => go(0))
     <div class="lab-controls">
       <label class="lab-field"><span>Device</span><select v-model="device"><option value="cpu">CPU threads</option><option value="gpu">GPU blocks</option></select></label>
       <label class="lab-field"><span>Operation</span><select v-model="operation"><option value="elementwise">element-wise: out[i] = 2 × in[i]</option><option value="reduction">reduction: sum of in[i]</option></select></label>
-      <label class="lab-field"><span>elements = <output>{{ elements }}</output></span><input v-model.number="elements" type="range" min="1" max="16" step="1" /></label>
+      <label class="lab-field"><span>elements = <output>{{ elements }}</output></span><input v-model.number="elements" type="range" min="1" max="16" step="1" aria-label="Elements" /></label>
       <label class="lab-field"><span>{{ device === 'cpu' ? 'threads' : 'threads per block' }}</span><select v-model.number="workers"><option v-for="w in [1, 2, 4, 8]" :key="w" :value="w">{{ w }}</option></select></label>
     </div>
     <div class="lab-buttons" role="group" aria-label="Playback">
-      <button type="button" class="lab-button" :disabled="at === 0" @click="go(0)">Restart</button>
-      <button type="button" class="lab-button" :disabled="at === 0" @click="go(at - 1)">Previous</button>
+      <button type="button" class="lab-button" :aria-disabled="at === 0" @click="at === 0 || go(0)">Restart</button>
+      <button type="button" class="lab-button" :aria-disabled="at === 0" @click="at === 0 || go(at - 1)">Previous</button>
       <button type="button" class="lab-button" :disabled="!playing && at >= last" @click="playing ? pause() : play()">{{ playing ? 'Pause' : 'Play' }}</button>
-      <button type="button" class="lab-button" :disabled="at >= last" @click="go(at + 1)">Next</button>
+      <button type="button" class="lab-button" :aria-disabled="at >= last" @click="at >= last || go(at + 1)">Next</button>
     </div>
-    <div class="lab-panel" aria-live="polite">
+    <div class="lab-panel" :aria-live="playing ? 'off' : 'polite'">
       <p><b>{{ at + 1 }}/{{ frames.length }} [{{ frame.phase }}] {{ frame.title }}</b></p>
       <p>{{ frame.detail }}</p>
     </div>

@@ -156,7 +156,7 @@ function clearAll(): void {
     </section>
 
     <h2 id="overview">Whole course</h2>
-    <table>
+    <table tabindex="0" aria-label="Whole-course progress">
       <thead>
         <tr><th>Kind</th><th>Completed</th><th>Available</th><th>Upcoming</th></tr>
       </thead>
@@ -177,7 +177,8 @@ function clearAll(): void {
     <h2 id="by-part">By part</h2>
     <p class="progress-note">Each cell shows <em>completed / written / planned</em>.</p>
     <div class="progress-scroll">
-      <table>
+      <!-- VitePress tables scroll themselves, so the table takes keyboard focus. -->
+      <table tabindex="0" aria-label="Progress by part (scrolls sideways on narrow screens)">
         <thead>
           <tr><th>Part</th><th>Theory</th><th>Implementation</th><th>Practice / Research</th><th>Checkpoint</th></tr>
         </thead>

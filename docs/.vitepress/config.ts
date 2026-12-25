@@ -25,6 +25,9 @@ export default defineConfig({
   markdown: {
     math: true,
     lineNumbers: false,
+    // Higher-contrast code colours than the defaults: every token meets
+    // WCAG AA (4.5:1) against the code background in both modes.
+    theme: { light: 'github-light-high-contrast', dark: 'github-dark-default' },
   },
 
   themeConfig: {

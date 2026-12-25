@@ -67,7 +67,7 @@ That is the fundamental trade: reverse mode **spends memory to save time**.
 
 ## 4. Cost compared {#cost}
 
-| | Forward mode | Reverse mode |
+| Aspect | Forward mode | Reverse mode |
 | --- | --- | --- |
 | One sweep gives | All outputs, for one input | All inputs, for one output |
 | Sweeps for a gradient of $n$ inputs | $n$ | $1$ (plus the forward sweep) |

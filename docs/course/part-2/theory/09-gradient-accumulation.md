@@ -57,7 +57,7 @@ The cost is that you must clear gradients yourself when you do *not* want it: `z
 
 Suppose nothing were reset and `backward` ran twice on the example. After pass one $\bar d = 1$ and $\bar n = 1$. In pass two the seed adds $1$, so $\bar d = 2$, and $d$ sends $2$ to $n$, giving $\bar n = 1 + 2 = 3$. Then $n$ propagates the **whole** $3$. Old contributions are sent again (measured by removing the reset):
 
-| | $\bar d$ | $\bar n$ | $\bar a$ | $\bar b$ |
+| Aspect | $\bar d$ | $\bar n$ | $\bar a$ | $\bar b$ |
 | --- | --- | --- | --- | --- |
 | After pass 1 | $1$ | $1$ | $4$ | $2$ |
 | After pass 2, no reset | $2$ | $3$ | $4 + 2 + 9 = 15$ | $2 + 6 = 8$ |

@@ -292,6 +292,11 @@ const xStep = computed(() => {
 </template>
 
 <style scoped>
+/* The shared .lab focus rule does not reach this figure (class "dx"). */
+.dx :focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 1px;
+}
 .dx {
   margin: 1.5rem 0;
   padding: 1rem;
@@ -444,7 +449,7 @@ const xStep = computed(() => {
   display: block;
   font-weight: 400;
   font-size: 0.75rem;
-  color: var(--vp-c-text-3);
+  color: var(--vp-c-text-2);
   white-space: normal;
 }
 .dx-err {
