@@ -35,6 +35,104 @@ For `A @ B` with shapes `[2, 3]` and `[3, 4]`, apply a non-uniform output seed w
 
 Before running the reference, calculate the two expected gradients. Each uses the same seed but a different saved operand. See [Tensor Differentiation](/course/part-3/theory/10-tensor-differentiation).
 
+Write it as the example `crates/deriva-engine/examples/systems_checkpoint.rs`. Besides `main`, the example must provide the hook and its counter with these signatures, so that the acceptance tests can drive them:
+
+```rust
+pub(crate) fn trace(a: &Tensor, b: &Tensor) -> Result<Tensor, TensorError>
+pub(crate) fn counts() -> [usize; 3] // forward, input gradient, weight gradient
+```
+
+The **acceptance test file** below includes your example as a module, builds its own product under your hook, and checks the counts after the forward pass, after backward outside the scope, and after a default matmul. It compares the gradients with the default kernel's rather than with fixed numbers, so your hand calculation stays yours. Save it and run:
+
+::: code-group
+
+```rust [crates/deriva-engine/tests/checkpoint_dispatch.rs]
+//! Acceptance tests for the Part VII checkpoint: verifying dispatch.
+//!
+//! They include your `examples/systems_checkpoint.rs` as a module, so it must
+//! define `pub(crate) fn trace(a: &Tensor, b: &Tensor) -> Result<Tensor, TensorError>`
+//! (the counting hook) and `pub(crate) fn counts() -> [usize; 3]` (calls so far
+//! on this thread: forward `[2, 3] @ [3, 4]`, input gradient, weight gradient).
+//! Gradients are compared with the default kernel's, never with fixed numbers.
+
+#[allow(dead_code)] // the example's `main` is not called here
+#[path = "../examples/systems_checkpoint.rs"]
+mod systems_checkpoint;
+
+use deriva_tensor::{Tensor, TensorError, Var};
+use systems_checkpoint::{counts, trace};
+
+/// Calls counted since `before`, slot by slot.
+fn since(before: [usize; 3]) -> [usize; 3] {
+    let now = counts();
+    [now[0] - before[0], now[1] - before[1], now[2] - before[2]]
+}
+
+/// Fresh `[2, 3]` and `[3, 4]` leaves and a `[2, 4]` seed.
+fn fixture() -> Result<(Var, Var, Var), TensorError> {
+    let input = Var::new(Tensor::from_vec(
+        vec![2.0, -1.0, 0.5, 3.0, 1.0, -2.0],
+        &[2, 3],
+    )?);
+    let weights = Var::new(Tensor::from_vec(
+        (0..12).map(|i| f64::from(i % 5) - 1.5).collect(),
+        &[3, 4],
+    )?);
+    let seed = Var::constant(Tensor::from_vec(
+        vec![0.5, 2.0, -1.0, 1.0, 3.0, -0.5, 0.0, 1.5],
+        &[2, 4],
+    )?);
+    Ok((input, weights, seed))
+}
+
+/// The gradients of `sum(seed * (input @ weights))` with the default kernel.
+fn default_gradients() -> Result<(Vec<f64>, Vec<f64>), TensorError> {
+    let (input, weights, seed) = fixture()?;
+    input.matmul(&weights)?.try_mul(&seed)?.sum().backward()?;
+    Ok((
+        input.grad().unwrap().to_vec(),
+        weights.grad().unwrap().to_vec(),
+    ))
+}
+
+#[test]
+fn the_hook_counts_the_forward_product_and_returns_the_same_values() -> Result<(), TensorError> {
+    let (input, weights, _) = fixture()?;
+    let before = counts();
+    let hooked = Var::with_matmul_kernel(trace, || input.matmul(&weights))?;
+    assert_eq!(since(before), [1, 0, 0]);
+    assert_eq!(hooked.value(), input.value().matmul(&weights.value())?);
+    Ok(())
+}
+
+#[test]
+fn backward_after_the_scope_still_uses_the_hook() -> Result<(), TensorError> {
+    let (input, weights, seed) = fixture()?;
+    let before = counts();
+    let prediction = Var::with_matmul_kernel(trace, || input.matmul(&weights))?;
+    prediction.try_mul(&seed)?.sum().backward()?;
+    assert_eq!(since(before), [1, 1, 1]);
+    let (input_gradient, weight_gradient) = default_gradients()?;
+    assert_eq!(input.grad().unwrap().to_vec(), input_gradient);
+    assert_eq!(weights.grad().unwrap().to_vec(), weight_gradient);
+    Ok(())
+}
+
+#[test]
+fn the_default_choice_does_not_call_the_hook() -> Result<(), TensorError> {
+    let before = counts();
+    default_gradients()?;
+    assert_eq!(since(before), [0, 0, 0]);
+    Ok(())
+}
+```
+
+:::
+
+```bash
+cargo test -p deriva-engine --test checkpoint_dispatch
+```
+
 :::: details Reference solution
 
 | Primitive | Why this file uses it |
@@ -62,7 +160,8 @@ thread_local! {
     static COUNTS: Cell<[usize; 3]> = const { Cell::new([0; 3]) };
 }
 
-fn trace(a: &Tensor, b: &Tensor) -> Result<Tensor, TensorError> {
+/// Counts one call in the slot for its operand shapes, then multiplies with Part V.
+pub(crate) fn trace(a: &Tensor, b: &Tensor) -> Result<Tensor, TensorError> {
     let slot = match (a.shape(), b.shape()) {
         ([2, 3], [3, 4]) => 0,
         ([2, 4], [4, 3]) => 1,
@@ -81,6 +180,11 @@ fn trace(a: &Tensor, b: &Tensor) -> Result<Tensor, TensorError> {
     (CpuBackend::PartV(Method::ParallelRows).kernel())(a, b)
 }
 
+/// Calls counted so far on this thread: forward, input gradient, weight gradient.
+pub(crate) fn counts() -> [usize; 3] {
+    COUNTS.with(Cell::get)
+}
+
 fn main() -> Result<(), TensorError> {
     let input = Var::new(Tensor::from_vec(
         vec![1.0, 2.0, 3.0, 4.0, 5.0, 6.0],
@@ -96,9 +200,9 @@ fn main() -> Result<(), TensorError> {
     )?);
 
     let prediction = Var::with_matmul_kernel(trace, || input.matmul(&weights))?;
-    let before = COUNTS.with(Cell::get);
+    let before = counts();
     prediction.try_mul(&seed)?.sum().backward()?;
-    let after = COUNTS.with(Cell::get);
+    let after = counts();
 
     assert_eq!(before, [1, 0, 0]);
     assert_eq!(after, [1, 1, 1]);
@@ -113,7 +217,7 @@ fn main() -> Result<(), TensorError> {
     );
 
     input.matmul(&weights)?.sum().backward()?;
-    assert_eq!(COUNTS.with(Cell::get), after);
+    assert_eq!(counts(), after);
     println!("forward, input gradient, weight gradient calls: {after:?}");
     println!("input gradient: {input_gradient:?}");
     println!("weight gradient: {weight_gradient:?}");
@@ -162,7 +266,7 @@ Then explain how a different file format could store optimizer state, random sta
 ## Completion criteria
 
 - [ ] I can trace the dependency order and a release point in a forward graph.
-- [ ] I can prove that the CPU selection covers all three matrix products.
+- [ ] I can prove that the CPU selection covers all three matrix products, and my hook passes the acceptance tests.
 - [ ] I can distinguish weight restoration from equivalent training resumption.
 - [ ] I can explain the CPU reference and Metal precision boundary.
 

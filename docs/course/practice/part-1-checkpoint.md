@@ -56,47 +56,202 @@ Continue with the second half of Part I:
 
 ## 2. Implement independently
 
-**Task A.** Without looking at the lesson, add a `backward_difference` function to `crates/deriva-core/src/differentiation.rs`:
+Each task comes with an **acceptance test file**: a complete integration test that calls the function through the signature stated in the task and checks the behaviour the task asks for. Write your solution first, save the test file under `crates/deriva-core/tests/`, and run the command under it. The tests call only the public function, so they pass for any correct solution and do not reveal the reference one.
+
+**Task A.** Without looking at the lesson, write a backward difference:
 
 $$
 f'(x) \approx \frac{f(x) - f(x - h)}{h}
 $$
 
+The acceptance tests call it as `deriva_core::backward_difference`, with this signature:
+
+```rust
+pub fn backward_difference<F>(f: F, x: f64, h: f64) -> Result<f64, DerivativeError>
+where
+    F: Fn(f64) -> f64,
+```
+
 Requirements:
 
-- Same signature style and the same validation as `forward_difference`. The sample point is `x - h`.
+- The same validation and errors as `forward_difference`, with the sample point at `x - h`.
 - A documentation comment, so `missing_docs` stays quiet.
 - Unit tests proving: (a) the exact result on $x^2$ at $x = 3$, $h = 0.5$ (work it out first); (b) first-order accuracy; (c) rejection of a step that does not change `x - h`.
 - `scripts/check.sh` passes.
 
-::: details Reference solution
-The function, placed after `central_difference`:
+You can write it in `differentiation.rs`, next to the private checks it could reuse, or in a new module. Either way, re-export it from `lib.rs` (`pub use …::backward_difference;`) so that the tests can call `deriva_core::backward_difference`.
 
-```rust
+::: code-group
+
+```rust [crates/deriva-core/tests/checkpoint_backward_difference.rs]
+//! Acceptance tests for the Part I checkpoint, task A: `backward_difference`.
+//!
+//! They call `deriva_core::backward_difference(f, x, h)` and check only what
+//! the task asks for, so any correct solution passes.
+
+use deriva_core::{DerivativeError, backward_difference, forward_difference};
+
+#[test]
+fn a_line_has_its_exact_slope() {
+    let line = |x: f64| 3.0 * x + 1.0;
+    assert_eq!(backward_difference(line, 2.0, 0.5), Ok(3.0));
+}
+
+#[test]
+fn only_x_and_the_point_to_its_left_are_sampled() {
+    // Undefined to the right of 1: a correct backward difference never looks there.
+    let left_only = |t: f64| if t > 1.0 { f64::NAN } else { 2.0 * t };
+    assert_eq!(backward_difference(left_only, 1.0, 0.5), Ok(2.0));
+    assert!(forward_difference(left_only, 1.0, 0.5).is_err());
+}
+
+#[test]
+fn halving_the_step_roughly_halves_the_error() {
+    let exact = 0.5_f64.exp();
+    let e1 = (backward_difference(f64::exp, 0.5, 1e-2).unwrap() - exact).abs();
+    let e2 = (backward_difference(f64::exp, 0.5, 5e-3).unwrap() - exact).abs();
+    let ratio = e1 / e2;
+    assert!((1.8..2.2).contains(&ratio), "ratio was {ratio}");
+}
+
+#[test]
+fn invalid_points_and_steps_are_rejected() {
+    let square = |x: f64| x * x;
+    assert!(matches!(
+        backward_difference(square, f64::NAN, 0.1),
+        Err(DerivativeError::NonFinitePoint { .. })
+    ));
+    for h in [0.0, -0.0, -1.0, f64::NAN, f64::INFINITY] {
+        assert!(
+            matches!(
+                backward_difference(square, 1.0, h),
+                Err(DerivativeError::InvalidStep { .. })
+            ),
+            "h = {h} was accepted"
+        );
+    }
+}
+
+#[test]
+fn a_step_that_does_not_change_x_minus_h_is_too_small() {
+    // 1e-17 is far below the spacing of f64 values near 1.
+    assert_eq!(
+        backward_difference(|x| x * x, 1.0, 1e-17),
+        Err(DerivativeError::StepTooSmall { x: 1.0, h: 1e-17 })
+    );
+}
+
+#[test]
+fn a_step_that_overflows_x_minus_h_is_too_large() {
+    assert_eq!(
+        backward_difference(|x| x, -f64::MAX, f64::MAX),
+        Err(DerivativeError::StepTooLarge {
+            x: -f64::MAX,
+            h: f64::MAX
+        })
+    );
+}
+
+#[test]
+fn a_non_finite_function_value_is_reported_where_it_happened() {
+    // sqrt is NaN to the left of 0, so only the sample at x - h = -1 fails.
+    assert!(matches!(
+        backward_difference(f64::sqrt, 0.0, 1.0),
+        Err(DerivativeError::NonFiniteEvaluation { at, .. }) if at == -1.0
+    ));
+}
+
+#[test]
+fn an_overflowing_quotient_is_reported() {
+    let cliff = |x: f64| if x < 0.0 { -f64::MAX } else { f64::MAX };
+    assert!(matches!(
+        backward_difference(cliff, 0.0, 1.0),
+        Err(DerivativeError::NonFiniteResult { .. })
+    ));
+}
+```
+
+:::
+
+```bash
+cargo test -p deriva-core --test checkpoint_backward_difference
+```
+
+:::: details Reference solution
+The reference is a new module, so that it can be checked on its own. The checks in `differentiation.rs` are private to that module, so it repeats them with the public `DerivativeError` variants.
+
+::: code-group
+
+```rust [crates/deriva-core/src/backward_difference.rs]
+//! The backward difference: the Part I checkpoint's first task.
+//!
+//! The checks in `differentiation.rs` are private to that module, so this
+//! file repeats them with the same public error variants.
+
+use crate::DerivativeError;
+
 /// Estimates `f'(x)` with the **backward difference** `(f(x) - f(x - h)) / h`.
 ///
-/// The mirror image of [`forward_difference`]: the secant through `(x - h, f(x - h))`
-/// and `(x, f(x))`. First-order accurate. Useful at the right edge of a domain.
+/// The mirror image of [`forward_difference`](crate::forward_difference): the
+/// secant through `(x - h, f(x - h))` and `(x, f(x))`. First-order accurate.
+/// Useful at the right edge of a domain, because it never evaluates `f` to the
+/// right of `x`.
 ///
 /// # Errors
 ///
-/// The same conditions as [`forward_difference`], checked at `x - h`.
+/// The same conditions as [`forward_difference`](crate::forward_difference),
+/// checked at `x - h`: a non-finite `x`, a step that is not a finite positive
+/// number, an `x - h` that rounds to `x` or overflows, a non-finite function
+/// value, or an overflowing quotient.
 pub fn backward_difference<F>(f: F, x: f64, h: f64) -> Result<f64, DerivativeError>
 where
     F: Fn(f64) -> f64,
 {
-    validate(x, h)?;
-    let left = sample_point(x, h, x - h)?;
+    if !x.is_finite() {
+        return Err(DerivativeError::NonFinitePoint { x });
+    }
+    if !h.is_finite() || h <= 0.0 {
+        return Err(DerivativeError::InvalidStep { h });
+    }
+    let left = x - h;
+    if !left.is_finite() {
+        return Err(DerivativeError::StepTooLarge { x, h });
+    }
+    if left == x {
+        return Err(DerivativeError::StepTooSmall { x, h });
+    }
 
     let f_here = evaluate(&f, x)?;
     let f_left = evaluate(&f, left)?;
-    finite_result((f_here - f_left) / h)
+    let value = (f_here - f_left) / h;
+    if value.is_finite() {
+        Ok(value)
+    } else {
+        Err(DerivativeError::NonFiniteResult { value })
+    }
 }
-```
 
-The tests, added inside the `mod tests` block:
+/// Evaluates `f(at)` and rejects NaN or infinite results.
+fn evaluate<F>(f: &F, at: f64) -> Result<f64, DerivativeError>
+where
+    F: Fn(f64) -> f64,
+{
+    let value = f(at);
+    if value.is_finite() {
+        Ok(value)
+    } else {
+        Err(DerivativeError::NonFiniteEvaluation { at, value })
+    }
+}
 
-```rust
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn square(x: f64) -> f64 {
+        x * x
+    }
+
     #[test]
     fn backward_difference_on_a_parabola_undershoots_by_exactly_h() {
         // (x² - (x-h)²) / h = 2x - h.
@@ -114,39 +269,217 @@ The tests, added inside the `mod tests` block:
 
     #[test]
     fn backward_difference_rejects_a_vanishing_left_step() {
-        // At x = -2 a step of 1.5e-16 does not change x - h (see the central test).
+        // At x = -2 a step of 1.5e-16 does not change x - h.
         assert!(matches!(
             backward_difference(square, -2.0, 1.5e-16),
             Err(DerivativeError::StepTooSmall { .. })
         ));
     }
+}
 ```
 
-This solution was checked by adding it to the lesson's code: all 17 unit tests passed, and `cargo clippy -D warnings` and `cargo fmt --check` were clean. It is not part of the lesson's files, so re-export it from `lib.rs` (`pub use differentiation::backward_difference;`) if you want to call it from outside the crate.
-
-The count of 17 is for the code as it stands after implementation lesson 1.
 :::
 
-**Task B.** In `crates/deriva-core/src/gradient.rs`, write a `directional_derivative` that estimates the slope of `f` at `x` along a direction, whatever the direction's length:
+`lib.rs` declares the module and re-exports the function. The other lines are unchanged from [Gradient Descent](/course/implementation/03-gradient-descent):
+
+::: code-group
+
+```rust [crates/deriva-core/src/lib.rs]
+//! # deriva-core
+//!
+//! Foundational mathematical and numerical utilities for Deriva.
+//!
+//! - [`differentiation`] estimates derivatives of functions with one input.
+//! - [`gradient`] estimates gradients of functions with several inputs.
+//! - [`descent`] minimises a function by following its gradient downhill.
+//! - [`backward_difference()`] is the Part I checkpoint's first exercise.
+//!
+//! ```
+//! use deriva_core::{central_difference, central_gradient};
+//!
+//! // The derivative of x² is 2x, so at x = 3 the slope is 6.
+//! let slope = central_difference(|x| x * x, 3.0, 1e-5)?;
+//! assert!((slope - 6.0).abs() < 1e-8);
+//!
+//! // The gradient of x² + y² is (2x, 2y), so at (3, 4) it is (6, 8).
+//! let gradient = central_gradient(|p| p[0] * p[0] + p[1] * p[1], &[3.0, 4.0], 1e-5)?;
+//! assert!((gradient[0] - 6.0).abs() < 1e-8);
+//! assert!((gradient[1] - 8.0).abs() < 1e-8);
+//! # Ok::<(), Box<dyn std::error::Error>>(())
+//! ```
+
+mod backward_difference;
+pub mod descent;
+pub mod differentiation;
+pub mod gradient;
+
+pub use backward_difference::backward_difference;
+pub use descent::{
+    DescentError, DescentReport, DescentSettings, StopReason, descent_step, gradient_descent,
+};
+pub use differentiation::{DerivativeError, central_difference, forward_difference};
+pub use gradient::{GradientError, central_gradient, forward_gradient, norm};
+```
+
+:::
+
+Its three unit tests are the ones the task asks for; (a) is $2x - h = 5.5$, because $(x^2 - (x-h)^2)/h = 2x - h$.
+::::
+
+**Task B.** Write a `directional_derivative` that estimates the slope of `f` at `x` along a direction, whatever the direction's length:
 
 $$
 \left.\frac{d}{dt}\, f\!\left(\mathbf{x} + t\,\frac{\mathbf{d}}{\lVert\mathbf{d}\rVert}\right)\right|_{t=0}
 $$
 
-(The bar with $t = 0$ means "evaluated at $t = 0$".) Requirements:
-
-- One call to `central_difference`. Do **not** compute the whole gradient.
-- Return `Option<f64>`, with `None` for unusable input: mismatched lengths, a zero or non-finite direction, a non-finite point, or a failed difference. (`Option` keeps the exercise short. The library itself would use an error enum, to say why.)
-- Tests showing that the slope along an axis is the partial derivative, along the gradient is the gradient's length, and along $(3, 4)$ is the dot product with $(0.6, 0.8)$.
-
-::: details Reference solution
-The function, placed before `enum Scheme`:
+(The bar with $t = 0$ means "evaluated at $t = 0$".) The acceptance tests call it as `deriva_core::directional_derivative`, with this signature:
 
 ```rust
+pub fn directional_derivative<F>(f: F, x: &[f64], direction: &[f64], h: f64) -> Option<f64>
+where
+    F: Fn(&[f64]) -> f64,
+```
+
+Requirements:
+
+- One call to `central_difference`. Do **not** compute the whole gradient.
+- Return `None` for unusable input: mismatched lengths, a zero or non-finite direction, a non-finite point, or a failed difference. (`Option` keeps the exercise short. The library itself would use an error enum, to say why.)
+- Tests showing that the slope along an axis is the partial derivative, along the gradient is the gradient's length, and along $(3, 4)$ is the dot product with $(0.6, 0.8)$.
+
+Write it in `gradient.rs` or in a new module, and re-export it from `lib.rs`.
+
+::: code-group
+
+```rust [crates/deriva-core/tests/checkpoint_directional_derivative.rs]
+//! Acceptance tests for the Part I checkpoint, task B: `directional_derivative`.
+//!
+//! They call `deriva_core::directional_derivative(f, x, direction, h)` and
+//! compare it with `central_gradient`, so any correct solution passes.
+
+use std::cell::Cell;
+
+use deriva_core::{central_gradient, directional_derivative, norm};
+
+/// f(x, y, z) = x·y + sin(z) + y³: three inputs that all matter.
+fn f(p: &[f64]) -> f64 {
+    p[0] * p[1] + p[2].sin() + p[1].powi(3)
+}
+
+const POINT: [f64; 3] = [0.5, -1.0, 2.0];
+const H: f64 = 1e-5;
+
+fn gradient() -> Vec<f64> {
+    central_gradient(f, &POINT, H).unwrap()
+}
+
+fn close(actual: f64, expected: f64) -> bool {
+    (actual - expected).abs() < 1e-6
+}
+
+#[test]
+fn along_each_axis_it_is_that_partial_derivative() {
+    let gradient = gradient();
+    for axis in 0..3 {
+        let mut direction = [0.0; 3];
+        direction[axis] = 5.0;
+        let slope = directional_derivative(f, &POINT, &direction, H).unwrap();
+        assert!(close(slope, gradient[axis]), "axis {axis}: {slope}");
+    }
+}
+
+#[test]
+fn it_is_the_gradient_dotted_with_the_unit_direction() {
+    let gradient = gradient();
+    let direction = [1.0, 2.0, -2.0]; // length 3
+    let expected: f64 = gradient
+        .iter()
+        .zip(direction)
+        .map(|(g, d)| g * d / 3.0)
+        .sum();
+    let slope = directional_derivative(f, &POINT, &direction, H).unwrap();
+    assert!(close(slope, expected), "{slope} vs {expected}");
+}
+
+#[test]
+fn only_where_the_direction_points_matters() {
+    let short = directional_derivative(f, &POINT, &[1.0, 2.0, -2.0], H).unwrap();
+    let long = directional_derivative(f, &POINT, &[100.0, 200.0, -200.0], H).unwrap();
+    let reversed = directional_derivative(f, &POINT, &[-1.0, -2.0, 2.0], H).unwrap();
+    assert!(close(short, long), "{short} vs {long}");
+    assert!(close(short, -reversed), "{short} vs {reversed}");
+}
+
+#[test]
+fn along_the_gradient_it_is_the_gradients_length() {
+    let gradient = gradient();
+    let slope = directional_derivative(f, &POINT, &gradient, H).unwrap();
+    assert!(close(slope, norm(&gradient)), "{slope}");
+}
+
+#[test]
+fn it_uses_one_central_difference_not_a_whole_gradient() {
+    let calls = Cell::new(0);
+    let counted = |p: &[f64]| {
+        calls.set(calls.get() + 1);
+        f(p)
+    };
+    directional_derivative(counted, &POINT, &[1.0, 2.0, -2.0], H).unwrap();
+    assert_eq!(calls.get(), 2, "a central difference evaluates f twice");
+}
+
+#[test]
+fn unusable_input_gives_none() {
+    let direction = [1.0, 2.0, -2.0];
+    let cases: [(&[f64], &[f64], f64); 7] = [
+        (&POINT, &[1.0, 2.0], H),                // lengths differ
+        (&POINT, &[0.0, 0.0, 0.0], H),           // zero direction
+        (&POINT, &[f64::NAN, 0.0, 1.0], H),      // NaN direction
+        (&POINT, &[f64::INFINITY, 0.0, 1.0], H), // infinite direction
+        (&[0.5, f64::NAN, 2.0], &direction, H),  // NaN point
+        (&POINT, &direction, 0.0),               // invalid step
+        (&POINT, &direction, f64::NAN),          // invalid step
+    ];
+    for (point, direction, h) in cases {
+        assert_eq!(
+            directional_derivative(f, point, direction, h),
+            None,
+            "point {point:?}, direction {direction:?}, h {h}"
+        );
+    }
+}
+
+#[test]
+fn a_function_that_fails_near_the_point_gives_none() {
+    // ln is NaN for negative inputs; the point sits at 0 on the second axis.
+    let log = |p: &[f64]| p[1].ln();
+    assert_eq!(
+        directional_derivative(log, &[1.0, 0.0], &[0.0, 1.0], 0.1),
+        None
+    );
+}
+```
+
+:::
+
+```bash
+cargo test -p deriva-core --test checkpoint_directional_derivative
+```
+
+:::: details Reference solution
+Again a new module. It uses only public items of the crate: `central_difference`, `norm`, and a finiteness check on the point in place of the private `check_point`.
+
+::: code-group
+
+```rust [crates/deriva-core/src/directional.rs]
+//! The directional derivative: the Part I checkpoint's second task.
+
+use crate::{central_difference, norm};
+
 /// Estimates the rate of change of `f` at `x` along `direction`.
 ///
 /// The direction is scaled to length 1 first, so only where it points matters.
-/// This is the one-input derivative of `g(t) = f(x + t·u)` at `t = 0`.
+/// This is the one-input derivative of `g(t) = f(x + t·u)` at `t = 0`,
+/// estimated with one central difference.
 ///
 /// # Returns
 ///
@@ -158,7 +491,7 @@ where
 {
     let length = norm(direction);
     let usable = length.is_finite() && length > 0.0;
-    if x.len() != direction.len() || check_point(x).is_err() || !usable {
+    if x.len() != direction.len() || !x.iter().all(|c| c.is_finite()) || !usable {
         return None;
     }
     let along = |t: f64| {
@@ -171,11 +504,17 @@ where
     };
     central_difference(along, 0.0, h).ok()
 }
-```
 
-The tests, added inside `mod tests`:
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::central_gradient;
 
-```rust
+    /// f(x, y) = x² + 3xy + 2y², with gradient (2x + 3y, 3x + 4y).
+    fn quadratic(p: &[f64]) -> f64 {
+        p[0] * p[0] + 3.0 * p[0] * p[1] + 2.0 * p[1] * p[1]
+    }
+
     #[test]
     fn directional_derivative_along_an_axis_is_the_partial() {
         let along_x = directional_derivative(quadratic, &[1.0, 2.0], &[2.0, 0.0], 0.5);
@@ -207,16 +546,64 @@ The tests, added inside `mod tests`:
             );
         }
     }
+}
 ```
 
-This solution was checked by adding it to the code of lesson 3: all 41 unit tests passed (37 plus these 4), and `cargo clippy -D warnings` and `cargo fmt --check` were clean.
-
-`t * d / length` rescales the direction, and `check_point` is reused so that a NaN in the point is rejected before `f` is called.
 :::
+
+`lib.rs`, now with both checkpoint modules:
+
+::: code-group
+
+```rust [crates/deriva-core/src/lib.rs]
+//! # deriva-core
+//!
+//! Foundational mathematical and numerical utilities for Deriva.
+//!
+//! - [`differentiation`] estimates derivatives of functions with one input.
+//! - [`gradient`] estimates gradients of functions with several inputs.
+//! - [`descent`] minimises a function by following its gradient downhill.
+//! - [`backward_difference()`] and [`directional_derivative()`] are the Part I checkpoint's exercises.
+//!
+//! ```
+//! use deriva_core::{central_difference, central_gradient};
+//!
+//! // The derivative of x² is 2x, so at x = 3 the slope is 6.
+//! let slope = central_difference(|x| x * x, 3.0, 1e-5)?;
+//! assert!((slope - 6.0).abs() < 1e-8);
+//!
+//! // The gradient of x² + y² is (2x, 2y), so at (3, 4) it is (6, 8).
+//! let gradient = central_gradient(|p| p[0] * p[0] + p[1] * p[1], &[3.0, 4.0], 1e-5)?;
+//! assert!((gradient[0] - 6.0).abs() < 1e-8);
+//! assert!((gradient[1] - 8.0).abs() < 1e-8);
+//! # Ok::<(), Box<dyn std::error::Error>>(())
+//! ```
+
+mod backward_difference;
+pub mod descent;
+pub mod differentiation;
+mod directional;
+pub mod gradient;
+
+pub use backward_difference::backward_difference;
+pub use descent::{
+    DescentError, DescentReport, DescentSettings, StopReason, descent_step, gradient_descent,
+};
+pub use differentiation::{DerivativeError, central_difference, forward_difference};
+pub use directional::directional_derivative;
+pub use gradient::{GradientError, central_gradient, forward_gradient, norm};
+```
+
+:::
+
+`t * d / length` rescales the direction, and the point is checked before `f` is ever called, so a NaN coordinate is rejected rather than evaluated.
+
+Both reference modules and both acceptance files are checked in CI against the code of Part I: `scripts/check.sh` passes (rustfmt, clippy with `-D warnings`, and every test, including the 7 unit tests of the two modules and the 8 + 7 acceptance tests).
+::::
 
 ## 3. Debug an incorrect implementation
 
-Each snippet below changes **one line** of the lesson's `differentiation.rs`. For each, say what is wrong and which kind of test should catch it. Then try it: make the change, run `cargo test --workspace --no-fail-fast`, compare, and revert.
+Each snippet below changes **one line** of the lesson's `differentiation.rs`. For each, say what is wrong and which kind of test should catch it. Then try it: make the change, run `cargo test --workspace --no-fail-fast`, compare, and revert. The counts in the answers are for the lesson files alone: move your section 2 files and `lib.rs` lines aside first, or expect extra failures in them.
 
 **Bug A**, in `central_difference`:
 
@@ -339,7 +726,7 @@ And for the second half of Part I:
 ## Completion criteria
 
 - [ ] You answered sections 1 and 4 before opening the answers, and can now fill any gaps from memory.
-- [ ] Your `backward_difference` and `directional_derivative` pass your own tests and `scripts/check.sh`.
+- [ ] Your `backward_difference` and `directional_derivative` pass your own tests, the acceptance tests and `scripts/check.sh`.
 - [ ] You correctly predicted what each bug in section 3 does.
 
 ## Next {#next}

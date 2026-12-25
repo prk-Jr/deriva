@@ -32,17 +32,115 @@ Work **without the course open**. Do each section from memory first, then use th
 
 ## 2. Implement independently
 
-**Task A.** Add `Tensor::diagonal(&self) -> Result<Tensor, TensorError>` to `indexing.rs`: the main diagonal of a matrix, as a **view**. Anything but rank 2 is an error. Work out the stride first.
+**Task A.** Add `pub fn diagonal(&self) -> Result<Tensor, TensorError>` to `Tensor`: the main diagonal of a matrix, as a **view**. Anything but rank 2 is an error. Work out the stride first.
 
 **Task B.** Add `Var::sqrt(&self) -> Var`, with a new `Op` variant and its backward rule, and a gradient check.
 
 Requirements: documentation comments; unit tests for the diagonal of a matrix, of its transpose, and of a narrowed block; `scripts/check.sh` passes.
 
-::: details Reference solution
-One diagonal step is one row *and* one column, so its stride is the **sum** of the two strides. In `indexing.rs`, inside `impl Tensor`:
+Task A comes with an **acceptance test file**. Write your `diagonal` first, save this file under `crates/deriva-tensor/tests/`, and run the command under it. It compares every element with `get([i, i])` on the original tensor and checks that the result shares its storage, so it passes for any correct view without giving away the stride.
 
-```rust
-    /// A view of the main diagonal of a matrix.
+::: code-group
+
+```rust [crates/deriva-tensor/tests/checkpoint_diagonal.rs]
+//! Acceptance tests for the Part III checkpoint, task A: `Tensor::diagonal`.
+//!
+//! They call `Tensor::diagonal(&self) -> Result<Tensor, TensorError>` and
+//! compare every element with `get([i, i])` on the original tensor.
+
+use deriva_tensor::Tensor;
+
+fn grid(rows: usize, columns: usize) -> Tensor {
+    Tensor::arange(rows * columns)
+        .reshape(&[rows, columns])
+        .unwrap()
+}
+
+/// The diagonal read element by element from the original.
+fn expected(matrix: &Tensor) -> Vec<f64> {
+    let n = matrix.shape()[0].min(matrix.shape()[1]);
+    (0..n).map(|i| matrix.get(&[i, i]).unwrap()).collect()
+}
+
+fn assert_diagonal_view(name: &str, matrix: &Tensor) {
+    let d = matrix.diagonal().unwrap();
+    assert_eq!(d.shape(), &[expected(matrix).len()], "{name}: shape");
+    assert_eq!(d.to_vec(), expected(matrix), "{name}: values");
+    assert!(
+        d.shares_storage_with(matrix),
+        "{name}: must be a view, not a copy"
+    );
+}
+
+#[test]
+fn square_wide_and_tall_matrices() {
+    for (rows, columns) in [(3, 3), (2, 5), (5, 2), (1, 4), (4, 1)] {
+        assert_diagonal_view(&format!("{rows}x{columns}"), &grid(rows, columns));
+    }
+}
+
+#[test]
+fn a_transposed_matrix_has_the_same_diagonal() {
+    let a = grid(3, 4);
+    let t = a.transpose(0, 1).unwrap();
+    assert_diagonal_view("transpose", &t);
+    assert_eq!(
+        t.diagonal().unwrap().to_vec(),
+        a.diagonal().unwrap().to_vec()
+    );
+}
+
+#[test]
+fn narrowed_blocks_start_at_their_own_corner() {
+    let a = grid(4, 5);
+    let block = a.narrow(0, 1, 3).unwrap().narrow(1, 2, 3).unwrap();
+    assert_diagonal_view("block", &block);
+    let strided = a.transpose(0, 1).unwrap().narrow(0, 1, 3).unwrap();
+    assert_diagonal_view("transposed block", &strided);
+}
+
+#[test]
+fn an_empty_matrix_has_an_empty_diagonal() {
+    let empty = Tensor::zeros(&[0, 3]).unwrap();
+    assert_eq!(empty.diagonal().unwrap().to_vec(), Vec::<f64>::new());
+}
+
+#[test]
+fn anything_but_a_matrix_is_an_error() {
+    assert!(Tensor::scalar(1.0).diagonal().is_err());
+    assert!(Tensor::arange(3).diagonal().is_err());
+    assert!(Tensor::zeros(&[2, 2, 2]).unwrap().diagonal().is_err());
+    let d = grid(3, 3).diagonal().unwrap();
+    assert!(d.diagonal().is_err(), "a diagonal is a vector");
+}
+```
+
+:::
+
+```bash
+cargo test -p deriva-tensor --test checkpoint_diagonal
+```
+
+Task B has no acceptance file. Its `Op` enum lives in the private `backward` module and the constructor for computed nodes is private to `autograd.rs`, so a checked reference would have to reprint both lesson files in full. Its own gradient check is the test.
+
+:::: details Reference solution
+One diagonal step is one row *and* one column, so its stride is the **sum** of the two strides. The reference puts `diagonal` in a second `impl Tensor` block in its own file, which works because the fields of `Tensor` are visible to the whole crate (`pub(crate)`). You can equally write it inside `impl Tensor` in `indexing.rs`.
+
+::: code-group
+
+```rust [crates/deriva-tensor/src/diagonal.rs]
+//! The main diagonal of a matrix, as a view: the Part III checkpoint task.
+//!
+//! A second `impl Tensor` block. It can live in its own file because the
+//! fields of [`Tensor`] are visible to the whole crate (`pub(crate)`).
+
+use std::sync::Arc;
+
+use crate::{Tensor, TensorError};
+
+impl Tensor {
+    /// A view of the main diagonal of a matrix: elements `[i, i]` for
+    /// `i < min(rows, columns)`. No numbers are copied.
     ///
     /// # Errors
     ///
@@ -54,6 +152,7 @@ One diagonal step is one row *and* one column, so its stride is the **sum** of t
                 actual: self.rank(),
             });
         };
+        // One diagonal step is one row *and* one column.
         Ok(Tensor {
             storage: Arc::clone(&self.storage),
             shape: vec![m.min(n)],
@@ -61,11 +160,17 @@ One diagonal step is one row *and* one column, so its stride is the **sum** of t
             offset: self.offset,
         })
     }
-```
+}
 
-Its test, inside `mod tests`:
+#[cfg(test)]
+mod tests {
+    use super::*;
 
-```rust
+    /// [[0, 1, 2], [3, 4, 5]]
+    fn matrix() -> Tensor {
+        Tensor::arange(6).reshape(&[2, 3]).unwrap()
+    }
+
     #[test]
     fn the_diagonal_is_a_view_with_the_sum_of_the_strides() {
         let a = matrix();
@@ -78,7 +183,55 @@ Its test, inside `mod tests`:
         assert_eq!(block.diagonal().unwrap().to_vec(), [1.0, 5.0]);
         assert!(Tensor::arange(3).diagonal().is_err());
     }
+}
 ```
+
+:::
+
+`lib.rs` declares the new module with `mod diagonal;`. Nothing else changes from [Tensor Autograd](/course/part-3/implementation/06-tensor-autograd):
+
+::: code-group
+
+```rust [crates/deriva-tensor/src/lib.rs]
+//! # deriva-tensor
+//!
+//! N-dimensional `f64` tensors with automatic differentiation, built from
+//! first principles.
+//!
+//! ```
+//! use deriva_tensor::{Tensor, Var};
+//!
+//! // L = sum(x * x), so the gradient of L with respect to x is 2x.
+//! let x = Var::new(Tensor::vector(&[1.0, -2.0, 3.0]));
+//! x.try_mul(&x)?.sum().backward()?;
+//! assert_eq!(x.grad().unwrap().to_vec(), [2.0, -4.0, 6.0]);
+//! # Ok::<(), deriva_tensor::TensorError>(())
+//! ```
+
+pub mod autograd;
+mod backward;
+pub mod broadcast;
+mod diagonal;
+pub mod elementwise;
+pub mod error;
+pub mod indexing;
+pub mod matmul;
+pub mod ops;
+pub mod reduce;
+pub mod shape;
+pub mod summation;
+pub mod tensor;
+
+pub use autograd::Var;
+pub use broadcast::broadcast_shapes;
+pub use error::TensorError;
+pub use indexing::Iter;
+pub use tensor::Tensor;
+```
+
+:::
+
+The diagonal module and the acceptance tests are checked in CI against the Part III code: `scripts/check.sh` passes (rustfmt, clippy with `-D warnings`, every test).
 
 For `sqrt`, the derivative is $\frac{1}{2\sqrt{x}}$, so the rule can use the saved *result*. In `backward.rs`, add the variant `Sqrt(Tensor),` to `Op` after `Sum,` and this arm before the one for `Op::Sum`:
 
@@ -102,12 +255,12 @@ And in `gradient_check.rs`, inside `unary_operations`:
     check("sqrt", |v| Ok(v[0].sqrt()), &[positive(&[2, 3])]);
 ```
 
-This solution was applied to the lessons' code: all 44 unit tests, 44 integration tests and 2 doc tests passed, and `cargo clippy -D warnings` and `cargo fmt --check` were clean.
-:::
+The `sqrt` changes were applied by hand to the lessons' code: the unit, integration and doc tests passed, and `cargo clippy -D warnings` and `cargo fmt --check` were clean. Part VII reprints `backward.rs` and `autograd.rs`; when you reach it, the lesson files replace your `sqrt`.
+::::
 
 ## 3. Debug an incorrect implementation
 
-Each bug changes **one place** in the lessons' code. Say what is wrong, what kind of input reveals it and which tests should fail. Then try it: make the change, run `cargo test -p deriva-tensor --no-fail-fast`, compare, and revert.
+Each bug changes **one place** in the lessons' code. Say what is wrong, what kind of input reveals it and which tests should fail. Then try it: make the change, run `cargo test -p deriva-tensor --no-fail-fast`, compare, and revert. The answers count the lessons' tests only: move your section 2 files aside first, or expect extra failures in them.
 
 **Bug A**, in `backward` (`backward.rs`):
 
@@ -197,7 +350,7 @@ These failures were observed by making each change to the lessons' code.
 ## Completion criteria
 
 - [ ] You answered sections 1 and 4 before opening the answers.
-- [ ] Your `diagonal` and `sqrt` pass your own tests and `scripts/check.sh`.
+- [ ] Your `diagonal` passes the acceptance tests, and your `diagonal` and `sqrt` pass your own tests and `scripts/check.sh`.
 - [ ] You predicted which kind of test catches each bug, and reverted every change.
 
 ## Next {#next}

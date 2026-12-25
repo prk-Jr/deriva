@@ -28,31 +28,30 @@ Metal is the native backend, an adapter describes the chosen GPU, the device cre
 
 ## 2. Implement a resident squared norm
 
-Write `crates/deriva-gpu/tests/checkpoint_norm.rs`. Define `squared_norm(&mut Gpu, &GpuTensor) -> Result<GpuTensor, ComputeError>`. Return the sum of squared values as one resident scalar. Preserve the crate's admission errors if any intermediate bound is rejected. Verify a mixed-sign input, a 65-element tail, an empty input and an out-of-contract intermediate.
+Write `crates/deriva-gpu/tests/squared_norm/mod.rs`, defining
 
-:::: details Verified reference
+```rust
+pub fn squared_norm(gpu: &mut Gpu, x: &GpuTensor) -> Result<GpuTensor, ComputeError>
+```
 
-| Primitive or library API | Why this file uses it |
-| --- | --- |
-| `&mut Gpu`, borrowed `&GpuTensor`, `Gpu::mul` and `Gpu::sum` | Reuse the same connection and chain both passes without upload or readback between them. [Resident tensors](/course/part-6/theory/05-host-and-device-memory#resident-tensors), [ordered passes](/course/part-6/theory/09-gpu-synchronization#ordered-passes) · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
-| `Result<GpuTensor, ComputeError>` and `?` | Expose the first admission failure and preserve scalar residency in the success case. A float sentinel would conflate an error with a value. [Range validation](/course/part-6/theory/06-gpu-kernels#range-validation) |
-| `vec![1.0; 64]`, `push(3.0)`, and exact `assert_eq!` | Give the last invocation a contribution of 9 so losing it changes the exact result. A length of 64 would miss the tail. [Tail guards](/course/part-6/theory/03-threads-and-thread-blocks#tail-guards) |
-| `shape().is_empty()`, `item()`, `matches!` and an ignored hardware test | Distinguish rank zero from a one-element vector, confirm the expected f64 value after readback, and check the specific range error after squaring. [Kinds of tests](/course/theory/08-rust-building-blocks#_8-three-kinds-of-tests), [reduction bounds](/course/part-6/theory/07-parallel-reductions#reduction-bounds) |
+Return the sum of squared values as one resident scalar. Preserve the crate's admission errors if any intermediate bound is rejected. Verify a mixed-sign input, a 65-element tail, an empty input and an out-of-contract intermediate.
 
-Computing a CPU norm after downloading would introduce a transfer and a different arithmetic path. A fused norm shader could avoid the intermediate buffer, but would need its own arithmetic-envelope and reduction proof. The reference keeps the two existing stage boundaries visible.
+A file in a subfolder of `tests/` is not a test program of its own. The **acceptance test file** below declares yours with `mod squared_norm;` and checks those four cases through your function. Its tests need a physical adapter, so they are ignored unless you ask for them. Save it next to the folder and run:
 
 ::: code-group
 
-```rust [crates/deriva-gpu/tests/checkpoint_norm.rs]
-//! Verify a resident squared Euclidean norm.
+```rust [crates/deriva-gpu/tests/checkpoint_squared_norm.rs]
+//! Acceptance tests for the Part VI checkpoint: a resident squared norm.
+//!
+//! Your solution goes in `tests/squared_norm/mod.rs` and must define
+//! `pub fn squared_norm(gpu: &mut Gpu, x: &GpuTensor) -> Result<GpuTensor, ComputeError>`.
+//! The tests need a physical adapter, so they are ignored by default.
 
-use deriva_gpu::{ComputeError, Gpu, GpuTensor};
+mod squared_norm;
+
+use deriva_gpu::{ComputeError, Gpu};
 use deriva_tensor::Tensor;
-
-fn squared_norm(gpu: &mut Gpu, x: &GpuTensor) -> Result<GpuTensor, ComputeError> {
-    let squares = gpu.mul(x, x)?;
-    gpu.sum(&squares)
-}
+use squared_norm::squared_norm;
 
 #[test]
 #[ignore = "requires a physical Metal adapter"]
@@ -88,17 +87,53 @@ fn squared_norm_propagates_admission_error() {
 :::
 
 ```bash
-cargo test -p deriva-gpu --test checkpoint_norm
-cargo test -p deriva-gpu --test checkpoint_norm -- --ignored
+cargo test -p deriva-gpu --test checkpoint_squared_norm
+cargo test -p deriva-gpu --test checkpoint_squared_norm -- --ignored
 ```
 
-The first command checks that the file compiles and reports its two hardware tests ignored. The second ran on a physical Apple M3 and passed both tests. The exact scalar values for the mixed-sign, tail and empty cases were `18.0`, `73.0` and `0.0`. Squaring the submitted `2^30` input is allowed, but its product bound exceeds the reduction operand cap, so the chain returns `ComputeError::ArithmeticRange`.
+The first command only checks that your file compiles against the tests and reports the two hardware tests as ignored. The second runs them on the adapter.
+
+:::: details Verified reference
+
+| Primitive or library API | Why the reference or its acceptance tests use it |
+| --- | --- |
+| `&mut Gpu`, borrowed `&GpuTensor`, `Gpu::mul` and `Gpu::sum` | Reuse the same connection and chain both passes without upload or readback between them. [Resident tensors](/course/part-6/theory/05-host-and-device-memory#resident-tensors), [ordered passes](/course/part-6/theory/09-gpu-synchronization#ordered-passes) · [References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes) |
+| `Result<GpuTensor, ComputeError>` and `?` | Expose the first admission failure and preserve scalar residency in the success case. A float sentinel would conflate an error with a value. [Range validation](/course/part-6/theory/06-gpu-kernels#range-validation) |
+| `vec![1.0; 64]`, `push(3.0)`, and exact `assert_eq!` | Give the last invocation a contribution of 9 so losing it changes the exact result. A length of 64 would miss the tail. [Tail guards](/course/part-6/theory/03-threads-and-thread-blocks#tail-guards) |
+| `shape().is_empty()`, `item()`, `matches!` and an ignored hardware test | Distinguish rank zero from a one-element vector, confirm the expected f64 value after readback, and check the specific range error after squaring. [Kinds of tests](/course/theory/08-rust-building-blocks#_8-three-kinds-of-tests), [reduction bounds](/course/part-6/theory/07-parallel-reductions#reduction-bounds) |
+
+Computing a CPU norm after downloading would introduce a transfer and a different arithmetic path. A fused norm shader could avoid the intermediate buffer, but would need its own arithmetic-envelope and reduction proof. The reference keeps the two existing stage boundaries visible.
+
+::: code-group
+
+```rust [crates/deriva-gpu/tests/squared_norm/mod.rs]
+//! Part VI checkpoint reference: a resident squared Euclidean norm.
+//!
+//! `tests/checkpoint_squared_norm.rs` declares this file with
+//! `mod squared_norm;` and calls [`squared_norm`].
+
+use deriva_gpu::{ComputeError, Gpu, GpuTensor};
+
+/// The sum of the squares of `x`, as a resident rank-0 tensor.
+///
+/// # Errors
+///
+/// The first admission error from either pass, unchanged.
+pub fn squared_norm(gpu: &mut Gpu, x: &GpuTensor) -> Result<GpuTensor, ComputeError> {
+    let squares = gpu.mul(x, x)?;
+    gpu.sum(&squares)
+}
+```
+
+:::
+
+With this file and the acceptance file in place, the first command above reported the two hardware tests ignored, and the second ran on a physical Apple M3 and passed both. The exact scalar values for the mixed-sign, tail and empty cases were `18.0`, `73.0` and `0.0`. Squaring the submitted `2^30` input is allowed, but its product bound exceeds the reduction operand cap, so the chain returns `ComputeError::ArithmeticRange`. CI has no GPU: it compiles both files and checks them with rustfmt and clippy, but does not run the ignored tests.
 
 ::::
 
 ## 3. Diagnose two wrong results
 
-Try each change to the reference in a scratch copy and restore it after the run. For the first, sum the input first and multiply the scalar by itself. For the second, run ReLU on the input before squaring and summing. Predict the first failing input for each variant.
+Try each change to the reference in a scratch copy, run `cargo test -p deriva-gpu --test checkpoint_squared_norm -- --ignored`, and restore it after the run. For the first, sum the input first and multiply the scalar by itself. For the second, run ReLU on the input before squaring and summing. Predict the first failing input for each variant.
 
 ::: details Observed diagnosis
 
@@ -121,7 +156,7 @@ Keeping host tensor semantics preserves noncontiguous views and rank while packi
 ## Completion criteria
 
 - [ ] Explain the queue, tail, barrier and numerical contracts aloud.
-- [ ] Implement and exercise the resident squared norm on a physical Metal adapter.
+- [ ] Implement the resident squared norm and pass the acceptance tests on a physical Metal adapter.
 - [ ] Run both wrong variants and explain each diagnosed failure.
 - [ ] Defend a design choice and name the cost it imposes.
 
