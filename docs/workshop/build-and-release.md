@@ -30,9 +30,9 @@ Three GitHub Actions workflows run:
 
 | Workflow | When | What it runs |
 | --- | --- | --- |
-| CI (`ci.yml`) | Every pull request to `main`, pushes to `main`, manual dispatch | Visualization unit tests, the site build and the link check; then Playwright browser tests against the build |
+| CI (`ci.yml`) | Every pull request to `main`, pushes to `main`, manual dispatch | Visualization unit tests, the reference-engine check (`npm run reference:check`: `reference-engine/` matches the lessons), the site build and the link check; the reference engine's `scripts/check.sh` on Linux (rustfmt, clippy, every unit, integration and doc test) after checking that `Cargo.lock` matches the manifests; and Playwright browser tests against the build |
 | Lesson code (`lessons.yml`) | Pull requests and pushes that change `docs/course/` or `docs/scripts/`, weekly, manual dispatch | `npm run verify:code` on macOS with current stable Rust: every lesson's rustfmt, clippy and tests, and every recorded output. macOS because the outputs were recorded there; on Linux, Part I's table differs in its last digits ([Floating-Point Precision §3](/course/theory/07-floating-point-precision#_3-why-different-machines-print-different-last-digits)) |
-| Deploy (`docs.yml`) | Pushes to `main`, manual dispatch | The site checks again, then GitHub Pages deployment |
+| Deploy (`docs.yml`) | Pushes to `main`, manual dispatch | The site checks and the reference-engine check again, then GitHub Pages deployment |
 
 The Metal GPU tests are opt-in (`#[ignore]`) and need Apple silicon, so run them by hand on suitable hardware.
 

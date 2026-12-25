@@ -9,10 +9,13 @@
     "dev": "vitepress dev",
     "build": "vitepress build",
     "preview": "vitepress preview",
-    "test": "node --test \".vitepress/theme/lib/*.test.ts\"",
+    "test": "node --test \".vitepress/theme/lib/*.test.ts\" \"scripts/*.test.mjs\"",
     "verify:code": "node scripts/verify-lesson-code.mjs",
     "check:links": "node scripts/check-links.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "reference:check": "node scripts/reference-engine.mjs check",
+    "reference:write": "node scripts/reference-engine.mjs write",
+    "reference:snapshot": "node scripts/reference-engine.mjs snapshot"
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",

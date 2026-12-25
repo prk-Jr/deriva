@@ -32,6 +32,7 @@ jobs:
           node-version: '22'
       - run: npm ci
       - run: npm test
+      - run: npm run reference:check
       - run: npm run build
       - run: npm run check:links
       - name: Upload Pages artifact

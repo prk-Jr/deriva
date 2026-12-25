@@ -1,11 +1,11 @@
 # Project Status
 
-**Last updated:** 2026-12-25 (pull-request CI and browser tests)
+**Last updated:** 2026-12-25 (generated reference engine, checked in pull-request CI)
 **Continue from:** [`authoring/HANDOFF.md`](authoring/HANDOFF.md)
 
 ## Scope of this repository
 
-This repository holds the **course**. The Rust engine is not stored here: the learner builds it from the implementation lessons, which print every file in full. The Rust side of the repository is the original `cargo new --lib` scaffold.
+This repository holds the **course**. The learner builds the engine in their own project from the implementation lessons, which print every file in full. `reference-engine/` holds the finished engine generated from those lessons for comparison (decision 0016); the original root scaffold has been removed.
 
 ## Course content
 
@@ -192,6 +192,10 @@ The Derivative Explorer, Gradient Explorer and Neural Network Playground now pai
 ## Pull-request CI and browser tests (2026-12-25)
 
 Pull requests now run checks before merging. `ci.yml` runs the visualization unit tests, the site build, the link check and a Playwright suite (`docs/tests/e2e/`, 60 tests: page and instrument smoke tests, lab number controls, lesson progress) at 375 px in light and dark. `lessons.yml` runs `verify:code` on macOS when lesson or script files change, on pushes to `main` and weekly. A first run on Linux passed every lesson check and matched 39 of 40 recorded outputs; Part I's `sin` table differed in its last digits, as Floating-Point Precision §3 explains, so the job uses the platform the outputs were recorded on. `@playwright/test` 1.65.2 is the only new dependency (development only). Two planted regressions (accepting `h = 0`, rounding typed values to four digits) were each caught by the intended browser tests.
+
+## Generated reference engine (2026-12-25)
+
+`reference-engine/` holds the finished engine (Parts I–VIII, 165 files) generated from the lesson file blocks by `docs/scripts/reference-engine.mjs`, which shares its extraction with `verify-lesson-code.mjs` through `lesson-files.mjs` (decision 0016). `npm run reference:check` runs in pull-request CI and the deployment workflow and fails when the folder differs from the lessons; `reference:write` regenerates it; `reference:snapshot -- --through <part>` writes the project after a part (cumulative lists only). The CI `Engine (fmt, clippy, tests)` job runs the folder's `scripts/check.sh` on every pull request, after `cargo fetch --locked`. `scripts/reference-engine.test.mjs` (12 tests, in `npm test`) runs the script against scratch copies: drift detection, repair, ignored OS files, the lock-file reminder and snapshot rules. The unused root `cargo new` scaffold was removed. The folder passes its own `scripts/check.sh` and, on Apple M3, the opt-in Metal tests.
 
 ## Known limitations and open decisions
 

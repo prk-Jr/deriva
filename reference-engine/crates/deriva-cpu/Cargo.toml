@@ -1,0 +1,22 @@
+[package]
+name = "deriva-cpu"
+description = "CPU kernels for deriva-tensor, checked against sequential references."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+deriva-tensor = { path = "../deriva-tensor" }
+# Work-stealing thread pool. Justified in Part V theory lesson 10.
+rayon = "=1.12.0"
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+# Statistical timing only; not a runtime engine dependency.
+criterion = { version = "=0.7.0", default-features = false }
+
+[[bench]]
+name = "cpu_execution"
+harness = false

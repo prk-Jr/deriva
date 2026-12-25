@@ -38,7 +38,7 @@ What exists:
 - Part VII author, reviewer, timing and checkpoint evidence is retained locally in the ignored authoring scratch directory.
 - Part VIII experiment, review and publication evidence is retained locally. The CPU experiment links to its public raw output.
 - `authoring/`: everything needed to continue (below).
-- The engine itself is **not** in the repository, by the owner's decision. `Cargo.toml` and `src/lib.rs` are the original `cargo new` scaffold; the learner builds the engine from the lessons.
+- The learner builds the engine from the lessons in their own project. `reference-engine/` is the finished engine **generated** from the lessons (decision 0016); after changing any lesson file block, run `npm run reference:write` and commit the result, or the deployment workflow fails at `reference:check`. The root `cargo new` scaffold was removed.
 
 ## 2. Guardrails (all pre-existing)
 
@@ -119,7 +119,6 @@ The homepage has a pre-existing VitePress 1.6.4 hydration-style warning: `VPHome
 | Decision 0007 is "Accepted (pending owner review)" | `research/decisions/0007-scalar-autograd-graph.md` | Approve, or change the autograd design (Rc nodes vs arena) |
 | `ln(x)` for x < 0: value NaN but gradient finite (e.g. −1 at −1) | Both engines: Part II `op.rs`, Part III `backward.rs` | Make the gradient NaN in both, with tests and text; affects quoted outputs and checkpoint bug counts |
 | The PRD was renamed `intial-prd.md` → `PRD.md` | repository root | Keep or revert |
-| `src/` and `Cargo.toml` were recreated from the scaffold contents after an early deletion; there was no commit to compare against | repository root | Compare with a fresh `cargo new --lib deriva` if it matters |
 | Very deep graphs overflow the stack on drop (Parts II and III, documented) | engine code | Iterative `Drop`, as a lesson or experiment |
 
 ## 4. How to run the work

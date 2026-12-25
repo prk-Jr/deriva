@@ -80,7 +80,7 @@ Keep documentation independent from the Rust computation engine.
 
 ## Repository scope
 
-This repository holds the **course**, not the Rust engine. The project owner writes the engine by following the implementation lessons, which contain every file in full. Do not add engine crates to the repository unless the owner asks.
+This repository holds the **course**. The learner writes the engine in their own project by following the implementation lessons, which contain every file in full. `reference-engine/` is the finished engine **generated from the lessons** (decision 0016). Never edit its files by hand, apart from its `README.md` and `Cargo.lock`: change the lesson, then run `npm run reference:write`. Do not add other engine crates unless the owner asks.
 
 Each module has two tracks:
 
@@ -98,6 +98,8 @@ npm run build         # static site
 npm run verify:code   # extract lesson files into a temp project; run checks; diff outputs (needs cargo)
 npm run check:links   # after a build: every internal link and #anchor resolves
 npm run test:e2e      # after a build: Playwright browser tests (first run: npx playwright install chromium)
+npm run reference:check   # reference-engine/ matches the lessons (Node only; runs in CI)
+npm run reference:write   # regenerate reference-engine/ after changing lesson code
 ```
 
 `scripts/build-docs.sh` runs `npm ci`, `npm test` and `npm run build`.
@@ -108,6 +110,7 @@ Conventions that are easy to miss:
 
 - In implementation lessons, a complete file is a code block titled with its path, inside a single-tab `::: code-group` (VitePress shows titles only in code groups). `verify:code` extracts these blocks; when a path repeats, the last block wins.
 - Real command output goes in a block titled `Output of: <command>`; `verify:code` runs the command and diffs the output. Re-capture output whenever lesson code changes.
+- After changing any lesson file block, run `npm run reference:write` and commit the regenerated `reference-engine/`, otherwise pull-request CI and the deployment workflow fail at `reference:check`.
 - The docs build fails on links to missing pages, but not on broken `#anchors`; run `npm run check:links` after building. Headings containing math get unpredictable slugs, so give them an explicit id (`## Title {#id}`).
 - The sidebar, roadmap and progress page are generated from `docs/.vitepress/curriculum.ts`. To publish an item, write its page and add its `link` there. Items without a link show as Upcoming.
 

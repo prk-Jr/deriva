@@ -19,5 +19,6 @@ Each significant technical decision gets a numbered record: its context, the dec
 | [0013](0013-github-pages.md) | GitHub Pages project deployment and browser-local progress | Accepted |
 | [0014](0014-systems-execution.md) | Separate forward execution and CPU training dispatch | Accepted |
 | [0015](0015-research-kernel-experiments.md) | Keep kernel experiments separate from default execution | Accepted |
+| [0016](0016-reference-engine.md) | Ship a generated reference engine alongside the course | Accepted |
 
 The documentation site includes these files on its [Decision records](../../docs/architecture/decisions.md) page.

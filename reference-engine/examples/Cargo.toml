@@ -1,0 +1,37 @@
+# Runnable learning examples.
+#
+# Examples live in numbered folders that follow the course order. Because a
+# virtual workspace root cannot own examples, this small package registers each
+# example so it can be run from the repository root:
+#
+#     cargo run --example numerical_derivative
+#     cargo run --example numerical_gradient
+#     cargo run --example gradient_descent
+[package]
+name = "deriva-examples"
+description = "Runnable examples that accompany the Deriva course."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+path = "lib.rs"
+
+[dependencies]
+deriva-core = { path = "../crates/deriva-core" }
+
+[[example]]
+name = "numerical_derivative"
+path = "01-foundations/numerical_derivative.rs"
+
+[[example]]
+name = "numerical_gradient"
+path = "01-foundations/numerical_gradient.rs"
+
+[[example]]
+name = "gradient_descent"
+path = "01-foundations/gradient_descent.rs"
+
+[lints]
+workspace = true

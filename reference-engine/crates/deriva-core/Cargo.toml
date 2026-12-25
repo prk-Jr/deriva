@@ -1,0 +1,12 @@
+[package]
+name = "deriva-core"
+description = "Foundational mathematical and numerical utilities for the Deriva learning engine."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+# No dependencies: Part I needs only `f64` arithmetic from the standard library.
+[dependencies]
+
+[lints]
+workspace = true
