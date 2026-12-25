@@ -188,4 +188,4 @@ You have finished this lesson when you can:
 
 Continue to [Floating-Point Precision](/course/theory/07-floating-point-precision), which uses these facts to explain why tiny steps make derivative estimates worse.
 
-New terms from this lesson: [floating-point number](/glossary/#floating-point-number), [IEEE 754](/glossary/#ieee-754), [significand](/glossary/#significand), [spacing](/glossary/#spacing), [machine epsilon](/glossary/#machine-epsilon), [NaN](/glossary/#nan), [overflow](/glossary/#overflow).
+New terms from this lesson: [floating-point number](/glossary/d-f#floating-point-number), [IEEE 754](/glossary/g-m#ieee-754), [significand](/glossary/s-z#significand), [spacing](/glossary/s-z#spacing), [machine epsilon](/glossary/g-m#machine-epsilon), [NaN](/glossary/n-r#nan), [overflow](/glossary/n-r#overflow).

@@ -148,4 +148,4 @@ Stopping time is a model choice; consulting test data for it leaks evaluation in
 
 [Overfitting and Regularization](./08-overfitting-and-regularization) explains why fitting the training set is insufficient. [Training Loop](../implementation/06-training-loop) implements the mechanics; [First Classification Model](../implementation/08-first-classification-model) uses separate datasets.
 
-New terms from this lesson: [epoch](/glossary/#epoch), [mini-batch](/glossary/#mini-batch), [training set](/glossary/#training-set), [validation set](/glossary/#validation-set), [test set](/glossary/#test-set), [data leakage](/glossary/#data-leakage), [standardization](/glossary/#standardization).
+New terms from this lesson: [epoch](/glossary/d-f#epoch), [mini-batch](/glossary/g-m#mini-batch), [training set](/glossary/s-z#training-set), [validation set](/glossary/s-z#validation-set), [test set](/glossary/s-z#test-set), [data leakage](/glossary/d-f#data-leakage), [standardization](/glossary/s-z#standardization).

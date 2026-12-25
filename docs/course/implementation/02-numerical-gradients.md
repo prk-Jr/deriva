@@ -1005,4 +1005,4 @@ These compiler messages were captured from real attempts.
 
 Continue to [Gradient Descent](/course/implementation/03-gradient-descent), which follows these gradients downhill.
 
-New terms from this lesson: [numerical gradient](/glossary/#numerical-gradient), [test filter](/glossary/#test-filter), [error source](/glossary/#error-source).
+New terms from this lesson: [numerical gradient](/glossary/n-r#numerical-gradient), [test filter](/glossary/s-z#test-filter), [error source](/glossary/d-f#error-source).

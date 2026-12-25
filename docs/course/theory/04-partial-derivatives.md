@@ -243,4 +243,4 @@ You have finished this lesson when you can:
 
 Continue to [Gradients](/course/theory/05-gradients), which collects the partial derivatives into one object and follows it downhill.
 
-New terms from this lesson: [partial derivative](/glossary/#partial-derivative), [surface](/glossary/#surface), [contour line](/glossary/#contour-line), [subscript](/glossary/#subscript), [multivariable chain rule](/glossary/#multivariable-chain-rule), [parameter](/glossary/#parameter).
+New terms from this lesson: [partial derivative](/glossary/n-r#partial-derivative), [surface](/glossary/s-z#surface), [contour line](/glossary/a-c#contour-line), [subscript](/glossary/s-z#subscript), [multivariable chain rule](/glossary/g-m#multivariable-chain-rule), [parameter](/glossary/n-r#parameter).

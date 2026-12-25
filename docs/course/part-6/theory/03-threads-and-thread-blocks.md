@@ -106,4 +106,4 @@ Only invocations in the same workgroup share that allocation. The global x is 29
 
 [GPU Memory Hierarchy](/course/part-6/theory/04-gpu-memory-hierarchy) continues the course.
 
-New terms from this lesson: [Invocation](/glossary/#invocation), [Workgroup](/glossary/#workgroup), [Dispatch](/glossary/#dispatch).
+New terms from this lesson: [Invocation](/glossary/g-m#invocation), [Workgroup](/glossary/s-z#workgroup), [Dispatch](/glossary/d-f#dispatch).

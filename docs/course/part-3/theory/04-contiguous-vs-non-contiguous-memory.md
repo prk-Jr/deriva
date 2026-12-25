@@ -163,4 +163,4 @@ Swapping axes or taking a basic slice can produce a view. PyTorch exposes this d
 
 Build it in [Building a Tensor Type](/course/part-3/implementation/01-building-a-tensor-type) and [Tensor Indexing](/course/part-3/implementation/02-tensor-indexing), or continue to [Broadcasting](/course/part-3/theory/05-broadcasting).
 
-New terms from this lesson: [view](/glossary/#view), [contiguous](/glossary/#contiguous), [permutation](/glossary/#permutation), [aliasing](/glossary/#aliasing), [reference counting](/glossary/#reference-counting), [Arc](/glossary/#arc), [fat pointer](/glossary/#fat-pointer).
+New terms from this lesson: [view](/glossary/s-z#view), [contiguous](/glossary/a-c#contiguous), [permutation](/glossary/n-r#permutation), [aliasing](/glossary/a-c#aliasing), [reference counting](/glossary/n-r#reference-counting), [Arc](/glossary/a-c#arc), [fat pointer](/glossary/d-f#fat-pointer).

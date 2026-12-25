@@ -1,0 +1,571 @@
+---
+title: Glossary N–R
+prev:
+  text: "Glossary G–M"
+  link: /glossary/g-m
+next:
+  text: "Glossary S–Z"
+  link: /glossary/s-z
+---
+
+# Glossary: N–R
+
+[All sections](/glossary/) · [A–C](/glossary/a-c) · [D–F](/glossary/d-f) · [G–M](/glossary/g-m) · **N–R** · [S–Z](/glossary/s-z)
+
+### Naive summation
+
+- **Definition.** Adding values from first to last.
+- **Intuition.** A running total.
+- **Mathematics.** Error bound about $(n-1)u\sum\lvert x_i\rvert$.
+- **Programming.** `summation::naive_sum`.
+- **Related.** [Pairwise summation](#pairwise-summation), [Kahan summation](/glossary/g-m#kahan-summation).
+- **Introduced in.** [Numerical Precision](/course/part-3/theory/09-numerical-precision-in-tensor-computing#naive).
+
+### NaN
+
+- **Definition.** "Not a Number": a special floating-point value that results from undefined operations such as $\sqrt{-1}$ or $0/0$.
+- **Intuition.** A silent marker for "this computation has no meaningful answer".
+- **Programming.** `f64::NAN`. The standard equality and ordered comparisons with NaN return false, and `!=` returns true. Use `is_nan()` to detect NaN or `is_finite()` to reject both NaN and infinities.
+- **Related.** [Domain](/glossary/d-f#domain), [floating-point number](/glossary/d-f#floating-point-number).
+- **Introduced in.** [Understanding Functions §3](/course/theory/01-functions#_3-domain-codomain-and-range).
+
+### Neuron
+
+- **Definition.** A weighted sum of inputs plus a bias, passed through a squashing function.
+- **Intuition.** A small adjustable decision.
+- **Mathematics.** $\tanh(x_1 w_1 + x_2 w_2 + b)$.
+- **Related.** [Weight](/glossary/s-z#weight), [Bias](/glossary/a-c#bias).
+- **Introduced in.** [Backpropagation](/course/part-2/theory/07-backpropagation#neuron).
+
+### Node
+
+- **Definition.** One value in a computational graph, with the operation that produced it.
+- **Intuition.** A knot where lines meet.
+- **Programming.** `Value`.
+- **Related.** [Edge](/glossary/d-f#edge), [Leaf](/glossary/g-m#leaf).
+- **Introduced in.** [Computational Graphs](/course/part-2/theory/03-computational-graphs#graph).
+
+### Norm
+
+- **Definition.** The length of a vector. Here, the Euclidean length.
+- **Intuition.** Pythagoras's theorem in any number of dimensions.
+- **Mathematics.** $\lVert\mathbf{a}\rVert = \sqrt{\sum_i a_i^2}$.
+- **Programming.** `deriva_core::norm(&v)`.
+- **Related.** [Vector](/glossary/s-z#vector), [unit vector](/glossary/s-z#unit-vector).
+- **Introduced in.** [Gradients](/course/theory/05-gradients#vectors).
+
+### Normal distribution
+
+- **Definition.** The bell-shaped family of distributions specified by a mean and variance.
+- **Intuition.** Most samples lie near the center, with values on both sides.
+- **Mathematics.** $U\sim\mathcal N(0,s^2)$ means mean 0 and standard deviation $s$.
+- **Programming.** Random::normal uses a Box–Muller transform with finite floating-point samples.
+- **Related.** [Standard deviation](/glossary/s-z#standard-deviation).
+- **Introduced in.** [Part IV theory](/course/part-4/theory/09-weight-initialization#variance).
+
+### Numerical differentiation
+
+- **Definition.** Estimating a derivative from function values at nearby points.
+- **Intuition.** Nudge and measure.
+- **Programming.** `central_difference`.
+- **Related.** [Automatic differentiation](/glossary/a-c#automatic-differentiation).
+- **Introduced in.** [Numerical vs Symbolic vs Automatic Differentiation](/course/part-2/theory/02-numerical-vs-symbolic-vs-automatic-differentiation#numerical).
+
+### Numerical gradient
+
+- **Definition.** A gradient estimated with a finite difference for each input.
+- **Intuition.** Nudge each input in turn and watch the output.
+- **Programming.** Costs $2n$ evaluations in `deriva-core`.
+- **Related.** [Gradient](/glossary/g-m#gradient), [finite difference](/glossary/d-f#finite-difference).
+- **Introduced in.** [Numerical Gradients](/course/implementation/02-numerical-gradients#design-notes).
+
+### Offset
+
+- **Definition.** The storage position of a tensor's element $(0, \dots, 0)$.
+- **Intuition.** Where to start reading.
+- **Mathematics.** $o$ in $o + \sum_k i_k s_k$.
+- **Programming.** `Tensor::offset`.
+- **Related.** [Stride](/glossary/s-z#stride), [view](/glossary/s-z#view).
+- **Introduced in.** [Memory Layout and Strides](/course/part-3/theory/03-memory-layout-and-strides#strides).
+
+### One-hot encoding
+
+- **Definition.** A class index represented as one 1 among zeros.
+- **Intuition.** Select one class using a mask.
+- **Mathematics.** Class 1 among three classes is $[0,1,0]$.
+- **Programming.** one_hot builds a target matrix to select finite log probabilities.
+- **Related.** [Classification](/glossary/a-c#classification).
+- **Introduced in.** [Part IV theory](/course/part-4/theory/05-loss-functions#cross-entropy).
+
+### Operator fusion
+
+- **Definition.** Combines work from multiple operations into one execution step.
+- **Intuition.** Compute a temporary scalar when the next operation needs it.
+- **Programming.** One CPU loop can evaluate an element-wise product and following add without a product tensor.
+- **Related.** [Fused multiply-add](/glossary/d-f#fused-multiply-add).
+- **Introduced in.** [Part VII theory](/course/part-7/theory/04-operator-fusion#intermediate-traffic).
+
+### Operator overloading
+
+- **Definition.** Defining what `+`, `*` and other operators mean for a type.
+- **Intuition.** Teaching the language new arithmetic.
+- **Programming.** `impl Mul for &Value`.
+- **Related.** [Node](#node).
+- **Introduced in.** [Computational Graphs](/course/part-2/theory/03-computational-graphs#operators).
+
+### Optimizer
+
+- **Definition.** An algorithm that adjusts parameters to reduce a loss.
+- **Intuition.** The part that decides each step.
+- **Programming.** `gradient_descent` is the simplest.
+- **Related.** [Gradient descent](/glossary/g-m#gradient-descent).
+- **Introduced in.** [Gradient Descent](/course/implementation/03-gradient-descent).
+
+### Order of accuracy
+
+- **Definition.** The power $p$ in an approximation's error behaviour $\text{error} \approx C h^p$.
+- **Intuition.** How quickly the error falls when you shrink the step. Halving $h$ divides the error by $2^p$.
+- **Mathematics.** Forward difference: $p = 1$. Central difference: $p = 2$.
+- **Programming.** Checked by the `*_order_accurate` integration tests.
+- **Related.** [Truncation error](/glossary/s-z#truncation-error).
+- **Introduced in.** [Understanding Derivatives §6](/course/theory/02-derivatives#why-the-central-difference-is-usually-better).
+
+### Ordered execution plan
+
+- **Definition.** A list in which each operation refers only to predecessor results.
+- **Intuition.** List each producer before its consumers.
+- **Programming.** A vector index identifies a node. For a use by node $i$ of node $j$, require $j<i$.
+- **Related.** [Directed acyclic graph](/glossary/d-f#directed-acyclic-graph).
+- **Introduced in.** [Part VII theory](/course/part-7/theory/02-dynamic-vs-static-computational-graphs#ordered-plan).
+
+### Output
+
+- **Definition.** The value a function produces for a given input.
+- **Mathematics.** $f(x)$, often named $y$.
+- **Related.** [Input](/glossary/g-m#input), [range](#range).
+- **Introduced in.** [Understanding Functions §2](/course/theory/01-functions#_2-reading-the-notation).
+
+### Overfitting
+
+- **Definition.** Fitting details of a training sample that do not transfer well to unseen examples.
+- **Intuition.** Memorize sample peculiarities instead of useful structure.
+- **Mathematics.** Falling training loss with worsening validation loss is evidence to investigate.
+- **Programming.** Compare fixed-model training and held-out metrics.
+- **Related.** [Generalization](/glossary/g-m#generalization).
+- **Introduced in.** [Part IV theory](/course/part-4/theory/08-overfitting-and-regularization#generalization).
+
+### Overflow
+
+- **Definition.** A result too large in magnitude for the number format.
+- **Intuition.** Running off the end of the number line.
+- **Programming.** In `f64`, overflow produces `inf` silently, for example `1e308 * 10.0`. The implementation rejects steps where `x + h` overflows (`StepTooLarge`).
+- **Related.** [NaN](#nan), [floating-point number](/glossary/d-f#floating-point-number).
+- **Introduced in.** [Numbers Inside a Computer §5](/course/theory/06-numbers-inside-a-computer#_5-the-special-values).
+
+### Oversubscription
+
+- **Definition.** More runnable workers competing for resources than the workload can effectively use.
+- **Intuition.** Too many cooks contend for the same resources.
+- **Mathematics.** More workers need not lower time.
+- **Programming.** Nested independent pools or threaded libraries can cause it.
+- **Related.** [Thread pool](/glossary/s-z#thread-pool).
+- **Introduced in.** [Part V](/course/part-5/theory/10-rayon#pools).
+
+### Package
+
+- **Definition.** A folder with a `Cargo.toml` manifest that builds one or more crates.
+- **Programming.** `crates/deriva-core/` is a package containing one library crate.
+- **Related.** [Crate](/glossary/a-c#crate), [workspace](/glossary/s-z#workspace).
+- **Introduced in.** [Rust Building Blocks §1](/course/theory/08-rust-building-blocks#_1-how-cargo-organises-code).
+
+### Packing
+
+- **Definition.** Copying a panel into a kernel-oriented contiguous layout.
+- **Intuition.** Prepare data for predictable reuse.
+- **Mathematics.** It adds movement before repeated arithmetic.
+- **Programming.** End-to-end timing must include it when the public call performs it.
+- **Related.** [Panel](#panel).
+- **Introduced in.** [Part V](/course/part-5/theory/11-blas#packing).
+
+### Padding
+
+- **Definition.** Extra values filling unused positions of a fixed-size data layout.
+- **Intuition.** Fill the short tile so one kernel shape still works.
+- **Mathematics.** Unused zero slots can still produce NaN with infinity.
+- **Programming.** Write back only valid outputs and isolate unused accumulators.
+- **Related.** [Remainder](#remainder).
+- **Introduced in.** [Part V](/course/part-5/theory/11-blas#packing).
+
+### Paired trial
+
+- **Definition.** A trial with an observation for each variant on the same fixture.
+- **Intuition.** Having both measurements together permits a direct comparison within that trial.
+- **Programming.** Keep the method order and raw per-variant durations for each pair.
+- **Related.** [Confounding factor](/glossary/a-c#confounding-factor), [warm-up](/glossary/s-z#warm-up).
+- **Introduced in.** [Designing Experiments](/course/part-8/research-foundations/designing-experiments#pair-observations).
+
+### Pairwise summation
+
+- **Definition.** Summing halves separately, then adding the results.
+- **Intuition.** A knockout tournament instead of a queue.
+- **Mathematics.** Error bound about $u\log_2 n\sum\lvert x_i\rvert$.
+- **Programming.** `summation::pairwise_sum`, used by reductions.
+- **Related.** [Naive summation](#naive-summation), [Kahan summation](/glossary/g-m#kahan-summation).
+- **Introduced in.** [Numerical Precision](/course/part-3/theory/09-numerical-precision-in-tensor-computing#pairwise).
+
+### Panel
+
+- **Definition.** A selected submatrix processed or packed as a unit.
+- **Intuition.** A strip of a larger matrix.
+- **Mathematics.** Its dimensions control payload and reuse.
+- **Programming.** A and B panels are laid out for the microkernel.
+- **Related.** [Packing](#packing).
+- **Introduced in.** [Part V](/course/part-5/theory/11-blas#packing).
+
+### Parallel efficiency
+
+- **Definition.** Speedup divided by worker count.
+- **Intuition.** Gain obtained per worker relative to ideal linear scaling.
+- **Mathematics.** E=S/P.
+- **Programming.** Efficiency is workload- and environment-specific.
+- **Related.** [Speedup](/glossary/s-z#speedup).
+- **Introduced in.** [Part V](/course/part-5/theory/06-parallelism-vs-concurrency#speedup).
+
+### Parallelism
+
+- **Definition.** Execution of multiple pieces of work at the same time.
+- **Intuition.** Several resources work simultaneously.
+- **Mathematics.** Ideal independent work W on P workers takes W/P work-time units.
+- **Programming.** Actual overhead and serial phases limit speedup.
+- **Related.** [Concurrency](/glossary/a-c#concurrency).
+- **Introduced in.** [Part V](/course/part-5/theory/06-parallelism-vs-concurrency#distinction).
+
+### Parameter
+
+- **Definition.** An adjustable number inside a model.
+- **Intuition.** A knob that training turns.
+- **Mathematics.** $a$ and $b$ in $ax + b$.
+- **Related.** [Loss](/glossary/g-m#loss), [hyperparameter](/glossary/g-m#hyperparameter).
+- **Introduced in.** [Partial Derivatives](/course/theory/04-partial-derivatives#computing).
+
+### Partial derivative
+
+- **Definition.** The derivative with respect to one input, with the others held fixed.
+- **Intuition.** Steepness due east, or due north.
+- **Mathematics.** $\frac{\partial f}{\partial x} = \lim_{h\to 0}\frac{f(x+h, y) - f(x, y)}{h}$.
+- **Programming.** A closure that captures the other inputs, passed to `central_difference`.
+- **Related.** [Derivative](/glossary/d-f#derivative), [gradient](/glossary/g-m#gradient).
+- **Introduced in.** [Partial Derivatives](/course/theory/04-partial-derivatives#definition).
+
+### Partial sum
+
+- **Definition.** A sum over some inputs in a larger reduction.
+- **Mathematics.** With $n$ original values of magnitude at most $a$, an exact partial sum has magnitude at most $na$.
+- **Programming.** A workgroup writes its own subtotal to a unique result slot.
+- **Related.** [Reduction tree](#reduction-tree), [accumulator](/glossary/a-c#accumulator).
+- **Introduced in.** [Parallel Reductions](/course/part-6/theory/07-parallel-reductions#tree).
+
+### Patience
+
+- **Definition.** The allowed number of consecutive non-improving validation epochs before early stopping.
+- **Intuition.** Wait a configured number of epochs for a new best result.
+- **Mathematics.** A tied loss is not a strict improvement here.
+- **Programming.** FitSettings uses None to disable stopping or Some(n) with positive n.
+- **Related.** [Early stopping](/glossary/d-f#early-stopping).
+- **Introduced in.** [Part IV theory](/course/part-4/theory/08-overfitting-and-regularization#early-stopping).
+
+### Permutation
+
+- **Definition.** A reordering of axes.
+- **Intuition.** Turning the box.
+- **Mathematics.** Shape and strides are reordered the same way.
+- **Programming.** `Tensor::permute`.
+- **Related.** [Transpose](/glossary/s-z#transpose), [view](/glossary/s-z#view).
+- **Introduced in.** [Contiguous vs Non-contiguous Memory](/course/part-3/theory/04-contiguous-vs-non-contiguous-memory#view).
+
+### Poisoning
+
+- **Definition.** An advisory indication that a panic occurred while a mutex was held.
+- **Intuition.** An invariant might have been interrupted.
+- **Mathematics.** It is separate from the protected value's numeric validity.
+- **Programming.** `lock` returns an error; the caller chooses recovery or propagation.
+- **Related.** [Mutex](/glossary/g-m#mutex).
+- **Introduced in.** [Part V](/course/part-5/theory/09-synchronization#mutex).
+
+### Post-order
+
+- **Definition.** Listing a node after everything below it.
+- **Intuition.** Finish the parts, then the whole.
+- **Programming.** `order.push` after the loop.
+- **Related.** [Depth-first search](/glossary/d-f#depth-first-search).
+- **Introduced in.** [Topological Sorting](/course/part-2/theory/08-topological-sorting#dfs).
+
+### Pre-activation
+
+- **Definition.** The weighted sum before a neuron's activation function.
+- **Intuition.** The signal before its nonlinear transformation.
+- **Mathematics.** $z=\sum_iw_ix_i+b$.
+- **Programming.** Linear returns pre-activations; a separate Activation transforms them.
+- **Related.** [Activation function](/glossary/a-c#activation-function).
+- **Introduced in.** [Part IV theory](/course/part-4/theory/01-what-is-a-neuron#weighted-sum).
+
+### Primitive operation
+
+- **Definition.** An operation simple enough that its derivative is known.
+- **Intuition.** An item on the menu.
+- **Programming.** A variant of `Op`.
+- **Related.** [Local derivative](/glossary/g-m#local-derivative).
+- **Introduced in.** [What Is Automatic Differentiation?](/course/part-2/theory/01-what-is-automatic-differentiation).
+
+### Product rule
+
+- **Definition.** The rule for differentiating a product.
+- **Intuition.** Each factor takes its turn to change.
+- **Mathematics.** $(ab)' = a'b + ab'$.
+- **Related.** [Chain rule](/glossary/a-c#chain-rule).
+- **Introduced in.** [The Chain Rule](/course/theory/03-the-chain-rule#sums-and-products).
+
+### Profiling
+
+- **Definition.** Observing execution to attribute time or resource use to particular parts of a program.
+- **Programming.** Separating resident and end-to-end timings helps identify host-boundary costs.
+- **Related.** [Benchmark](/glossary/a-c#benchmark), [timestamp query](/glossary/s-z#timestamp-query).
+- **Introduced in.** [GPU Profiling](/course/part-6/theory/10-gpu-profiling#measurement-boundaries).
+
+### Pseudorandom generator
+
+- **Definition.** A deterministic state machine producing a sequence intended to resemble random samples for a stated purpose.
+- **Intuition.** A reproducible source of experimental choices.
+- **Mathematics.** The seed fixes the initial state, not a probability theorem about a finite run.
+- **Programming.** Random stores u64 state; the teaching generator is not cryptographic.
+- **Related.** [Seed](/glossary/s-z#seed).
+- **Introduced in.** [Part IV theory](/course/part-4/theory/09-weight-initialization#randomness).
+
+### Pure function
+
+- **Definition.** A program function whose output depends only on its inputs and which has no side effects.
+- **Intuition.** A program function that behaves like a mathematical function.
+- **Programming.** Deriva's numerical methods assume pure functions. The `Fn` bound does not allow a closure to require mutable access to its captured environment. Side effects through shared references, such as through `Cell` or `RefCell`, and I/O are still possible. The caller must supply a pure function.
+- **Related.** [Function](/glossary/d-f#function), [closure](/glossary/a-c#closure).
+- **Introduced in.** [Understanding Functions §5](/course/theory/01-functions#_5-functions-in-programs-vs-functions-in-mathematics).
+
+### Quantization scale
+
+- **Definition.** The positive spacing between adjacent values represented by an affine integer quantizer.
+- **Intuition.** A larger step gives broader range with coarser resolution.
+- **Mathematics.** The distance between reconstructed values for $q$ and $q+1$ is $s$.
+- **Related.** [Affine quantization](/glossary/a-c#affine-quantization), [Zero point](/glossary/s-z#zero-point).
+- **Introduced in.** [Quantization](/course/part-8/advanced-theory/quantization#affine-encoding).
+
+### Range
+
+- **Definition.** The set of outputs a function actually produces. Also called the *image*.
+- **Mathematics.** For $f(x) = x^2$ over the real numbers, the range is $[0, \infty)$.
+- **Related.** [Codomain](/glossary/a-c#codomain), [domain](/glossary/d-f#domain).
+- **Introduced in.** [Understanding Functions §3](/course/theory/01-functions#_3-domain-codomain-and-range).
+
+### Rank
+
+- **Definition.** The number of axes of a tensor.
+- **Intuition.** How many indices name one element.
+- **Mathematics.** $r$ in $d_0 \times \dots \times d_{r-1}$. Not the rank of a matrix in linear algebra.
+- **Programming.** `Tensor::rank`.
+- **Related.** [Axis](/glossary/a-c#axis), [shape](/glossary/s-z#shape).
+- **Introduced in.** [Scalars, Vectors, Matrices and Tensors](/course/part-3/theory/01-scalars-vectors-matrices-and-tensors#tensor).
+
+### Rate of change
+
+- **Definition.** How much a function's output changes per unit change in its input.
+- **Intuition.** Speed is the rate of change of position with respect to time.
+- **Mathematics.** Average: $\frac{f(x+h) - f(x)}{h}$. Instantaneous: the derivative $f'(x)$.
+- **Related.** [Slope](/glossary/s-z#slope), [derivative](/glossary/d-f#derivative).
+- **Introduced in.** [Understanding Derivatives §2](/course/theory/02-derivatives#_2-curves-change-steepness).
+
+### Raw pointer
+
+- **Definition.** A plain memory address, such as `*const Node`.
+- **Intuition.** A house number, without a key.
+- **Programming.** Safe to compare and hash; reading through it needs `unsafe`.
+- **Related.** [Reference counting](#reference-counting).
+- **Introduced in.** [Tensor Differentiation](/course/part-3/theory/10-tensor-differentiation#identity).
+
+### Rayon
+
+- **Definition.** A Rust library for safe data-parallel computations over reusable worker pools.
+- **Intuition.** Describe independent work; let a scheduler distribute it.
+- **Mathematics.** Its generic reduction may regroup floating-point additions.
+- **Programming.** Part V uses version 1.12.0 with explicit numerical policies.
+- **Related.** [Thread pool](/glossary/s-z#thread-pool).
+- **Introduced in.** [Part V](/course/part-5/theory/10-rayon#work-stealing).
+
+### Rc
+
+- **Definition.** A smart pointer sharing ownership within one thread by counting handles.
+- **Intuition.** The last one out turns off the light.
+- **Programming.** `Rc<Node>` inside `Value`.
+- **Related.** [Weak](/glossary/s-z#weak), [Smart pointer](/glossary/s-z#smart-pointer).
+- **Introduced in.** [Computational Graphs](/course/part-2/theory/03-computational-graphs#rc).
+
+### Real numbers
+
+- **Definition.** All numbers on the continuous number line, including negatives, fractions and irrational numbers such as $\pi$. Written $\mathbb{R}$.
+- **Programming.** `f64` approximates real numbers but can represent only finitely many of them.
+- **Related.** [Floating-point number](/glossary/d-f#floating-point-number).
+- **Introduced in.** [Understanding Functions §2](/course/theory/01-functions#_2-reading-the-notation).
+
+### Reduction
+
+- **Definition.** An operation combining many elements into fewer.
+- **Intuition.** Boiling down.
+- **Mathematics.** $\sum_i A_i$
+- **Programming.** `Tensor::sum`, `sum_axis`, `mean`, `max`.
+- **Related.** [Lane](/glossary/g-m#lane), [identity element](/glossary/g-m#identity-element).
+- **Introduced in.** [Reductions](/course/part-3/theory/07-reductions#reduction).
+
+### Reduction tree
+
+- **Definition.** A tree in which each interior value combines inputs or previous partial results.
+- **Mathematics.** A group of $2^k$ leaves can be summed in $k$ pairwise rounds.
+- **Programming.** Halving active lanes in workgroup scratch builds a binary tree.
+- **Related.** [Reduction](#reduction), [partial sum](#partial-sum).
+- **Introduced in.** [Parallel Reductions](/course/part-6/theory/07-parallel-reductions#tree).
+
+### RefCell
+
+- **Definition.** Interior mutability with borrow rules checked at run time.
+- **Intuition.** A library book with a sign-out sheet.
+- **Programming.** Holds a node's optional name.
+- **Related.** [Cell](/glossary/a-c#cell).
+- **Introduced in.** [Computational Graphs](/course/part-2/theory/03-computational-graphs#refcell).
+
+### Reference counting
+
+- **Definition.** Keeping a value alive by counting its owners and freeing it at zero.
+- **Intuition.** The last one out turns off the light.
+- **Programming.** `Rc<T>`, `Arc<T>`.
+- **Related.** [Arc](/glossary/a-c#arc).
+- **Introduced in.** [Contiguous vs Non-contiguous Memory](/course/part-3/theory/04-contiguous-vs-non-contiguous-memory#rc).
+
+### Reference cycle
+
+- **Definition.** Counted pointers that form a loop and keep each other alive.
+- **Intuition.** Two people each waiting for the other to leave.
+- **Related.** [Weak](/glossary/s-z#weak), [Memory leak](/glossary/g-m#memory-leak).
+- **Introduced in.** [Computational Graphs](/course/part-2/theory/03-computational-graphs#weak).
+
+### Register
+
+- **Definition.** Small processor storage used for instruction operands and results.
+- **Intuition.** An immediate work area for executing arithmetic.
+- **Mathematics.** A partial sum may remain in a register.
+- **Programming.** Source variables are not guaranteed one dedicated register each.
+- **Related.** [Accumulator](/glossary/a-c#accumulator).
+- **Introduced in.** [Part V](/course/part-5/theory/01-how-a-cpu-works#instructions).
+
+### Regression
+
+- **Definition.** Predicting a real-valued target rather than a category index.
+- **Intuition.** Estimate a measurement.
+- **Mathematics.** A squared-error objective compares numerical predictions with targets.
+- **Programming.** Use matching prediction and target tensor shapes for mean_squared_error.
+- **Related.** [Classification](/glossary/a-c#classification).
+- **Introduced in.** [Part IV theory](/course/part-4/theory/05-loss-functions#objective).
+
+### Regularization
+
+- **Definition.** Constraining fitting to favor useful behavior beyond the training sample.
+- **Intuition.** Limit how freely the model adapts to seen examples.
+- **Mathematics.** A penalty can modify the objective; early stopping selects a point on the training trajectory.
+- **Programming.** Part IV provides coupled SGD weight decay and validation-based early stopping.
+- **Related.** [Overfitting](#overfitting).
+- **Introduced in.** [Part IV theory](/course/part-4/theory/08-overfitting-and-regularization#alternatives).
+
+### Relative tolerance
+
+- **Definition.** An allowance that grows with the magnitude of a reference value.
+- **Intuition.** Larger values can admit a larger absolute difference.
+- **Programming.** The factor $b$ in $|g-r|\le a+b|r|$ scales the reference magnitude $|r|$.
+- **Related.** [Absolute tolerance](/glossary/a-c#absolute-tolerance).
+- **Introduced in.** [Part VII theory](/course/part-7/theory/07-mixed-precision#gpu-tolerance).
+
+### ReLU
+
+- **Definition.** Rectified linear unit: a number if positive, otherwise zero.
+- **Intuition.** A one-way valve.
+- **Mathematics.** $\max(0, x)$.
+- **Programming.** `value.relu()`.
+- **Related.** [Subgradient](/glossary/s-z#subgradient).
+- **Introduced in.** [The Chain Rule in Computational Graphs](/course/part-2/theory/06-the-chain-rule-in-computational-graphs#table).
+
+### Remainder
+
+- **Definition.** The values left outside complete equal-sized groups.
+- **Intuition.** The short final piece.
+- **Mathematics.** 19 values grouped by 8 leave 3 values.
+- **Programming.** `chunks_exact` excludes its remainder, which must be handled separately.
+- **Related.** [Work partitioning](/glossary/s-z#work-partitioning).
+- **Introduced in.** [Part V](/course/part-5/theory/05-simd#accumulators).
+
+### Reshape
+
+- **Definition.** Regrouping the same elements, in the same order, under another shape.
+- **Intuition.** The same beads on a different frame.
+- **Programming.** `Tensor::reshape`: a view if contiguous, otherwise a copy.
+- **Related.** [Shape](/glossary/s-z#shape), [contiguous](/glossary/a-c#contiguous).
+- **Introduced in.** [Tensor Shapes and Dimensions](/course/part-3/theory/02-tensor-shapes-and-dimensions#reshape).
+
+### Resident tensor
+
+- **Definition.** A tensor whose values remain in device-accessible storage.
+- **Programming.** Chaining kernels on resident tensors avoids reading every intermediate back to the host.
+- **Related.** [Device memory](/glossary/d-f#device-memory).
+- **Introduced in.** [Host and Device Memory](/course/part-6/theory/05-host-and-device-memory#resident-tensors).
+
+### Result
+
+- **Definition.** Rust's standard type for an operation that can fail: `Result<T, E>` is either `Ok(T)` or `Err(E)`.
+- **Intuition.** A return value that forces the caller to consider failure.
+- **Programming.** `forward_difference` returns `Result<f64, DerivativeError>`. The `?` operator propagates an `Err`.
+- **Introduced in.** [Rust Building Blocks §5](/course/theory/08-rust-building-blocks#_5-handling-failure-result-enum-and).
+
+### Reverse mode
+
+- **Definition.** Automatic differentiation that carries derivatives from an output back to all inputs.
+- **Intuition.** What would make this output move?
+- **Mathematics.** One backward sweep per output coordinate to materialize the full Jacobian using coordinate seeds. A single output cotangent gives one vector–Jacobian product.
+- **Related.** [Forward mode](/glossary/d-f#forward-mode), [Adjoint](/glossary/a-c#adjoint).
+- **Introduced in.** [Reverse-Mode Differentiation](/course/part-2/theory/05-reverse-mode-differentiation).
+
+### Root
+
+- **Definition.** The node a backward pass starts from.
+- **Intuition.** The final answer, usually the loss.
+- **Programming.** The value `backward` is called on.
+- **Related.** [Leaf](/glossary/g-m#leaf).
+- **Introduced in.** [Computational Graphs](/course/part-2/theory/03-computational-graphs#graph).
+
+### Rosenbrock function
+
+- **Definition.** A standard optimization test function with a curved, nearly flat valley.
+- **Intuition.** Easy to reach the valley, slow to walk along it.
+- **Mathematics.** $(1 - x)^2 + 100(y - x^2)^2$.
+- **Programming.** Minimum $0$ at $(1, 1)$.
+- **Related.** [Gradient descent](/glossary/g-m#gradient-descent).
+- **Introduced in.** [Gradient Descent](/course/implementation/03-gradient-descent#step-3-—-integration-tests).
+
+### Rounding error
+
+- **Definition.** Error caused by representing numbers with limited precision.
+- **Intuition.** Basic arithmetic can round the exact result to the nearest representable value. Subtraction of nearby rounded inputs can magnify earlier rounding errors relative to the small difference.
+- **Mathematics.** With function values of order one, a common finite-difference model bounds a rounding contribution by a constant times $\varepsilon/h$. Actual errors depend on the evaluation and may fluctuate as $h$ changes.
+- **Related.** [Catastrophic cancellation](/glossary/a-c#catastrophic-cancellation), [truncation error](/glossary/s-z#truncation-error).
+- **Introduced in.** [Understanding Derivatives §6](/course/theory/02-derivatives#why-smaller-is-not-always-better).
+
+### Row-major order
+
+- **Definition.** A layout in which the last index changes fastest.
+- **Intuition.** Reading a page, line by line.
+- **Mathematics.** $s_{r-1} = 1$, $s_k = d_{k+1}s_{k+1}$
+- **Programming.** Deriva's default.
+- **Related.** [Column-major order](/glossary/a-c#column-major-order), [stride](/glossary/s-z#stride).
+- **Introduced in.** [Memory Layout and Strides](/course/part-3/theory/03-memory-layout-and-strides#row-major).

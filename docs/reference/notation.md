@@ -14,7 +14,7 @@ Every symbol used in the available lessons, how to read it aloud, what it means,
 | $\lvert x \rvert$ | "absolute value of x" | $x$ without its sign: $\lvert -3 \rvert = 3$ | [Functions §7](/course/theory/01-functions#_7-common-misconceptions) |
 | $\sqrt{x}$ | "square root of x" | The non-negative number whose square is $x$; defined for $x \ge 0$ | [Functions §3](/course/theory/01-functions#_3-domain-codomain-and-range) |
 | $e^x$ | "e to the x" | The exponential function; $e \approx 2.718$ | [Derivatives §4](/course/theory/02-derivatives#_4-the-derivative) |
-| $[0, \infty)$ | "from zero to infinity" | All numbers $\ge 0$. A square bracket includes the end; a round one excludes it. | [Glossary: range](/glossary/#range) |
+| $[0, \infty)$ | "from zero to infinity" | All numbers $\ge 0$. A square bracket includes the end; a round one excludes it. | [Glossary: range](/glossary/n-r#range) |
 
 ## Derivatives
 

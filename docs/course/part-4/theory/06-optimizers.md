@@ -130,4 +130,4 @@ A missing gradient can reveal a disconnected parameter; an explicit zero may be 
 
 [Training and Evaluation](./07-training-and-evaluation) arranges these operations into a full loop. [Optimizers in Rust](../implementation/05-optimizers) implements both stateful rules and their tests.
 
-New terms from this lesson: [stochastic gradient descent](/glossary/#stochastic-gradient-descent), [momentum](/glossary/#momentum), [Adam](/glossary/#adam), [moving average](/glossary/#moving-average), [bias correction](/glossary/#bias-correction).
+New terms from this lesson: [stochastic gradient descent](/glossary/s-z#stochastic-gradient-descent), [momentum](/glossary/g-m#momentum), [Adam](/glossary/a-c#adam), [moving average](/glossary/g-m#moving-average), [bias correction](/glossary/a-c#bias-correction).

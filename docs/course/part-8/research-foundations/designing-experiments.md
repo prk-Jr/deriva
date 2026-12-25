@@ -77,4 +77,4 @@ An incorrect shortcut may be cheaper because it computes a different result. Bot
 
 [Reproducible Measurements](/course/part-8/research-foundations/reproducible-measurements) defines what another reader needs to rerun the experiment.
 
-New terms from this lesson: [Paired trial](/glossary/#paired-trial), [Confounding factor](/glossary/#confounding-factor).
+New terms from this lesson: [Paired trial](/glossary/n-r#paired-trial), [Confounding factor](/glossary/a-c#confounding-factor).

@@ -77,4 +77,4 @@ The rule retains the intermediate as an ordinary node. The model avoids $16\time
 
 [Memory Planning](./05-memory-planning) continues the course.
 
-New terms from this lesson: [Operator fusion](/glossary/#operator-fusion), [Fused multiply-add](/glossary/#fused-multiply-add), [Single-consumer intermediate](/glossary/#single-consumer-intermediate).
+New terms from this lesson: [Operator fusion](/glossary/n-r#operator-fusion), [Fused multiply-add](/glossary/d-f#fused-multiply-add), [Single-consumer intermediate](/glossary/s-z#single-consumer-intermediate).

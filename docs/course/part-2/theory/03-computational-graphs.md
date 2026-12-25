@@ -54,7 +54,7 @@ b = 3 ────►  n = 6
 The edges have a direction (inputs to results) and never loop back, because a value must exist before it can be used. Such a graph is a **directed acyclic graph**, or **DAG**. *Acyclic* means "without cycles".
 
 ::: warning Two meanings of "graph"
-Part I used [graph](/glossary/#graph) for the curve of a function. A **computational graph** is unrelated: nodes joined by edges.
+Part I used [graph](/glossary/g-m#graph) for the curve of a function. A **computational graph** is unrelated: nodes joined by edges.
 :::
 
 **A graph is not a tree.** In a tree each node is used once. Here `a` is used twice. Copying shared nodes to make a tree can be ruinous: doubling a number 20 times (`x = x + x`) makes a graph of 21 nodes, but a tree of 2,097,151. You will measure this in [Building a Computational Graph](/course/part-2/implementation/03-building-a-computational-graph).
@@ -285,4 +285,4 @@ Every framework holds a computational graph in some form. Graph size sets memory
 
 Continue to [Forward-Mode Differentiation](/course/part-2/theory/04-forward-mode-differentiation), or build the first piece in [Building a Scalar Value](/course/part-2/implementation/01-building-a-scalar-value).
 
-New terms from this lesson: [Computational graph](/glossary/#computational-graph), [Node](/glossary/#node), [Edge](/glossary/#edge), [Leaf](/glossary/#leaf), [Root](/glossary/#root), [Fan-out](/glossary/#fan-out), [Directed acyclic graph](/glossary/#directed-acyclic-graph), [Forward pass](/glossary/#forward-pass), [Smart pointer](/glossary/#smart-pointer), [Box](/glossary/#box), [Rc](/glossary/#rc), [Weak](/glossary/#weak), [Reference cycle](/glossary/#reference-cycle), [Cell](/glossary/#cell), [RefCell](/glossary/#refcell), [Thread-local variable](/glossary/#thread-local-variable), [Operator overloading](/glossary/#operator-overloading), [Arena](/glossary/#arena), [Tape](/glossary/#tape).
+New terms from this lesson: [Computational graph](/glossary/a-c#computational-graph), [Node](/glossary/n-r#node), [Edge](/glossary/d-f#edge), [Leaf](/glossary/g-m#leaf), [Root](/glossary/n-r#root), [Fan-out](/glossary/d-f#fan-out), [Directed acyclic graph](/glossary/d-f#directed-acyclic-graph), [Forward pass](/glossary/d-f#forward-pass), [Smart pointer](/glossary/s-z#smart-pointer), [Box](/glossary/a-c#box), [Rc](/glossary/n-r#rc), [Weak](/glossary/s-z#weak), [Reference cycle](/glossary/n-r#reference-cycle), [Cell](/glossary/a-c#cell), [RefCell](/glossary/n-r#refcell), [Thread-local variable](/glossary/s-z#thread-local-variable), [Operator overloading](/glossary/n-r#operator-overloading), [Arena](/glossary/a-c#arena), [Tape](/glossary/s-z#tape).

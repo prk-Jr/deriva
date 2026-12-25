@@ -88,4 +88,4 @@ Spatial locality reuses neighbors; temporal locality reuses the same location. T
 
 [Memory Bandwidth](/course/part-5/theory/04-memory-bandwidth) continues the theory. [The implementation companion](/course/part-5/implementation/04-optimized-matrix-multiplication) makes these contracts executable.
 
-New terms from this lesson: [cache](/glossary/#cache), [cache hit](/glossary/#cache-hit), [cache miss](/glossary/#cache-miss), [temporal locality](/glossary/#temporal-locality), [working set](/glossary/#working-set), [cache coherence](/glossary/#cache-coherence), [false sharing](/glossary/#false-sharing).
+New terms from this lesson: [cache](/glossary/a-c#cache), [cache hit](/glossary/a-c#cache-hit), [cache miss](/glossary/a-c#cache-miss), [temporal locality](/glossary/s-z#temporal-locality), [working set](/glossary/s-z#working-set), [cache coherence](/glossary/a-c#cache-coherence), [false sharing](/glossary/d-f#false-sharing).

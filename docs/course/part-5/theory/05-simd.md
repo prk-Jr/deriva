@@ -85,4 +85,4 @@ Yes, SIMD is within an instruction stream. There are 2 full groups and 3 tail va
 
 [Parallelism vs Concurrency](/course/part-5/theory/06-parallelism-vs-concurrency) continues the theory. [The implementation companion](/course/part-5/implementation/01-sequential-tensor-operations) makes these contracts executable.
 
-New terms from this lesson: [simd](/glossary/#simd), [auto-vectorization](/glossary/#auto-vectorization), [accumulator](/glossary/#accumulator), [remainder](/glossary/#remainder).
+New terms from this lesson: [simd](/glossary/s-z#simd), [auto-vectorization](/glossary/a-c#auto-vectorization), [accumulator](/glossary/a-c#accumulator), [remainder](/glossary/n-r#remainder).

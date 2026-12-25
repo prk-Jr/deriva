@@ -155,4 +155,4 @@ Clear, backward, update. Clearing anywhere between one update and the next backw
 
 You have all the theory. Build it: [Building a Scalar Value](/course/part-2/implementation/01-building-a-scalar-value).
 
-New terms from this lesson: [Gradient accumulation](/glossary/#gradient-accumulation), [Zero grad](/glossary/#zero-grad), [Stale value](/glossary/#stale-value), [Memory leak](/glossary/#memory-leak).
+New terms from this lesson: [Gradient accumulation](/glossary/g-m#gradient-accumulation), [Zero grad](/glossary/s-z#zero-grad), [Stale value](/glossary/s-z#stale-value), [Memory leak](/glossary/g-m#memory-leak).

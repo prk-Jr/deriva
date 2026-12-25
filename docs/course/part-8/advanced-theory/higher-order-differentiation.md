@@ -92,4 +92,4 @@ The backward operations produce plain tensors and record no gradient-of-gradient
 
 [Sparse Tensors](./sparse-tensors) examines how omitted values affect storage costs.
 
-New terms from this lesson: [Higher-order differentiation](/glossary/#higher-order-differentiation), [Hessian](/glossary/#hessian), [Hessian–vector product](/glossary/#hessian-vector-product).
+New terms from this lesson: [Higher-order differentiation](/glossary/g-m#higher-order-differentiation), [Hessian](/glossary/g-m#hessian), [Hessian–vector product](/glossary/g-m#hessian-vector-product).

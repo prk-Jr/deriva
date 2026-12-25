@@ -59,7 +59,7 @@ $$a=\sigma(z)=\frac{1}{1+e^{-z}},\qquad \sigma'(z)=a(1-a).$$
 
 Here $e$ is the exponential base from Part I. At $z=0$, output is $1/2$ and slope is $1/4$. The sigmoid's output can represent the probability of one binary outcome when paired with an appropriate training objective. Merely placing a number in $[0,1]$ does not guarantee that it is a reliable probability estimate.
 
-**Saturation** means moving along a nearly flat region: a large change in input barely changes output. Repeated small slopes can create [vanishing gradients](/glossary/#vanishing-gradient), making earlier layers hard to train. Tanh has the same issue in its tails, despite its steeper slope near zero.
+**Saturation** means moving along a nearly flat region: a large change in input barely changes output. Repeated small slopes can create [vanishing gradients](/glossary/s-z#vanishing-gradient), making earlier layers hard to train. Tanh has the same issue in its tails, despite its steeper slope near zero.
 
 ## 4. Compute sigmoid with a bounded backward path {#stable-sigmoid}
 
@@ -124,4 +124,4 @@ Saturation is a nearly flat region. The chain rule multiplies its small slope in
 
 [Layers and Networks](./04-layers-and-networks) composes these operations. [Activation Functions in Rust](../implementation/02-activation-functions) implements and tests them.
 
-New terms from this lesson: [activation function](/glossary/#activation-function), [leaky ReLU](/glossary/#leaky-relu), [sigmoid](/glossary/#sigmoid), [saturation](/glossary/#saturation), [logit](/glossary/#logit).
+New terms from this lesson: [activation function](/glossary/a-c#activation-function), [leaky ReLU](/glossary/g-m#leaky-relu), [sigmoid](/glossary/s-z#sigmoid), [saturation](/glossary/s-z#saturation), [logit](/glossary/g-m#logit).

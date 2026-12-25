@@ -87,4 +87,4 @@ One core alternates progress between activities. Normalized time is 0.75, giving
 
 [Data Parallelism](/course/part-5/theory/07-data-parallelism) continues the theory. [The implementation companion](/course/part-5/implementation/02-parallel-tensor-operations) makes these contracts executable.
 
-New terms from this lesson: [concurrency](/glossary/#concurrency), [parallelism](/glossary/#parallelism), [task parallelism](/glossary/#task-parallelism), [speedup](/glossary/#speedup), [parallel efficiency](/glossary/#parallel-efficiency), [Amdahl’s law](/glossary/#amdahls-law), [Gustafson’s law](/glossary/#gustafsons-law), [strong scaling](/glossary/#strong-scaling), [weak scaling](/glossary/#weak-scaling).
+New terms from this lesson: [concurrency](/glossary/a-c#concurrency), [parallelism](/glossary/n-r#parallelism), [task parallelism](/glossary/s-z#task-parallelism), [speedup](/glossary/s-z#speedup), [parallel efficiency](/glossary/n-r#parallel-efficiency), [Amdahl’s law](/glossary/a-c#amdahls-law), [Gustafson’s law](/glossary/g-m#gustafsons-law), [strong scaling](/glossary/s-z#strong-scaling), [weak scaling](/glossary/s-z#weak-scaling).

@@ -102,4 +102,4 @@ The adapter describes a candidate, and the device is the opened resource context
 
 [Threads and Thread Blocks](/course/part-6/theory/03-threads-and-thread-blocks) continues the course.
 
-New terms from this lesson: [WebGPU](/glossary/#webgpu), [WGSL](/glossary/#wgsl), [Adapter](/glossary/#adapter), [Device](/glossary/#device), [Compute pipeline](/glossary/#compute-pipeline), [Compute pass](/glossary/#compute-pass), [Command buffer](/glossary/#command-buffer), [Command queue](/glossary/#command-queue), [Future](/glossary/#future).
+New terms from this lesson: [WebGPU](/glossary/s-z#webgpu), [WGSL](/glossary/s-z#wgsl), [Adapter](/glossary/a-c#adapter), [Device](/glossary/d-f#device), [Compute pipeline](/glossary/a-c#compute-pipeline), [Compute pass](/glossary/a-c#compute-pass), [Command buffer](/glossary/a-c#command-buffer), [Command queue](/glossary/a-c#command-queue), [Future](/glossary/d-f#future).

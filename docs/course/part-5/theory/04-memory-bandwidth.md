@@ -89,4 +89,4 @@ More arithmetic per element can change the dominant cost and amortize scheduling
 
 [SIMD](/course/part-5/theory/05-simd) continues the theory. [The implementation companion](/course/part-5/implementation/05-benchmarking-cpu-execution) makes these contracts executable.
 
-New terms from this lesson: [memory bandwidth](/glossary/#memory-bandwidth), [latency](/glossary/#latency), [throughput](/glossary/#throughput), [arithmetic intensity](/glossary/#arithmetic-intensity), [bandwidth-bound](/glossary/#bandwidth-bound), [compute-bound](/glossary/#compute-bound).
+New terms from this lesson: [memory bandwidth](/glossary/g-m#memory-bandwidth), [latency](/glossary/g-m#latency), [throughput](/glossary/s-z#throughput), [arithmetic intensity](/glossary/a-c#arithmetic-intensity), [bandwidth-bound](/glossary/a-c#bandwidth-bound), [compute-bound](/glossary/a-c#compute-bound).

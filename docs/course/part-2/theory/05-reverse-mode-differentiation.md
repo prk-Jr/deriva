@@ -139,4 +139,4 @@ Its value, its operation, handles to its inputs, and a slot for its adjoint.
 
 Continue to [The Chain Rule in Computational Graphs](/course/part-2/theory/06-the-chain-rule-in-computational-graphs).
 
-New terms from this lesson: [Adjoint](/glossary/#adjoint), [Seed](/glossary/#seed), [Backward pass](/glossary/#backward-pass), [Reverse mode](/glossary/#reverse-mode).
+New terms from this lesson: [Adjoint](/glossary/a-c#adjoint), [Seed](/glossary/s-z#seed), [Backward pass](/glossary/a-c#backward-pass), [Reverse mode](/glossary/n-r#reverse-mode).
