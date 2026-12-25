@@ -20,7 +20,7 @@ The same thing without Cargo: `cd docs && npm install && npm run dev`. `cargo bu
 
 Then open **Learning Journey** and follow the lessons in order.
 
-To build the engine as you go, you need Rust 1.85 or newer for Parts I–V and 1.87 or newer from Part VI (the GPU crate), installed with [rustup](https://rustup.rs/). You build it in your own project, outside this clone: step 0 of the [first implementation lesson](docs/course/implementation/01-numerical-derivatives.md) creates it with `cargo new --lib deriva`, and step 1 turns it into a workspace. The `Cargo.toml` and `src/lib.rs` at the root of this repository are an unused `cargo new` placeholder, not your starting point.
+To build the engine as you go, you need Rust 1.85 or newer for Parts I–V and 1.87 or newer from Part VI (the GPU crate), installed with [rustup](https://rustup.rs/). You build it in your own project, outside this clone: step 0 of the [first implementation lesson](docs/course/implementation/01-numerical-derivatives.md) creates it with `cargo new --lib deriva`, and step 1 turns it into a workspace. The finished engine is in [`reference-engine/`](reference-engine/), generated from the lessons, for comparison when you are stuck; build your own first.
 
 ## Where to start
 
@@ -66,7 +66,8 @@ Open `http://localhost:4173/deriva/` and use `unset DOCS_BASE` to return to the 
 | `docs/scripts/verify-lesson-code.mjs` | Extracts the lessons' Rust files into a temporary project and checks them |
 | `research/decisions/` | Technical decision records |
 | `research/experiments/` | Research journal entries |
-| `Cargo.toml`, `src/` | An unused `cargo new` placeholder. Build the engine in your own project instead (lesson 1, step 0) |
+| `reference-engine/` | The finished engine, generated from the lessons (`npm run reference:write`); compare with it, do not edit it |
+| `docs/scripts/reference-engine.mjs` | Writes, checks or snapshots the reference engine from the lessons |
 | `.cargo/config.toml`, `xtask/` | `cargo run-docs` / `cargo build-docs` aliases and the helper they run (not part of the engine) |
 | `PRD.md` | Product requirements and long-term roadmap |
 | `AGENTS.md` | Working instructions for coding agents |

@@ -1,0 +1,16 @@
+[package]
+name = "deriva-tensor"
+description = "N-dimensional f64 tensors with shapes, strides and automatic differentiation."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+# The library itself uses only the standard library.
+[dependencies]
+
+# Tests compare tensor gradients with the finite differences from Part I.
+[dev-dependencies]
+deriva-core = { path = "../deriva-core" }
+
+[lints]
+workspace = true

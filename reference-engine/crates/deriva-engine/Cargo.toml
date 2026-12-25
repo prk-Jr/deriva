@@ -1,0 +1,16 @@
+[package]
+name = "deriva-engine"
+description = "Explicit forward graph execution and training integration for the Deriva course."
+version.workspace = true
+edition.workspace = true
+rust-version = "1.87"
+license.workspace = true
+
+[dependencies]
+deriva-nn = { path = "../deriva-nn" }
+deriva-tensor = { path = "../deriva-tensor" }
+deriva-cpu = { path = "../deriva-cpu" }
+deriva-gpu = { path = "../deriva-gpu" }
+
+[lints]
+workspace = true

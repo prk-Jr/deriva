@@ -1,0 +1,14 @@
+[package]
+name = "deriva-gpu"
+description = "Metal compute lessons for Deriva tensors"
+version.workspace = true
+edition.workspace = true
+rust-version = "1.87"
+
+[dependencies]
+deriva-tensor = { path = "../deriva-tensor" }
+pollster = "=1.0.1"
+wgpu = { version = "=30.0.2", default-features = false, features = ["std", "wgsl", "metal"] }
+
+[lints]
+workspace = true

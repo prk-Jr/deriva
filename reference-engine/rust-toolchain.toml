@@ -1,0 +1,5 @@
+# Deriva uses stable Rust. Edition 2024 requires Rust 1.85 or newer
+# (see `rust-version` in the workspace Cargo.toml).
+[toolchain]
+channel = "stable"
+components = ["rustfmt", "clippy"]

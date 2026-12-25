@@ -30,35 +30,10 @@
  * Requires Rust (cargo) on PATH. Nothing is written inside the repository.
  */
 import { spawnSync } from 'node:child_process'
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
-
-const docsRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII']
-
-/** Implementation lesson directories in course order, with their part. */
-function lessonDirs() {
-  const dirs = [{ part: 'I', dir: join(docsRoot, 'course', 'implementation') }]
-  for (let n = 2; n <= 8; n += 1) {
-    const base = join(docsRoot, 'course', `part-${n}`)
-    dirs.push({ part: ROMAN[n - 1], dir: join(base, 'implementation') })
-    if (n === 8) dirs.push({ part: 'VIII', dir: join(base, 'implementation-experiments') })
-  }
-  return dirs
-}
-
-function lessonsInOrder(partsFilter) {
-  return lessonDirs()
-    .filter(({ part, dir }) => existsSync(dir) && (!partsFilter || partsFilter.includes(part)))
-    .flatMap(({ part, dir }) =>
-      readdirSync(dir)
-        .filter((f) => f.endsWith('.md'))
-        .sort()
-        .map((f) => ({ part, path: join(dir, f) })),
-    )
-}
+import { OUTPUT_PREFIX, isSafeProjectPath, lessonsInOrder, titledBlocks } from './lesson-files.mjs'
 
 const args = process.argv.slice(2)
 let partsFilter = null
@@ -68,27 +43,6 @@ for (let i = 0; i < args.length; i += 1) {
   else explicit.push(resolve(args[i]))
 }
 const lessons = explicit.length ? explicit.map((path) => ({ part: '?', path })) : lessonsInOrder(partsFilter)
-
-const OPEN = /^```([\w-]*)\s+\[([^\]]+)\]\s*$/
-const OUTPUT_PREFIX = 'Output of:'
-
-/** Returns the titled code blocks in a Markdown document. */
-function titledBlocks(markdown) {
-  const lines = markdown.split('\n')
-  const blocks = []
-  for (let i = 0; i < lines.length; i += 1) {
-    const open = OPEN.exec(lines[i])
-    if (!open) continue
-    const body = []
-    i += 1
-    while (i < lines.length && lines[i] !== '```') {
-      body.push(lines[i])
-      i += 1
-    }
-    blocks.push({ title: open[2].trim(), body: body.join('\n') + '\n' })
-  }
-  return blocks
-}
 
 const env = { ...process.env }
 if (process.env.VERIFY_TARGET_DIR) env.CARGO_TARGET_DIR = resolve(process.env.VERIFY_TARGET_DIR)
@@ -124,7 +78,7 @@ for (const { part, path } of lessons) {
   }
 
   for (const [file, content] of files) {
-    if (file.startsWith('/') || file.split('/').includes('..')) {
+    if (!isSafeProjectPath(file)) {
       fail(`${basename(path)}: refusing to write outside the project: ${file}`)
       continue
     }

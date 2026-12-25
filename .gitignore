@@ -17,6 +17,9 @@ docs/playwright-report/
 # Developer helper (xtask) build output
 /xtask/target
 
+# Reference engine build output
+/reference-engine/target
+
 # Authoring hand-off files and scratch output (see authoring/HANDOFF.md)
 /authoring/work/
 /authoring/wip/
