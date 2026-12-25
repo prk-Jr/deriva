@@ -82,7 +82,7 @@ Functions not met before:
 
 ### Where the less obvious rows come from {#derivations}
 
-**log.** Let $z = \ln x$, so $e^z = x$. Differentiate both sides with respect to $x$, using the chain rule on the left: $e^z \cdot z' = 1$. So $z' = 1/e^z = 1/x$.
+**log.** Let $z = \ln x$, so $e^z = x$. Differentiate both sides with respect to $x$, using the chain rule on the left: $e^z \cdot z' = 1$. So $z' = 1/e^z = 1/x$. This holds for $x > 0$. For $x < 0$, $\ln x$ is undefined (NaN in `f64`) and so is its derivative, even though the formula $1/x$ would give a number; the engine returns NaN there so a broken value cannot come with an ordinary-looking gradient.
 
 **div.** Write $x / y = x \cdot y^{-1}$. With $y$ fixed, the derivative in $x$ is $y^{-1}$. With $x$ fixed, the power rule gives $x \cdot (-1) y^{-2} = -x/y^2$.
 

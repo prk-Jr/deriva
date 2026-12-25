@@ -72,7 +72,7 @@ $\bar Y$ is the gradient arriving at the result.
 | $Y = A + c$ | $\bar A = \bar Y$ | Constants do not matter |
 | $Y = cA$ | $\bar A = c\bar Y$ | Slope $c$ |
 | $Y = e^A$ | $\bar A = \bar Y \odot Y$ | $e^x$ is its own derivative |
-| $Y = \ln A$ | $\bar A = \bar Y / A$ | Derivative $1/x$ |
+| $Y = \ln A$ | $\bar A = \bar Y / A$, with NaN where $A < 0$ | [Derivative $1/x$; NaN where $\ln$ is NaN](#relu-nan) |
 | $Y = \tanh A$ | $\bar A = \bar Y \odot (1 - Y^2)$ | Derivative $1 - \tanh^2 x$ |
 | $Y = \operatorname{relu} A$ | $\bar A = \bar Y \odot s$, where $s$ is 1 where $A > 0$, NaN where $A$ is NaN, else 0 | [Slope 1 or 0; NaN stays visible](#relu-nan) |
 | $Y = AB$ (matrix) | $\bar A = \bar Y B^\top$, $\bar B = A^\top \bar Y$ | [Derived here](/course/part-3/theory/08-matrix-multiplication#gradients) |
@@ -87,6 +87,8 @@ Element-wise rules work per element because $Y_j$ depends only on $X_j$: the sum
 ### Relu must not hide NaN {#relu-nan}
 
 The comparison `x > 0.0` is false for NaN, so a rule written as "1 if positive, else 0" gives gradient 0. The forward pass would show NaN, while the backward pass would look like a merely inactive unit. No number is right, so the slope is NaN. For the same reason the rule *multiplies* by the slope instead of writing 0 outright: $\text{NaN} \times 0$ is NaN, so a NaN arriving from later operations is not hidden either. (An infinite gradient times 0 is also NaN: again a visible failure.)
+
+The same principle applies to $\ln$ in the other direction. For a negative element the value is NaN, but $\bar Y / A$ would be an ordinary number ($-1$ at $-1$ for $\bar Y = 1$), so the gradient would hide the failure. The rule replaces each negative $A$ by NaN before dividing, which leaves every other element's result unchanged.
 
 ### Rules under broadcasting {#broadcast-rule}
 

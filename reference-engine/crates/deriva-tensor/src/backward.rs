@@ -47,7 +47,7 @@ fn parent_gradients(node: &Node, g: &Tensor) -> Result<Vec<Tensor>, TensorError>
         Op::AddScalar => vec![g.clone()],
         Op::MulScalar(c) => vec![g.mul_scalar(*c)],
         Op::Exp(result) => vec![g.try_mul(result)?],
-        Op::Ln(x) => vec![g.try_div(x)?],
+        Op::Ln(x) => vec![g.try_div(&x.map(ln_domain))?],
         Op::Tanh(result) => vec![g.zip_with(result, "tanh", |g, y| g * (1.0 - y * y))?],
         Op::Relu(x) => vec![g.try_mul(&x.map(relu_slope))?],
         Op::Sum => vec![g.broadcast_to(&parent_shape(0))?],
@@ -60,6 +60,13 @@ fn parent_gradients(node: &Node, g: &Tensor) -> Result<Vec<Tensor>, TensorError>
         Op::Reshape => vec![g.reshape(&parent_shape(0))?],
         Op::Transpose(a, b) => vec![g.transpose(*a, *b)?],
     })
+}
+
+/// ln is NaN for a negative input, so its slope must be NaN there too.
+/// Dividing by NaN gives NaN; any other input is returned unchanged, so
+/// `g / x` keeps its exact value where ln is defined.
+fn ln_domain(x: f64) -> f64 {
+    if x < 0.0 { f64::NAN } else { x }
 }
 
 /// The slope of relu. NaN has no slope, and answering 0 would hide it.

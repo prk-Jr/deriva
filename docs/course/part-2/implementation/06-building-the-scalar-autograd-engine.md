@@ -78,6 +78,8 @@ NaN means "something went wrong", and it must reach the place where you look. Tw
 - **`f64::max` returns the other operand when one is NaN**, so `f64::NAN.max(0.0)` is `0`. A relu written as `x.max(0.0)` would turn a broken network into one that looks merely inactive: value 0, and gradient 0 too, because `NaN > 0.0` is false. We write the comparison so that NaN takes the branch that keeps `x`.
 - **`f64::powf` defines `NaN.powf(0.0)` and `1.0.powf(NaN)` as `1`.** `pow` therefore checks for NaN first. Its derivative needs the same check, because `1 * x.powf(0.0)` is 1 even at NaN.
 
+The opposite failure is a derivative formula that stays finite where the value is NaN. `(-1.0_f64).ln()` is NaN, but $1/x$ at $-1$ is $-1$, so the backward pass would report an ordinary gradient for a broken value. `log` therefore returns a NaN slope for negative inputs. At $0$ the value is $-\infty$ and $1/x$ is infinite too, which already shows the problem.
+
 What should the *derivative* be at NaN? No number is right. Returning 0 would silently stop learning, so we choose NaN. The other operations already produce a NaN value for a NaN input, and a test covers all of them. Addition, subtraction and negation keep constant local derivatives ($1$ or $-1$), which are correct whatever the input. Their NaN shows in the value.
 
 *Alternatives not chosen:*
@@ -218,6 +220,8 @@ impl Op {
             (Op::Pow(0.0), [_]) => vec![0.0],
             (Op::Pow(exponent), [x]) => vec![exponent * x.powf(exponent - 1.0)],
             (Op::Exp, [x]) => vec![x.exp()],
+            // ln is NaN below zero, so its slope is too; 1 / x would give -1 at -1.
+            (Op::Log, [x]) if *x < 0.0 => vec![f64::NAN],
             (Op::Log, [x]) => vec![1.0 / x],
             (Op::Tanh, [x]) => vec![1.0 - x.tanh().powi(2)],
             (Op::Relu, [x]) if x.is_nan() => vec![f64::NAN],
@@ -292,6 +296,8 @@ mod tests {
     fn leaving_the_domain_gives_f64_special_values() {
         assert!(Op::Log.forward(&[-1.0]).is_nan());
         assert!(Op::Div.forward(&[1.0, 0.0]).is_infinite());
+        // The slope must be NaN where the value is: 1 / x alone gives -1 at -1.
+        assert!(Op::Log.local_derivatives(&[-1.0])[0].is_nan());
     }
 
     #[test]
@@ -1308,7 +1314,7 @@ Nodes are in topological order and steps in execution order. The fourth step's n
 | `Inconsistent` error | `backward` ran before without `zero_grad` | Clear first |
 | `DuplicateId` error | Two nodes with the same name, or a node named like `n0` | Rename |
 | `NonFinite` error | `log` of a negative number, or division by zero | Check the domain |
-| NaN gradients | A non-integer power of a negative number | Use an integer exponent or a positive base |
+| NaN gradients | A non-integer power of a negative number, or the log of a negative number | Use an integer exponent or a positive base; keep log inputs positive |
 
 ## Completion criteria
 

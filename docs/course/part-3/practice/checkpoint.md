@@ -102,7 +102,7 @@ And in `gradient_check.rs`, inside `unary_operations`:
     check("sqrt", |v| Ok(v[0].sqrt()), &[positive(&[2, 3])]);
 ```
 
-This solution was applied to the lessons' code: all 44 unit tests, 43 integration tests and 2 doc tests passed, and `cargo clippy -D warnings` and `cargo fmt --check` were clean.
+This solution was applied to the lessons' code: all 44 unit tests, 44 integration tests and 2 doc tests passed, and `cargo clippy -D warnings` and `cargo fmt --check` were clean.
 :::
 
 ## 3. Debug an incorrect implementation

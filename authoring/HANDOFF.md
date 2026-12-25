@@ -117,7 +117,6 @@ The homepage has a pre-existing VitePress 1.6.4 hydration-style warning: `VPHome
 | Issue | Where | Options |
 | --- | --- | --- |
 | Decision 0007 is "Accepted (pending owner review)" | `research/decisions/0007-scalar-autograd-graph.md` | Approve, or change the autograd design (Rc nodes vs arena) |
-| `ln(x)` for x < 0: value NaN but gradient finite (e.g. −1 at −1) | Both engines: Part II `op.rs`, Part III `backward.rs` | Make the gradient NaN in both, with tests and text; affects quoted outputs and checkpoint bug counts |
 | The PRD was renamed `intial-prd.md` → `PRD.md` | repository root | Keep or revert |
 | Very deep graphs overflow the stack on drop (Parts II and III, documented) | engine code | Iterative `Drop`, as a lesson or experiment |
 

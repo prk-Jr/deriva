@@ -146,3 +146,12 @@ describe('pow with a zero exponent', () => {
     for (const u of [0, 2, -3]) assert.equal(localDerivative('pow', [u, 0], 0, 1).value, 0)
   })
 })
+
+describe('log outside its domain', () => {
+  it('has a NaN slope where its value is NaN, like the Rust engines', () => {
+    // 1/u alone would give the finite −1 at u = −1 and hide the failure.
+    assert.ok(Number.isNaN(evaluateOp('log', [-1])))
+    assert.ok(Number.isNaN(localDerivative('log', [-1], 0, Number.NaN).value))
+    assert.equal(localDerivative('log', [4], 0, Math.log(4)).value, 0.25)
+  })
+})
