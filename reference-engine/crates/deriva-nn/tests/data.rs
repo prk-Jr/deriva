@@ -99,6 +99,11 @@ fn a_constant_feature_becomes_zero_and_not_nan() {
     let data = Dataset::new(Tensor::full(&[7, 1], 0.1).unwrap(), vec![0; 7], 1).unwrap();
     let scaled = Standardizer::fit(&data).unwrap().apply(&data).unwrap();
     assert!(scaled.features().iter().all(|x| x.abs() < 1e-12));
+    // A tiny spread around a mean of zero is still a spread, not a constant.
+    let tiny = Tensor::from_vec(vec![1e-13, -1e-13], &[2, 1]).unwrap();
+    let data = Dataset::new(tiny, vec![0, 1], 2).unwrap();
+    let scaled = Standardizer::fit(&data).unwrap().apply(&data).unwrap();
+    assert_eq!(scaled.features().to_vec(), [1.0, -1.0]);
     let wide = numbered(2);
     assert!(Standardizer::fit(&data).unwrap().apply(&wide).is_err());
 }

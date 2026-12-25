@@ -281,6 +281,29 @@ fn eligible_pair_preserves_both_add_orders_and_avoids_fma() {
             }
         }
     }
+    // A pair later in the graph must continue with the node after the pair.
+    let late = Graph::new(
+        vec![
+            Op::Input(0),
+            Op::Input(1),
+            Op::Input(2),
+            Op::Mul(0, 1),
+            Op::Add(3, 2),
+            Op::Relu(4),
+        ],
+        5,
+    )
+    .unwrap();
+    assert_eq!(late.fusion_count(), 1);
+    let inputs = [
+        vector(&[2.0, 2.0]),
+        vector(&[3.0, -3.0]),
+        vector(&[1.0, 1.0]),
+    ];
+    let fused = late
+        .execute_fused_cpu(CpuBackend::Reference, &inputs)
+        .unwrap();
+    assert_eq!(fused.to_vec(), [7.0, 0.0]);
 }
 
 #[test]

@@ -104,6 +104,10 @@ fn unary_operations() {
     check("negate", |v| Ok(v[0].negate()), &[mixed(&[2, 3])]);
     check("add_scalar", |v| Ok(v[0].add_scalar(2.5)), &[mixed(&[3])]);
     check("mul_scalar", |v| Ok(v[0].mul_scalar(-1.5)), &[mixed(&[3])]);
+    // A gradient check compares the backward pass with the same forward function,
+    // so a wrong forward value would pass it. Pin one value exactly.
+    let x = Var::new(Tensor::vector(&[2.0, -3.0]));
+    assert_eq!(x.negate().value().to_vec(), [-2.0, 3.0]);
 }
 
 #[test]

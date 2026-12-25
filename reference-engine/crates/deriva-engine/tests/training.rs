@@ -3,7 +3,7 @@
 use std::cell::Cell;
 use std::panic::catch_unwind;
 
-use deriva_cpu::matmul::{Method, capture_matmul_methods, matmul_with};
+use deriva_cpu::matmul::{Method, PARALLEL_FROM, capture_matmul_methods, matmul, matmul_with};
 use deriva_engine::{
     CpuBackend,
     model::{HiddenActivation, Model},
@@ -352,4 +352,19 @@ fn matmul_trace_is_nested_and_restored_on_unwind() {
     assert_eq!(outer, [Method::Rows, Method::ParallelRows]);
     call(Method::Blocked);
     assert!(capture_matmul_methods(|| {}).1.is_empty());
+}
+
+#[test]
+fn automatic_matmul_switches_to_parallel_at_the_threshold() {
+    // 64 x 64 times 64 x 64 is exactly PARALLEL_FROM multiply-adds.
+    assert_eq!(64 * 64 * 64, PARALLEL_FROM);
+    let small = (
+        Tensor::zeros(&[2, 3]).unwrap(),
+        Tensor::zeros(&[3, 4]).unwrap(),
+    );
+    let (_, methods) = capture_matmul_methods(|| matmul(&small.0, &small.1).unwrap());
+    assert_eq!(methods, [Method::Packed]);
+    let square = Tensor::zeros(&[64, 64]).unwrap();
+    let (_, methods) = capture_matmul_methods(|| matmul(&square, &square).unwrap());
+    assert_eq!(methods, [Method::ParallelPacked]);
 }

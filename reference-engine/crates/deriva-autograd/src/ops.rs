@@ -216,6 +216,11 @@ mod tests {
         assert_eq!((1.0 - &a).data(), -3.0);
         assert_eq!((2.0 * a.clone()).data(), 8.0);
         assert_eq!((2.0 / a.clone()).data(), 0.5);
+        // Each operator has a version for an owned value and one for a reference.
+        assert_eq!((1.0 + a.clone()).data(), 5.0);
+        assert_eq!((1.0 - a.clone()).data(), -3.0);
+        assert_eq!((2.0 * &a).data(), 8.0);
+        assert_eq!((2.0 / &a).data(), 0.5);
     }
 
     #[test]

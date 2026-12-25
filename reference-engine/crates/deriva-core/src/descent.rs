@@ -349,6 +349,13 @@ mod tests {
                 Err(DescentError::InvalidTolerance { .. })
             ));
         }
+        // Zero is allowed: stop only when the gradient is exactly zero.
+        let exact = DescentSettings {
+            tolerance: 0.0,
+            ..settings(0.1)
+        };
+        let report = gradient_descent(square, square_gradient, &[0.0], exact).unwrap();
+        assert_eq!(report.stop, StopReason::Converged);
     }
 
     #[test]
