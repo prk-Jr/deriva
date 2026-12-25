@@ -97,6 +97,7 @@ npm test              # visual-lab maths tests
 npm run build         # static site
 npm run verify:code   # extract lesson files into a temp project; run checks; diff outputs (needs cargo)
 npm run check:links   # after a build: every internal link and #anchor resolves
+npm run test:e2e      # after a build: Playwright browser tests (first run: npx playwright install chromium)
 ```
 
 `scripts/build-docs.sh` runs `npm ci`, `npm test` and `npm run build`.

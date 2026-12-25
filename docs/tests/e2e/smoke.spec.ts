@@ -1,0 +1,53 @@
+/**
+ * Every page in this list loads, renders its maths and instruments, logs no
+ * console problems and fits a 375 px screen without horizontal scrolling.
+ */
+import { expect, horizontalOverflow, open, test } from './fixtures'
+
+const PAGES = [
+  '/',
+  '/course/',
+  '/course/progress',
+  '/course/theory/02-derivatives',
+  '/course/implementation/01-numerical-derivatives',
+  '/course/part-3/theory/03-memory-layout-and-strides',
+  '/course/part-6/theory/07-parallel-reductions',
+  '/glossary/',
+  '/visual-lab/',
+]
+
+const INSTRUMENTS = [
+  'function-explorer',
+  'derivative-explorer',
+  'gradient-explorer',
+  'computational-graph-inspector',
+  'backpropagation-animator',
+  'tensor-explorer',
+  'neural-network-playground',
+  'cpu-gpu-execution-inspector',
+]
+
+for (const route of PAGES) {
+  test(`page ${route} loads cleanly`, async ({ page, consoleProblems }) => {
+    void consoleProblems
+    await open(page, route)
+    await expect(page.locator('h1').first()).toBeVisible()
+    expect(await horizontalOverflow(page)).toBe(0)
+    // Unrendered TeX would leave raw delimiters in the text.
+    expect(await page.locator('#VPContent').innerText()).not.toMatch(/\$\$|\\frac\{/)
+  })
+}
+
+for (const name of INSTRUMENTS) {
+  test(`instrument ${name} renders`, async ({ page, consoleProblems }) => {
+    void consoleProblems
+    await open(page, `/visual-lab/${name}`)
+    const figure = page.locator('.vp-doc figure').first()
+    await expect(figure).toBeVisible()
+    // Controls are hydrated and the instrument drew something substantial
+    // (SVG for plots and graphs, HTML grids for the tensor and execution views).
+    await expect(figure.locator('select, input').first()).toBeVisible()
+    expect((await figure.boundingBox())?.height ?? 0).toBeGreaterThan(200)
+    expect(await horizontalOverflow(page)).toBe(0)
+  })
+}

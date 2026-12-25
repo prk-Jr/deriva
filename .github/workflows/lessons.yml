@@ -1,0 +1,70 @@
+name: Lesson code
+
+# Builds every implementation lesson in course order, runs each lesson's
+# checks (rustfmt, clippy, unit/integration/doc tests) and compares every
+# recorded "Output of:" block byte for byte. Metal GPU tests are #[ignore]
+# and need Apple silicon, so they stay a manual check.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'docs/course/**'
+      - 'docs/scripts/**'
+      - '.github/workflows/lessons.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'docs/course/**'
+      - 'docs/scripts/**'
+      - '.github/workflows/lessons.yml'
+  schedule:
+    # Weekly, so a new stable Rust release with new lints is noticed.
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lessons-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Verify lesson code (all parts)
+    # macOS, because the recorded outputs were produced there: f64::sin comes
+    # from the platform maths library, so Part I's table differs in its last
+    # digits on Linux (documented in Floating-Point Precision §3). A Linux run
+    # matched the other 39 recorded outputs and passed every lesson check.
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+      - name: Install stable Rust with rustfmt and clippy
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt,clippy
+          rustup default stable
+          rustc --version
+          cargo --version
+      - name: Cache Cargo downloads and build output
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            ${{ runner.temp }}/lesson-target
+          key: lessons-${{ runner.os }}-${{ hashFiles('docs/course/**/*.md') }}
+          restore-keys: lessons-${{ runner.os }}-
+      - name: Verify every lesson
+        working-directory: docs
+        env:
+          VERIFY_TARGET_DIR: ${{ runner.temp }}/lesson-target
+        run: npm run verify:code

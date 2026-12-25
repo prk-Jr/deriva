@@ -6,6 +6,8 @@ node_modules/
 docs/.vitepress/dist/
 docs/.vitepress/cache/
 docs/.vitepress/.temp/
+docs/test-results/
+docs/playwright-report/
 
 # Editors and OS
 .DS_Store
