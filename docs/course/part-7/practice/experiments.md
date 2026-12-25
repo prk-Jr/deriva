@@ -109,7 +109,7 @@ branch output: [15.0, -5.0, -6.0]
 
 **Run.** Use the same example. Change the three matching input lengths and repeat. Keep the graph and output index fixed.
 
-**Reference observation.** Both runs peak at four retained values. The unplanned schedules retain five values in the chain and six in the branch. The planned count uses logical value handles. Increasing the number of elements per value does not change the graph's last-use positions. Shapes, aliasing and temporary kernel buffers matter when estimating bytes.
+**Reference observation.** Both runs peak at four retained values. The retain-all executor keeps five values in the chain and six in the branch. The fused executor skips the product's slot in the chain, so it keeps four there. The planned count uses logical value handles. Increasing the number of elements per value does not change the graph's last-use positions. Shapes, aliasing and temporary kernel buffers matter when estimating bytes.
 
 **Record.** Note both counts and explain where the two graphs differ. If you estimate bytes, state whether you count shared input storage or only new buffers.
 

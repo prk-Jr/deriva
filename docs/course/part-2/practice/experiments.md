@@ -133,7 +133,7 @@ One neuron never works. More is not strictly better here: with 4, seed 10 failed
 | 25 | `3.19e-2` | `6.91e-6` |
 | 50 | `1.05e-2` | `5.46e-22` |
 | 200 | `1.89e-3` | `0` |
-| Largest parameter | `2.297` | `95.350` |
+| Largest parameter | `2.296` | `94.861` |
 
 The network's loss was **lower** without it, and over seeds 1 to 10 both versions solved 9. Accumulated gradients act like ever-growing steps, which pushed the outputs into the flat ends of $\tanh$. That suits targets of exactly $\pm 1$, and the neuron with target $-0.5$ shows the other side. A falling loss is not evidence that gradients are right.
 :::

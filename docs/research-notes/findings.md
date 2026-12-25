@@ -44,7 +44,7 @@ Measured on Apple Silicon, Rust 1.99.1, debug build unless stated. Code: the Par
 
 ### Questions answered
 
-1. **Does forgetting `zero_grad` make training fail?** Not reliably. Neuron (target -0.5): stuck at loss 0.25. XOR 2-4-1, rate 0.5, 200 steps, seed 7: loss 1.89e-3 with, 0 (rounded) without, largest parameter 2.297 vs 95.350. Seeds 1–10: 9 solved either way. One task, one rate.
+1. **Does forgetting `zero_grad` make training fail?** Not reliably. Neuron (target -0.5): stuck at loss 0.25. XOR 2-4-1, rate 0.5, 200 steps, seed 7: loss 1.89e-3 with, 0 (rounded) without, largest parameter 2.296 vs 94.861. Seeds 1–10: 9 solved either way. One task, one rate.
 2. **How deep can a graph be?** 8 MB main stack, addition chain. Sort: 80,000 worked, 160,000 overflowed (debug and release). Drop: 10,000 worked, 20,000 overflowed (debug); 160,000 worked, 320,000 overflowed (release). Only these depths were tried.
 3. **Is AD accurate in tanh's tails?** Gradient at 18: 8.881784e-16 vs 9.278091e-16 from 1/cosh². At 20: 0 vs 1.699342e-17. Central differences return 0 at both, so gradient checking misses it.
 4. **Do the tests detect wrong traversal?** Initially no. Root-first order passed every test, because the targeted test used one lucky operand order. After testing both orders exactly one test catches it.
@@ -132,7 +132,7 @@ In the Part VII [fusion experiment](/course/part-7/practice/experiments#change-p
 
 ### What changed in the CPU training comparison?
 
-The [training experiment](/course/part-7/implementation/06-integrated-training-engine) compared the same fixed model and dataset with the sequential tensor reference and Part V ParallelPacked. Across 21 paired trials on Apple M3 with four Rayon workers, the medians were 12.119 ms and 8.912 ms. The respective measured ranges were 11.844–15.227 ms and 8.655–11.032 ms. Every timed pair matched for loss bits and saved model bytes. ParallelPacked combines differences in packing, traversal and scheduling. The intervals characterize the complete measured training and evaluation call for this workload.
+The [training experiment](/course/part-7/implementation/06-integrated-training-engine) compared the same fixed model and dataset with the sequential tensor reference and Part V ParallelPacked. Across 21 paired trials on Apple M3 with four Rayon workers, the medians were 15.627 ms and 13.966 ms. The respective measured ranges were 14.051–24.589 ms and 11.119–17.160 ms. Every timed pair matched for loss bits and saved model bytes. ParallelPacked combines differences in packing, traversal and scheduling. The intervals characterize the complete measured training and evaluation call for this workload.
 
 ### Future investigations
 

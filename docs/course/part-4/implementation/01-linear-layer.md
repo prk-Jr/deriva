@@ -958,7 +958,7 @@ Expect these summaries from `cargo test -p deriva-nn`.
 
 ## Experiments
 
-Predict the new bias gradient if you duplicate both input rows, then duplicate the data in the example, reshape to [4,2], and run again. Under a sum objective the bias gradient doubles; under a mean objective the normalization changes the result.
+Predict the new bias gradient if you duplicate both input rows, then duplicate the data in the example, reshape to [4,2], and run again. Under a sum objective the bias gradient doubles; under a mean objective it stays at 0.5 per bias, because the larger denominator cancels the extra rows.
 
 Record the question, prediction, exact edit, command, observed values and interpretation in your experiment journal. Keep an unchanged reference copy before editing.
 

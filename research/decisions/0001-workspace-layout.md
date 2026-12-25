@@ -10,7 +10,7 @@ The PRD proposes six crates (`deriva-core`, `deriva-autograd`, `deriva-tensor`, 
 
 The repository started as a single-package `cargo new --lib` scaffold, with a placeholder `add` function, edition 2024 and no dependencies.
 
-The Rust engine is written by the learner from the implementation lessons, so this record describes the layout **the course teaches**. The repository keeps the original scaffold until the learner builds it.
+The Rust engine is written by the learner from the implementation lessons, so this record describes the layout **the course teaches**. The learner builds it in a separate project outside the course repository ([Numerical Derivatives, Step 0](/course/implementation/01-numerical-derivatives#create-learner-project)); the original scaffold stays in the repository unused.
 
 ### Decision
 

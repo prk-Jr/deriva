@@ -118,7 +118,7 @@ Every symbol used in the available lessons, how to read it aloud, what it means,
 | --- | --- | --- |
 | $s$, $g$, $i$ | Invocations per workgroup, workgroup index, invocation index in the grid | [Threads and Thread Blocks](/course/part-6/theory/03-threads-and-thread-blocks#invocation-ids) |
 | $m$, $k$, $n$ | Rows of the left matrix, common dimension, columns of the right matrix | [GPU Matrix Multiplication](/course/part-6/theory/08-gpu-matrix-multiplication#matrix-indices) |
-| $a$, $b$ as bounds | Maximum absolute input magnitudes used to bound intermediate shader arithmetic | [GPU Kernels](/course/part-6/theory/06-gpu-kernels#range-validation) |
+| $a$, $b$ as bounds | Conservative bounds on absolute input magnitudes (carried estimates, not necessarily the actual maxima), used to bound intermediate shader arithmetic | [GPU Kernels](/course/part-6/theory/06-gpu-kernels#range-validation) |
 | $q_0$, $q_1$, $p$ | Two device timestamp readings and the nanoseconds represented by one tick | [GPU Profiling](/course/part-6/theory/10-gpu-profiling#timestamps) |
 
 ## Part VII notation

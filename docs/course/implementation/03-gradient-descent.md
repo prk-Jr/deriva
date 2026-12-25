@@ -569,7 +569,7 @@ test descent::tests::step_panics_when_lengths_differ - should panic ... ok
 test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 26 filtered out; finished in 0.00s
 ```
 
-For $f(x) = x^2$ the curvature is $c = 2$, so $x \leftarrow (1 - 2\eta)x$, and the tests check each row of the [theory's table](/course/theory/05-gradients#learning-rate). In these tests every factor is a power of two or a small whole number, so the assertions are exact:
+For $f(x) = x^2$ the curvature is $c = 2$, so $x \leftarrow (1 - 2\eta)x$, and the tests check four of the five rows of the [theory's table](/course/theory/05-gradients#learning-rate); the "overshoots but still converges" row appears for $y$ at rate 0.09 in the integration tests and the example. In these tests every factor is a power of two or a small whole number, so the assertions are exact:
 
 | $\eta$ | Factor | Test asserts |
 | --- | --- | --- |

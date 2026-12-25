@@ -160,7 +160,7 @@ The largest finite `f64` is about $1.8 \times 10^{308}$ (`f64::MAX`). The smalle
 
 **Programming**
 
-4. Predict the output of each line, then check them in a Rust program or browser console:
+4. Predict the output of each line, then check them in a Rust program (the first two lines also work in a browser console):
 
 ```text
 0.1 + 0.2 == 0.3

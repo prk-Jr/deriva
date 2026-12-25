@@ -8,7 +8,9 @@ Questions and ideas that need code or knowledge from a later part. Each will bec
 - **Richardson extrapolation.** Combining estimates at $h$ and $h/2$ can cancel more error terms. How far can it push accuracy before rounding wins?
 - **`f32` versus `f64`.** An order-of-magnitude estimate near unit scale is $\sqrt{\varepsilon_{32}}\approx3.5\times10^{-4}$. The best step also depends on the function and point. Confirming it needs the code to be generic over the float type.
 
-## For later parts
+## Investigated in later parts
+
+These questions were raised early and later investigated; the results are in [Findings](/research-notes/findings).
 
 - **Gradient-checking tolerances (Part II).** Which tolerance separates a real autograd bug from finite-difference error?
 - **Tensor layout (Part III).** How much do strides and contiguity cost in element-wise operations and reductions?

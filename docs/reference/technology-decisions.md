@@ -12,7 +12,7 @@ Every technology the course uses or has considered, its status, and the reason. 
 | `markdown-it-mathjax3` 4.3.2 | Mathematical notation rendered at build time | VitePress 1.6.4 uses it when Markdown math support is enabled | [0003](/architecture/decisions#_0003-documentation-and-visualization-stack) |
 | Hand-written SVG | Visual laboratory plots | A curve, three lines and two points need no charting library | [0003](/architecture/decisions#_0003-documentation-and-visualization-stack) |
 | Node's built-in test runner | Visualization maths tests | No test framework dependency needed | [0003](/architecture/decisions#_0003-documentation-and-visualization-stack) |
-| Contour tracing (marching squares) and a seeded generator (Mulberry32) | Visual laboratory only: contour lines; repeatable playground runs | Short enough to write by hand; no dependency | [0005](/architecture/decisions#_0005-visual-laboratory-instruments-read-validated-graph-snapshots) |
+| Contour tracing (marching squares) and a seeded generator (Mulberry32) | Visual laboratory only: contour lines; repeatable playground runs | Short enough to write by hand; no dependency | No decision record; see the [Visual Lab](/visual-lab/) instruments |
 | Rayon 1.12.0 | Reusable CPU worker pools and parallel iterators | Introduced after scoped-thread ownership and numerical references | [0011](/architecture/decisions#_0011-inspectable-cpu-kernels-and-controlled-parallel-comparisons) |
 | Criterion 0.7.0 (dev-only, defaults disabled) | Repeated benchmark sampling and analysis | Timing boundaries, setup costs and uncertainty remain explicit | [0011](/architecture/decisions#_0011-inspectable-cpu-kernels-and-controlled-parallel-comparisons) |
 
@@ -22,10 +22,10 @@ Every technology the course uses or has considered, its status, and the reason. 
 | --- | --- | --- | --- |
 | `thiserror` | Generated error boilerplate | Not needed: about 20 lines written by hand, which also teaches what the macro generates | If error types multiply |
 | `approx` | Float comparison macros | Not needed: `(a - b).abs() < tol` is clearer while learning | — |
-| `proptest` | Property-based testing | Deferred | Tensor shapes (Part III) |
+| `proptest` | Property-based testing | Not adopted in Part III: a small seeded generator covers small shapes | If shape bugs escape the seeded tests |
 | `num-traits` | Code generic over `f32`/`f64` | Deferred. Part VII uses explicit CPU and Metal precision boundaries | A later generic precision experiment |
-| Mermaid | Static diagrams in docs | Deferred: no lesson needs a static diagram yet | First architecture diagram |
-| `ndarray` | Multidimensional arrays | Candidate; we build our own tensor first, to learn | Part III |
+| Mermaid | Static diagrams in docs | Not adopted: Part VI's static diagrams are hand-written inline SVG | If diagrams become frequent enough to justify a renderer |
+| `ndarray` | Multidimensional arrays | Not adopted: building the tensor is the goal of Part III | For application code outside the course |
 | BLAS | Optimized linear algebra | Not linked in Part V; safe inspectable methods teach the mechanisms first | A separately controlled native-library comparison |
 | CUDA ecosystem | NVIDIA GPU computing | Discussed in Part VI | A separate NVIDIA implementation and hardware verification |
 | VitePress 2 | Newer site generator | Waiting: alpha when this was decided | When stable |

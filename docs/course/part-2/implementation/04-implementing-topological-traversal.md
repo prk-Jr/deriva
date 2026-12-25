@@ -300,7 +300,7 @@ In the last line `c` comes before `e`. But `e` uses `c`, so `c` would propagate 
 | --- | --- | --- |
 | `inputs_come_before_their_users` fails | `push` before visiting the inputs | Push last |
 | `it_visits_the_same_nodes_as_reachable` fails | Visited check missing or inverted | Return when `insert` gives `false` |
-| `thread 'main' has overflowed its stack` | A graph tens of thousands of nodes deep | [Topological Sorting §6](/course/part-2/theory/08-topological-sorting#recursion-limit) |
+| `thread 'main' (…) has overflowed its stack` (the number is a thread id) | A graph about 100,000 nodes deep, or about 20,000 when it is dropped in a debug build | [Topological Sorting §6](/course/part-2/theory/08-topological-sorting#recursion-limit) |
 
 ## Completion criteria
 

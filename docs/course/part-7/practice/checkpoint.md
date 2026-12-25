@@ -26,7 +26,7 @@ companions:
 - What changes when a loaded model starts training with a fresh Adam optimizer?
 
 ::: details Check your explanation
-The forward plan schedules explicit value dependencies without constructing gradient history. A product used once can be combined with its add when the numerical order and input rules are preserved. Last-use accounting can release a value after its final consumer. The training node saves the matmul choice with the forward operands so it can invoke that same function during differentiation even after the scope ends. A loaded model supplies weights. A fresh Adam optimizer begins with zero moments and a new step count.
+The forward plan schedules explicit value dependencies without constructing gradient history. A product used once can be combined with its add when the numerical order and input rules are preserved. Last-use accounting can release a value after its final consumer. The training node saves the matmul choice with the forward operands so it can invoke that same function during differentiation even after the scope ends. A loaded model supplies weights. A fresh Adam optimizer begins with zero moments and beta powers reset to one.
 :::
 
 ## 2. Verify dispatch independently {#verify-dispatch}

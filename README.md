@@ -20,12 +20,12 @@ The same thing without Cargo: `cd docs && npm install && npm run dev`. `cargo bu
 
 Then open **Learning Journey** and follow the lessons in order.
 
-To build the engine as you go, you need Rust 1.85 or newer, installed with [rustup](https://rustup.rs/). The repository still contains the original `cargo new` scaffold (`Cargo.toml`, `src/lib.rs`); step 1 of the first implementation lesson turns it into a workspace.
+To build the engine as you go, you need Rust 1.85 or newer for Parts I–V and 1.87 or newer from Part VI (the GPU crate), installed with [rustup](https://rustup.rs/). You build it in your own project, outside this clone: step 0 of the [first implementation lesson](docs/course/implementation/01-numerical-derivatives.md) creates it with `cargo new --lib deriva`, and step 1 turns it into a workspace. The `Cargo.toml` and `src/lib.rs` at the root of this repository are an unused `cargo new` placeholder, not your starting point.
 
 ## Where to start
 
 1. [Learning Journey](docs/course/index.md): the map of the course.
-2. Theory: start with [Functions](docs/course/theory/01-functions.md) and [Derivatives](docs/course/theory/02-derivatives.md), then follow the Part I sidebar through the chain rule, partial derivatives, gradients, floating-point arithmetic and Rust building blocks.
+2. Theory: start with [Functions](docs/course/theory/01-functions.md) and [Derivatives](docs/course/theory/02-derivatives.md), then follow the Part I sidebar through numbers in a computer, floating-point precision, Rust building blocks, the chain rule, partial derivatives and gradients.
 3. Implementation: [Numerical Derivatives in Rust](docs/course/implementation/01-numerical-derivatives.md).
 4. Practice: [exercises](docs/course/practice/foundations-exercises.md), [experiments](docs/course/practice/numerical-accuracy-experiments.md) and the [Part I Checkpoint](docs/course/practice/part-1-checkpoint.md).
 
@@ -66,7 +66,7 @@ Open `http://localhost:4173/deriva/` and use `unset DOCS_BASE` to return to the 
 | `docs/scripts/verify-lesson-code.mjs` | Extracts the lessons' Rust files into a temporary project and checks them |
 | `research/decisions/` | Technical decision records |
 | `research/experiments/` | Research journal entries |
-| `Cargo.toml`, `src/` | The original `cargo new` scaffold, where you start building |
+| `Cargo.toml`, `src/` | An unused `cargo new` placeholder. Build the engine in your own project instead (lesson 1, step 0) |
 | `.cargo/config.toml`, `xtask/` | `cargo run-docs` / `cargo build-docs` aliases and the helper they run (not part of the engine) |
 | `PRD.md` | Product requirements and long-term roadmap |
 | `AGENTS.md` | Working instructions for coding agents |

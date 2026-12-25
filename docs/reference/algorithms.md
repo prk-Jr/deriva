@@ -20,7 +20,7 @@ A guide to the course’s principal algorithms and data structures, with their c
 | Forward | about $\sqrt{\varepsilon} \approx 10^{-8}$ | `1.41e-8` |
 | Central | about $\sqrt[3]{\varepsilon} \approx 10^{-5}$ | `1.11e-11` |
 
-**Data structures so far:** none beyond `f64` values and closures. The finite-difference functions are stateless.
+**Data structures so far:** `f64` values, closures, slices `&[f64]` and `Vec<f64>` (for gradients and the descent history in `DescentReport`). The finite-difference functions are stateless.
 
 ## Part II algorithms
 

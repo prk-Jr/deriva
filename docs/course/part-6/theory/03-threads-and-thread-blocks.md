@@ -89,11 +89,11 @@ In the [CPU/GPU Execution Inspector](/visual-lab/cpu-gpu-execution-inspector), s
 
 **Programming.** Explain why a host count that fits `u32` can still lead to a padded coordinate that wraps.
 
-**Investigation.** In the Inspector's map with 17 elements and workgroup width 8, find every unwritten position in the launch grid.
+**Investigation.** In the Inspector's map with 13 elements and workgroup width 8, find every unwritten position in the launch grid.
 
 ::: details Answers
 
-Only invocations in the same workgroup share that allocation. The global x is 29 and 27 elements need four groups. Ceiling division and an additional grid row can increase padded size beyond the unpadded count. The grid for 17 elements has 24 positions. IDs 17 through 23 have no corresponding output.
+Only invocations in the same workgroup share that allocation. The global x is 29 and 27 elements need four groups. Ceiling division and an additional grid row can increase padded size beyond the unpadded count. The grid for 13 elements has 16 positions. IDs 13 through 15 have no corresponding output.
 :::
 
 ## Completion criteria

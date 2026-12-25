@@ -100,7 +100,7 @@ finite_result((f_right - f_here) / h)
 finite_result((f_right - f_here) / (right - x))
 ```
 
-Run the example, compare the forward column with the original, then **revert the change**. Run `cargo test` to confirm the original is back.
+Run the example, compare the forward column with the original (for the `1e-14` row, temporarily extend the example's `for exponent in 1..=12` loop to `1..=14`), then **revert the change**. Run the example again and check that the forward error at `1e-8` is back to `1.41e-8`. `cargo test` passes either way, because no test pins this denominator.
 
 ::: details Reference results
 Forward error for $\sin$ at $x = 1$:
@@ -285,7 +285,7 @@ For each experiment, add an entry to your research journal: the question, your p
 - [ ] You can explain why experiment 5 did not fix rounding error.
 - [ ] You can explain why descending with a forward difference stops in the wrong place (experiment 11).
 - [ ] You can explain what the condition number does to the step count (experiment 10).
-- [ ] You reverted the library change from experiment 5, and `cargo test` passes.
+- [ ] You reverted the library change from experiment 5, and the example again prints a forward error of `1.41e-8` at `1e-8`.
 
 ## Next
 

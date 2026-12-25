@@ -89,7 +89,7 @@ Read the type inside out:
 
 Calling a trait-object method uses **dynamic dispatch**, choosing the implementation through a method table. There is pointer indirection and usually one allocation per boxed layer; that is acceptable for this teaching model, without a performance claim. An `enum` could represent a fixed set of layer kinds with `match`; adding a custom kind would require editing the enum. A generic sequence of one concrete type is simpler when all elements are alike, but cannot directly store both affine and activation types in the same `Vec`.
 
-A trait used behind `dyn` must be **dyn-compatible**, historically called object-safe. Our methods use pointer receivers such as `&self`, have no method type parameters, and return concrete sized types (`Var`, `Vec<Var>`, `String` or `usize`). This permits calling them without knowing the implementation type. A generic method that accepted an arbitrary caller-chosen type would require additional restrictions before it could be called through this trait object.
+A trait used behind `dyn` must be **dyn-compatible**, historically called object-safe. Our methods use pointer receivers such as `&self`, have no method type parameters, and return concrete sized types (`Var`, `Vec<Var>`, `String` or `usize`). This permits calling them without knowing the implementation type. A generic method that accepted an arbitrary caller-chosen type would make `Layer` no longer dyn-compatible. Marking that method `where Self: Sized` keeps the trait dyn-compatible, but the method then cannot be called through `dyn Layer` at all.
 
 The activation choices themselves form an `enum`: `Identity`, `Relu`, `LeakyRelu(slope)`, `Tanh`, `Sigmoid`. This is a small fixed set of scalar rules, so a `match` is clear. An enum and a trait object solve different levels of the design.
 
@@ -103,7 +103,7 @@ Parameter lists in this bounded implementation must contain distinct leaves. A u
 
 ## 7. Inspect the hidden representation {#inspection}
 
-In the [Neural Network Playground](/visual-lab/neural-network-playground), pause before training and identify the two input coordinates, hidden units and final probability. The playground uses one sigmoid output; the Rust classifier uses two logits and a softmax cross-entropy. Both can express binary classification, but they are different computations and need not produce the same loss trajectory.
+In the [Neural Network Playground](/visual-lab/neural-network-playground), pause before training and identify the two input coordinates, hidden units and final probability. The playground uses one sigmoid output; the Rust XOR model uses two logits and a softmax cross-entropy. Both can express binary classification, but they are different computations and need not produce the same loss trajectory.
 
 Start with a small hidden width and inspect how the boundary changes as you advance training. Then reset to the same seed and change only width. A changed width consumes a different number of random values, so the new model is not an identical initialization with extra unused units. Treat this as an architecture experiment rather than a perfectly controlled per-parameter comparison.
 
