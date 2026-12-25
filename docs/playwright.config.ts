@@ -9,7 +9,8 @@
  */
 import { defineConfig, devices } from '@playwright/test'
 
-const PORT = 4173
+// E2E_PORT lets several checkouts run the suite at once without sharing a server.
+const PORT = Number(process.env.E2E_PORT ?? 4173)
 const base = process.env.DOCS_BASE ?? '/'
 const CI = !!process.env.CI
 

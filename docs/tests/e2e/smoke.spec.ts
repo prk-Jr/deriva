@@ -63,3 +63,17 @@ test('lessons show their measured size', async ({ page, consoleProblems }) => {
   // Theory lessons have no files to type.
   await expect(theory).not.toContainText('lines of code')
 })
+
+test('reading a lesson does not download the linked pages', async ({ page, consoleProblems }) => {
+  void consoleProblems
+  const chunks: string[] = []
+  page.on('request', (request) => {
+    const url = request.url()
+    if (/\/assets\/.*\.md\.[\w-]+\.js$/.test(url)) chunks.push(url.replace(/.*\/assets\//, ''))
+  })
+  await open(page, '/course/theory/03-the-chain-rule')
+  await page.mouse.wheel(0, 20000)
+  await page.waitForTimeout(1000)
+  // Only the lesson's own page chunk, not the lessons it links to.
+  expect(chunks.filter((c) => !c.startsWith('course_theory_03-the-chain-rule'))).toEqual([])
+})
