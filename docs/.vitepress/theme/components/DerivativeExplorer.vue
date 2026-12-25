@@ -11,7 +11,7 @@
  *   - "full":     adds the tangent, the exact derivative, the central
  *                 difference and the error of each estimate.
  */
-import { computed, ref, useId, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, useId, watch } from 'vue'
 import {
   EXAMPLE_FUNCTIONS,
   centralDifference,
@@ -158,6 +158,28 @@ function fmtError(estimate: Estimate): string {
   if (!estimate.ok || exact.value === null) return '—'
   return Math.abs(estimate.value - exact.value).toExponential(2)
 }
+// ----- screen-reader summary -------------------------------------------
+// The plot is drawn, so a hidden live summary states what it shows. It
+// updates 600 ms after the last change, so dragging a slider does not read
+// out every intermediate value.
+const summaryNow = computed(() => {
+  const parts = [`At x = ${fmt(x.value)}: f(x) = ${fmt(fx.value)}`]
+  if (showSecant.value) {
+    parts.push(forward.value.ok ? `forward estimate ${fmt(forward.value.value)} with h = ${fmt(h.value)}` : `forward estimate unavailable: ${forward.value.reason}`)
+  }
+  if (showFull.value) {
+    if (showCentral.value) parts.push(central.value.ok ? `central estimate ${fmt(central.value.value)}` : `central estimate unavailable: ${central.value.reason}`)
+    parts.push(exact.value === null ? 'no exact derivative here' : `exact derivative ${fmt(exact.value)}`)
+  }
+  return `${parts.join('; ')}.`
+})
+const summary = ref('')
+let summaryTimer: ReturnType<typeof setTimeout> | undefined
+watch(summaryNow, (text) => {
+  clearTimeout(summaryTimer)
+  summaryTimer = setTimeout(() => (summary.value = text), 600)
+})
+onBeforeUnmount(() => clearTimeout(summaryTimer))
 // A power-of-ten step (0.01 for every built-in function) keeps round values
 // such as x = 2 reachable; a step like range / 400 = 0.015 would skip them.
 const xStep = computed(() => {
@@ -288,10 +310,20 @@ const xStep = computed(() => {
         and validation rules as the Rust code you build in the implementation lesson.
       </slot>
     </figcaption>
+    <p class="dx-sr" aria-live="polite">{{ summary }}</p>
   </figure>
 </template>
 
 <style scoped>
+/* Read by screen readers, not shown. */
+.dx-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 /* The shared .lab focus rule does not reach this figure (class "dx"). */
 .dx :focus-visible {
   outline: 2px solid var(--vp-c-brand-1);
