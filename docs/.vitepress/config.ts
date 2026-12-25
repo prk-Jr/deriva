@@ -26,6 +26,11 @@ export default defineConfig({
     ['meta', { name: 'theme-color', content: '#1f6f78' }],
   ],
 
+  // Don't download every linked page's chunk while reading: on a phone one
+  // lesson prefetched about 0.5 MB of neighbouring pages (their MathJax SVG).
+  // Clicking a link now loads that page on demand.
+  router: { prefetchLinks: false },
+
   markdown: {
     math: true,
     lineNumbers: false,
