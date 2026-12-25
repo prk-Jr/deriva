@@ -195,7 +195,7 @@ Pull requests now run checks before merging. `ci.yml` runs the visualization uni
 
 ## Generated reference engine (2026-12-25)
 
-`reference-engine/` holds the finished engine (Parts I–VIII, 165 files) generated from the lesson file blocks by `docs/scripts/reference-engine.mjs`, which shares its extraction with `verify-lesson-code.mjs` through `lesson-files.mjs` (decision 0016). `npm run reference:check` runs in pull-request CI and the deployment workflow and fails when the folder differs from the lessons; `reference:write` regenerates it; `reference:snapshot` writes the project after chosen parts. The unused root `cargo new` scaffold was removed. The folder passes its own `scripts/check.sh` and, on Apple M3, the opt-in Metal tests.
+`reference-engine/` holds the finished engine (Parts I–VIII, 165 files) generated from the lesson file blocks by `docs/scripts/reference-engine.mjs`, which shares its extraction with `verify-lesson-code.mjs` through `lesson-files.mjs` (decision 0016). `npm run reference:check` runs in pull-request CI and the deployment workflow and fails when the folder differs from the lessons; `reference:write` regenerates it; `reference:snapshot -- --through <part>` writes the project after a part (cumulative lists only). `scripts/reference-engine.test.mjs` (12 tests, in `npm test`) runs the script against scratch copies: drift detection, repair, ignored OS files, the lock-file reminder and snapshot rules. The unused root `cargo new` scaffold was removed. The folder passes its own `scripts/check.sh` and, on Apple M3, the opt-in Metal tests.
 
 ## Known limitations and open decisions
 

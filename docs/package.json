@@ -9,7 +9,7 @@
     "dev": "vitepress dev",
     "build": "vitepress build",
     "preview": "vitepress preview",
-    "test": "node --test \".vitepress/theme/lib/*.test.ts\"",
+    "test": "node --test \".vitepress/theme/lib/*.test.ts\" \"scripts/*.test.mjs\"",
     "verify:code": "node scripts/verify-lesson-code.mjs",
     "check:links": "node scripts/check-links.mjs",
     "test:e2e": "playwright test",

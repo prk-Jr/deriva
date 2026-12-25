@@ -12,9 +12,9 @@ The repository has held only the course. Learners build the engine in their own 
 
 Add `reference-engine/`: the complete workspace at the end of Part VIII, generated from the lessons by `docs/scripts/reference-engine.mjs`. It applies every file block in course order, as `verify-lesson-code.mjs` does; both scripts share `docs/scripts/lesson-files.mjs`. The lessons remain the single source of truth: files in `reference-engine/` are never edited by hand, except its `README.md` and `Cargo.lock`.
 
-- `npm run reference:check` compares the folder with the lessons using only Node. The deployment workflow runs it, so a lesson change without regeneration fails the build.
+- `npm run reference:check` compares the folder with the final state of the lessons using only Node. Pull-request CI and the deployment workflow run it, so a lesson change without regeneration fails before merge. Versions of files that later parts replace are not in the final state; `verify:code` checks those.
 - `npm run reference:write` regenerates the folder.
-- `npm run reference:snapshot -- --parts … --out DIR` writes the project as it stands after chosen parts, because later parts replace earlier files.
+- `npm run reference:snapshot -- --through III --out DIR` writes the project as it stands after a part, because later parts replace earlier files. Snapshots are cumulative; a list with gaps is rejected because it could not build.
 
 Remove the root placeholder. This supersedes the part of decision 0001 that keeps it.
 

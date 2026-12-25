@@ -38,8 +38,10 @@ jobs:
           cache: npm
           cache-dependency-path: docs/package-lock.json
       - run: npm ci
-      - name: Visual Lab unit tests
+      - name: Unit tests (Visual Lab maths, reference-engine script)
         run: npm test
+      - name: Reference engine matches the lessons
+        run: npm run reference:check
       - name: Build the site
         run: npm run build
       - name: Check internal links and anchors
