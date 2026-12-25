@@ -4,13 +4,13 @@ import { computed, ref, shallowRef, useId, watch } from 'vue'
 import { formatNumber } from '../lib/graph-snapshot.ts'
 import { DEFAULTS, accuracy, createNetwork, loss, makeDataset, predict, trainStep, type DatasetId } from '../lib/mlp.ts'
 import { usePlayer } from '../lib/use-player.ts'
+import NumberControl from './NumberControl.vue'
 
 const uid = useId()
 const dataset = ref<DatasetId>('xor')
 const hidden = ref<number>(DEFAULTS.hidden)
 const seed = ref<number>(DEFAULTS.seed)
-const rateExponent = ref(Math.log10(DEFAULTS.learningRate))
-const rate = computed(() => Number((10 ** rateExponent.value).toPrecision(2)))
+const rate = ref<number>(DEFAULTS.learningRate)
 const data = computed(() => makeDataset(dataset.value))
 const network = shallowRef(createNetwork(hidden.value, seed.value))
 const losses = shallowRef<readonly number[]>([loss(network.value, data.value)])
@@ -34,7 +34,7 @@ function reset(): void {
   network.value = createNetwork(hidden.value, seed.value)
   losses.value = [loss(network.value, data.value)]
 }
-watch([dataset, hidden, seed, rateExponent], reset)
+watch([dataset, hidden, seed, rate], reset)
 
 // ----- decision map ----------------------------------------------------
 const S = 320
@@ -84,7 +84,7 @@ const current = computed(() => losses.value[losses.value.length - 1])
         <select v-model="dataset"><option value="xor">XOR (4 points)</option><option value="rings">Disc and ring (80 points)</option></select>
       </label>
       <label class="lab-field"><span>hidden units = <output>{{ hidden }}</output></span><input v-model.number="hidden" type="range" min="1" max="8" step="1" /></label>
-      <label class="lab-field"><span>learning rate = <output>{{ rate }}</output></span><input v-model.number="rateExponent" type="range" min="-2" max="1" step="any" :aria-valuetext="String(rate)" /></label>
+      <NumberControl v-model="rate" label="Learning rate" scale="log" :min="-2" :max="1" :typed-max="100" />
       <label class="lab-field"><span>seed</span>
         <select v-model.number="seed"><option v-for="s in 5" :key="s" :value="s">{{ s }}</option></select>
       </label>
