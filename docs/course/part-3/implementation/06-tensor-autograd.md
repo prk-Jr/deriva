@@ -1418,7 +1418,13 @@ backward on a matrix: backward needs a one-element value, got shape [3, 1]
 
 :::
 
-**How to read it.** The first gradients can be checked by hand. With $W = 0$ and $b = 0$ the errors are $E = -Y = [-3, 0, -2]^\top$, and the gradient of the mean square with respect to $E$ is $\frac{2}{3}E = [-2, 0, -\frac43]^\top$. Then $\bar W = X^\top \bar E = [-2 - \frac43,\; 0 - \frac43]^\top = [-3.3333, -1.3333]^\top$, and $\bar b$ is the sum, $-3.3333$. The parameters converge to the $2$, $-1$ and $1$ that produced the targets.
+**How to read it.** The first gradients can be checked by hand. With $W = 0$ and $b = 0$ the errors are $E = -Y = [-3, 0, -2]^\top$, and the gradient of the mean square with respect to $E$ is $\frac{2}{3}E = [-2, 0, -\frac43]^\top$. Then
+
+$$
+\bar W = X^\top \bar E = [-2 - \tfrac43,\; 0 - \tfrac43]^\top = [-3.3333, -1.3333]^\top,
+$$
+
+and $\bar b$ is the sum, $-3.3333$. The parameters converge to the $2$, $-1$ and $1$ that produced the targets.
 
 ### Clearing gradients before a new pass {#tensor-gradient-reset}
 
