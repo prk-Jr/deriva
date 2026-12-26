@@ -783,7 +783,7 @@ pub use random::Random;
 
 :::
 
-After copying the remaining files in this lesson, run `cargo test -p deriva-nn` to check these files in context, then `cargo run --quiet --example nn_linear` for the exact stdout shown below.
+Run `cargo test -p deriva-nn` now to check these files in context; Step 10 gives the example and its exact output.
 
 ## Step 8 — tests/support/mod.rs
 
@@ -862,7 +862,7 @@ pub fn mixed(shape: &[usize]) -> Tensor {
 
 :::
 
-After copying the remaining files in this lesson, run `cargo test -p deriva-nn` to check this file in context, then `cargo run --quiet --example nn_linear` for the exact stdout shown below.
+Run `cargo test -p deriva-nn` now to check this file in context; Step 10 gives the example and its exact output.
 
 ## Step 9 — tests/linear.rs
 
@@ -974,7 +974,7 @@ fn nan_stays_visible_in_values_and_gradients() {
 
 :::
 
-After copying the remaining files in this lesson, run `cargo test -p deriva-nn` to check this file in context, then `cargo run --quiet --example nn_linear` for the exact stdout shown below.
+Run `cargo test -p deriva-nn` now to check this file in context; Step 10 gives the example and its exact output.
 
 ## Step 10 — Run and inspect
 

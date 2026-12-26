@@ -72,7 +72,14 @@ pub fn load(path: &Path) -> Result<Model, StoreError>;
 
 ## Step 1 — Add the data file {#capstone-data}
 
-Copy the block exactly, including the empty last line. Your parser accepts the file with or without that line, but keeping it makes your file byte-identical to the published one, so `shasum -a 256 crates/deriva-engine/data/iris.csv` (or `sha256sum` on Linux) prints the hash above.
+Copy the block exactly. The page cannot show the file's empty last line: the code block and its copy button end at the last row, and editors differ on whether they add a final newline. Your parser accepts the file either way. To make your copy byte-identical to the published file, end it with exactly one newline and one empty line, then check the hash:
+
+```sh
+printf '%s\n\n' "$(cat crates/deriva-engine/data/iris.csv)" > iris.tmp && mv iris.tmp crates/deriva-engine/data/iris.csv
+shasum -a 256 crates/deriva-engine/data/iris.csv   # sha256sum on Linux
+```
+
+`$(cat …)` drops every trailing newline, and `printf` adds back exactly two, so the result is the same whatever your editor did. The hash printed should be the one above.
 
 The file lives inside the engine package so the example and the test can find it from `CARGO_MANIFEST_DIR`, whatever directory Cargo runs them from.
 
@@ -260,7 +267,7 @@ The parser's rule is that **nothing is skipped silently**. Empty lines after the
 - *Skipping malformed rows.* Common in quick scripts, and dangerous: a truncated download or a header row would silently shrink or change the dataset. The integration test checks that bad rows are reported.
 - *`include_str!`.* It would embed the file in the binary at compile time and remove the I/O error path. Reading at run time is what a real tool does, and a changed file needs no rebuild.
 - *A new `deriva-data` crate.* A public crate would need its own API decisions and documentation, for one dataset. A shared module keeps the capstone self-contained.
-- *Saving the `Standardizer` with the model.* The Part VII format is model-only, and changing it would change a published format. The example refits the scaler from the same training rows instead; Common mistakes explains what that implies.
+- *Saving the `Standardizer` with the model.* The Part VII format is model-only, and changing it would change a published format. A program that reloads the model must rebuild the scaler, for example by refitting it on the same training rows; this example reuses the one still in memory. Common mistakes explains what that implies.
 
 ::: code-group
 
@@ -493,7 +500,7 @@ pub fn load(path: &Path) -> Result<Model, StoreError> {
 
 These are integration tests in the engine package. They exercise the shared module the way the example uses it. [Three kinds of tests](/course/theory/08-rust-building-blocks#_8-three-kinds-of-tests)
 
-- **Parser.** The shipped file gives 150 rows of width 4 and 50 rows per species. Windows line endings, trailing blank lines and a missing final newline are accepted. A missing or extra field, a non-number, a leading space, `NaN`, `inf`, an unknown species, a header row, a blank line between rows and empty text are each rejected with the exact error and line.
+- **Parser.** The shipped file gives 150 rows of width 4 and 50 rows per species. Windows line endings, trailing blank lines and a missing final newline are accepted. A missing or extra field, a non-number, a leading space, `NaN`, `inf`, an unknown species, a header row, a blank line before or between rows, an empty field from a stray comma and empty text are each rejected with the exact error and line. Species names must match exactly, without case folding or trimming.
 - **Split.** On twenty rows whose only feature is their own index, the two parts have the requested sizes, share no row, cover every row, repeat for the same seed and change for another seed. Asking for more validation rows than exist, all of them, or none is an error. The tagged rows matter: Iris has duplicate rows, so comparing values from the real file could not prove that the parts are disjoint.
 - **Round trip.** A saved model's file has the size the [layout](/course/part-7/implementation/05-model-serialization#model-layout) predicts ($11 + 4 \times 3 + 8 \times 67 = 559$ bytes for widths 4, 8, 3), reloads to the same bytes and gives bit-identical logits on all 150 rows. A missing file is an `Io` error and a corrupt one is `BadHeader`.
 
@@ -501,7 +508,7 @@ These are integration tests in the engine package. They exercise the shared modu
 | --- | --- |
 | `#[path = "../examples/support/iris.rs"] mod iris;` | Test the exact module the example runs. |
 | `assert_eq!` on `DataError` values | `DataError` derives `PartialEq`, so a test states the full expected error, including line and field. |
-| `matches!` | For `NnError` and `StoreError`, which hold values without `PartialEq` (`io::Error`), check only the variant. |
+| `matches!` | For `StoreError` and `ModelError`, which derive no `PartialEq` (`StoreError` holds an `io::Error`), check only the variant. |
 | `f64::to_bits` | Compare logits bit for bit, so even a last-digit difference fails. |
 | `temp_dir`, `process::id`, `remove_file` before asserting | Each test uses its own file and removes it even when the assertion that follows fails. |
 
@@ -557,6 +564,11 @@ fn rejects_a_row_with_a_missing_or_extra_field() {
     );
     let extra = format!("{ROW},1.0\n");
     assert_eq!(error(&extra), DataError::Fields { line: 1, found: 6 });
+    // Empty fields count too: a trailing or doubled comma is not ignored.
+    let trailing = format!("{ROW},");
+    assert_eq!(error(&trailing), DataError::Fields { line: 1, found: 6 });
+    let doubled = "5.1,3.5,,1.4,0.2,Iris-setosa";
+    assert_eq!(error(doubled), DataError::Fields { line: 1, found: 6 });
 }
 
 #[test]
@@ -568,10 +580,12 @@ fn rejects_a_measurement_that_is_not_a_number() {
         text: "x".into(),
     };
     assert_eq!(error(&text), expected);
-    assert!(matches!(
-        error("5.1, 3.5,1.4,0.2,Iris-setosa"),
-        DataError::Number { field: 2, .. }
-    ));
+    let spaced = DataError::Number {
+        line: 1,
+        field: 2,
+        text: " 3.5".into(),
+    };
+    assert_eq!(error("5.1, 3.5,1.4,0.2,Iris-setosa"), spaced);
 }
 
 #[test]
@@ -590,16 +604,32 @@ fn rejects_an_unknown_species() {
         name: "setosa".into(),
     };
     assert_eq!(error(text), expected);
+    // Names match exactly: no case folding, no trimming.
+    let spaced = DataError::Species {
+        line: 1,
+        name: "Iris-setosa ".into(),
+    };
+    assert_eq!(error("5.1,3.5,1.4,0.2,Iris-setosa "), spaced);
+    assert!(matches!(
+        error("5.1,3.5,1.4,0.2,iris-setosa"),
+        DataError::Species { .. }
+    ));
 }
 
 #[test]
 fn rejects_a_header_a_blank_line_between_rows_and_empty_text() {
     let header = format!("sepal_length,sepal_width,petal_length,petal_width,species\n{ROW}");
-    assert!(matches!(error(&header), DataError::Number { line: 1, .. }));
+    let expected = DataError::Number {
+        line: 1,
+        field: 1,
+        text: "sepal_length".into(),
+    };
+    assert_eq!(error(&header), expected);
     assert_eq!(
         error(&format!("{ROW}\n\n{ROW}")),
         DataError::BlankLine { line: 2 }
     );
+    assert_eq!(error(&format!("\n{ROW}")), DataError::BlankLine { line: 1 });
     assert_eq!(error(""), DataError::Empty);
     assert_eq!(error("\n\n"), DataError::Empty);
 }

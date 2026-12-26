@@ -6,7 +6,7 @@
 
 ### Context
 
-The longest implementation lessons asked learners to paste 650 to 1,100 lines before anything ran, and several said so explicitly ("after copying the remaining files…"). A mistake made early then surfaced only at the end, mixed with everything else. Lessons must contain complete files, never fragments (`authoring/SPEC.md`), and `verify:code` kept only the last block per path in a lesson, so an intermediate version of a file would never have been checked.
+The longest implementation lessons asked learners to paste about 490 to 1,100 lines before anything ran, and several said so explicitly ("after copying the remaining files…"). A mistake made early then surfaced only at the end, mixed with everything else. Lessons must contain complete files, never fragments (`authoring/SPEC.md`), and `verify:code` kept only the last block per path in a lesson, so an intermediate version of a file would never have been checked.
 
 ### Decision
 
@@ -25,4 +25,4 @@ The six heaviest lessons (Part I lesson 1, Part II lesson 6, Part III lesson 6, 
 
 ### Consequences
 
-Learners run something after 136 to 490 pasted lines instead of 650 to 1,100. The cost is some duplicated code, because the intermediate versions are pasted and then replaced, and each milestone adds one full check run to `verify:code`. Intermediate files must keep everything that earlier lessons' code uses and be clippy- and fmt-clean.
+Learners run something after 136 to 490 pasted lines instead of about 490 to 1,100. The cost is some duplicated code, because the intermediate versions are pasted and then replaced, and each milestone adds one full check run to `verify:code`. Intermediate files must keep everything that earlier lessons' code uses and be clippy- and fmt-clean.
