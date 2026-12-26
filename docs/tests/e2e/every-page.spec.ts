@@ -1,8 +1,11 @@
 /**
  * Every page of the built site loads with HTTP 200, logs no console problems,
- * renders its maths and fits a 375 px screen. The smoke tests check a few
+ * renders its maths, fits a 375 px screen and passes axe-core's WCAG 2.2 AA
+ * rules (VitePress's sidebar and search are excluded, as in
+ * accessibility.spec.ts). The smoke tests check a few
  * pages in both themes; this file covers all of them once, in the light theme.
  */
+import AxeBuilder from '@axe-core/playwright'
 import { readdirSync, statSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -35,5 +38,12 @@ for (const route of ROUTES) {
     await expect(page.locator('h1').first()).toBeVisible()
     expect(await horizontalOverflow(page), 'horizontal overflow in CSS pixels').toBe(0)
     expect(await page.locator('#VPContent').innerText()).not.toMatch(/\$\$|\\frac\{|\\begin\{/)
+    const axe = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .exclude('.VPSidebar')
+      .exclude('.DocSearch')
+      .analyze()
+    const found = axe.violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`)
+    expect(found, 'axe WCAG 2.2 AA violations').toEqual([])
   })
 }
