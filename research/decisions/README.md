@@ -15,7 +15,7 @@ Each significant technical decision gets a numbered record: its context, the dec
 | [0009](0009-tensor-design-2.md) | Tensor autograd representation | Accepted |
 | [0010](0010-neural-networks.md) | Neural-network composition and first-order training | Accepted |
 | [0011](0011-cpu-execution.md) | Inspectable CPU kernels and controlled parallel comparisons | Accepted |
-| [0012](0012-gpu-execution.md) | Native GPU compute and a bounded single-precision tensor boundary | Accepted |
+| [0012](0012-gpu-execution.md) | Native GPU compute and a bounded single-precision tensor boundary | Accepted; backends amended by 0020 |
 | [0013](0013-github-pages.md) | GitHub Pages project deployment and browser-local progress | Accepted |
 | [0014](0014-systems-execution.md) | Separate forward execution and CPU training dispatch | Accepted |
 | [0015](0015-research-kernel-experiments.md) | Keep kernel experiments separate from default execution | Accepted |
@@ -23,5 +23,6 @@ Each significant technical decision gets a numbered record: its context, the dec
 | [0017](0017-capstone-dataset.md) | Use the UCI Iris dataset for the end-to-end capstone | Accepted |
 | [0018](0018-lesson-milestones.md) | Runnable milestones inside long implementation lessons | Accepted |
 | [0019](0019-the-product.md) | Present the engine as the product the course builds | Accepted |
+| [0020](0020-gpu-portability.md) | Portable backend selection for the Part VI GPU code | Accepted |
 
 The documentation site includes these files on its [Decision records](../../docs/architecture/decisions.md) page.

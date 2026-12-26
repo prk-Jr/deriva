@@ -300,6 +300,15 @@ next:
 - **Related.** [Depth-first search](/glossary/d-f#depth-first-search).
 - **Introduced in.** [Topological Sorting](/course/part-2/theory/08-topological-sorting#dfs).
 
+### Power preference
+
+- **Definition.** A hint passed to `request_adapter` for choosing among several adapters: `None`, `LowPower` or `HighPerformance`.
+- **Programming.** In wgpu 30.0.2, `None` keeps the drivers' enumeration order; `HighPerformance` sorts discrete, integrated, other, virtual, then CPU adapters. Deriva uses `HighPerformance` so that a CPU implementation such as lavapipe is chosen only when nothing else is available.
+- **Related.** [Adapter](/glossary/a-c#adapter), [Software adapter](/glossary/s-z#software-adapter).
+- **Introduced in.** [GPU Execution Model](/course/part-6/theory/02-gpu-execution-model#portability).
+
+## s-z
+
 ### Pre-activation
 
 - **Definition.** The weighted sum before a neuron's activation function.
