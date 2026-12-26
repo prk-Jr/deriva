@@ -253,4 +253,4 @@ Verified on Apple M3: `scripts/check.sh` and the Metal suite in `reference-engin
 
 ## Next milestone
 
-The handoff lists the two remaining deferred P3 items (Part III visuals and fact-check ledger hygiene), including the fact-check ledger work (§6), and the two owner decisions (§3.4).
+The handoff lists the one remaining deferred P3 item (fact-check ledger hygiene, in the git-ignored authoring files), including the fact-check ledger work (§6), and the two owner decisions (§3.4).

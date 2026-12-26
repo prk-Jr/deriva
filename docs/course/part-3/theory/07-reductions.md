@@ -47,6 +47,59 @@ $$
 
 For $A = \begin{bmatrix} 0 & 1 & 2 \\ 3 & 4 & 5\end{bmatrix}$, reducing axis 0 gives $[3, 5, 7]$, and reducing axis 1 gives $[3, 12]$.
 
+<figure style="margin: 1.5rem 0">
+  <svg data-tensor-diagram="axis-reduction" viewBox="0 0 340 214" role="img" aria-labelledby="axis-reduction-title axis-reduction-desc" style="display: block; width: 100%; max-width: 340px; height: auto; margin: 0 auto" font-family="system-ui, sans-serif">
+    <title id="axis-reduction-title">Summing a 2 by 3 matrix over axis 0 and over axis 1</title>
+    <desc id="axis-reduction-desc">The matrix has rows 0, 1, 2 and 3, 4, 5. Summing over axis 0 walks down each column, a lane, and gives 3, 5 and 7: axis 0 disappears and shape 2 by 3 becomes 3. Summing over axis 1 walks along each row and gives 3 and 12: shape 2 by 3 becomes 2.</desc>
+    <g font-size="14" font-weight="600" fill="currentColor" text-anchor="middle">
+      <text x="71" y="18">sum over axis 0</text>
+      <text x="246" y="18">sum over axis 1</text>
+    </g>
+    <rect x="20" y="30" width="34" height="34" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="37.0" y="52.0" text-anchor="middle" font-size="15" fill="currentColor">0</text>
+    <rect x="54" y="30" width="34" height="34" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="71.0" y="52.0" text-anchor="middle" font-size="15" fill="currentColor">1</text>
+    <rect x="88" y="30" width="34" height="34" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="105.0" y="52.0" text-anchor="middle" font-size="15" fill="currentColor">2</text>
+    <rect x="20" y="64" width="34" height="34" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="37.0" y="86.0" text-anchor="middle" font-size="15" fill="currentColor">3</text>
+    <rect x="54" y="64" width="34" height="34" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="71.0" y="86.0" text-anchor="middle" font-size="15" fill="currentColor">4</text>
+    <rect x="88" y="64" width="34" height="34" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="105.0" y="86.0" text-anchor="middle" font-size="15" fill="currentColor">5</text>
+    <rect x="23" y="33" width="28" height="62" rx="5" fill="none" stroke="var(--vp-c-brand-1)" stroke-width="2.5" stroke-dasharray="5 3" />
+    <path d="M37 104v18m-5-5 5 5 5-5 M71 104v18m-5-5 5 5 5-5 M105 104v18m-5-5 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <rect x="20" y="128" width="34" height="34" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="37.0" y="150.0" text-anchor="middle" font-size="15" fill="currentColor">3</text>
+    <rect x="54" y="128" width="34" height="34" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="71.0" y="150.0" text-anchor="middle" font-size="15" fill="currentColor">5</text>
+    <rect x="88" y="128" width="34" height="34" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="105.0" y="150.0" text-anchor="middle" font-size="15" fill="currentColor">7</text>
+    <text x="71" y="190" text-anchor="middle" font-size="14" fill="currentColor">[2, 3] → [3]</text>
+    <rect x="178" y="30" width="34" height="34" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="195.0" y="52.0" text-anchor="middle" font-size="15" fill="currentColor">0</text>
+    <rect x="212" y="30" width="34" height="34" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="229.0" y="52.0" text-anchor="middle" font-size="15" fill="currentColor">1</text>
+    <rect x="246" y="30" width="34" height="34" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="263.0" y="52.0" text-anchor="middle" font-size="15" fill="currentColor">2</text>
+    <rect x="178" y="64" width="34" height="34" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="195.0" y="86.0" text-anchor="middle" font-size="15" fill="currentColor">3</text>
+    <rect x="212" y="64" width="34" height="34" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="229.0" y="86.0" text-anchor="middle" font-size="15" fill="currentColor">4</text>
+    <rect x="246" y="64" width="34" height="34" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="263.0" y="86.0" text-anchor="middle" font-size="15" fill="currentColor">5</text>
+    <rect x="181" y="33" width="96" height="28" rx="5" fill="none" stroke="var(--vp-c-brand-1)" stroke-width="2.5" stroke-dasharray="5 3" />
+    <path d="M284 47h14m-5-5 5 5-5 5 M284 81h14m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <rect x="303" y="30" width="34" height="34" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="320.0" y="52.0" text-anchor="middle" font-size="15" fill="currentColor">3</text>
+    <rect x="303" y="64" width="34" height="34" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="320.0" y="86.0" text-anchor="middle" font-size="15" fill="currentColor">12</text>
+    <text x="246" y="124" text-anchor="middle" font-size="14" fill="currentColor">[2, 3] → [2]</text>
+    <text x="170" y="208" text-anchor="middle" font-size="13" fill="currentColor">dashed outline: one lane, combined into one output</text>
+  </svg>
+  <figcaption>The axis you name is the axis that disappears. With <code>keep_dim</code> the results keep it with size 1: <code>[1, 3]</code> and <code>[2, 1]</code>.</figcaption>
+</figure>
+
 **Memory aid:** the axis you name is the axis that disappears. Summing `[2, 3]` over axis 0 leaves `[3]`.
 
 The elements combined into one output form a **lane**: you walk along the reduced axis while every other index stays fixed. In memory, a lane's elements are one stride apart, so a reduction works on any layout.

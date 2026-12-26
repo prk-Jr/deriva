@@ -56,6 +56,54 @@ $$
 \begin{bmatrix} 58 & 64 \\ 139 & 154 \end{bmatrix}
 $$
 
+<figure style="margin: 1.5rem 0">
+  <svg data-tensor-diagram="matrix-product" viewBox="0 0 340 236" role="img" aria-labelledby="matrix-product-title matrix-product-desc" style="display: block; width: 100%; max-width: 340px; height: auto; margin: 0 auto" font-family="system-ui, sans-serif">
+    <title id="matrix-product-title">One element of a matrix product: row 1 of A times column 0 of B</title>
+    <desc id="matrix-product-desc">A is 2 by 3 with rows 1, 2, 3 and 4, 5, 6. B is 3 by 2 with rows 7, 8; 9, 10; 11, 12. C equals A times B is 2 by 2 with rows 58, 64 and 139, 154. Row 1 of A and column 0 of B are highlighted, and so is C row 1 column 0, which is 4 times 7 plus 5 times 9 plus 6 times 11, which is 139. The inner size 3 is summed over and disappears.</desc>
+    <rect x="140" y="6" width="32" height="32" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="156.0" y="27.0" text-anchor="middle" font-size="15" fill="currentColor">7</text>
+    <rect x="172" y="6" width="32" height="32" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="188.0" y="27.0" text-anchor="middle" font-size="15" fill="currentColor">8</text>
+    <rect x="140" y="38" width="32" height="32" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="156.0" y="59.0" text-anchor="middle" font-size="15" fill="currentColor">9</text>
+    <rect x="172" y="38" width="32" height="32" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="188.0" y="59.0" text-anchor="middle" font-size="15" fill="currentColor">10</text>
+    <rect x="140" y="70" width="32" height="32" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="156.0" y="91.0" text-anchor="middle" font-size="15" fill="currentColor">11</text>
+    <rect x="172" y="70" width="32" height="32" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="188.0" y="91.0" text-anchor="middle" font-size="15" fill="currentColor">12</text>
+    <rect x="36" y="112" width="32" height="32" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="52.0" y="133.0" text-anchor="middle" font-size="15" fill="currentColor">1</text>
+    <rect x="68" y="112" width="32" height="32" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="84.0" y="133.0" text-anchor="middle" font-size="15" fill="currentColor">2</text>
+    <rect x="100" y="112" width="32" height="32" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="116.0" y="133.0" text-anchor="middle" font-size="15" fill="currentColor">3</text>
+    <rect x="36" y="144" width="32" height="32" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="52.0" y="165.0" text-anchor="middle" font-size="15" fill="currentColor">4</text>
+    <rect x="68" y="144" width="32" height="32" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="84.0" y="165.0" text-anchor="middle" font-size="15" fill="currentColor">5</text>
+    <rect x="100" y="144" width="32" height="32" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="116.0" y="165.0" text-anchor="middle" font-size="15" fill="currentColor">6</text>
+    <rect x="140" y="112" width="32" height="32" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="156.0" y="133.0" text-anchor="middle" font-size="15" fill="currentColor">58</text>
+    <rect x="172" y="112" width="32" height="32" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="188.0" y="133.0" text-anchor="middle" font-size="15" fill="currentColor">64</text>
+    <rect x="140" y="144" width="32" height="32" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="156.0" y="165.0" text-anchor="middle" font-size="15" fill="currentColor">139</text>
+    <rect x="172" y="144" width="32" height="32" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="188.0" y="165.0" text-anchor="middle" font-size="15" fill="currentColor">154</text>
+    <g font-size="14" fill="currentColor">
+      <text x="212" y="40">B · [3, 2]</text>
+      <text x="36" y="104">A · [2, 3]</text>
+      <text x="212" y="134">C = AB · [2, 2]</text>
+      <text x="212" y="166">highlighted: C₁₀</text>
+      <text x="170" y="204" text-anchor="middle">C₁₀ = 4·7 + 5·9 + 6·11 = 139</text>
+      <text x="170" y="226" text-anchor="middle" font-size="13">the inner 3 is summed away; 2 and 2 remain</text>
+    </g>
+  </svg>
+  <figcaption>Place B above C and A to its left: each element of C sits where its row of A meets its column of B.</figcaption>
+</figure>
+
 **Shape rule:** `[m, k]` times `[k, n]` gives `[m, n]`. The inner sizes must match and vanish; the outer ones remain. They must be *equal*: size 1 does not stretch here.
 
 ### Why this definition? {#why-this-definition}
