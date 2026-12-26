@@ -250,7 +250,7 @@ default backend restored: true
 Try each change in a scratch learner project and run the checkpoint example. Restore the change before trying the next one. Write down which assertion failed and why.
 
 1. Build the prediction directly with the default `matmul`, then apply the scoped kernel only around `backward`.
-2. In the autograd backward rule, call the original tensor reference directly for the weight gradient while leaving dispatch active for the input gradient.
+2. In the autograd backward rule, call the original tensor reference directly for the weight gradient while leaving dispatch active for the input gradient. The rule is the `Op::MatMul` arm in `crates/deriva-tensor/src/backward.rs`: replace its second line, `kernel(&a.transpose(0, 1)?, g)?,`, by `a.transpose(0, 1)?.matmul(g)?,`.
 
 ::: details Verified diagnoses
 1. The forward count assertion reports `[0, 0, 0]` against `[1, 0, 0]`. The default node never called the trace hook. Beginning a scope during backward cannot change the saved selection.

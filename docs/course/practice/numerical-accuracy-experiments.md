@@ -12,6 +12,8 @@ Each experiment asks a question, has you predict the answer, run it with the cod
 cargo run --example numerical_derivative
 ```
 
+The example's first two printed lines are fixed text: they always read `Estimating d/dx sin(x) at x = …` and `Exact value cos(…) = …`, whatever function you choose. The number on the second line is `derivative(x)`, the exact derivative you supplied, and both error columns are measured against it. So after experiments 1, 3, 4 and 6 change the function, that line still says `cos` but shows your new derivative's value. Edit those two `println!` lines if you want the labels to match.
+
 Each experiment has **reference results** in a collapsed block. They were measured on macOS (Apple Silicon) with Rust 1.99.1 using the lesson's code. Open them only after recording your own. Your last digits may differ ([Precision §3](/course/theory/07-floating-point-precision#_3-why-different-machines-print-different-last-digits)).
 
 ## Experiment 1 — Does the best step depend on the function?
@@ -31,9 +33,9 @@ let derivative = f64::exp;
 | Function at $x = 1$ | Best forward $h$ | Its error | Best central $h$ | Its error |
 | --- | --- | --- | --- | --- |
 | $\sin$ | `1e-8` | `1.41e-8` | `1e-5` | `1.11e-11` |
-| $e^x$ | `1e-8` | `6.60e-9` | `1e-5` | `5.86e-11` |
+| $e^x$ | `1e-8` | `6.60e-9` | `1e-5` and `1e-7` | `5.86e-11` |
 
-The best steps were the same. The error sizes differed, because they depend on the size of $f$ and its higher derivatives.
+For $e^x$ the central error at `1e-7` is also `5.86e-11`, a tie with `1e-5` (with `1.63e-10` at `1e-6` between them), so it has no single best central step. Apart from that tie, the best steps were the same: `1e-8` forward and `1e-5` central for both. The error sizes differed, because they depend on the size of $f$ and its higher derivatives.
 :::
 
 ## Experiment 2 — Does the best step depend on $x$? {#experiment-2}
@@ -67,6 +69,8 @@ let function = |x: f64| x * x;
 let derivative = |x: f64| 2.0 * x;
 ```
 
+The second printed line becomes `Exact value cos(1) = 2.000000000000000`: the label is unchanged, the value is the derivative $2x$ at $x = 1$.
+
 ::: details Reference results
 | $h$ | `1e-1` | `1e-2` | `1e-4` | `1e-6` | `1e-8` | `1e-10` | `1e-12` |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -81,7 +85,7 @@ With no truncation error, what remains is pure rounding error, and it grows stea
 
 **Change:** `let function = f64::abs;`, `let derivative = f64::signum;` and `let x = 0.0;`.
 
-Note that `f64::signum(0.0)` returns `1.0`, so the "exact" line printed is not a true derivative here. $|x|$ has none at $0$.
+Note that `f64::signum(0.0)` returns `1.0`, so the "exact" line (still labelled `cos(0)`) prints `1.000000000000000`, and the error columns are measured against that. It is not a true derivative: $|x|$ has none at $0$.
 
 ::: details Reference results
 For every $h$: forward `1`, central `0`. Neither is "the" derivative. Forward reports the slope to the right, and central averages the right slope ($+1$) with the left slope ($-1$). See [Derivatives §5](/course/theory/02-derivatives#_5-when-the-derivative-does-not-exist).
@@ -119,10 +123,10 @@ Mixed results: better at some steps, worse at others. Correcting the denominator
 
 **Question.** For $f(x) = x^3$ at $x = 2$ with $h = 0.1$, the theory predicts forward error $3xh + h^2 = 0.61$ and central error $h^2 = 0.01$. Does the code agree?
 
-**Change** the function, derivative (`3.0 * x * x`) and `x`, or write a small program of your own.
+**Change** the function (`|x: f64| x * x * x`), derivative (`|x: f64| 3.0 * x * x`) and `x` (`2.0`), or write a small program of your own. The example prints `Exact value cos(2) = 12.000000000000000`: the label is unchanged, the value is $3x^2$ at $x = 2$. Read the `1e-1` row.
 
 ::: details Reference results
-Forward error `0.610000`, central error `0.010000`, matching the algebra to the digits shown.
+In the `1e-1` row the example prints forward error `6.10e-1` and central error `1.00e-2` (forward `12.610000000000010`, central `12.010000000000009`), matching the algebra to the digits shown.
 :::
 
 For experiments 7–13, write a short program in the matching example file (`numerical_gradient.rs` or `gradient_descent.rs`), and restore the lesson's version afterwards.
@@ -148,19 +152,24 @@ Agreement to about 9–10 digits. The differences, about `2.3e-11` and `2.4e-10`
 
 **Question.** How does the number of calls to `f` grow with the number of inputs?
 
-**Run.** Capture a `Cell`, and count the calls made by each scheme for 1, 2, 10 and 100 inputs:
+**Run.** Capture a `Cell`, and count the calls made by each scheme for 1, 2, 10 and 100 inputs. Paste this at the top of `main` in `numerical_gradient.rs` and change the `10`s:
 
 ```rust
 use std::cell::Cell;
 
 let calls = Cell::new(0);
-let f = |p: &[f64]| {
+let counted = |p: &[f64]| {
     calls.set(calls.get() + 1);
     p.iter().sum::<f64>()
 };
-forward_gradient(f, &[1.0; 10], 1e-5)?;
-println!("{}", calls.get());
+forward_gradient(counted, &[1.0; 10], 1e-5)?;
+println!("forward: {}", calls.get());
+calls.set(0);
+central_gradient(counted, &[1.0; 10], 1e-5)?;
+println!("central: {}", calls.get());
 ```
+
+The `?` compiles there because that `main` returns `Result<(), GradientError>`. In a `main` that returns nothing, write `.unwrap()` instead of `?`. The closure is called `counted`, not `f`, so that it does not hide the example's own `f`, which the rest of `main` still uses.
 
 ::: details Reference results
 | Inputs | Forward calls | Central calls |
