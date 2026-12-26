@@ -103,7 +103,7 @@ In the [CPU/GPU Execution Inspector](/visual-lab/cpu-gpu-execution-inspector), s
 
 ::: details Answers
 
-Only invocations in the same workgroup share that allocation. The global x is 29 and 27 elements need four groups. Ceiling division and an additional grid row can increase padded size beyond the unpadded count. The grid for 13 elements has 16 positions. IDs 13 through 15 have no corresponding output.
+Only invocations in the same workgroup share that allocation. The global x is 29 and 27 elements need four groups. The grid holds whole groups, and a folded grid can add a whole extra group on its last row, so it has more positions $t$ than items. Its last ID is $t-1$, which can exceed $2^{32}-1$ even when the item count fits: 4,294,967,295 items in groups of six pad to 4,294,967,298 positions, and the last ID, 4,294,967,297, does not fit in `u32`. Check the padded span in a wider type such as `u64` and convert with `try_from`. The grid for 13 elements has 16 positions. IDs 13 through 15 have no corresponding output.
 :::
 
 ## Completion criteria
