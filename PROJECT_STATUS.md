@@ -1,6 +1,6 @@
 # Project Status
 
-**Last updated:** 2026-12-25 (Iris capstone)
+**Last updated:** 2026-12-26 (tooling and handoff consolidation)
 **Continue from:** [`authoring/HANDOFF.md`](authoring/HANDOFF.md)
 
 ## Scope of this repository
@@ -26,7 +26,7 @@ Also published:
 - **Engineering Workshop:** every planned page, including Benchmarking, is published.
 - **Reference Library:** glossary of 409 terms, notation, Rust concepts, algorithms, technology decisions, bibliography.
 - **Research Journal:** questions, experiments, findings, future investigations.
-- **Decision records:** 0001–0017.
+- **Decision records:** 0001–0018.
 
 Curriculum: **140 of 140** planned items are available.
 
@@ -211,7 +211,21 @@ The six heaviest implementation lessons now stop part-way so the learner runs so
 
 ## Iris capstone (2026-12-25)
 
-Part VIII ends with [Capstone: Iris Classifier](docs/course/part-8/implementation-experiments/iris-capstone.md) and its theory companion [Evaluating on Held-Out Data](docs/course/part-8/research-foundations/held-out-evaluation.md) (decision 0017). The learner runs the unchanged engine on the UCI Iris dataset (CC BY 4.0, printed byte for byte as `crates/deriva-engine/data/iris.csv`): a standard-library parser that rejects malformed rows with line numbers, a seeded 120/30 split, Part IV's `Standardizer`, training through `fit_with_backend` with the Part V packed kernel, and a Part VII save and reload with bit-identical logits. With settings fixed before the first run, the default split gives 27 of 30 held-out flowers; the theory page records 27 to 30 (mean 29.1) over split seeds 1 to 20 on Apple M3. The lesson adds a shared module, an example and 11 integration tests to `deriva-engine`, with no dependency or `Cargo.lock` change. A lenient parser that skipped bad rows failed 5 of the 11 tests, and twelve one-rule mutations of the shared module (finite check, blank lines, field count, line and field numbers, species order, split order, seed, error text, size check, saved size) each failed at least one test. Four glossary terms and two bibliography entries were added. The capstone's output has not yet been compared on Linux; pull-request CI does that.
+Part VIII ends with [Capstone: Iris Classifier](docs/course/part-8/implementation-experiments/iris-capstone.md) and its theory companion [Evaluating on Held-Out Data](docs/course/part-8/research-foundations/held-out-evaluation.md) (decision 0017). The learner runs the unchanged engine on the UCI Iris dataset (CC BY 4.0, printed byte for byte as `crates/deriva-engine/data/iris.csv`): a standard-library parser that rejects malformed rows with line numbers, a seeded 120/30 split, Part IV's `Standardizer`, training through `fit_with_backend` with the Part V packed kernel, and a Part VII save and reload with bit-identical logits. With settings fixed before the first run, the default split gives 27 of 30 held-out flowers; the theory page records 27 to 30 (mean 29.1) over split seeds 1 to 20 on Apple M3. The lesson adds a shared module, an example and 11 integration tests to `deriva-engine`, with no dependency or `Cargo.lock` change. A lenient parser that skipped bad rows failed 5 of the 11 tests, and twelve one-rule mutations of the shared module (finite check, blank lines, field count, line and field numbers, species order, split order, seed, error text, size check, saved size) each failed at least one test. Four glossary terms and two bibliography entries were added. Pull-request CI on Linux matched the capstone's recorded output (13 lines).
+
+## Verification, accessibility and site changes (2026-12-25 to 2026-12-26)
+
+Pull requests #5–#20 changed how the course is checked. The earlier sections record each feature; this one lists what changed in the checks themselves.
+
+- **Lesson code on Linux.** `verify:code` runs for Parts I–VIII on every pull request on Ubuntu. Outputs titled `Output of (macOS): …` run there but are compared only by the weekly macOS job, which supersedes the macOS-only arrangement described under "Pull-request CI" above. It is a required check.
+- **Practice pages.** `verify:practice` builds every practice page's acceptance tests, solutions and experiments on the lessons through its part (11 pages with code). Parts V–VII exercises gained code-writing tasks, and a review corrected their explanations and added tests that kill seven planted bugs.
+- **Checkpoint debugging.** `checkpoints:check` applies each of the 25 documented Part I–III bugs and compares the failing tests with `checkpoint-bugs.json`.
+- **Gaps closed by mutation.** New tests catch mutations that previously survived in the lesson code.
+- **Accessibility.** Axe checks in the browser suite; roving tab focus in the Tensor Explorer grid; a live summary in the Derivative Explorer.
+- **Site.** A size line in each lesson's header; instruments load on demand and link prefetching is off, which halved the theme bundle (49.6 KB to 24.2 KB gzipped); the glossary is split into five pages, with old links redirected; six lessons embed the instrument they describe.
+- **Branch protection.** `main` requires Site, Browser tests, Engine and Verify lesson code (all parts). The workflows and jobs are listed in the handoff, §1.
+
+Measured on `main` at `15aa560`: `npm test` 133 passed; 178 pages and 39,443 links with zero problems; 126 Playwright tests; on Linux CI, 44 lesson files with 40 final outputs and 12 milestones matched, and 11 practice pages.
 
 ## Known limitations and open decisions
 
@@ -222,9 +236,9 @@ Part VIII ends with [Capstone: Iris Classifier](docs/course/part-8/implementatio
 - **Pre-existing homepage warning:** the VitePress 1.6.4 `VPHomeContent.vue` wrapper emits a Vue hydration-style warning (`--vp-offset`). Reproduced in the earlier prepublication build as well as the updated homepage. HTTP 200, no overflow; all Part IV pages are clean. No dependency or theme workaround was introduced.
 - **Part V limits:** standalone plain-tensor CPU operations do not replace autograd or accelerate the trainer automatically; pure deterministic closures are a numerical precondition; fixed trees are build/platform policies, not exact-real or NaN-payload guarantees. Benchmark constants are teaching choices and the short four-worker campaign is exploratory; original timed-byte hash is unavailable.
 - **Part VI limits:** native Metal and bounded f32 operations over plain tensors. Other platforms, GPU autograd and integration with training require later work. Timing observations cover this hardware and these boundaries. The shader probe does not identify which compiler lowering produced the observed NaN behavior.
-- **Pages CI scope:** Node tests, static build, link check and deployment. The cumulative Rust replay and opt-in Metal suite run separately.
+- **CI scope:** pull requests run the Node tests, build, link check, browser tests, the reference engine's checks, the Linux lesson replay, practice pages and checkpoint bugs. The macOS output comparison runs weekly, and the opt-in Metal suite runs only on a Mac with a GPU, by hand.
 - **Development dependency:** the course lockfile includes esbuild 0.21.5. The upstream advisory concerns esbuild’s own development server. GitHub Pages serves the static build. See [decision 0003](research/decisions/0003-documentation-stack.md).
 
 ## Next milestone
 
-The handoff lists the eight deferred P3 items, including the fact-check ledger work.
+The handoff lists the eight deferred P3 items, including the fact-check ledger work (§6), and the two owner decisions (§3.4).

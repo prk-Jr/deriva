@@ -1,6 +1,6 @@
 # Deriva — handoff for the next session
 
-**Checkpoint:** 2026-12-02, after both P3 releases. All eight parts and the Visual Laboratory are available at [prk-jr.github.io/deriva](https://prk-jr.github.io/deriva/). The remaining P3 estimates are in §6.
+**Checkpoint:** 2026-12-26, after the course-tooling pull requests #5–#20 (CI, generated reference engine, practice and checkpoint verification, runnable milestones, Iris capstone). All eight parts and the Visual Laboratory are available at [prk-jr.github.io/deriva](https://prk-jr.github.io/deriva/). The remaining P3 estimates are in §6.
 
 This file lets a new Claude Code thread, or OpenAI Codex, continue without the previous conversation. It adds no rules of its own. The guardrails below are collected from `AGENTS.md`, `PRD.md`, `authoring/SPEC.md` and decisions the owner made during the work, with their source given.
 
@@ -10,28 +10,49 @@ This file lets a new Claude Code thread, or OpenAI Codex, continue without the p
 
 ## 1. State at this checkpoint
 
-The current figures were measured during the end-to-end corrections. Earlier records remain in `PROJECT_STATUS.md`.
+Figures measured on `main` at `15aa560` (2026-12-26). Earlier records remain in `PROJECT_STATUS.md`.
 
 | Check | Result |
 | --- | --- |
-| `cd docs && npm test` | 85 passed, 0 failed |
-| Pages build and link check with `DOCS_BASE=/deriva/` | 171 HTML pages, 36,967 checked links, zero problems |
-| Final cumulative I–VIII replay | 43 lessons passed, 40 outputs matched |
-| Apple M3 Metal | 422 workspace tests passed with ignored tests enabled, including the Part VI–VIII hardware cases |
-| Phone-width Chrome | 47 changed routes passed for Batch 1 and 93 for Batch 2 at 375 px |
+| `cd docs && npm test` | 133 passed, 0 failed |
+| Pages build and link check with `DOCS_BASE=/deriva/` | 178 HTML pages, 39,443 checked links, zero problems |
+| `npm run test:e2e` (Playwright) | 126 tests in 5 files |
+| Cumulative I–VIII replay (`verify:code`, Linux CI) | 44 lesson files, 40 final outputs matched, 12 milestones checked; one macOS-only output run but not compared |
+| `verify:practice` (Linux CI) | 11 practice pages with code verified |
+| Apple M3 Metal (2026-12-02 record) | 422 workspace tests passed with ignored tests enabled, including the Part VI–VIII hardware cases |
 | Curriculum | 140 of 140 items available |
 
-Environment: macOS on Apple Silicon, Rust 1.99.1, Node 24.12.0 for the local correction pass and Node 22 in Pages CI.
+Environment: macOS on Apple Silicon, Rust 1.99.1 and Node 24 locally; Ubuntu runners and Node 22 in GitHub Actions.
 
-The release commits are signed on the public repository's `main` branch. The owner’s P1 and P2 findings were published in separate releases.
+Changes reach `main` only through pull requests with signed commits; the owner merges them.
+
+### Continuous integration and branch protection
+
+| Workflow | Job | When | What it runs |
+| --- | --- | --- | --- |
+| `ci.yml` | Site | pull requests and pushes to `main` | `npm test`, `reference:check`, build with `DOCS_BASE=/deriva/`, `check:links` |
+| `ci.yml` | Engine (fmt, clippy, tests) | pull requests and pushes to `main` | `cargo fetch --locked`, then `reference-engine/scripts/check.sh` |
+| `ci.yml` | Browser tests | pull requests and pushes to `main` | Playwright and axe suites in `docs/tests/e2e/` against the built site |
+| `lessons.yml` | Verify lesson code (all parts) | pull requests, pushes to `main`, weekly and manual runs | `verify:code` for Parts I–VIII on Linux, then `verify:practice` |
+| `lessons.yml` | Verify checkpoint bugs (Parts I–III) | pull requests, pushes to `main`, weekly and manual runs | `checkpoints:check` |
+| `lessons.yml` | Verify lesson code on macOS (weekly) | schedule or manual dispatch | `verify:code`, comparing the `Output of (macOS):` blocks too |
+| `docs.yml` | build and deploy | pushes to `main` | `npm test`, `reference:check`, build, link check, GitHub Pages deployment |
+
+`main` requires the Site, Browser tests, Engine and Verify lesson code (all parts) checks, with the branch up to date before merging; force pushes and deletion are blocked. `lessons.yml` cancels an older run on the same ref, so a manual dispatch on `main` cancels a push run that is still going. GitHub's macOS runners sometimes fail with "job was not acquired"; re-run the job.
 
 What exists:
 
 - `docs/`: the site. The course is in `docs/course/` (Part I at `theory/`, `implementation/`, `practice/`; Parts II–VIII at `part-2/` through `part-8/`). The Visual Lab is in `docs/visual-lab/` with components in `docs/.vitepress/theme/`.
 - `docs/.vitepress/curriculum.ts`: the single source for sidebar, roadmap and progress pages. An item with a `link` is available; without one it is Upcoming.
-- `docs/scripts/verify-lesson-code.mjs`: extracts every complete file from the implementation lessons, in course order, into one temporary project; runs the checks after each lesson; diffs every `Output of:` block.
+- `docs/scripts/lesson-files.mjs`: the shared parser for lesson file blocks, output blocks and milestones (`lessonPlan`, `finalFiles`).
+- `docs/scripts/verify-lesson-code.mjs` (`verify:code`): extracts every complete file from the implementation lessons, in course order, into one temporary project; runs the checks after each lesson and at each milestone; diffs every `Output of:` block.
+- `docs/scripts/verify-practice.mjs` (`verify:practice`): builds each practice page's acceptance tests, solutions and experiments on the lessons through its part.
+- `docs/scripts/checkpoint-bugs.mjs` with `checkpoint-bugs.json` (`checkpoints:check`, `checkpoints:record`): applies each documented Part I–III debugging change and checks which tests fail.
+- `docs/scripts/reference-engine.mjs` (`reference:check`, `reference:write`, `reference:snapshot`): keeps `reference-engine/` equal to the lessons.
 - `docs/scripts/check-links.mjs`: links, anchors and static files in a built site.
-- `research/decisions/0001–0017`: decision records.
+- `docs/tests/e2e/`: Playwright smoke, lab-control, progress, accessibility (axe) and embedded-instrument tests. `E2E_PORT` (default 4173) lets two runs share a machine.
+- `docs/glossary/`: five section pages (`a-c` … `s-z`); the index redirects old `/glossary/#term` links.
+- `research/decisions/0001–0018`: decision records.
 - Part IV evidence: `authoring/work/additions/part-4/{COMPLETION,REPORT,REVIEW,implementation-evidence,mutation-evidence,coordinator-evidence}.md` plus raw captures (git-ignored). Preserve these for the final review.
 - Part V evidence: `authoring/work/additions/part-5/` includes completion/review, runtime/mutation logs, benchmark raw/derived data and explicit source/binary provenance limitations (git-ignored). Preserve it.
 - Part VI evidence is retained locally in the ignored authoring scratch directory. The public findings page records the tested Metal stack and measured results.
@@ -143,6 +164,10 @@ npm test
 # one-time: playwright-core next to a copy of the page checker (ES modules ignore NODE_PATH)
 mkdir -p "$TMPDIR/pw" && (cd "$TMPDIR/pw" && npm init -y >/dev/null && npm i playwright-core@1.64.1) && cp ../authoring/tools/check-pages.mjs "$TMPDIR/pw/"
 CHECK_PAGES="$TMPDIR/pw/check-pages.mjs" ../authoring/tools/sitecheck.sh "$TMPDIR/deriva-site-partN" 4400 "<other unfinished part dirs>" <routes of your pages>
+npm run verify:practice          # practice pages on the lessons through their part
+npm run reference:write          # after any lesson file block changes; commit reference-engine/
+npm run checkpoints:check        # if Part I–III tests or checkpoint bugs changed
+DOCS_BASE=/deriva/ npm run build && DOCS_BASE=/deriva/ npm run check:links && npm run test:e2e
 ```
 
 Mutation-test the part's code (SPEC addendum 2) and list survivors with reasons.
@@ -182,6 +207,10 @@ cd docs && node -e "import('./.vitepress/curriculum.ts')" && npm run build && np
 - VitePress shows a code-block title only inside `::: code-group`; the verifier relies on those titles.
 - Long tab titles and wide inline maths are now contained by `docs/.vitepress/theme/style.css`. Do not shorten verifier titles to avoid overflow.
 - API usage limits can stop agents mid-task. Their work up to that point is kept on disk, so check it before restarting.
+- Give every snapshot, worktree and `verify:code` run its own Cargo target directory. Sharing one across different snapshots served a stale crate and produced "method not found" errors.
+- A rebase drops commit signatures. Re-sign with `git commit --amend --no-edit -S` (or `git rebase --exec 'git commit --amend --no-edit -S'`) before pushing. Local `git log --show-signature` reports an unknown signer unless `gpg.ssh.allowedSignersFile` is set; GitHub still verifies it.
+- When the same path appears twice in one lesson (milestones, or a later lesson replacing a file), the last block wins. Never write blocks to disk keyed by path alone when editing pages with scripts, or one version overwrites the other.
+- Parallel `npm run test:e2e` runs need different `E2E_PORT` values.
 
 - Check the active Node version: starting a tool shell in `docs/` can select old Node20 even when the root shell selects24. Use the documented minimum or newer explicitly.
 - If the registry is unreachable but sources are already cached, `CARGO_NET_OFFLINE=true` avoids false DNS failures. It cannot fetch dependencies on a clean machine. A failed Cargo exit is not a mutation kill: require compiled test execution and actual named failed tests.
@@ -195,7 +224,8 @@ All of these, with evidence in the report:
 - [ ] `verify:code --parts I,…,N` passes from a fresh target directory.
 - [ ] Mutation results reported; survivors explained or tested.
 - [ ] Independent review (stage C) done, and its defects fixed and re-checked.
-- [ ] `npm test`, the site build and `check:links` pass with the part published.
+- [ ] `npm test`, the site build, `check:links` and `test:e2e` pass with the part published.
+- [ ] `verify:practice` passes; `reference:write` has been run and `reference-engine/` committed; `checkpoints:check` passes if checkpoint tests changed.
 - [ ] Every page passes `check-pages.mjs` at 375 px.
 - [ ] Glossary, references, decisions and findings merged.
 - [ ] `PROJECT_STATUS.md` updated; nothing Upcoming presented as done.
