@@ -308,9 +308,11 @@ few-rows 16×512×64 work=524288 automatic=ParallelPacked reference bits match
 ```bash
 cargo build --release -p deriva-cpu --example automatic_kernel_selection
 for repetition in 1 2 3; do
-  RAYON_NUM_THREADS=4 ./target/release/examples/automatic_kernel_selection --measure > "kernel-selection-$repetition.csv"
+  RAYON_NUM_THREADS=4 ./target/release/examples/automatic_kernel_selection --measure > "kernel-selection-$repetition.txt"
 done
 ```
+
+Each file mixes three kinds of line, so it is saved as text rather than CSV: the summary line for each case, comma-separated `sample` rows (case, trial, first method, Packed ns, ParallelPacked ns) and one `choice` row per case (case, Packed median ns, ParallelPacked median ns, selected method). To get one CSV schema, filter by the first field, for example `grep '^sample,' kernel-selection-1.txt`.
 
 Recorded on Apple M3 with macOS 26.6.2, Rust 1.99.1 and four Rayon workers. The recorded output includes 27 paired samples per case. The middle columns pool all samples and show the median and range in microseconds. The final column reproduces the program's choice from each process using its own unrounded median. <a :href="withBase('/measurements/part-8-kernel-selection.txt')">Read the full recorded output.</a>
 

@@ -232,7 +232,7 @@ All of these, with evidence in the report:
 
 ## 6. End-to-end review and deferred P3 estimates
 
-The owner’s findings and release reports are retained locally under `authoring/work/e2e-review/`. Batch 3a covered the short P3 items and documented the Part IV dataset-copy and confusion-matrix limits. Batch 3b covered Part VI GPU readability, including the four diagrams, the WGSL annotation and the implementation tables. The items below remain deferred.
+The owner’s findings and release reports are retained locally under `authoring/work/e2e-review/`. Batch 3a covered the short P3 items and documented the Part IV dataset-copy and confusion-matrix limits. Batch 3b covered Part VI GPU readability, including the four diagrams, the WGSL annotation and the implementation tables. The items below remain deferred. The kernel-selection output item (it is in Part VIII) was closed on 2026-12-26 by saving the mixed output as `.txt` with a filter hint.
 
 | Remaining P3 item | Estimated size and risk |
 | --- | --- |
@@ -240,7 +240,6 @@ The owner’s findings and release reports are retained locally under `authoring
 | Part V move the test toolkit after its prerequisites | 2–3 hours, low risk of broken lesson anchors and misplaced dependencies. |
 | Part III reduction, matrix and autograd visuals | 1–2 days, medium risk of visual mappings disagreeing with tensor shapes or gradient order. |
 | Part III checkpoint replacement bugs and spoiler removal | 4–8 hours, medium risk because each bug needs a distinct failing diagnostic and verified answer. |
-| Part VII kernel-selection output format | 2–4 hours, medium risk if consumers assume the current mixed format. |
 | Part II tanh-neuron Lab numbers | 1–3 hours, medium risk of mixing the lesson and instrument fixtures. |
 | Part V workshop concurrency and determinism testing | 2–3 hours, medium risk of conflating data-race safety with numerical reproducibility. |
 | Fact-check ledger source and line hygiene | 1–2 days, medium audit risk because baseline line numbers and indirect citations need distinct treatment. |
