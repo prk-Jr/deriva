@@ -96,4 +96,6 @@ The checked boundary returns an input error. The difference is $3\times10^{-6}$ 
 
 [Serialization](./08-serialization) continues the course.
 
+Experiment: [Simulated Reduced-Precision Training](/course/part-8/implementation-experiments/reduced-precision-training) (Part VIII) rounds parameters and gradients to narrower formats during training on the `f64` engine.
+
 New terms from this lesson: [Mixed precision](/glossary/g-m#mixed-precision), [Absolute tolerance](/glossary/a-c#absolute-tolerance), [Relative tolerance](/glossary/n-r#relative-tolerance), [Master weights](/glossary/g-m#master-weights).

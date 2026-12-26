@@ -92,4 +92,6 @@ The backward operations produce plain tensors and record no gradient-of-gradient
 
 [Sparse Tensors](./sparse-tensors) examines how omitted values affect storage costs.
 
+Experiment: [Hessian-Vector Products](/course/part-8/implementation-experiments/hessian-vector-products) approximates $Hv$ from two reverse-mode gradients, checks it against exact products and measures the step-size error.
+
 New terms from this lesson: [Higher-order differentiation](/glossary/g-m#higher-order-differentiation), [Hessian](/glossary/g-m#hessian), [Hessian–vector product](/glossary/g-m#hessian-vector-product).
