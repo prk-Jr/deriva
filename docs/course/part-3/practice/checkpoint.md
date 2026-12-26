@@ -269,11 +269,11 @@ Each bug changes **one place** in the lessons' code. Say what is wrong, what kin
 let sum = extra;
 ```
 
-**Bug B**, in `reshape` (`indexing.rs`):
+**Bug B**, in `as_slice` (`indexing.rs`):
 
 ```rust
-// was: let base = self.to_contiguous();
-let base = self.clone();
+// was: .then(|| &self.storage[self.offset..self.offset + self.len()])
+.then(|| &self.storage[..self.len()])
 ```
 
 **Bug C**, in `parent_gradients` (`backward.rs`), the second gradient of `Op::Div`:
@@ -283,18 +283,13 @@ let base = self.clone();
 let to_b = to_a.try_mul(a)?.try_div(b)?;
 ```
 
-**Bug D**, in `broadcast_to` (`broadcast.rs`):
+**Bug D**, in `broadcast_shapes` (`broadcast.rs`): delete the match arm `(a, 1) => Ok(a),`.
+
+**Bug E**, in `reduce_axis` (`reduce.rs`):
 
 ```rust
-// was: let missing = shape.len() - self.rank();
-let missing = 0;
-```
-
-**Bug E**, in `max_of` (`reduce.rs`):
-
-```rust
-// was: fold(f64::NEG_INFINITY, …)
-values.iter().fold(0.0, |best, &x| {
+// was: lane.extend((0..size).map(|k| self.storage[start + k * stride]));
+lane.extend((0..size).map(|k| self.storage[start + k]));
 ```
 
 **Bug F**, in `narrow` (`indexing.rs`): delete the line `view.offset += start * self.strides[axis];`.
@@ -310,13 +305,13 @@ values.iter().fold(0.0, |best, &x| {
 ::: details Answers
 **A. No accumulation within a pass.** A value used twice keeps only its last contribution. 4 tests and the crate's documentation test (`src/lib.rs`) fail: `a_diamond_is_not_counted_twice`, `a_variable_used_twice_receives_both_contributions`, `an_old_graph_keeps_the_values_it_was_computed_with` and `a_two_layer_network_with_softmax_and_cross_entropy`.
 
-**B. Reshape never copies.** Wrong for non-contiguous tensors only. 2 tests fail: `reshape_copies_only_when_it_must` and the gradient check `shape_operations`.
+**B. The slice starts at the storage, not at the view.** Only a contiguous view that does not begin at element 0 of its storage reads wrong values: row 1 of a `[2, 3]` matrix, taken with `select(0, 1)`, reads as row 0, and its `sum` is 6 instead of 15. Whole tensors and non-contiguous views are unaffected, because their offset is 0 or they never reach `as_slice`. 3 tests fail: `reshape_keeps_the_offset_of_a_contiguous_view` and the matrix-product tests `accepts_transposed_and_broadcast_views` and `agrees_with_the_definition`. The test that names the bug is the one that builds a contiguous view with an offset.
 
 **C. Wrong sign.** 2 tests fail, both gradient checks: `binary_operations_with_every_kind_of_broadcast` and `a_two_layer_network_with_softmax_and_cross_entropy`. No forward test can notice a wrong gradient.
 
-**D. Aligned at the first axis.** 5 tests fail: `broadcast_to_is_a_view_with_zero_strides`, `broadcast_addition_matches_the_definition`, `summing_back_is_the_mirror_image_of_stretching`, `binary_operations_with_every_kind_of_broadcast` and `a_two_layer_network_with_softmax_and_cross_entropy`.
+**D. Broadcasting works in one direction only.** The left operand may still be stretched, but a right operand of size 1 (or missing) on an axis where the left one is larger now falls through to the error arm. `b + m` works for a `[2, 3]` matrix `m` and a `[3]` vector `b`, while `m + b` returns `ShapeMismatch { op: "add", left: [2, 3], right: [3] }`. Every `x + bias` and every scalar on the right breaks. 10 tests fail: `compatible_shapes_stretch`, `broadcasting_is_symmetric`, `a_vector_aligns_with_the_last_axis_not_the_first`, `broadcast_addition_matches_the_definition`, `summing_back_is_the_mirror_image_of_stretching`, `binary_operations_with_every_kind_of_broadcast`, `a_broadcast_operand_gets_a_gradient_of_its_own_shape`, `relu_does_not_hide_nan_in_the_backward_pass` (it multiplies by a NaN scalar on the right), `a_linear_layer_can_be_fitted_by_gradient_descent` and `a_two_layer_network_with_softmax_and_cross_entropy`. `broadcasting_is_symmetric` says exactly what went wrong.
 
-**E. The wrong identity.** All-negative input reports 0. 2 tests fail: `max_handles_negatives_and_propagates_nan` and `the_maximum_is_an_element_and_bounds_every_element`.
+**E. Lanes read neighbours instead of stepping by the stride.** A reduction along the last axis of a contiguous tensor (stride 1) is still right, so `sum_axis(1)` of `[[1, 2, 3], [4, 5, 6]]` gives `[6, 15]`, but `sum_axis(0)` gives `[3, 5, 7]` instead of `[5, 7, 9]`. The whole-tensor `sum`, which does not use lanes, is unaffected. Gradients of broadcast operands go through `sum_to_shape`, which reduces axis 0, so they break too. 9 tests fail: `reducing_an_axis_removes_it`, `sum_to_shape_adds_the_copies`, `summing_axis_by_axis_gives_the_total`, `layout_never_changes_a_result`, `summing_back_is_the_mirror_image_of_stretching`, `binary_operations_with_every_kind_of_broadcast`, `a_broadcast_operand_gets_a_gradient_of_its_own_shape`, the gradient check `reductions` and `a_two_layer_network_with_softmax_and_cross_entropy`. The compiler also warns that `stride` is now unused: read warnings before tests.
 
 **F. The offset is lost.** A range that does not start at 0 reads from 0. Only 1 test of the lessons' code fails: `views_compose` (2 if your narrowed-diagonal test from section 2 is present). One test stands between this bug and you; what other test would you add?
 

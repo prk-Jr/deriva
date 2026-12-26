@@ -122,7 +122,7 @@ The loss averages over a batch. Softmax divides by a sum over classes. Accuracy 
 2. $\max(x, -\infty) = x$ for every $x$, so it changes nothing.
 3. `[2, 4]` and `[2, 1, 4]`.
 4. $\frac14$ for each.
-5. A list of negative numbers would report 0. The checkpoint asks you to find this bug.
+5. A list of negative numbers would report 0. Experiment 3 of [Tensor Operations](/course/part-3/implementation/03-tensor-operations#experiments) lets you watch it happen.
 6. 3 against $9/5 = 1.8$. For example, averaging per-batch losses when the last batch is smaller.
 :::
 
