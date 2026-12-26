@@ -80,7 +80,7 @@ Keep documentation independent from the Rust computation engine.
 
 ## Repository scope
 
-This repository holds the **course**. The learner writes the engine in their own project by following the implementation lessons, which contain every file in full. `reference-engine/` is the finished engine **generated from the lessons** (decision 0016). Never edit its files by hand, apart from its `README.md` and `Cargo.lock`: change the lesson, then run `npm run reference:write`. Do not add other engine crates unless the owner asks.
+Deriva is a **product**, a deep-learning engine in Rust, and this repository holds both the product and the **course** that teaches people to build it. The product is `deriva/`. The learner builds their own copy in their own project by following the implementation lessons, which contain every file in full. The product is **generated from the lessons** (decisions 0016 and 0019), so the two cannot drift apart. Never edit its files by hand, apart from its `README.md` and `Cargo.lock`: change the lesson, then run `npm run product:write`. Do not add other crates unless the owner asks.
 
 Each module has two tracks:
 
@@ -100,8 +100,8 @@ npm run check:links   # after a build: every internal link and #anchor resolves
 npm run check:external   # every external link and #anchor (network; weekly in CI, not a PR gate)
 npm run verify:practice   # code and outputs on practice pages, each on the lessons through its part
 npm run test:e2e      # after a build: Playwright browser tests (first run: npx playwright install chromium)
-npm run reference:check   # reference-engine/ matches the lessons (Node only; runs in CI)
-npm run reference:write   # regenerate reference-engine/ after changing lesson code
+npm run product:check     # the product (deriva/) matches the lessons (Node only; runs in CI)
+npm run product:write     # regenerate deriva/ after changing lesson code
 ```
 
 `scripts/build-docs.sh` runs `npm ci`, `npm test` and `npm run build`.
@@ -111,10 +111,10 @@ From the repository root, `cargo run-docs` and `cargo build-docs` (aliases in `.
 Conventions that are easy to miss:
 
 - In implementation lessons, a complete file is a code block titled with its path, inside a single-tab `::: code-group` (VitePress shows titles only in code groups). `verify:code` extracts these blocks; when a path repeats, the last block wins.
-- Milestones let a learner run something part-way through a long lesson. A block titled `<path> (milestone N)` is an intermediate, still complete, version of a file, and `Output of (milestone N): <command>` (or `Output of (milestone N, macOS): …`) records what the learner sees at that point. `verify:code` writes every file block in page order up to the last block tagged N, runs the same checks, and compares the milestone's outputs (for `cargo test` it ignores the order of `test` lines and the timings); then it checks the final files as usual. Every milestone needs at least one such output block, numbers run 1, 2, … in page order, and each milestone file must be followed later in the same lesson by an untagged block for the same path, so milestone versions never reach later lessons, checkpoints or `reference-engine/`. The parsing lives in `docs/scripts/lesson-files.mjs` (`lessonPlan`).
+- Milestones let a learner run something part-way through a long lesson. A block titled `<path> (milestone N)` is an intermediate, still complete, version of a file, and `Output of (milestone N): <command>` (or `Output of (milestone N, macOS): …`) records what the learner sees at that point. `verify:code` writes every file block in page order up to the last block tagged N, runs the same checks, and compares the milestone's outputs (for `cargo test` it ignores the order of `test` lines and the timings); then it checks the final files as usual. Every milestone needs at least one such output block, numbers run 1, 2, … in page order, and each milestone file must be followed later in the same lesson by an untagged block for the same path, so milestone versions never reach later lessons, checkpoints or the product (`deriva/`). The parsing lives in `docs/scripts/lesson-files.mjs` (`lessonPlan`).
 - Real command output goes in a block titled `Output of: <command>`; `verify:code` runs the command and diffs the output. Output that depends on the platform (for example digits from the system maths library) is titled `Output of (macOS): <command>`; other platforms run the command but compare it only on macOS. Re-capture output whenever lesson code changes.
 - The checkpoints' debugging exercises (one documented change, "which tests fail?") are specified in `docs/scripts/checkpoint-bugs.json` and checked in CI by `npm run checkpoints:check`. After changing such an exercise, or tests it affects, run `npm run checkpoints:record` and make the checkpoint text agree.
-- After changing any lesson file block, run `npm run reference:write` and commit the regenerated `reference-engine/`, otherwise pull-request CI and the deployment workflow fail at `reference:check`.
+- After changing any lesson file block, run `npm run product:write` and commit the regenerated `deriva/`, otherwise pull-request CI and the deployment workflow fail at `product:check`.
 - The docs build fails on links to missing pages, but not on broken `#anchors`; run `npm run check:links` after building. Headings containing math get unpredictable slugs, so give them an explicit id (`## Title {#id}`).
 - The sidebar, roadmap and progress page are generated from `docs/.vitepress/curriculum.ts`. To publish an item, write its page and add its `link` there. Items without a link show as Upcoming.
 

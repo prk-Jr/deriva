@@ -1,4 +1,4 @@
-/** Tests for the lesson-file parsing shared by verify:code and reference-engine.mjs. */
+/** Tests for the lesson-file parsing shared by verify:code and product.mjs. */
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { fileBlock, finalFiles, lessonPlan, normaliseTestOutput, outputBlock, titledBlocks } from './lesson-files.mjs'

@@ -38,10 +38,10 @@ jobs:
           cache: npm
           cache-dependency-path: docs/package-lock.json
       - run: npm ci
-      - name: Unit tests (Visual Lab maths, reference-engine script)
+      - name: Unit tests (Visual Lab maths, product script)
         run: npm test
-      - name: Reference engine matches the lessons
-        run: npm run reference:check
+      - name: The product (deriva/) matches the lessons
+        run: npm run product:check
       - name: Build the site
         run: npm run build
       - name: Check internal links and anchors
@@ -49,7 +49,7 @@ jobs:
 
   engine:
     name: Engine (fmt, clippy, tests)
-    # The reference engine's own checks: cargo fmt --check, clippy with
+    # The product's own checks: cargo fmt --check, clippy with
     # warnings denied, and every unit, integration and doc test. Linux is
     # enough here; recorded example outputs are compared on macOS by the
     # Lesson code workflow. Metal GPU tests are #[ignore] and stay manual.
@@ -57,7 +57,7 @@ jobs:
     timeout-minutes: 30
     defaults:
       run:
-        working-directory: reference-engine
+        working-directory: deriva
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -76,8 +76,8 @@ jobs:
             ~/.cargo/registry/index
             ~/.cargo/registry/cache
             ~/.cargo/git/db
-            reference-engine/target
-          key: engine-${{ runner.os }}-${{ hashFiles('reference-engine/Cargo.lock', 'reference-engine/**/*.rs', 'reference-engine/**/Cargo.toml') }}
+            deriva/target
+          key: engine-${{ runner.os }}-${{ hashFiles('deriva/Cargo.lock', 'deriva/**/*.rs', 'deriva/**/Cargo.toml') }}
           restore-keys: engine-${{ runner.os }}-
       - name: Cargo.lock matches the manifests
         run: cargo fetch --locked

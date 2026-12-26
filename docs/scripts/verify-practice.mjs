@@ -9,7 +9,7 @@
  * part, plus the page's files. The project's checks run (scripts/check.sh:
  * rustfmt, clippy, tests), then every "Output of:" block is compared, with
  * the same platform rule as verify:code. Practice files never reach later
- * lessons or reference-engine/.
+ * lessons or deriva/.
  *
  * Usage (from docs/): npm run verify:practice
  * Environment: VERIFY_TARGET_DIR reuses a Cargo target directory.

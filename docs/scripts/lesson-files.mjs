@@ -2,7 +2,7 @@
  * Reads the complete files that the implementation lessons print.
  *
  * Shared by verify-lesson-code.mjs (which builds and runs them) and
- * reference-engine.mjs (which writes or checks the reference engine).
+ * product.mjs (which writes or checks the product in deriva/).
  *
  * A file block is a fenced code block titled with a path, for example
  * ```rust [crates/deriva-core/src/lib.rs]. A block titled
@@ -17,7 +17,7 @@
  * what the learner sees at milestone N. Every milestone has at least one
  * such output block, and every milestone file is replaced later in the same
  * lesson by an untagged block for the same path, so the lesson's final files
- * (all that reference-engine/, checkpoints and later lessons see) are the
+ * (all that deriva/, checkpoints and later lessons see) are the
  * untagged blocks alone. See lessonPlan().
  */
 import { existsSync, readdirSync } from 'node:fs'

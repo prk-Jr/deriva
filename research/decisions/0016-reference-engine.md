@@ -1,6 +1,6 @@
 ## 0016: Ship a generated reference engine alongside the course
 
-- **Status:** Accepted
+- **Status:** Accepted; the folder is now `deriva/` and the scripts `product:*` (decision 0019)
 - **Release:** After Part VIII
 - **Date:** 2026-12-25
 

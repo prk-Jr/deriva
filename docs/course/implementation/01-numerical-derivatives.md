@@ -1448,7 +1448,7 @@ Experiments 1, 4 and 5 can also be explored visually in the [Derivative Explorer
 
 ## Keeping this lesson honest {#keeping-this-lesson-honest}
 
-You create the code on this page yourself; the lessons are its only source. The repository's `reference-engine/` folder is generated from them, for comparison. To prove the code works as shown, the course repository includes a verification script that:
+You create the code on this page yourself; the lessons are its only source. The finished product in the repository's `deriva/` folder is generated from them, for comparison. To prove the code works as shown, the course repository includes a verification script that:
 
 1. extracts every code block whose title is a file path into an empty temporary project (when a file appears twice, as `Cargo.toml` does, the last version wins),
 2. runs `cargo fmt --check`, `cargo clippy -- -D warnings` and `cargo test --workspace`,

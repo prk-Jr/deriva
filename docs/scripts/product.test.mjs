@@ -1,8 +1,8 @@
 /**
- * Tests for reference-engine.mjs, run with `npm test` (Node's test runner).
+ * Tests for product.mjs, run with `npm test` (Node's test runner).
  *
  * Each test runs the real script as a child process. `check` and `write` are
- * pointed at a scratch copy of reference-engine/ through REFERENCE_ENGINE_DIR,
+ * pointed at a scratch copy of deriva/ through PRODUCT_DIR,
  * so the repository is never modified.
  */
 import assert from 'node:assert/strict'
@@ -14,9 +14,9 @@ import { after, describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
 const scripts = dirname(fileURLToPath(import.meta.url))
-const script = join(scripts, 'reference-engine.mjs')
-const committed = resolve(scripts, '..', '..', 'reference-engine')
-const scratch = mkdtempSync(join(tmpdir(), 'deriva-reference-test-'))
+const script = join(scripts, 'product.mjs')
+const committed = resolve(scripts, '..', '..', 'deriva')
+const scratch = mkdtempSync(join(tmpdir(), 'deriva-product-test-'))
 after(() => rmSync(scratch, { recursive: true, force: true }))
 
 function run(args, env = {}) {
@@ -25,7 +25,7 @@ function run(args, env = {}) {
 }
 
 /** A scratch copy of the committed folder, without build output. */
-function copyOfReference(name) {
+function copyOfProduct(name) {
   const dir = join(scratch, name)
   cpSync(committed, dir, { recursive: true, filter: (src) => !src.split(/[\\/]/).includes('target') })
   return dir
@@ -35,53 +35,53 @@ const countFiles = (dir) =>
   readdirSync(dir, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile()).length
 
 describe('check', () => {
-  it('passes on the committed reference engine', () => {
+  it('passes on the committed product', () => {
     const { status, out } = run(['check'])
     assert.equal(status, 0, out)
     assert.match(out, /matches the lessons/)
   })
 
   it('names changed, extra and missing files and fails', () => {
-    const dir = copyOfReference('drift')
+    const dir = copyOfProduct('drift')
     writeFileSync(join(dir, 'crates/deriva-core/src/lib.rs'), '// drift\n', { flag: 'a' })
     writeFileSync(join(dir, 'crates/stray.rs'), 'fn stray() {}\n')
     rmSync(join(dir, 'rust-toolchain.toml'))
-    const { status, out } = run(['check'], { REFERENCE_ENGINE_DIR: dir })
+    const { status, out } = run(['check'], { PRODUCT_DIR: dir })
     assert.equal(status, 1, out)
-    assert.match(out, /differs: +reference-engine\/crates\/deriva-core\/src\/lib\.rs/)
-    assert.match(out, /extra: +reference-engine\/crates\/stray\.rs/)
-    assert.match(out, /missing: +reference-engine\/rust-toolchain\.toml/)
+    assert.match(out, /differs: +deriva\/crates\/deriva-core\/src\/lib\.rs/)
+    assert.match(out, /extra: +deriva\/crates\/stray\.rs/)
+    assert.match(out, /missing: +deriva\/rust-toolchain\.toml/)
   })
 
   it('ignores files the operating system creates', () => {
-    const dir = copyOfReference('os-files')
+    const dir = copyOfProduct('os-files')
     writeFileSync(join(dir, '.DS_Store'), '')
     writeFileSync(join(dir, 'crates/Thumbs.db'), '')
-    const { status, out } = run(['check'], { REFERENCE_ENGINE_DIR: dir })
+    const { status, out } = run(['check'], { PRODUCT_DIR: dir })
     assert.equal(status, 0, out)
   })
 })
 
 describe('write', () => {
   it('repairs drift, keeps README.md and Cargo.lock, and then checks clean', () => {
-    const dir = copyOfReference('repair')
+    const dir = copyOfProduct('repair')
     writeFileSync(join(dir, 'crates/deriva-core/src/lib.rs'), '// drift\n', { flag: 'a' })
     writeFileSync(join(dir, 'crates/stray.rs'), 'fn stray() {}\n')
     const readme = readFileSync(join(dir, 'README.md'), 'utf8')
-    const { status, out } = run(['write'], { REFERENCE_ENGINE_DIR: dir })
+    const { status, out } = run(['write'], { PRODUCT_DIR: dir })
     assert.equal(status, 0, out)
     assert.match(out, /removed 1 stale/)
     assert.equal(existsSync(join(dir, 'crates/stray.rs')), false)
     assert.equal(readFileSync(join(dir, 'README.md'), 'utf8'), readme)
     assert.ok(existsSync(join(dir, 'Cargo.lock')))
-    assert.equal(run(['check'], { REFERENCE_ENGINE_DIR: dir }).status, 0)
+    assert.equal(run(['check'], { PRODUCT_DIR: dir }).status, 0)
   })
 
   it('reminds to refresh Cargo.lock only when a manifest changed', () => {
-    const dir = copyOfReference('manifest')
-    assert.doesNotMatch(run(['write'], { REFERENCE_ENGINE_DIR: dir }).out, /Refresh the lock file/)
+    const dir = copyOfProduct('manifest')
+    assert.doesNotMatch(run(['write'], { PRODUCT_DIR: dir }).out, /Refresh the lock file/)
     writeFileSync(join(dir, 'crates/deriva-core/Cargo.toml'), '# drift\n', { flag: 'a' })
-    assert.match(run(['write'], { REFERENCE_ENGINE_DIR: dir }).out, /Refresh the lock file/)
+    assert.match(run(['write'], { PRODUCT_DIR: dir }).out, /Refresh the lock file/)
   })
 })
 
@@ -102,10 +102,10 @@ describe('snapshot', () => {
     assert.equal(countFiles(out), countFiles(join(scratch, 'through-iii')))
   })
 
-  it('equals the reference engine after every part', () => {
+  it('equals the product after every part', () => {
     const out = join(scratch, 'through-viii')
     assert.equal(run(['snapshot', '--through', 'VIII', '--out', out]).status, 0)
-    assert.equal(run(['check'], { REFERENCE_ENGINE_DIR: out }).status, 0)
+    assert.equal(run(['check'], { PRODUCT_DIR: out }).status, 0)
   })
 
   for (const parts of ['III', 'I,III', 'II,III']) {
