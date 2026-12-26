@@ -38,6 +38,29 @@ Moving one chunk reference into each scoped closure gives each worker its own `&
 
 In Rayon's `par_chunks_mut(c)`, the iterator provides the same disjoint-region contract while its scheduler decides how chunks become jobs. For paired input/output chunks, validate full lengths first; even indexed `zip` is correspondence, not necessarily a full-length assertion. `chunks_exact_mut` excludes a remainder; use it only when divisibility is proven or process the remainder separately.
 
+`zip` pairs output chunk $k$ with input chunk $k$, so each task writes one disjoint region of the output. Each snippet is a complete program. Rayon snippets need a package that depends on `rayon = "1.12.0"`, as `deriva-cpu` does from [the parallel lesson](../implementation/02-parallel-tensor-operations); save one as `examples/try_it.rs` there and run `cargo run -p deriva-cpu --example try_it`.
+
+```rust
+use rayon::prelude::*;
+
+fn main() {
+    let input: Vec<f64> = (0..10).map(f64::from).collect();
+    let mut output = vec![0.0; input.len()];
+    // Chunk k of the output pairs with chunk k of the input: lengths 4, 4, 2.
+    output
+        .par_chunks_mut(4)
+        .zip(input.par_chunks(4))
+        .for_each(|(out, inp)| {
+            for (o, &x) in out.iter_mut().zip(inp) {
+                *o = 2.0 * x;
+            }
+        });
+    println!("{output:?}");
+}
+```
+
+It prints `[0.0, 2.0, 4.0, 6.0, 8.0, 10.0, 12.0, 14.0, 16.0, 18.0]`. Ten elements in chunks of 4 give chunks of 4, 4 and 2 on both sides; the last pair is shorter but still matched.
+
 ## 3. Grain size controls overhead {#grain-size}
 
 **Grain size** describes useful work per scheduled unit. A chunk is a data region; a task is schedulable work; a worker executes tasks. One worker can execute many chunks, and one Rayon job may process multiple iterator items. Setting chunk length to 4096 does not request 4096 threads.

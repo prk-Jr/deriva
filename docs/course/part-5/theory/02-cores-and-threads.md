@@ -42,6 +42,32 @@ The `Rc<RefCell<...>>` autograd graph remains single-threaded. We share plain im
 
 Ordinary `thread::spawn` may outlive the function that started it, so borrowed local buffers are unsuitable unless their lifetime is sufficient. `thread::scope` instead bounds worker lifetimes. `scope.spawn` starts a scoped worker; the scope joins automatically before returning. A **join** waits for a worker to finish and establishes visibility of its completed work. Manually joining also lets the caller inspect a panic result. An unhandled worker panic makes the scope panic. [The standard-library scope contract](https://doc.rust-lang.org/std/thread/fn.scope.html) documents both borrowing and panic behavior.
 
+Two scoped workers square the two halves of an array. Each receives its own half of the output, so neither needs a lock. Each snippet on this page is a complete program; save it as `examples/try_it.rs` in any package and run `cargo run --example try_it`.
+
+```rust
+use std::thread;
+
+fn main() {
+    let input = [1.0, 2.0, 3.0, 4.0];
+    let mut output = [0.0; 4];
+    let (left_in, right_in) = input.split_at(2);
+    let (left_out, right_out) = output.split_at_mut(2);
+    thread::scope(|scope| {
+        for (out, inp) in [(left_out, left_in), (right_out, right_in)] {
+            // `move` moves the two slice references, not the elements.
+            scope.spawn(move || {
+                for (o, &x) in out.iter_mut().zip(inp) {
+                    *o = x * x;
+                }
+            });
+        }
+    }); // the scope joins both workers before it returns
+    println!("{output:?}");
+}
+```
+
+It prints `[1.0, 4.0, 9.0, 16.0]`. Remove `move` and the compiler rejects the program (error E0373): the closures would borrow the loop variables `out` and `inp`, which go out of scope at the end of each iteration, before the workers finish.
+
 The map implementation creates the output vector outside the scope, partitions its mutable slice, and moves each distinct slice reference into one worker. `move` transfers the captured reference into the closure; it does not copy all the referenced elements or require moving the whole vector. Each worker also receives a shared input slice and a shared reference to `f`. Consequently `F: Fn(f64) -> f64 + Sync` is appropriate: the closure may be called through shared references from multiple workers. `FnMut` would require exclusive access to one callable, conflicting with that design. An atomic counter inside an `Fn + Sync` closure is possible, so reproducible numeric results additionally require a pure deterministic mapping.
 
 `NonZero<usize>` expresses a positive worker request in the type. `NonZero::new(0)` returns `None`; `Some(value)` contains a valid request, and `.get()` extracts its integer. This avoids division by zero during partitioning. It does not guarantee thread creation will succeed. The implementation starts scoped threads per call to teach lifetimes; [Rayon's reusable pool](./10-rayon#pools) later avoids repeated start-up for many calls.
