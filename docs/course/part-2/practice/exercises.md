@@ -31,7 +31,7 @@ Write the number down, then check it in a scratch example.
 6. `x = 5`; the gradient of `&x - &x`.
 7. `x = -2`; `(x.relu() + &x * 3.0).pow(2.0)`: the value and the gradient.
 8. `x = 3`, `z = &x * &x`: `x.handle_count()` before and after `drop(z)`.
-9. In the running example, the gradients of `n`, `a` and `b` after **three** calls to `backward`.
+9. `a = 2`, `b = 3`, `n = &a * &b`, `d = &n + &a` (so $d = ab + a$): the gradients of `n`, `a` and `b` after **three** calls to `d.backward()`.
 10. `a = 2`, `b = 3`, `c = &a * &b`, then `a.set_data(10.0)` and `c.backward()`: `c.data()`, `a.grad()`, `b.grad()`.
 
 ::: details Answers (measured)

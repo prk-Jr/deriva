@@ -30,10 +30,12 @@ Use the complete example from [CPU/GPU Backend Comparison](/course/part-6/implem
 ```bash
 cargo build --release -p deriva-gpu --example gpu_transfer_study
 shasum -a 256 target/release/examples/gpu_transfer_study
-target/release/examples/gpu_transfer_study > gpu-run-1.csv
-target/release/examples/gpu_transfer_study > gpu-run-2.csv
-target/release/examples/gpu_transfer_study > gpu-run-3.csv
+target/release/examples/gpu_transfer_study | tail -n +2 > gpu-run-1.csv
+target/release/examples/gpu_transfer_study | tail -n +2 > gpu-run-2.csv
+target/release/examples/gpu_transfer_study | tail -n +2 > gpu-run-3.csv
 ```
+
+The program's first line names the adapter (for example `Adapter: Apple M3`) and comes before the CSV header. `tail -n +2` drops that line, so each file starts with the header `n,trial,cpu_us,upload_us,resident_us,readback_us,end_to_end_us`. Record the adapter line in your journal; run the program once without `tail` to see it.
 
 Each program first validates the CPU and GPU result at each size, which also warms the corresponding paths. There are five trials per size within each process. Device and pipeline initialization happen before the measurements. Every recorded phase ends with work complete. Group the 15 records per input size and boundary, then report the median, minimum and maximum. Use the [benchmarking workshop](/workshop/benchmarking) to record setup and noise.
 

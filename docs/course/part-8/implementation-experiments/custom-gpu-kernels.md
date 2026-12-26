@@ -405,7 +405,29 @@ The tests check numerical and admission behavior. The dispatch and tensor-buffer
 
 ## Extend the experiment {#fused-extend}
 
-Keep the same operand construction and compare lengths 63, 64 and 65. Predict the active workgroup count for each length. Deliberately place a nonzero result at the final lane so a missed write is visible. Record each result and adapter before changing the fixture again.
+Keep the same operand construction and compare lengths 63, 64 and 65. Predict the active workgroup count for each length. To change the length, edit both `[..65]` slices in `crates/deriva-gpu/examples/fused_add_relu.rs` (`left[..65]` and `right[..65]`). If you also rerun the Metal test, edit its two slices and its `assert_eq!(observed.shape(), &[65])` in `crates/deriva-gpu/tests/metal_fused_add_relu.rs`.
+
+The example prints only the first four values, and a missed write would be at the final lane. Add a function beside `first_four` and print the last value of the CPU reference and of both Metal results:
+
+```rust
+fn last(tensor: &Tensor) -> String {
+    tensor
+        .iter()
+        .last()
+        .map(|value| format!("{value:.6}"))
+        .unwrap_or_default()
+}
+```
+
+```rust
+// after the CPU reference line
+println!("CPU reference, last: {}", last(&cpu));
+// after the fused Metal line
+println!("Two-pass Metal, last: {}", last(&gpu.download(&staged)?));
+println!("Fused Metal, last: {}", last(&gpu.download(&fused)?));
+```
+
+The operands repeat every four lanes, and lanes 0, 1, 2 and 3 of each group of four give `0.3`, `0`, `0` and `1.3`. With `[..64]` the last value is `1.3` and with `[..65]` it is `0.3`, so a missed final write would show. With `[..63]` the last lane is an exact cancellation (`1.25 + (-1.25)`), so the correct value is `0` and a missed write could look the same. Take `[1..64]` instead: still 63 elements, with `1.3` at the final lane. Record each result and adapter before changing the fixture again.
 
 ## Completion criteria
 

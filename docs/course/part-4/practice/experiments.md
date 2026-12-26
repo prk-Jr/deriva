@@ -105,11 +105,12 @@ For your controlled edit, change `patience: Some(20)` to `None` while keeping ep
 
 **Question.** What happens when logits differ by more than f64 can represent? **Prediction.** Calculate `-1e308 - 1e308` before running.
 
-In `nn_losses`, replace the logits `[1000.0, 0.0]` by `[1e308, -1e308]`, keeping the shape and label unchanged. Run `cargo run --quiet --example nn_losses` and inspect the error. The executed integration test `unrepresentable_shifted_logits_are_reported` checks both labels and requires an error. Shifting avoids exponential overflow for normal finite gaps, but cannot expand f64's range.
+In `nn_losses`, replace the logits `[1000.0, 0.0]` by `[1e308, -1e308]`, keeping the shape and label unchanged. Run `cargo run --quiet --example nn_losses` and inspect the error. The integration test `unrepresentable_shifted_logits_are_reported` checks both labels and requires an error. Shifting avoids exponential overflow for normal finite gaps, but cannot expand f64's range.
 
-Also run:
+Also run that test and two related regressions:
 
 ```bash
+cargo test -p deriva-nn --test loss unrepresentable_shifted_logits_are_reported
 cargo test -p deriva-nn --test activation relu_family_preserves_nonfinite_gradient_failures
 cargo test -p deriva-nn --test edge_cases overflowing_standardization_does_not_turn_huge_features_into_zero
 ```
