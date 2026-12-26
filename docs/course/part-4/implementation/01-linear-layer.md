@@ -260,6 +260,10 @@ impl From<TensorError> for NnError {
 
 The crate now has a manifest, a root and one module. Run its tests: there are no unit tests yet, and the documentation test in `lib.rs` checks the message of one error. The `test` lines and timings may differ:
 
+```bash
+cargo test -p deriva-nn
+```
+
 ::: code-group
 
 ```text [Output of (milestone 1): cargo test -p deriva-nn]
@@ -573,6 +577,10 @@ pub use random::Random;
 :::
 
 Run the unit tests of the library. Expect the five generator tests from step 4 and the three initialization tests from this step to pass (in any order):
+
+```bash
+cargo test -p deriva-nn --lib
+```
 
 ::: code-group
 

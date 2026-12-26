@@ -387,6 +387,10 @@ mod tests {
 
 Run the tests of the `deriva-core` package. You should see three unit tests and the documentation example in `lib.rs` pass; the `test` lines may appear in a different order, and the timings may differ:
 
+```bash
+cargo test -p deriva-core
+```
+
 ::: code-group
 
 ```text [Output of (milestone 1): cargo test -p deriva-core]
@@ -1154,12 +1158,12 @@ test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 cargo test --workspace
 ```
 
-This runs the unit tests (14), the integration tests (9) and the doc tests (3) in that order. The doc-test section looks like this; the line numbers point into the files you pasted:
+This runs the unit tests (14), the integration tests (9) and the doc tests (3), in that order. The doc-test section looks like this; the line numbers point into the files you pasted, and the three `test` lines may appear in a different order:
 
 ```text
 running 3 tests
-test crates/deriva-core/src/differentiation.rs - differentiation::forward_difference (line 142) ... ok
-test crates/deriva-core/src/differentiation.rs - differentiation::central_difference (line 177) ... ok
+test crates/deriva-core/src/differentiation.rs - differentiation::forward_difference (line 147) ... ok
+test crates/deriva-core/src/differentiation.rs - differentiation::central_difference (line 184) ... ok
 test crates/deriva-core/src/lib.rs - (line 8) ... ok
 
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
