@@ -299,6 +299,7 @@
             "a_vector_aligns_with_the_last_axis_not_the_first",
             "binary_operations_with_every_kind_of_broadcast",
             "broadcast::tests::compatible_shapes_stretch",
+            "broadcast::tests::sum_to_shape_adds_the_copies",
             "broadcast_addition_matches_the_definition",
             "broadcasting_is_symmetric",
             "relu_does_not_hide_nan_in_the_backward_pass",

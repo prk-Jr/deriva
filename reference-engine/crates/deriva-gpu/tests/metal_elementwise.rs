@@ -28,6 +28,7 @@ fn stable_tanh_saturates_and_matches_cpu_near_zero() {
     let y = gpu.tanh(&input).unwrap();
     for (got, want) in gpu.download(&y).unwrap().iter().zip(x.tanh().iter()) {
         assert!((got - want).abs() <= 2e-6, "got {got}, want {want}");
+        assert!(got.abs() <= y.magnitude_bound(), "got {got}");
     }
     let relu = gpu.relu(&input).unwrap();
     assert_eq!(gpu.download(&relu).unwrap().to_vec()[0], 0.0);

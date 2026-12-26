@@ -104,6 +104,12 @@ fn a_constant_feature_becomes_zero_and_not_nan() {
     let data = Dataset::new(tiny, vec![0, 1], 2).unwrap();
     let scaled = Standardizer::fit(&data).unwrap().apply(&data).unwrap();
     assert_eq!(scaled.features().to_vec(), [1.0, -1.0]);
+    // A small spread around a large mean is a spread too.
+    let offset = Tensor::from_vec(vec![1000.0, 1000.5, 999.5], &[3, 1]).unwrap();
+    let data = Dataset::new(offset, vec![0; 3], 1).unwrap();
+    let scaled = Standardizer::fit(&data).unwrap().apply(&data).unwrap();
+    let variance = scaled.features().map(|x| x * x).mean().unwrap();
+    assert!((variance - 1.0).abs() < 1e-12, "{variance}");
     let wide = numbered(2);
     assert!(Standardizer::fit(&data).unwrap().apply(&wide).is_err());
 }

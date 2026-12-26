@@ -130,7 +130,8 @@ impl Op {
             (Op::Exp, [x]) => vec![x.exp()],
             // ln is NaN below zero, so its slope is too; 1 / x would give -1 at -1.
             (Op::Log, [x]) if *x < 0.0 => vec![f64::NAN],
-            (Op::Log, [x]) => vec![1.0 / x],
+            // abs makes -0.0 into 0.0: the same point, with slope +inf, not -inf.
+            (Op::Log, [x]) => vec![1.0 / x.abs()],
             (Op::Tanh, [x]) => vec![1.0 - x.tanh().powi(2)],
             (Op::Relu, [x]) if x.is_nan() => vec![f64::NAN],
             (Op::Relu, [x]) => vec![if *x > 0.0 { 1.0 } else { 0.0 }],
@@ -213,6 +214,8 @@ mod tests {
         assert!(Op::Log.local_derivatives(&[-1.0])[0].is_nan());
         // At 0 the value is -inf and the slope 1 / 0 is +inf, which already shows it.
         assert_eq!(Op::Log.local_derivatives(&[0.0]), [f64::INFINITY]);
+        // -0.0 is the same point, so its slope is +inf too, not 1 / -0.0 = -inf.
+        assert_eq!(Op::Log.local_derivatives(&[-0.0]), [f64::INFINITY]);
     }
 
     #[test]

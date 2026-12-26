@@ -352,6 +352,11 @@ fn matmul_trace_is_nested_and_restored_on_unwind() {
     assert_eq!(outer, [Method::Rows, Method::ParallelRows]);
     call(Method::Blocked);
     assert!(capture_matmul_methods(|| {}).1.is_empty());
+    // A call that fails on its shapes is still recorded.
+    let a = Tensor::zeros(&[2, 3]).unwrap();
+    let (result, methods) = capture_matmul_methods(|| matmul_with(Method::Blocked, &a, &a));
+    assert!(result.is_err());
+    assert_eq!(methods, [Method::Blocked]);
 }
 
 #[test]

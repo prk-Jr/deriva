@@ -217,6 +217,11 @@ mod tests {
             Tensor::zeros(&[usize::MAX, 2]),
             Err(TensorError::SizeOverflow { .. })
         ));
+        // About 2^61 elements fit in usize, but not 8 bytes each in memory.
+        assert!(matches!(
+            Tensor::zeros(&[usize::MAX / 8, 1]),
+            Err(TensorError::SizeOverflow { .. })
+        ));
     }
 
     #[test]

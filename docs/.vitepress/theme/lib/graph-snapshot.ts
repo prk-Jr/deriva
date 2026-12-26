@@ -235,7 +235,8 @@ export function localDerivative(
     case 'log':
       // ln is NaN below zero, so its slope is too (1/u alone would be finite).
       if (u < 0) return { value: Number.NaN, rule: `∂(ln u)/∂u is undefined for u = ${f(u)} < 0` }
-      return { value: 1 / u, rule: `∂(ln u)/∂u = 1/u = ${f(1 / u)}` }
+      // Math.abs turns −0 into 0, the same point: slope +∞ there, not −∞.
+      return { value: 1 / Math.abs(u), rule: `∂(ln u)/∂u = 1/u = ${f(1 / Math.abs(u))}` }
     case 'tanh':
       return { value: 1 - out * out, rule: `∂tanh(u)/∂u = 1 − tanh²(u) = 1 − ${f(out)}² = ${f(1 - out * out)}` }
     case 'relu':

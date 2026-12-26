@@ -63,7 +63,7 @@ g.sum_to_shape(&[3])?                       // adds the copies back together
 
 **Design notes.**
 
-- `broadcast_to` calls `element_count` first, so an impossible size is an error. A huge but representable view costs nothing until something reads all of it.
+- `broadcast_to` calls `element_count` first, so an impossible size is an error. That includes a count too large to store, although a view stores nothing: a tensor of any shape can be copied with `to_contiguous`, so every shape must stay within the allocation limit. A huge view within that limit costs nothing until something reads all of it.
 - `broadcast_to` may only stretch. If combining the two shapes would change the target, it refuses.
 - `sum_to_shape` removes leading axes first, then sums stretched ones with `keep_dim`.
 
@@ -157,10 +157,11 @@ impl Tensor {
     ///
     /// # Errors
     ///
-    /// [`TensorError::ShapeMismatch`] if `shape` does not stretch to this
-    /// tensor's shape.
+    /// [`TensorError::ShapeMismatch`], with this tensor's shape as `left` and
+    /// `shape` as `right`, if `shape` does not stretch to this tensor's shape.
     pub fn sum_to_shape(&self, shape: &[usize]) -> Result<Tensor, TensorError> {
-        if broadcast_shapes("sum_to_shape", shape, &self.shape)? != self.shape {
+        // Operands in the same order as the error below, so both errors agree.
+        if broadcast_shapes("sum_to_shape", &self.shape, shape)? != self.shape {
             return Err(TensorError::ShapeMismatch {
                 op: "sum_to_shape",
                 left: self.shape.clone(),
@@ -228,8 +229,15 @@ mod tests {
         assert_eq!(to(&[2, 1]).to_vec(), [3.0, 12.0]);
         assert_eq!(to(&[]).item(), Some(15.0));
         assert_eq!(to(&[2, 3]), t);
-        assert!(t.sum_to_shape(&[2]).is_err());
-        assert!(t.sum_to_shape(&[5, 2, 3]).is_err());
+        // Both kinds of failure name this tensor's shape first, the target second.
+        for target in [vec![2], vec![5, 2, 3]] {
+            let mismatch = TensorError::ShapeMismatch {
+                op: "sum_to_shape",
+                left: vec![2, 3],
+                right: target.clone(),
+            };
+            assert_eq!(t.sum_to_shape(&target), Err(mismatch));
+        }
     }
 }
 ```

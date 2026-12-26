@@ -533,7 +533,8 @@ impl Tensor {
         let count = element_count(&first.shape)?;
 
         let mut index = vec![0; self.rank()];
-        let mut lane = Vec::with_capacity(size);
+        // With no lanes, `size` may be more f64s than memory could hold.
+        let mut lane = Vec::with_capacity(if count == 0 { 0 } else { size });
         let mut values = Vec::with_capacity(count);
         for _ in 0..count {
             let start = first.position(&index);
@@ -574,6 +575,11 @@ mod tests {
         );
         assert_eq!(t.sum_axis(1, false).unwrap(), Tensor::vector(&[3.0, 12.0]));
         assert_eq!(t.mean_axis(1, false).unwrap(), Tensor::vector(&[1.0, 4.0]));
+        let column = Tensor::from_vec(vec![4.0, 6.0], &[2, 1]).unwrap();
+        assert_eq!(
+            column.mean_axis(1, false).unwrap(),
+            Tensor::vector(&[4.0, 6.0])
+        );
         assert_eq!(t.max_axis(1, false).unwrap(), Tensor::vector(&[2.0, 5.0]));
     }
 
@@ -593,6 +599,13 @@ mod tests {
         assert!(t.max().is_err());
         assert!(t.mean_axis(1, false).is_err());
         assert!(t.max_axis(1, false).is_err());
+        // No lanes, each 2^61 long: nothing is read, so nothing is allocated.
+        let wide = Tensor::zeros(&[0, usize::MAX / 8]).unwrap();
+        assert_eq!(wide.sum_axis(1, false).unwrap().shape(), &[0]);
+        assert!(matches!(
+            wide.sum_axis(0, false),
+            Err(TensorError::SizeOverflow { .. })
+        ));
     }
 
     #[test]

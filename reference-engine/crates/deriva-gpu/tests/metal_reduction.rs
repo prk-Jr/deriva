@@ -36,6 +36,14 @@ fn bounded_reductions_can_chain_and_reject_large_operands() {
     let edge = gpu.upload(&Tensor::vector(&[limit, limit])).unwrap();
     let total = gpu.sum(&edge).unwrap();
     assert_eq!(gpu.download(&total).unwrap().item().unwrap(), 2.0 * limit);
+    // The bound must grow with the length: four values of 2^48 add to 2^50.
+    let four = gpu
+        .upload(&Tensor::full(&[4], limit / 2.0).unwrap())
+        .unwrap();
+    let total = gpu.sum(&four).unwrap();
+    let got = gpu.download(&total).unwrap().item().unwrap();
+    assert_eq!(got, 2.0 * limit);
+    assert!(got <= total.magnitude_bound());
     assert!(matches!(
         gpu.sum(&total),
         Err(ComputeError::ArithmeticRange { .. })

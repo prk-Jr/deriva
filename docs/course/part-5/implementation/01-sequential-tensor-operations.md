@@ -687,6 +687,12 @@ fn axis_sums_of_unusual_shapes() {
         sequential::sum_axis(&huge, 1),
         Err(TensorError::SizeOverflow { .. })
     ));
+    // The result's count fits in usize, but its f64s would not fit in memory.
+    let wide = Tensor::zeros(&[0, usize::MAX / 8]).unwrap();
+    assert!(matches!(
+        sequential::sum_axis(&wide, 0),
+        Err(TensorError::SizeOverflow { .. })
+    ));
 }
 
 #[test]

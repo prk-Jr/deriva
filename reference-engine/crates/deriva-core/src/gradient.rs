@@ -123,6 +123,13 @@ where
 ///
 /// Gradient descent uses it to ask "how steep is it here?".
 ///
+/// Squaring is not rescaled, so extreme entries are mishandled. An entry
+/// above about `1.3e154` squares to infinity, so the norm is infinite and
+/// never meets a descent tolerance, although the gradient is finite. Entries
+/// below about `1.5e-154` square to subnormals and lose precision, and below
+/// about `1.6e-162` they square to `0`: a gradient made only of such entries
+/// has norm `0`, which meets every tolerance, even `0`.
+///
 /// # Examples
 ///
 /// ```

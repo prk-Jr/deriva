@@ -80,7 +80,7 @@ NaN means "something went wrong", and it must reach the place where you look. Tw
 
 The order of operations matters too. The slope of $x / y$ with respect to $y$ is $-x/y^2$, but computing `y * y` first overflows to infinity once $|y|$ exceeds about $10^{154}$, and underflows to 0 below about $10^{-154}$, even when the slope itself is an ordinary number: at $x = 10^{-200}$, $y = 10^{-170}$ it is $-10^{140}$, yet `-x / (y * y)` gives $-\infty$. Writing it as `-(x / y) / y` keeps every intermediate within range whenever the result is.
 
-The opposite failure is a derivative formula that stays finite where the value is NaN. `(-1.0_f64).ln()` is NaN, but $1/x$ at $-1$ is $-1$, so the backward pass would report an ordinary gradient for a broken value. `log` therefore returns a NaN slope for negative inputs. At $0$ the value is $-\infty$ and $1/x$ is infinite too, which already shows the problem.
+The opposite failure is a derivative formula that stays finite where the value is NaN. `(-1.0_f64).ln()` is NaN, but $1/x$ at $-1$ is $-1$, so the backward pass would report an ordinary gradient for a broken value. `log` therefore returns a NaN slope for negative inputs. At $0$ the value is $-\infty$ and $1/x$ is infinite too, which already shows the problem. The slope uses $1/|x|$, so that `-0.0`, which is the same point as `0.0`, also gets $+\infty$ and not $-\infty$.
 
 What should the *derivative* be at NaN? No number is right. Returning 0 would silently stop learning, so we choose NaN. The other operations already produce a NaN value for a NaN input, and a test covers all of them. Addition, subtraction and negation keep constant local derivatives ($1$ or $-1$), which are correct whatever the input. Their NaN shows in the value.
 
@@ -226,7 +226,8 @@ impl Op {
             (Op::Exp, [x]) => vec![x.exp()],
             // ln is NaN below zero, so its slope is too; 1 / x would give -1 at -1.
             (Op::Log, [x]) if *x < 0.0 => vec![f64::NAN],
-            (Op::Log, [x]) => vec![1.0 / x],
+            // abs makes -0.0 into 0.0: the same point, with slope +inf, not -inf.
+            (Op::Log, [x]) => vec![1.0 / x.abs()],
             (Op::Tanh, [x]) => vec![1.0 - x.tanh().powi(2)],
             (Op::Relu, [x]) if x.is_nan() => vec![f64::NAN],
             (Op::Relu, [x]) => vec![if *x > 0.0 { 1.0 } else { 0.0 }],
@@ -309,6 +310,8 @@ mod tests {
         assert!(Op::Log.local_derivatives(&[-1.0])[0].is_nan());
         // At 0 the value is -inf and the slope 1 / 0 is +inf, which already shows it.
         assert_eq!(Op::Log.local_derivatives(&[0.0]), [f64::INFINITY]);
+        // -0.0 is the same point, so its slope is +inf too, not 1 / -0.0 = -inf.
+        assert_eq!(Op::Log.local_derivatives(&[-0.0]), [f64::INFINITY]);
     }
 
     #[test]

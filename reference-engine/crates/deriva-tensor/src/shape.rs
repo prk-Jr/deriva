@@ -8,7 +8,8 @@ use crate::TensorError;
 ///
 /// # Errors
 ///
-/// [`TensorError::SizeOverflow`] if the product does not fit in `usize`.
+/// [`TensorError::SizeOverflow`] if the product does not fit in `usize`, or
+/// if that many `f64` values would need more than `isize::MAX` bytes.
 pub fn element_count(shape: &[usize]) -> Result<usize, TensorError> {
     if shape.contains(&0) {
         return Ok(0);
@@ -16,16 +17,21 @@ pub fn element_count(shape: &[usize]) -> Result<usize, TensorError> {
     shape
         .iter()
         .try_fold(1_usize, |count, &size| count.checked_mul(size))
+        .filter(|&count| count <= MAX_ELEMENTS)
         .ok_or_else(|| TensorError::SizeOverflow {
             shape: shape.to_vec(),
         })
 }
 
+/// The most `f64` values one allocation can hold: Rust limits every
+/// allocation to `isize::MAX` bytes.
+const MAX_ELEMENTS: usize = isize::MAX as usize / size_of::<f64>();
+
 /// Row-major strides: how many elements apart neighbours on each axis are.
 ///
 /// # Errors
 ///
-/// [`TensorError::SizeOverflow`] if the element count does not fit in `usize`.
+/// [`TensorError::SizeOverflow`], as for [`element_count`].
 pub fn row_major_strides(shape: &[usize]) -> Result<Vec<usize>, TensorError> {
     let mut strides = vec![0; shape.len()];
     if element_count(shape)? == 0 {
@@ -63,6 +69,13 @@ mod tests {
     #[test]
     fn an_overflowing_product_is_an_error() {
         let shape = vec![usize::MAX, 2];
+        assert_eq!(
+            element_count(&shape),
+            Err(TensorError::SizeOverflow { shape })
+        );
+        // A count that fits in usize can still be too large to allocate.
+        assert_eq!(element_count(&[MAX_ELEMENTS]), Ok(MAX_ELEMENTS));
+        let shape = vec![MAX_ELEMENTS + 1];
         assert_eq!(
             element_count(&shape),
             Err(TensorError::SizeOverflow { shape })

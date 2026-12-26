@@ -82,6 +82,11 @@ fn misuse_is_reported() {
         Err(TensorError::NotALeaf)
     );
     assert!(x.set_value(Tensor::scalar(1.0)).is_err());
+    let t = Tensor::vector(&[1.0, 2.0, 3.0, 6.0]);
+    assert_eq!(
+        Var::new(t.clone()).mean().unwrap().value().item(),
+        t.mean().ok()
+    );
     assert!(Var::new(Tensor::vector(&[])).mean().is_err());
 }
 
@@ -129,6 +134,10 @@ fn ln_does_not_hide_its_domain_in_the_backward_pass() {
     let grad = x.grad().unwrap().to_vec();
     assert!(grad[0].is_nan(), "{grad:?}");
     assert_eq!(grad[1..], [f64::INFINITY, 2.0, 0.5]);
+    // -0.0 is the same point as 0.0, so it gets the same slope.
+    let x = Var::new(Tensor::vector(&[-0.0, 0.0]));
+    x.ln().sum().backward().unwrap();
+    assert_eq!(x.grad().unwrap().to_vec(), [f64::INFINITY, f64::INFINITY]);
 }
 
 #[test]

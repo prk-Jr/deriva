@@ -36,6 +36,11 @@ fn optimizers_refuse_computed_parameters_before_updating_anything() {
 #[test]
 fn one_hot_reports_shape_overflow() {
     assert!(deriva_nn::loss::one_hot(&[0, 0], usize::MAX).is_err());
+    // The count fits in usize, but that many f64s would not fit in memory.
+    assert!(matches!(
+        deriva_nn::loss::one_hot(&[0], usize::MAX / 8),
+        Err(NnError::Tensor(TensorError::SizeOverflow { .. }))
+    ));
 }
 
 #[test]

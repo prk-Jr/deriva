@@ -227,6 +227,18 @@ Pull requests #5–#20 changed how the course is checked. The earlier sections r
 
 Measured on `main` at `15aa560`: `npm test` 133 passed; 178 pages and 39,443 links with zero problems; 126 Playwright tests; on Linux CI, 44 lesson files with 40 final outputs and 12 milestones matched, and 11 practice pages.
 
+## Rust review fixes (2026-12-26)
+
+A review of the lesson code found four behaviour bugs, twelve mutants that the tests did not catch, and incomplete doc comments. Each behaviour fix has an assertion that failed before the fix. Each of the twelve mutants passed the old tests and fails the new ones. No Rust test function was added, so every recorded `cargo test` count is unchanged; one Lab unit test was added.
+
+- **Allocation limit.** `element_count` (Part III `shape.rs`) also returns `SizeOverflow` when the count exceeds `isize::MAX / 8`, the most `f64` values one allocation can hold. Before, `Tensor::zeros(&[usize::MAX / 8, 1])`, deriva-cpu `matmul` and `matmul_with` (all six methods) for `[usize::MAX / 8, 0] × [0, 1]`, both CPU `sum_axis` on `[0, usize::MAX / 8]`, and `loss::one_hot(&[0], usize::MAX / 8)` panicked with "capacity overflow". Part III `reduce_axis` no longer reserves a lane buffer when there are no lanes, so `Tensor::zeros(&[0, usize::MAX / 8]).sum_axis(1, false)` gives an empty result instead of panicking. The `SizeOverflow` message now reads "has too many elements to store" (one recorded output re-captured).
+- **`ln` slope at `-0.0`.** Part II `Op::Log`, Part III and Part VII `ln_domain`, and the Visual Lab rule gave `-inf` at `-0.0`. They now give `+inf`, as at `0.0`. Positive inputs give bit-identical results.
+- **`sum_to_shape` errors.** Both `ShapeMismatch` errors now put the tensor's shape on the left and the target on the right. This adds `sum_to_shape_adds_the_copies` to Part III checkpoint bug D's failing set, which now has 11 tests (re-recorded, page updated).
+- **Mutants now killed.** New assertions in existing tests now catch twelve mutants that the old tests let through: `Var::mean` dividing by `len + 1`; `mean_axis` dividing by `len.max(2)`; `Standardizer` with a `1e-3` constant threshold; `METHOD_TRACE` recording only after the shape check; the model archive's `<=` on `MAX_PARAMETERS`, `MAX_PARAMETERS = 1 << 21`, `MAX_WIDTHS = 16` and a 7-byte magic check; and four Metal `magnitude_bound` mutants (sum without its length factor, matmul without `k`, matmul without `4k`, tanh bound 0.5).
+- **Doc comments.** `NotFinite` is now documented on `log_softmax`, `cross_entropy`, `Standardizer::fit` and `Standardizer::apply`. `one_hot` now lists `SizeOverflow`, and `NonFiniteResult` now covers an overflowing difference of samples. `norm` now states where squaring overflows (above about 1.3e154) and underflows to 0 (below about 1.6e-162), and what that means for the descent tolerance.
+
+Verified on Apple M3: `scripts/check.sh` and the Metal suite in `reference-engine/`; `verify:code` (44 lesson files, 41 final outputs, 12 milestones); `verify:practice` (11 pages); `checkpoints:check`; `npm test` 135 passed.
+
 ## Known limitations and open decisions
 
 - **Owner decisions pending:** decision 0007 review; keep or revert the PRD rename. See the handoff, §3.4.

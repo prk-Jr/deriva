@@ -489,6 +489,13 @@ fn invalid_header_version_and_activation_fail_closed() {
         Model::from_bytes(&corrupt),
         Err(ModelError::BadHeader)
     ));
+    // The magic's last byte counts too.
+    corrupt = bytes.clone();
+    corrupt[7] = b'X';
+    assert!(matches!(
+        Model::from_bytes(&corrupt),
+        Err(ModelError::BadHeader)
+    ));
     corrupt = bytes.clone();
     corrupt[8] = 2;
     assert!(matches!(
@@ -545,6 +552,22 @@ fn malformed_lengths_and_widths_are_rejected() {
             Err(ModelError::InvalidArchitecture)
         ));
     }
+    // The limits themselves are allowed: 17 widths, and exactly 2^20
+    // parameters (2^19 weights and 2^19 biases); one more output is not.
+    let build = |widths: &[usize]| {
+        Model::new(
+            widths,
+            HiddenActivation::Identity,
+            Init::Zeros,
+            &mut Random::new(0),
+        )
+    };
+    assert!(build(&[1; 17]).is_ok());
+    assert!(build(&[1, 1 << 19]).is_ok());
+    assert!(matches!(
+        build(&[1, (1 << 19) + 1]),
+        Err(ModelError::InvalidArchitecture)
+    ));
 }
 
 #[test]
