@@ -79,7 +79,7 @@ printf '%s\n\n' "$(cat crates/deriva-engine/data/iris.csv)" > iris.tmp && mv iri
 shasum -a 256 crates/deriva-engine/data/iris.csv   # sha256sum on Linux
 ```
 
-`$(cat …)` drops every trailing newline, and `printf` adds back exactly two, so the result is the same whatever your editor did. The hash printed should be the one above.
+`$(cat …)` drops every trailing newline, and `printf` adds back exactly two, so the result is the same whatever your editor did. The hash printed should be the one above. It does not change line endings: on Windows, make sure your editor saves the file with LF (Unix) line endings, or the hash will differ.
 
 The file lives inside the engine package so the example and the test can find it from `CARGO_MANIFEST_DIR`, whatever directory Cargo runs them from.
 
