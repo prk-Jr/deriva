@@ -97,6 +97,7 @@ npm test              # visual-lab maths tests
 npm run build         # static site
 npm run verify:code   # extract lesson files into a temp project; run checks; diff outputs (needs cargo)
 npm run check:links   # after a build: every internal link and #anchor resolves
+npm run check:external   # every external link and #anchor (network; weekly in CI, not a PR gate)
 npm run verify:practice   # code and outputs on practice pages, each on the lessons through its part
 npm run test:e2e      # after a build: Playwright browser tests (first run: npx playwright install chromium)
 npm run reference:check   # reference-engine/ matches the lessons (Node only; runs in CI)

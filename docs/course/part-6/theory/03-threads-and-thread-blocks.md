@@ -26,7 +26,7 @@ A shader usually describes one output or one piece of an output. To run it over 
 
 An **invocation** is one execution of a compute entry point. A **workgroup** is a programmer-chosen block of invocations that can share scratch memory and synchronize. CUDA calls the corresponding grouping a *thread block*. The WGSL attribute `@workgroup_size(X,Y,Z)` declares the number of invocations per group on each axis. The host's `dispatch_workgroups(G_x,G_y,G_z)` supplies counts of groups. The total count on each axis is the product of these two counts.
 
-`local_invocation_id` gives a zero-based coordinate within a group. `workgroup_id` locates the group, and `global_invocation_id` locates the invocation in the whole dispatch. On the x-axis, if $s$ is the group size, $g$ the group ID and $\ell$ the local ID, the global coordinate is $gs+\ell$. `local_invocation_index` is a single integer within the group, with x varying fastest, useful for a one-dimensional scratch array. These are WGSL built-ins supplied by the execution environment. [WGSL compute built-ins](https://www.w3.org/TR/WGSL/#builtin-values).
+`local_invocation_id` gives a zero-based coordinate within a group. `workgroup_id` locates the group, and `global_invocation_id` locates the invocation in the whole dispatch. On the x-axis, if $s$ is the group size, $g$ the group ID and $\ell$ the local ID, the global coordinate is $gs+\ell$. `local_invocation_index` is a single integer within the group, with x varying fastest, useful for a one-dimensional scratch array. These are WGSL built-ins supplied by the execution environment. [WGSL compute built-ins](https://www.w3.org/TR/WGSL/#builtin-inputs-outputs).
 
 ## 2. Dispatch arithmetic {#dispatch-arithmetic}
 
