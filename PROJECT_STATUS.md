@@ -241,4 +241,4 @@ Measured on `main` at `15aa560`: `npm test` 133 passed; 178 pages and 39,443 lin
 
 ## Next milestone
 
-The handoff lists the eight deferred P3 items, including the fact-check ledger work (§6), and the two owner decisions (§3.4).
+The handoff lists the seven deferred P3 items, including the fact-check ledger work (§6), and the two owner decisions (§3.4).
