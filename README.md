@@ -20,7 +20,7 @@ The same thing without Cargo: `cd docs && npm install && npm run dev`. `cargo bu
 
 Then open **Learning Journey** and follow the lessons in order.
 
-To build the engine as you go, you need Rust 1.85 or newer for Parts I–V and 1.87 or newer from Part VI (the GPU crate), installed with [rustup](https://rustup.rs/). You build it in your own project, outside this clone: step 0 of the [first implementation lesson](docs/course/implementation/01-numerical-derivatives.md) creates it with `cargo new --lib deriva`, and step 1 turns it into a workspace. The finished engine is in [`reference-engine/`](reference-engine/), generated from the lessons, for comparison when you are stuck; build your own first.
+To build the engine as you go, you need Rust 1.85 or newer for Parts I–V and 1.87 or newer from Part VI (the GPU crate), installed with [rustup](https://rustup.rs/). You build it in your own project, outside this clone: step 0 of the [first implementation lesson](docs/course/implementation/01-numerical-derivatives.md) creates it with `cargo new --lib deriva`, and step 1 turns it into a workspace. The finished product is [`deriva/`](deriva/): the same engine, generated from the lessons, so you can run it, read it, or compare with your own when you are stuck. Build your own first.
 
 ## Where to start
 
@@ -66,8 +66,8 @@ Open `http://localhost:4173/deriva/` and use `unset DOCS_BASE` to return to the 
 | `docs/scripts/verify-lesson-code.mjs` | Extracts the lessons' Rust files into a temporary project and checks them |
 | `research/decisions/` | Technical decision records |
 | `research/experiments/` | Research journal entries |
-| `reference-engine/` | The finished engine, generated from the lessons (`npm run reference:write`); compare with it, do not edit it |
-| `docs/scripts/reference-engine.mjs` | Writes, checks or snapshots the reference engine from the lessons |
+| `deriva/` | The product: the Deriva engine the course builds, generated from the lessons (`npm run product:write`); run or compare with it, do not edit it by hand |
+| `docs/scripts/product.mjs` | Writes, checks or snapshots the product from the lessons |
 | `.cargo/config.toml`, `xtask/` | `cargo run-docs` / `cargo build-docs` aliases and the helper they run (not part of the engine) |
 | `PRD.md` | Product requirements and long-term roadmap |
 | `AGENTS.md` | Working instructions for coding agents |
@@ -82,4 +82,4 @@ Deriva's code is available under your choice of the [MIT License](LICENSE-MIT) o
 
 The course text and diagrams in `docs/` are available under [Creative Commons Attribution 4.0 International](LICENSE-docs). Copyright © 2026 prk-Jr.
 
-The Iris data printed in the capstone lesson (`crates/deriva-engine/data/iris.csv` in `reference-engine/`) is not covered by the licences above. It is R. A. Fisher's Iris dataset from the UCI Machine Learning Repository ([doi.org/10.24432/C56C76](https://doi.org/10.24432/C56C76)), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The Iris data printed in the capstone lesson (`crates/deriva-engine/data/iris.csv` in `deriva/`) is not covered by the licences above. It is R. A. Fisher's Iris dataset from the UCI Machine Learning Repository ([doi.org/10.24432/C56C76](https://doi.org/10.24432/C56C76)), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

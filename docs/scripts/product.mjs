@@ -1,33 +1,33 @@
 #!/usr/bin/env node
 /**
- * Generates the reference engine from the implementation lessons.
+ * Generates the product from the implementation lessons.
  *
  * The lessons are the single source of truth. Every complete file they print
  * is applied in course order (later lessons replace earlier versions of a
  * file), exactly as verify-lesson-code.mjs does, and the final state is the
- * reference engine in `reference-engine/` at the repository root. Milestone
+ * product in `deriva/` at the repository root. Milestone
  * versions of files ("<path> (milestone N)") are intermediate steps inside a
  * lesson and never reach it.
  *
  * Usage (from docs/):
- *   npm run reference:check     fail if reference-engine/ differs from the lessons
- *   npm run reference:write     regenerate reference-engine/ after changing lesson code
- *   npm run reference:snapshot -- --through III --out ../../my-snapshot
+ *   npm run product:check     fail if deriva/ differs from the lessons
+ *   npm run product:write     regenerate deriva/ after changing lesson code
+ *   npm run product:snapshot -- --through III --out ../../my-snapshot
  *                               write the project as it stands after Part III
  *                               into an empty or new directory (equivalently
  *                               --parts I,II,III; parts are cumulative)
  *
  * `check` and `snapshot` need only Node. Build and test the result with
- * `scripts/check.sh` inside it (needs cargo). Files in reference-engine/ that
+ * `scripts/check.sh` inside it (needs cargo). Files in deriva/ that
  * the lessons do not print are kept: README.md, Cargo.lock and target/.
  */
 import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { ROMAN, docsRoot, finalFiles, lessonsInOrder } from './lesson-files.mjs'
 
-// REFERENCE_ENGINE_DIR lets the tests point check/write at a scratch copy.
-const REFERENCE = resolve(process.env.REFERENCE_ENGINE_DIR ?? join(docsRoot, '..', 'reference-engine'))
-/** Paths in reference-engine/ that are not generated from the lessons. */
+// PRODUCT_DIR lets the tests point check/write at a scratch copy.
+const PRODUCT = resolve(process.env.PRODUCT_DIR ?? join(docsRoot, '..', 'deriva'))
+/** Paths in deriva/ that are not generated from the lessons. */
 const KEPT = new Set(['README.md', 'Cargo.lock'])
 const SKIPPED_DIRS = new Set(['target'])
 /** Files an operating system creates by itself (Finder, Explorer); never content. */
@@ -129,28 +129,28 @@ function main() {
 
   if (mode === 'check') {
     const files = extract(null)
-    const { missing, extra, changed } = differences(REFERENCE, files)
+    const { missing, extra, changed } = differences(PRODUCT, files)
     const total = missing.length + extra.length + changed.length
-    for (const f of missing) console.error(`missing:  reference-engine/${f}`)
-    for (const f of extra) console.error(`extra:    reference-engine/${f}`)
-    for (const f of changed) console.error(`differs:  reference-engine/${f}`)
+    for (const f of missing) console.error(`missing:  deriva/${f}`)
+    for (const f of extra) console.error(`extra:    deriva/${f}`)
+    for (const f of changed) console.error(`differs:  deriva/${f}`)
     if (total > 0) {
-      console.error(`\nreference-engine/ is out of date with the lessons (${total} file(s)). Run: npm run reference:write`)
+      console.error(`\nderiva/ is out of date with the lessons (${total} file(s)). Run: npm run product:write`)
       process.exit(1)
     }
-    console.log(`reference-engine/ matches the lessons (${files.size} files).`)
+    console.log(`deriva/ matches the lessons (${files.size} files).`)
   } else if (mode === 'write') {
     const files = extract(null)
-    mkdirSync(REFERENCE, { recursive: true })
-    const { missing, extra, changed } = differences(REFERENCE, files)
-    for (const f of extra) rmSync(join(REFERENCE, f))
-    writeAll(REFERENCE, files)
-    pruneEmptyDirs(REFERENCE)
-    console.log(`Wrote ${files.size} files to reference-engine/ (removed ${extra.length} stale).`)
+    mkdirSync(PRODUCT, { recursive: true })
+    const { missing, extra, changed } = differences(PRODUCT, files)
+    for (const f of extra) rmSync(join(PRODUCT, f))
+    writeAll(PRODUCT, files)
+    pruneEmptyDirs(PRODUCT)
+    console.log(`Wrote ${files.size} files to deriva/ (removed ${extra.length} stale).`)
     const manifests = [...missing, ...changed, ...extra].filter((f) => f.endsWith('Cargo.toml'))
     if (manifests.length > 0) {
       console.log(
-        `Cargo manifests changed (${manifests.join(', ')}). Refresh the lock file: cd reference-engine && cargo update --workspace, then commit Cargo.lock.`,
+        `Cargo manifests changed (${manifests.join(', ')}). Refresh the lock file: cd deriva && cargo update --workspace, then commit Cargo.lock.`,
       )
     }
   } else if (mode === 'snapshot') {
@@ -161,7 +161,7 @@ function main() {
     writeAll(out, files)
     console.log(`Wrote ${files.size} files (parts ${partsFilter.join(', ')}) to ${out}`)
   } else {
-    console.error('Usage: reference-engine.mjs check | write | snapshot --through III --out DIR')
+    console.error('Usage: product.mjs check | write | snapshot --through III --out DIR')
     process.exit(2)
   }
 }
@@ -169,6 +169,6 @@ function main() {
 try {
   main()
 } catch (error) {
-  console.error(`reference-engine: ${error instanceof Error ? error.message : String(error)}`)
+  console.error(`product: ${error instanceof Error ? error.message : String(error)}`)
   process.exit(2)
 }

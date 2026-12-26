@@ -30,13 +30,13 @@ Changes reach `main` only through pull requests with signed commits; the owner m
 
 | Workflow | Job | When | What it runs |
 | --- | --- | --- | --- |
-| `ci.yml` | Site | pull requests and pushes to `main` | `npm test`, `reference:check`, build with `DOCS_BASE=/deriva/`, `check:links` |
-| `ci.yml` | Engine (fmt, clippy, tests) | pull requests and pushes to `main` | `cargo fetch --locked`, then `reference-engine/scripts/check.sh` |
+| `ci.yml` | Site | pull requests and pushes to `main` | `npm test`, `product:check`, build with `DOCS_BASE=/deriva/`, `check:links` |
+| `ci.yml` | Engine (fmt, clippy, tests) | pull requests and pushes to `main` | `cargo fetch --locked`, then `deriva/scripts/check.sh` |
 | `ci.yml` | Browser tests | pull requests and pushes to `main` | Playwright and axe suites in `docs/tests/e2e/` against the built site |
 | `lessons.yml` | Verify lesson code (all parts) | pull requests, pushes to `main`, weekly and manual runs | `verify:code` for Parts I–VIII on Linux, then `verify:practice` |
 | `lessons.yml` | Verify checkpoint bugs (Parts I–III) | pull requests, pushes to `main`, weekly and manual runs | `checkpoints:check` |
 | `lessons.yml` | Verify lesson code on macOS (weekly) | schedule or manual dispatch | `verify:code`, comparing the `Output of (macOS):` blocks too |
-| `docs.yml` | build and deploy | pushes to `main` | `npm test`, `reference:check`, build, link check, GitHub Pages deployment |
+| `docs.yml` | build and deploy | pushes to `main` | `npm test`, `product:check`, build, link check, GitHub Pages deployment |
 
 `main` requires the Site, Browser tests, Engine and Verify lesson code (all parts) checks, with the branch up to date before merging; force pushes and deletion are blocked. `lessons.yml` cancels an older run on the same ref, so a manual dispatch on `main` cancels a push run that is still going. GitHub's macOS runners sometimes fail with "job was not acquired"; re-run the job.
 
@@ -48,7 +48,7 @@ What exists:
 - `docs/scripts/verify-lesson-code.mjs` (`verify:code`): extracts every complete file from the implementation lessons, in course order, into one temporary project; runs the checks after each lesson and at each milestone; diffs every `Output of:` block.
 - `docs/scripts/verify-practice.mjs` (`verify:practice`): builds each practice page's acceptance tests, solutions and experiments on the lessons through its part.
 - `docs/scripts/checkpoint-bugs.mjs` with `checkpoint-bugs.json` (`checkpoints:check`, `checkpoints:record`): applies each documented Part I–III debugging change and checks which tests fail.
-- `docs/scripts/reference-engine.mjs` (`reference:check`, `reference:write`, `reference:snapshot`): keeps `reference-engine/` equal to the lessons.
+- `docs/scripts/product.mjs` (`product:check`, `product:write`, `product:snapshot`): keeps the product, `deriva/`, equal to the lessons.
 - `docs/scripts/check-links.mjs`: links, anchors and static files in a built site.
 - `docs/tests/e2e/`: Playwright smoke, lab-control, progress, accessibility (axe) and embedded-instrument tests. `E2E_PORT` (default 4173) lets two runs share a machine.
 - `docs/glossary/`: five section pages (`a-c` … `s-z`); the index redirects old `/glossary/#term` links.
@@ -59,7 +59,7 @@ What exists:
 - Part VII author, reviewer, timing and checkpoint evidence is retained locally in the ignored authoring scratch directory.
 - Part VIII experiment, review and publication evidence is retained locally. The CPU experiment links to its public raw output.
 - `authoring/`: everything needed to continue (below).
-- The learner builds the engine from the lessons in their own project. `reference-engine/` is the finished engine **generated** from the lessons (decision 0016); after changing any lesson file block, run `npm run reference:write` and commit the result, or the deployment workflow fails at `reference:check`. The root `cargo new` scaffold was removed.
+- Deriva is the product, and the course teaches people to build it. The learner builds their own copy from the lessons in their own project. The product, `deriva/`, is **generated** from the lessons (decisions 0016 and 0019); after changing any lesson file block, run `npm run product:write` and commit the result, or CI and the deployment workflow fail at `product:check`.
 
 ## 2. Guardrails (all pre-existing)
 
@@ -165,7 +165,7 @@ npm test
 mkdir -p "$TMPDIR/pw" && (cd "$TMPDIR/pw" && npm init -y >/dev/null && npm i playwright-core@1.64.1) && cp ../authoring/tools/check-pages.mjs "$TMPDIR/pw/"
 CHECK_PAGES="$TMPDIR/pw/check-pages.mjs" ../authoring/tools/sitecheck.sh "$TMPDIR/deriva-site-partN" 4400 "<other unfinished part dirs>" <routes of your pages>
 npm run verify:practice          # practice pages on the lessons through their part
-npm run reference:write          # after any lesson file block changes; commit reference-engine/
+npm run product:write            # after any lesson file block changes; commit deriva/
 npm run checkpoints:check        # if Part I–III tests or checkpoint bugs changed
 DOCS_BASE=/deriva/ npm run build && DOCS_BASE=/deriva/ npm run check:links && npm run test:e2e
 ```
@@ -225,7 +225,7 @@ All of these, with evidence in the report:
 - [ ] Mutation results reported; survivors explained or tested.
 - [ ] Independent review (stage C) done, and its defects fixed and re-checked.
 - [ ] `npm test`, the site build, `check:links` and `test:e2e` pass with the part published.
-- [ ] `verify:practice` passes; `reference:write` has been run and `reference-engine/` committed; `checkpoints:check` passes if checkpoint tests changed.
+- [ ] `verify:practice` passes; `product:write` has been run and `deriva/` committed; `checkpoints:check` passes if checkpoint tests changed.
 - [ ] Every page passes `check-pages.mjs` at 375 px.
 - [ ] Glossary, references, decisions and findings merged.
 - [ ] `PROJECT_STATUS.md` updated; nothing Upcoming presented as done.

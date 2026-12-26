@@ -5,7 +5,7 @@
 
 ## Scope of this repository
 
-This repository holds the **course**. The learner builds the engine in their own project from the implementation lessons, which print every file in full. `reference-engine/` holds the finished engine generated from those lessons for comparison (decision 0016); the original root scaffold has been removed.
+Deriva is a product, a deep-learning engine in Rust, and this repository holds the product (`deriva/`) and the **course** that teaches people to build it. The learner builds their own copy in their own project from the implementation lessons, which print every file in full. The product is generated from those lessons (decisions 0016 and 0019), so the two cannot drift apart.
 
 ## Course content
 
@@ -239,6 +239,10 @@ A review of the lesson code found four behaviour bugs, twelve mutants that the t
 
 Verified on Apple M3: `scripts/check.sh` and the Metal suite in `reference-engine/`; `verify:code` (44 lesson files, 41 final outputs, 12 milestones); `verify:practice` (11 pages); `checkpoints:check`; `npm test` 135 passed.
 
+## The engine is the product (2026-12-26)
+
+The finished engine is presented as the product the course builds, not as a reference answer (decision 0019). `reference-engine/` is now `deriva/`, with a product README (what it does, its seven crates, how to run it, how to build it yourself); the scripts are `product:check`, `product:write` and `product:snapshot` (`docs/scripts/product.mjs`). It is still generated from the lessons and checked in CI, so the course and the product cannot drift apart. The required check `Engine (fmt, clippy, tests)` keeps its name. Dated sections above keep the old folder name.
+
 ## Known limitations and open decisions
 
 - **Owner decisions pending:** decision 0007 review; keep or revert the PRD rename. See the handoff, §3.4.
@@ -248,7 +252,7 @@ Verified on Apple M3: `scripts/check.sh` and the Metal suite in `reference-engin
 - **Pre-existing homepage warning:** the VitePress 1.6.4 `VPHomeContent.vue` wrapper emits a Vue hydration-style warning (`--vp-offset`). Reproduced in the earlier prepublication build as well as the updated homepage. HTTP 200, no overflow; all Part IV pages are clean. No dependency or theme workaround was introduced.
 - **Part V limits:** standalone plain-tensor CPU operations do not replace autograd or accelerate the trainer automatically; pure deterministic closures are a numerical precondition; fixed trees are build/platform policies, not exact-real or NaN-payload guarantees. Benchmark constants are teaching choices and the short four-worker campaign is exploratory; original timed-byte hash is unavailable.
 - **Part VI limits:** native Metal and bounded f32 operations over plain tensors. Other platforms, GPU autograd and integration with training require later work. Timing observations cover this hardware and these boundaries. The shader probe does not identify which compiler lowering produced the observed NaN behavior.
-- **CI scope:** pull requests run the Node tests, build, link check, browser tests, the reference engine's checks, the Linux lesson replay, practice pages and checkpoint bugs. The macOS output comparison runs weekly, and the opt-in Metal suite runs only on a Mac with a GPU, by hand.
+- **CI scope:** pull requests run the Node tests, build, link check, browser tests, the product's checks, the Linux lesson replay, practice pages and checkpoint bugs. The macOS output comparison runs weekly, and the opt-in Metal suite runs only on a Mac with a GPU, by hand.
 - **Development dependency:** the course lockfile includes esbuild 0.21.5. The upstream advisory concerns esbuild’s own development server. GitHub Pages serves the static build. See [decision 0003](research/decisions/0003-documentation-stack.md).
 
 ## Next milestone

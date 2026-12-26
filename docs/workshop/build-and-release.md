@@ -30,9 +30,9 @@ Three GitHub Actions workflows run:
 
 | Workflow | When | What it runs |
 | --- | --- | --- |
-| CI (`ci.yml`) | Every pull request to `main`, pushes to `main`, manual dispatch | Visualization unit tests, the reference-engine check (`npm run reference:check`: `reference-engine/` matches the lessons), the site build and the link check; the reference engine's `scripts/check.sh` on Linux (rustfmt, clippy, every unit, integration and doc test) after checking that `Cargo.lock` matches the manifests; and Playwright browser tests against the build |
+| CI (`ci.yml`) | Every pull request to `main`, pushes to `main`, manual dispatch | Visualization unit tests, the product check (`npm run product:check`: `deriva/` matches the lessons), the site build and the link check; the product's `scripts/check.sh` on Linux (rustfmt, clippy, every unit, integration and doc test) after checking that `Cargo.lock` matches the manifests; and Playwright browser tests against the build |
 | Lesson code (`lessons.yml`) | Every pull request to `main`, pushes to `main`, weekly, manual dispatch | `npm run verify:code` on Linux with current stable Rust: every lesson's rustfmt, clippy and tests, every recorded output, and the same checks at each lesson milestone (`(milestone N)` blocks). A block titled `Output of (macOS): …` depends on the platform (Part I's `sin` table takes its last digits from the system maths library, [Floating-Point Precision §3](/course/theory/07-floating-point-precision#_3-why-different-machines-print-different-last-digits)); Linux runs it but compares it exactly only in the weekly macOS job, which never blocks a pull request. The same job then checks the code on practice pages (`npm run verify:practice`). A second job applies every documented checkpoint bug in Parts I–III and checks the failing tests (`npm run checkpoints:check`) |
-| Deploy (`docs.yml`) | Pushes to `main`, manual dispatch | The site checks and the reference-engine check again, then GitHub Pages deployment |
+| Deploy (`docs.yml`) | Pushes to `main`, manual dispatch | The site checks and the product check again, then GitHub Pages deployment |
 
 The Metal GPU tests are opt-in (`#[ignore]`) and need Apple silicon, so run them by hand on suitable hardware.
 

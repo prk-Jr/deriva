@@ -37,3 +37,5 @@ Every significant technology or design decision is written down with its context
 <!--@include: ../../research/decisions/0017-capstone-dataset.md-->
 
 <!--@include: ../../research/decisions/0018-lesson-milestones.md-->
+
+<!--@include: ../../research/decisions/0019-the-product.md-->
