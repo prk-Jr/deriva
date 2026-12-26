@@ -111,7 +111,7 @@ The [Neural Network Playground](/visual-lab/neural-network-playground) shows fit
 
 ::: details Answers
 
-Validation chooses how much fitting to retain and therefore changes the selected parameters. The added gradient is $0.2(3)=0.6$, so the new weight is $3-0.1(1.6)=2.84$. `set_value` replaces the leaf's tensor instead of mutating shared snapshot storage. Recreate optimizer state and clear gradients before ordinary resumed training, unless a complete historical training checkpoint was also restored. Greater decay can reduce fitting and sometimes improve validation, but can also underfit; the experiment must decide for its settings.
+Validation chooses how much fitting to retain and therefore changes the selected parameters. The added gradient is $0.2(3)=0.6$, so the new weight is $3-0.1(1.6)=2.84$. `set_value` replaces the leaf's tensor instead of mutating shared snapshot storage. Recreate optimizer state and clear gradients before ordinary resumed training, unless a complete historical training checkpoint was also restored. The SGD test isolates one update under a zero data gradient: the weight shrinks and the bias does not change. One update on fixed values involves no held-out data, so it cannot show a change in validation loss. For the classification comparison, use SGD in both runs and change only its decay; hold the split, initialization, batch order and evaluation protocol fixed; record training and validation loss, choose the setting on validation data, then measure the test score once. Greater decay can reduce fitting and sometimes improve validation, but can also underfit; the experiment must decide for its settings.
 :::
 
 ## Completion criteria
