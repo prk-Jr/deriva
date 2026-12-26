@@ -1,4 +1,4 @@
-//! Compute kernels for the Part VI Metal lessons.
+//! Compute kernels for the Part VI GPU lessons.
 
 mod compute;
 mod device;

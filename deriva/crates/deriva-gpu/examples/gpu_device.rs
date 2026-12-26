@@ -7,6 +7,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let info = gpu.adapter_info();
     println!("Adapter: {}", info.name);
     println!("Backend: {:?}", info.backend);
+    println!("Device type: {:?}", info.device_type);
     gpu.check_queue()?;
     Ok(())
 }

@@ -13,7 +13,7 @@ This folder is the finished product. The [Deriva course](https://prk-jr.github.i
 | `deriva-tensor` | N-dimensional `f64` tensors: strided views, broadcasting, reductions, matrix products and tensor autograd | Part III |
 | `deriva-nn` | Layers, activations, losses, optimizers, training loops and evaluation | Part IV |
 | `deriva-cpu` | Sequential, scoped-thread and Rayon CPU kernels with reproducible reductions and six matrix-product methods | Part V |
-| `deriva-gpu` | Native Metal compute through wgpu: checked `f32` transfers and forward kernels | Part VI |
+| `deriva-gpu` | GPU compute through wgpu (Metal on macOS, Vulkan on Linux, Vulkan or DX12 on Windows): checked `f32` transfers and forward kernels | Part VI |
 | `deriva-engine` | Forward graphs over CPU and GPU backends, loop fusion, last-use memory release, model archives and training dispatch; the Iris capstone | Parts VII–VIII |
 
 ## Run it
@@ -25,7 +25,7 @@ scripts/check.sh                                         # format check, clippy,
 cargo run --quiet -p deriva-autograd --example micrograd_neuron
 cargo run --quiet -p deriva-nn --example nn_xor
 cargo run --quiet -p deriva-engine --example iris_capstone
-cargo test --workspace -- --include-ignored              # also the Metal GPU tests, on a Mac with Apple silicon
+cargo test --workspace -- --include-ignored              # also the GPU tests, on a machine with a supported GPU or driver
 ```
 
 `Cargo.lock` records the dependency versions this product was last tested with.

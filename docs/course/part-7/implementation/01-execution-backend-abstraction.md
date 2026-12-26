@@ -137,7 +137,7 @@ Using a host `Tensor` as every intermediate would require round trips between ad
 ::: code-group
 
 ```rust [crates/deriva-engine/src/backend.rs]
-//! Forward execution contracts and concrete CPU and Metal implementations.
+//! Forward execution contracts and concrete CPU and GPU implementations.
 
 use std::{error::Error, fmt};
 
@@ -174,9 +174,9 @@ impl CpuBackend {
 pub enum ForwardError {
     /// The CPU detected invalid tensor dimensions or capacity.
     Tensor(TensorError),
-    /// The Metal boundary rejected a host transfer or its readback failed.
+    /// The GPU boundary rejected a host transfer or its readback failed.
     Transfer(GpuError),
-    /// A resident Metal operation rejected the operands or dispatch.
+    /// A resident GPU operation rejected the operands or dispatch.
     Compute(ComputeError),
 }
 
@@ -184,8 +184,8 @@ impl fmt::Display for ForwardError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Tensor(e) => write!(f, "CPU tensor: {e}"),
-            Self::Transfer(e) => write!(f, "Metal transfer: {e}"),
-            Self::Compute(e) => write!(f, "Metal compute: {e}"),
+            Self::Transfer(e) => write!(f, "GPU transfer: {e}"),
+            Self::Compute(e) => write!(f, "GPU compute: {e}"),
         }
     }
 }
@@ -203,7 +203,7 @@ impl Error for ForwardError {
 /// A host-to-host forward boundary with backend-specific intermediate storage.
 ///
 /// Element-wise binary operands have equal shapes and matrix products are rank
-/// two. The CPU and Metal share operation names and shapes. Their precision
+/// two. The CPU and GPU share operation names and shapes. Their precision
 /// and accepted value ranges differ.
 pub trait ForwardBackend {
     /// An owned value for this backend.
@@ -317,7 +317,7 @@ Small integer inputs alone can hide precision-boundary mistakes. Silently skippi
 ::: code-group
 
 ```rust [crates/deriva-engine/tests/backend.rs]
-//! Forward backend contract and physical Metal integration tests.
+//! Forward backend contract and physical GPU integration tests.
 
 use deriva_cpu::matmul::Method;
 use deriva_engine::{
@@ -365,12 +365,12 @@ fn cpu_elementwise_checks_shapes_and_preserves_nan() {
 }
 
 #[test]
-#[ignore = "requires an Apple Metal adapter; run the documented hardware command"]
+#[ignore = "requires a GPU adapter (Metal, Vulkan or DX12); run the documented hardware command"]
 fn metal_retains_intermediates_and_checks_host_inputs() {
     let a = matrix(&[0.1, -0.5, 0.125, 0.875]).transpose(0, 1).unwrap();
     let b = matrix(&[0.2, 0.75, -0.25, -0.375]);
     let mut cpu = CpuBackend::Reference;
-    let mut gpu = Gpu::new().expect("a physical Metal adapter is required");
+    let mut gpu = Gpu::new().expect("a GPU adapter is required");
     let ga = gpu.load(&a).unwrap();
     let gb = gpu.load(&b).unwrap();
     let gc = ForwardBackend::matmul(&mut gpu, &ga, &gb).unwrap();
@@ -459,7 +459,7 @@ parallel packed: [5.0, 2.0, 11.0, 4.0]
 
 :::
 
-Run the hardware test directly on a Mac with a physical Metal adapter.
+Run the hardware test directly on a machine with a GPU adapter (Metal on macOS, Vulkan on Linux, Vulkan or DX12 on Windows; the course recorded its runs on Apple M3 with Metal).
 
 ```bash
 cargo test -p deriva-engine --test backend metal_retains_intermediates_and_checks_host_inputs -- --ignored

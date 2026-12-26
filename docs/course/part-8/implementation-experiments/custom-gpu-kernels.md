@@ -28,13 +28,13 @@ For equal-shape resident tensors $a$ and $b$, compute $y_i=a_i+b_i$ when the sum
 
 ## Method {#fused-method}
 
-Use the learner workspace after Part VII. Keep the existing device connection, upload conversion, buffer layout and readback. Build both Metal paths from the same resident inputs. Evaluate the CPU reference using the original host tensors. The reference and staged comparisons change different things.
+Use the learner workspace after Part VII. Keep the existing device connection, upload conversion, buffer layout and readback. Build both GPU paths from the same resident inputs. Evaluate the CPU reference using the original host tensors. The reference and staged comparisons change different things.
 
 | Path | Input and precision | Work between upload and readback |
 | --- | --- | --- |
 | CPU reference | Original host tensors, `f64` | Tensor addition followed by ReLU |
-| Two-pass Metal | One upload per operand, `f32` | Write the sum to a resident buffer, then read it for ReLU |
-| Fused Metal | Reuse the uploaded operands, `f32` | Add and rectify within each lane, then write the final value |
+| Two-pass GPU | One upload per operand, `f32` | Write the sum to a resident buffer, then read it for ReLU |
+| Fused GPU | Reuse the uploaded operands, `f32` | Add and rectify within each lane, then write the final value |
 
 The fixture repeats four operand pairs that produce positive sums, a negative sum and an exact cancellation. The positive sum at index 64 is the only in-bounds result in the second 64-lane workgroup. Test the admission rules separately so a numerically accurate kernel cannot pass after dropping validation. [WGSL evaluation](/course/part-6/theory/06-gpu-kernels) · [Finite comparison](/course/part-7/theory/07-mixed-precision#gpu-tolerance)
 
@@ -211,7 +211,7 @@ Comparing only the first four values would miss the second workgroup. Requiring 
 ::: code-group
 
 ```rust [crates/deriva-gpu/tests/metal_fused_add_relu.rs]
-//! Numerical and admission checks for the fused Metal kernel.
+//! Numerical and admission checks for the fused GPU kernel.
 
 use deriva_gpu::{ComputeError, Gpu, GpuError};
 use deriva_tensor::Tensor;
@@ -219,7 +219,7 @@ use deriva_tensor::Tensor;
 const ABS_TOLERANCE: f64 = 5e-7;
 
 #[test]
-#[ignore = "requires a physical Metal adapter"]
+#[ignore = "requires a GPU adapter (Metal, Vulkan or DX12)"]
 fn fused_add_relu_agrees_with_cpu_and_two_pass_metal() {
     let left = [0.1, -0.2, 1.25, 0.6].repeat(17);
     let right = [0.2, -0.1, -1.25, 0.7].repeat(17);
@@ -248,7 +248,7 @@ fn fused_add_relu_agrees_with_cpu_and_two_pass_metal() {
 }
 
 #[test]
-#[ignore = "requires a physical Metal adapter"]
+#[ignore = "requires a GPU adapter (Metal, Vulkan or DX12)"]
 fn fused_add_relu_preserves_admission_and_shape() {
     let mut gpu = Gpu::new().unwrap();
     let scalar = gpu.upload(&Tensor::scalar(1.0)).unwrap();
@@ -302,16 +302,16 @@ fn fused_add_relu_preserves_admission_and_shape() {
 | Primitive or library | Why this file uses it |
 | --- | --- |
 | `Tensor::try_add` and `relu` | Use Part III algebra on the original host operands as the CPU reference. |
-| `std::env::args().nth(1)` and the explicit `--metal` flag | Run the CPU example in the cumulative verifier. Open a device only for the separately selected hardware branch. |
-| `Gpu::upload`, `download` and `adapter_info` | Share uploads between the Metal paths, read back at a consistent boundary and identify the adapter used. |
+| `std::env::args().nth(1)` and the explicit `--gpu` flag | Run the CPU example in the cumulative verifier. Open a device only for the separately selected hardware branch. |
+| `Gpu::upload`, `download` and `adapter_info` | Share uploads between the two GPU paths, read back at a consistent boundary and identify the adapter used. |
 | `first_four`, fixed decimal formatting and `Result<(), Box<dyn Error>>` | Show a concise preview and report errors from tensor creation or device operations to the caller. Keep the numerical assertion in the integration test. |
 
-Always opening Metal would make a verification command depend on available hardware. Printing all 65 values would make the output harder to scan and still require an explicit tolerance check. The physical test checks all lanes, while this example shows a small preview.
+Always opening a GPU device would make a verification command depend on available hardware. Printing all 65 values would make the output harder to scan and still require an explicit tolerance check. The physical test checks all lanes, while this example shows a small preview.
 
 ::: code-group
 
 ```rust [crates/deriva-gpu/examples/fused_add_relu.rs]
-//! Compare a composed add and ReLU with one Metal dispatch.
+//! Compare a composed add and ReLU with one GPU dispatch.
 
 use std::error::Error;
 
@@ -336,20 +336,20 @@ fn main() -> Result<(), Box<dyn Error>> {
     println!("{} elements", cpu.len());
     println!("CPU reference, first four: {}", first_four(&cpu));
 
-    if std::env::args().nth(1).as_deref() == Some("--metal") {
+    if std::env::args().nth(1).as_deref() == Some("--gpu") {
         let mut gpu = Gpu::new()?;
         let a = gpu.upload(&a)?;
         let b = gpu.upload(&b)?;
         let intermediate = gpu.add(&a, &b)?;
         let staged = gpu.relu(&intermediate)?;
         let fused = gpu.add_relu(&a, &b)?;
-        println!("Metal adapter: {}", gpu.adapter_info().name);
+        println!("GPU adapter: {}", gpu.adapter_info().name);
         println!(
-            "Two-pass Metal, first four: {}",
+            "Two-pass GPU, first four: {}",
             first_four(&gpu.download(&staged)?)
         );
         println!(
-            "Fused Metal, first four: {}",
+            "Fused GPU, first four: {}",
             first_four(&gpu.download(&fused)?)
         );
     }
@@ -374,26 +374,26 @@ CPU reference, first four: 0.300000, 0.000000, 0.000000, 1.300000
 
 :::
 
-On a Mac with Metal, run the comparison and the two opt-in tests.
+On a machine with a GPU adapter (Metal on macOS, Vulkan on Linux, Vulkan or DX12 on Windows), run the comparison and the two opt-in tests.
 
 ```bash
-cargo run --quiet -p deriva-gpu --example fused_add_relu -- --metal
+cargo run --quiet -p deriva-gpu --example fused_add_relu -- --gpu
 cargo test -p deriva-gpu --test metal_fused_add_relu -- --ignored
 ```
 
-Recorded example output on Apple M3 using Rust 1.99.1.
+Recorded example output on Apple M3 (Metal) using Rust 1.99.1. The adapter line names your own adapter.
 
 ```text
 65 elements
 CPU reference, first four: 0.300000, 0.000000, 0.000000, 1.300000
-Metal adapter: Apple M3
-Two-pass Metal, first four: 0.300000, 0.000000, 0.000000, 1.300000
-Fused Metal, first four: 0.300000, 0.000000, 0.000000, 1.300000
+GPU adapter: Apple M3
+Two-pass GPU, first four: 0.300000, 0.000000, 0.000000, 1.300000
+Fused GPU, first four: 0.300000, 0.000000, 0.000000, 1.300000
 ```
 
 The Metal test run passed `fused_add_relu_agrees_with_cpu_and_two_pass_metal` and `fused_add_relu_preserves_admission_and_shape`. The tolerance check used the underlying numbers, before formatting.
 
-**Recheck the Part VI kernels after replacing the shader.** Run `cargo test -p deriva-gpu -- --ignored` on the Metal adapter. This also runs the earlier element-wise tests against the replacement, including the standalone ReLU selector. Use the individual `metal_fused_add_relu` run above when investigating only the new operation.
+**Recheck the Part VI kernels after replacing the shader.** Run `cargo test -p deriva-gpu -- --ignored` on your GPU adapter. This also runs the earlier element-wise tests against the replacement, including the standalone ReLU selector. Use the individual `metal_fused_add_relu` run above when investigating only the new operation.
 
 ## Results and threats to validity {#fused-validity}
 
@@ -407,7 +407,7 @@ The tests check numerical and admission behavior. The dispatch and tensor-buffer
 
 Keep the same operand construction and compare lengths 63, 64 and 65. Predict the active workgroup count for each length. To change the length, edit both `[..65]` slices in `crates/deriva-gpu/examples/fused_add_relu.rs` (`left[..65]` and `right[..65]`). If you also rerun the Metal test, edit its two slices and its `assert_eq!(observed.shape(), &[65])` in `crates/deriva-gpu/tests/metal_fused_add_relu.rs`.
 
-The example prints only the first four values, and a missed write would be at the final lane. Add a function beside `first_four` and print the last value of the CPU reference and of both Metal results:
+The example prints only the first four values, and a missed write would be at the final lane. Add a function beside `first_four` and print the last value of the CPU reference and of both GPU results:
 
 ```rust
 fn last(tensor: &Tensor) -> String {
@@ -422,9 +422,9 @@ fn last(tensor: &Tensor) -> String {
 ```rust
 // after the CPU reference line
 println!("CPU reference, last: {}", last(&cpu));
-// after the fused Metal line
-println!("Two-pass Metal, last: {}", last(&gpu.download(&staged)?));
-println!("Fused Metal, last: {}", last(&gpu.download(&fused)?));
+// after the fused GPU line
+println!("Two-pass GPU, last: {}", last(&gpu.download(&staged)?));
+println!("Fused GPU, last: {}", last(&gpu.download(&fused)?));
 ```
 
 The operands repeat every four lanes, and lanes 0, 1, 2 and 3 of each group of four give `0.3`, `0`, `0` and `1.3`. With `[..64]` the last value is `1.3` and with `[..65]` it is `0.3`, so a missed final write would show. With `[..63]` the last lane is an exact cancellation (`1.25 + (-1.25)`), so the correct value is `0` and a missed write could look the same. Take `[1..64]` instead: still 63 elements, with `1.3` at the final lane. Record each result and adapter before changing the fixture again.
@@ -433,7 +433,7 @@ The operands repeat every four lanes, and lanes 0, 1, 2 and 3 of each group of f
 
 - [ ] State the hypothesis, the checked fixture and the absolute error budget.
 - [ ] Trace the shared admission checks and explain why fusion can reuse the addition bound.
-- [ ] Reproduce the CPU example and record the hardware result if Metal is available.
+- [ ] Reproduce the CPU example and record the hardware result if a GPU adapter is available.
 - [ ] Distinguish a dispatch or logical-transfer count from a measured speedup.
 
 ## Next

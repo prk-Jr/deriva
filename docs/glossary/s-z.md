@@ -209,6 +209,14 @@ next: false
 - **Related.** [Reduction](/glossary/n-r#reduction).
 - **Introduced in.** [Numerical Precision](/course/part-3/theory/09-numerical-precision-in-tensor-computing#softmax).
 
+### Software adapter
+
+- **Definition.** An adapter whose graphics API is implemented on the CPU; wgpu reports it as `DeviceType::Cpu`. Mesa's lavapipe, a Vulkan driver, is an example.
+- **Intuition.** A GPU-shaped program running on ordinary CPU cores: useful to check that GPU code selects a device and computes correct values without GPU hardware, useless for judging GPU speed.
+- **Programming.** The course's Linux CI job runs the opt-in GPU tests on lavapipe.
+- **Related.** [Adapter](/glossary/a-c#adapter), [Power preference](/glossary/n-r#power-preference).
+- **Introduced in.** [GPU Execution Model](/course/part-6/theory/02-gpu-execution-model#portability).
+
 ### Spacing
 
 - **Definition.** The gap between a floating-point number and the next representable one. Also called the *ulp* (unit in the last place).

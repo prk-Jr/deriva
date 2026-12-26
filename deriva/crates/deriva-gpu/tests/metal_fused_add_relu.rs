@@ -1,4 +1,4 @@
-//! Numerical and admission checks for the fused Metal kernel.
+//! Numerical and admission checks for the fused GPU kernel.
 
 use deriva_gpu::{ComputeError, Gpu, GpuError};
 use deriva_tensor::Tensor;
@@ -6,7 +6,7 @@ use deriva_tensor::Tensor;
 const ABS_TOLERANCE: f64 = 5e-7;
 
 #[test]
-#[ignore = "requires a physical Metal adapter"]
+#[ignore = "requires a GPU adapter (Metal, Vulkan or DX12)"]
 fn fused_add_relu_agrees_with_cpu_and_two_pass_metal() {
     let left = [0.1, -0.2, 1.25, 0.6].repeat(17);
     let right = [0.2, -0.1, -1.25, 0.7].repeat(17);
@@ -35,7 +35,7 @@ fn fused_add_relu_agrees_with_cpu_and_two_pass_metal() {
 }
 
 #[test]
-#[ignore = "requires a physical Metal adapter"]
+#[ignore = "requires a GPU adapter (Metal, Vulkan or DX12)"]
 fn fused_add_relu_preserves_admission_and_shape() {
     let mut gpu = Gpu::new().unwrap();
     let scalar = gpu.upload(&Tensor::scalar(1.0)).unwrap();

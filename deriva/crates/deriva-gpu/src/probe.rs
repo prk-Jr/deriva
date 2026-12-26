@@ -5,7 +5,7 @@ use crate::{Gpu, compute::Job};
 const SHADER: &str = include_str!("shaders/float_probe.wgsl");
 
 #[test]
-#[ignore = "requires a physical Metal adapter"]
+#[ignore = "requires a GPU adapter (Metal, Vulkan or DX12)"]
 fn observes_raw_tanh_nan_predicate_and_max() {
     let mut gpu = Gpu::new().unwrap();
     let values = [
@@ -51,6 +51,7 @@ fn observes_raw_tanh_nan_predicate_and_max() {
     }
 
     // The ordinary finite control checks wiring. Exceptional rows are observations.
-    assert!((result[0] - 1.0_f32.tanh()).abs() < 2e-6);
+    // WGSL allows built-in tanh an absolute error of 1e-5; 2e-5 leaves room for rounding.
+    assert!((result[0] - 1.0_f32.tanh()).abs() < 2e-5);
     assert_eq!(&result[1..3], &[0.0, 1.0]);
 }
