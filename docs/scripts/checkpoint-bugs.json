@@ -271,11 +271,12 @@
         },
         "B": {
           "file": "crates/deriva-tensor/src/indexing.rs",
-          "find": "let base = self.to_contiguous();",
-          "replace": "let base = self.clone();",
+          "find": ".then(|| &self.storage[self.offset..self.offset + self.len()])",
+          "replace": ".then(|| &self.storage[..self.len()])",
           "fails": [
-            "indexing::tests::reshape_copies_only_when_it_must",
-            "shape_operations"
+            "accepts_transposed_and_broadcast_views",
+            "agrees_with_the_definition",
+            "indexing::tests::reshape_keeps_the_offset_of_a_contiguous_view"
           ]
         },
         "C": {
@@ -289,23 +290,35 @@
         },
         "D": {
           "file": "crates/deriva-tensor/src/broadcast.rs",
-          "find": "let missing = shape.len() - self.rank();",
-          "replace": "let missing = 0;",
+          "find": "            (a, 1) => Ok(a),\n",
+          "replace": "",
           "fails": [
+            "a_broadcast_operand_gets_a_gradient_of_its_own_shape",
+            "a_linear_layer_can_be_fitted_by_gradient_descent",
             "a_two_layer_network_with_softmax_and_cross_entropy",
+            "a_vector_aligns_with_the_last_axis_not_the_first",
             "binary_operations_with_every_kind_of_broadcast",
-            "broadcast::tests::broadcast_to_is_a_view_with_zero_strides",
+            "broadcast::tests::compatible_shapes_stretch",
             "broadcast_addition_matches_the_definition",
+            "broadcasting_is_symmetric",
+            "relu_does_not_hide_nan_in_the_backward_pass",
             "summing_back_is_the_mirror_image_of_stretching"
           ]
         },
         "E": {
           "file": "crates/deriva-tensor/src/reduce.rs",
-          "find": "values.iter().fold(f64::NEG_INFINITY, |best, &x| {",
-          "replace": "values.iter().fold(0.0, |best, &x| {",
+          "find": "lane.extend((0..size).map(|k| self.storage[start + k * stride]));",
+          "replace": "lane.extend((0..size).map(|k| self.storage[start + k]));",
           "fails": [
-            "reduce::tests::max_handles_negatives_and_propagates_nan",
-            "the_maximum_is_an_element_and_bounds_every_element"
+            "a_broadcast_operand_gets_a_gradient_of_its_own_shape",
+            "a_two_layer_network_with_softmax_and_cross_entropy",
+            "binary_operations_with_every_kind_of_broadcast",
+            "broadcast::tests::sum_to_shape_adds_the_copies",
+            "layout_never_changes_a_result",
+            "reduce::tests::reducing_an_axis_removes_it",
+            "reductions",
+            "summing_axis_by_axis_gives_the_total",
+            "summing_back_is_the_mirror_image_of_stretching"
           ]
         },
         "F": {
