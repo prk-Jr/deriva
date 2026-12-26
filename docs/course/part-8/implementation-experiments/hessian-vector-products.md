@@ -43,12 +43,12 @@ to the exact $H(x)v$, as the step $h$ goes from $1$ to $10^{-12}$?
 Two fixtures, both built from `Var` additions and multiplications only:
 
 - the theory page's $f(a,b) = a^2b + b^3$ at $(2, 1)$ with $v = (1, -1)$, where $Hv = (-2, -2)$ ([worked example](/course/part-8/advanced-theory/higher-order-differentiation#hessian-vector-product));
-- a quartic $f(x) = \tfrac14\sum_i x_i^4 + \tfrac12 x^\top A x$ in three variables, with a fixed symmetric $A$, gradient $g_i = x_i^3 + (Ax)_i$ and Hessian $H = \operatorname{diag}(3x_i^2) + A$.
+- a quartic in three variables, $f(x) = \tfrac14\sum_i x_i^4$ plus $\tfrac12 x^\top A x$, with a fixed symmetric $A$, gradient $g_i = x_i^3 + (Ax)_i$ and Hessian $H = \operatorname{diag}(3x_i^2) + A$.
 
 **Prediction.** Work these out from the theory before you run the example; the recorded run below checks them.
 
 - *The cubic has no truncation error.* Its gradient $(2ab,\ a^2 + 3b^2)$ is a quadratic polynomial, and a central difference of a quadratic is exact in real arithmetic. Its error should come only from rounding, and grow as $h$ shrinks: the two gradients agree in more leading digits, so their difference keeps fewer correct ones ([catastrophic cancellation](/course/theory/07-floating-point-precision#_1-catastrophic-cancellation)).
-- *The quartic has a known truncation error.* $(x+hv)^3 - (x-hv)^3 = 6x^2hv + 2h^3v^3$, so component $i$ of the central difference is $3x_i^2v_i + (Av)_i + h^2v_i^3$: the error is exactly $h^2 v_i^3$ in real arithmetic. With $\max_i |v_i| = 1$ it should be $h^2$ for large $h$.
+- *The quartic has a known truncation error.* $(x+hv)^3 - (x-hv)^3$ equals $6x^2hv + 2h^3v^3$, so component $i$ of the central difference is $3x_i^2v_i + (Av)_i + h^2v_i^3$: the error is exactly $h^2 v_i^3$ in real arithmetic. With $\max_i |v_i| = 1$ it should be $h^2$ for large $h$.
 - *The best step.* Rounding error in each gradient is about $\varepsilon |g|$ with $\varepsilon \approx 2.2\times10^{-16}$, and dividing by $2h$ gives an error of order $\varepsilon |g| / h$. Here $|g|$ is about 10. Balancing $h^2$ against $10^{-15}/h$ gives $h \approx 10^{-5}$ and a smallest error near $10^{-10}$. Order of magnitude only. [Why the best step is where it is](/course/theory/07-floating-point-precision#_2-why-the-best-step-is-where-it-is)
 
 ## Method {#hvp-method}
@@ -289,7 +289,7 @@ pub fn max_abs_diff(a: &[f64], b: &[f64]) -> f64 {
 The strongest tests use steps where the arithmetic is exact. With $h = 0.5$ and the chosen points, every intermediate value is a short binary fraction, so:
 
 - the cubic's central difference equals $(-2, -2)$ and $(4, 6)$ exactly, because its truncation error is zero;
-- the quartic's error equals $h^2v_i^3 = (0.25, -0.03125, 0.00390625)$ exactly, which checks the formula in the prediction component by component.
+- the quartic's error equals $h^2v_i^3$, that is $(0.25,$ $-0.03125,$ $0.00390625)$, exactly, which checks the formula in the prediction component by component.
 
 Other tests check the gradients against the hand derivatives, every column of the quartic Hessian, that a moderate step beats both extremes, that repeated gradients start from fresh state, and that bad steps, mismatched or empty inputs, a non-scalar function and NaN are handled visibly.
 
