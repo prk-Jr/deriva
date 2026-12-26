@@ -54,7 +54,15 @@ Build a custom pool once outside a timed steady-state loop when measuring reusab
 
 The state is per job's work grouping, not a stable thread-local object. Rayon may invoke initialization multiple times; do not expect exactly one buffer per worker or assign persistent worker IDs through it. `with_min_len(n)` on an indexed iterator prevents further splits that would produce chunks shorter than `n` *iterator items*. The original iterator can already be shorter than `n`. On a lane-index iterator those items are lanes; on chunk iterators they are chunks. This influences granularity without promising a particular schedule. [ParallelIterator's initialization adapters](https://docs.rs/rayon/1.12.0/rayon/iter/trait.ParallelIterator.html#method.map_init) describe the state model.
 
-## 5. Keep the visualization honest {#inspect}
+## 5. Observe workers and panics in tests {#parallel-test-primitives}
+
+The [parallel lesson](../implementation/02-parallel-tensor-operations)'s tests check two things that no output value shows: whether work left the calling thread, and what happens when a callback panics inside a worker.
+
+`thread::current().id()` returns a `ThreadId`, an opaque identity for the running thread. It is not a core number, and Rayon may run any job on any worker. A `HashSet<ThreadId>` collects the distinct identities seen. Callbacks run concurrently, so they insert through a [`Mutex`](/course/part-5/theory/09-synchronization#mutex): a `Mutex<HashSet<ThreadId>>` synchronizes the observations, not the arithmetic. Such instrumentation belongs in a test, not in a timed benchmark.
+
+`catch_unwind(|| operation())` returns `Ok` if the closure finishes and `Err` for an unwinding panic, including one that a Rayon worker raised and the pool passed back to the caller. Tests use it to observe a deliberately failing operation without treating that panic as an ordinary API result. It cannot catch process-aborting panics, and a panic hook can still print a message before capture. A captured closure must satisfy `UnwindSafe`, which marks an exception-safety boundary rather than guaranteeing recovery of arbitrary partially mutated state. Normal validation uses `Result`, not panic catching. [`catch_unwind` documentation](https://doc.rust-lang.org/std/panic/fn.catch_unwind.html) explains those limits.
+
+## 6. Keep the visualization honest {#inspect}
 
 The [inspector](/visual-lab/cpu-gpu-execution-inspector) uses fixed worker labels to explain assignments. Real Rayon work can be stolen and executed by different workers; its labels are not Rayon thread identities. Predict output positions and partial order, then run the [parallel lesson](../implementation/02-parallel-tensor-operations). Correct outputs must not depend on which worker did each chunk.
 
