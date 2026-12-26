@@ -37,6 +37,14 @@ next:
 - **Related.** [Weight](/glossary/s-z#weight), [Bias](/glossary/a-c#bias).
 - **Introduced in.** [Backpropagation](/course/part-2/theory/07-backpropagation#neuron).
 
+### Next-token prediction
+
+- **Definition.** Training a model to predict each token of a text from the ones before it.
+- **Intuition.** The text is its own label.
+- **Programming.** `next_token_window`.
+- **Related.** [Language model](/glossary/g-m#language-model).
+- **Introduced in.** [Sequences and Tokens](/course/part-10/theory/01-sequences-and-tokens#next-token).
+
 ### Node
 
 - **Definition.** One value in a computational graph, with the operation that produced it.
@@ -283,6 +291,21 @@ next:
 - **Related.** [Transpose](/glossary/s-z#transpose), [view](/glossary/s-z#view).
 - **Introduced in.** [Contiguous vs Non-contiguous Memory](/course/part-3/theory/04-contiguous-vs-non-contiguous-memory#view).
 
+### Permutation equivariance
+
+- **Definition.** Permuting the inputs permutes the outputs in the same way.
+- **Intuition.** Attention without positions treats its input as a set.
+- **Related.** [Positional encoding](#positional-encoding).
+- **Introduced in.** [Attention](/course/part-10/theory/03-attention#order-blind).
+
+### Perplexity
+
+- **Definition.** The exponential of the mean cross-entropy per token.
+- **Intuition.** The effective number of equally likely choices; uniform over $V$ tokens gives $V$.
+- **Mathematics.** $e^{L}$.
+- **Related.** [Cross-entropy](/glossary/a-c#cross-entropy).
+- **Introduced in.** [Training Language Models](/course/part-10/theory/07-training-language-models#perplexity).
+
 ### Poisoning
 
 - **Definition.** An advisory indication that a panic occurred while a mutex was held.
@@ -291,6 +314,19 @@ next:
 - **Programming.** `lock` returns an error; the caller chooses recovery or propagation.
 - **Related.** [Mutex](/glossary/g-m#mutex).
 - **Introduced in.** [Part V](/course/part-5/theory/09-synchronization#mutex).
+
+### Position-wise feedforward network
+
+- **Definition.** The MLP inside a transformer block, applied to every position separately with the same weights.
+- **Programming.** Two `deriva_nn::Linear` layers with relu in `TransformerBlock`.
+- **Related.** [Feedforward network](/glossary/d-f#feedforward-network).
+- **Introduced in.** [The Transformer Block](/course/part-10/theory/06-the-transformer-block#mlp).
+
+### Positional encoding
+
+- **Definition.** A vector per position added to the token embeddings so attention can use order.
+- **Related.** [Sinusoidal positional encoding](/glossary/s-z#sinusoidal-positional-encoding), [learned position embedding](/glossary/g-m#learned-position-embedding).
+- **Introduced in.** [Positional Information](/course/part-10/theory/05-positional-information#where).
 
 ### Post-order
 
@@ -316,6 +352,12 @@ next:
 - **Related.** [Activation function](/glossary/a-c#activation-function).
 - **Introduced in.** [Part IV theory](/course/part-4/theory/01-what-is-a-neuron#weighted-sum).
 
+### Pre-norm
+
+- **Definition.** Placing layer normalization at the input of each sub-layer, inside the residual branch: $x+f(\operatorname{LN}(x))$.
+- **Related.** [Layer normalization](/glossary/g-m#layer-normalization), [residual connection](#residual-connection).
+- **Introduced in.** [The Transformer Block](/course/part-10/theory/06-the-transformer-block#pre-norm).
+
 ### Primitive operation
 
 - **Definition.** An operation simple enough that its derivative is known.
@@ -339,6 +381,12 @@ next:
 - **Related.** [Benchmark](/glossary/a-c#benchmark), [timestamp query](/glossary/s-z#timestamp-query).
 - **Introduced in.** [GPU Profiling](/course/part-6/theory/10-gpu-profiling#measurement-boundaries).
 
+### Prompt
+
+- **Definition.** The tokens generation starts from.
+- **Programming.** The `prompt` argument of `generate`.
+- **Introduced in.** [Training Language Models](/course/part-10/theory/07-training-language-models#generation).
+
 ### Pseudorandom generator
 
 - **Definition.** A deterministic state machine producing a sequence intended to resemble random samples for a stated purpose.
@@ -356,6 +404,12 @@ next:
 - **Related.** [Function](/glossary/d-f#function), [closure](/glossary/a-c#closure).
 - **Introduced in.** [Understanding Functions §5](/course/theory/01-functions#_5-functions-in-programs-vs-functions-in-mathematics).
 
+### Quadratic cost of attention
+
+- **Definition.** The $T^2$ growth of attention's score computation and stored weights with sequence length $T$.
+- **Mathematics.** $2T^2d$ multiply-adds and $T^2$ weights per head and layer.
+- **Introduced in.** [Training Language Models](/course/part-10/theory/07-training-language-models#cost).
+
 ### Quantization scale
 
 - **Definition.** The positive spacing between adjacent values represented by an affine integer quantizer.
@@ -363,6 +417,13 @@ next:
 - **Mathematics.** The distance between reconstructed values for $q$ and $q+1$ is $s$.
 - **Related.** [Affine quantization](/glossary/a-c#affine-quantization), [Zero point](/glossary/s-z#zero-point).
 - **Introduced in.** [Quantization](/course/part-8/advanced-theory/quantization#affine-encoding).
+
+### Query
+
+- **Definition.** In attention, the projected vector a position uses to score the keys.
+- **Mathematics.** $Q=XW_Q$.
+- **Related.** [Key](/glossary/g-m#key).
+- **Introduced in.** [Attention](/course/part-10/theory/03-attention#qkv).
 
 ### Range
 
@@ -527,6 +588,14 @@ next:
 - **Programming.** Chaining kernels on resident tensors avoids reading every intermediate back to the host.
 - **Related.** [Device memory](/glossary/d-f#device-memory).
 - **Introduced in.** [Host and Device Memory](/course/part-6/theory/05-host-and-device-memory#resident-tensors).
+
+### Residual connection
+
+- **Definition.** Adding a sub-layer's input to its output: $y=x+f(x)$.
+- **Intuition.** Learn the change, keep the rest; a direct path for gradients.
+- **Programming.** The two `try_add`s in `TransformerBlock::forward`.
+- **Related.** [Vanishing gradient](/glossary/s-z#vanishing-gradient).
+- **Introduced in.** [The Transformer Block](/course/part-10/theory/06-the-transformer-block#residual).
 
 ### Result
 

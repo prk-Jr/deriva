@@ -12,6 +12,14 @@ next:
 
 [All sections](/glossary/) · [A–C](/glossary/a-c) · [D–F](/glossary/d-f) · **G–M** · [N–R](/glossary/n-r) · [S–Z](/glossary/s-z)
 
+### Gather
+
+- **Definition.** An operation that copies chosen rows (or elements) of a tensor by index; its backward pass adds gradients back into those rows.
+- **Intuition.** Indexing as a tensor operation.
+- **Programming.** Not in Deriva's `Var`; `select_rows` computes the same result as a one-hot matrix product.
+- **Related.** [Embedding table](/glossary/d-f#embedding-table).
+- **Introduced in.** [Embeddings](/course/part-10/theory/02-embeddings#cost).
+
 ### GEMM
 
 - **Definition.** General matrix-matrix multiplication with scaling and optional transposition.
@@ -137,6 +145,14 @@ next:
 - **Programming.** Compiled in by the wgpu Cargo features `metal`, `vulkan` and `dx12`, allowed by the instance's `wgpu::Backends` flags, and reported by `AdapterInfo::backend`. Deriva allows Metal on macOS, Vulkan on Linux, Vulkan or DX12 on Windows.
 - **Related.** [Backend](/glossary/a-c#backend) (Deriva's own, broader sense), [Adapter](/glossary/a-c#adapter), [Software adapter](/glossary/s-z#software-adapter).
 - **Introduced in.** [GPU Execution Model](/course/part-6/theory/02-gpu-execution-model#portability).
+
+### Greedy decoding
+
+- **Definition.** Choosing the highest-scoring token at every generation step.
+- **Intuition.** Always take the most likely next step; often ends in a loop.
+- **Programming.** `Decoding::Greedy`.
+- **Related.** [Temperature](/glossary/s-z#temperature), [autoregressive generation](/glossary/a-c#autoregressive-generation).
+- **Introduced in.** [Training Language Models](/course/part-10/theory/07-training-language-models#generation).
 
 ### Gustafson’s law {#gustafsons-law}
 
@@ -390,6 +406,13 @@ next:
 - **Related.** [Backend](/glossary/a-c#backend).
 - **Introduced in.** [Part VII theory](/course/part-7/theory/06-kernel-selection#cpu-selection).
 
+### Key
+
+- **Definition.** In attention, the projected vector a position offers to be matched against queries.
+- **Mathematics.** $K=XW_K$; scores are $q_i\cdot k_j$.
+- **Related.** [Query](/glossary/n-r#query), [value vector](/glossary/s-z#value-vector).
+- **Introduced in.** [Attention](/course/part-10/theory/03-attention#qkv).
+
 ### L2 penalty
 
 - **Definition.** An objective term proportional to the squared Euclidean norm of chosen weights.
@@ -406,6 +429,14 @@ next:
 - **Programming.** The argument of the function in `reduce_axis`.
 - **Related.** [Reduction](/glossary/n-r#reduction), [axis](/glossary/a-c#axis).
 - **Introduced in.** [Reductions](/course/part-3/theory/07-reductions#axis).
+
+### Language model
+
+- **Definition.** A model that assigns probabilities to the next token given the previous ones.
+- **Mathematics.** $P(x_{t+1}\mid x_0,\dots,x_t)$ at every position.
+- **Programming.** `Transformer` trained in `attn_charlm.rs`.
+- **Related.** [Next-token prediction](/glossary/n-r#next-token-prediction), [perplexity](/glossary/n-r#perplexity).
+- **Introduced in.** [Sequences and Tokens](/course/part-10/theory/01-sequences-and-tokens#next-token).
 
 ### Last-use release
 
@@ -433,6 +464,15 @@ next:
 - **Related.** [Dense layer](/glossary/d-f#dense-layer).
 - **Introduced in.** [Part IV theory](/course/part-4/theory/04-layers-and-networks#architecture).
 
+### Layer normalization
+
+- **Definition.** Rescaling each row to mean 0 and variance 1, followed by a learned per-column gain and shift.
+- **Intuition.** Keep every sub-layer's input at a predictable size.
+- **Mathematics.** $y_c=\gamma_c(x_c-\mu)/\sqrt{\sigma^2+\varepsilon}+\beta_c$.
+- **Programming.** `deriva_attention::LayerNorm`; the root as $\exp(-\tfrac12\ln(\sigma^2+\varepsilon))$.
+- **Related.** [Pre-norm](/glossary/n-r#pre-norm), [standardization](/glossary/s-z#standardization).
+- **Introduced in.** [The Transformer Block](/course/part-10/theory/06-the-transformer-block#layer-norm).
+
 ### Leading dimension
 
 - **Definition.** Physical storage spacing between adjacent major matrix slices in a BLAS layout.
@@ -458,6 +498,12 @@ next:
 - **Programming.** The composition of two ReLUs chooses backward slope 0 at zero in this engine.
 - **Related.** [Activation function](/glossary/a-c#activation-function).
 - **Introduced in.** [Part IV theory](/course/part-4/theory/03-activation-functions#relu).
+
+### Learned position embedding
+
+- **Definition.** A trained $[T_{\max}, d]$ table with one row per position, added to the token embeddings.
+- **Related.** [Positional encoding](/glossary/n-r#positional-encoding).
+- **Introduced in.** [Positional Information](/course/part-10/theory/05-positional-information#learned).
 
 ### Learning rate
 
@@ -559,6 +605,20 @@ next:
 - **Programming.** Check the initial bytes before decoding a version. A matching signature does not authenticate authorship.
 - **Related.** [Wire format](/glossary/s-z#wire-format).
 - **Introduced in.** [Part VII theory](/course/part-7/theory/08-serialization#wire-format).
+
+### Mask
+
+- **Definition.** A 0/1 matrix saying which entries an operation may use.
+- **Programming.** A `Tensor` of 0.0 and 1.0 passed to `masked_softmax`.
+- **Related.** [Causal mask](/glossary/a-c#causal-mask).
+- **Introduced in.** [Softmax Stability and Masking](/course/part-10/theory/04-softmax-stability-and-masking#causal-mask).
+
+### Masked softmax
+
+- **Definition.** Softmax over the allowed entries of each row only; masked entries get weight exactly 0.
+- **Programming.** `masked_softmax`: maximum over allowed entries as a constant, mask applied before and after `exp`.
+- **Related.** [Softmax](/glossary/s-z#softmax), [shift invariance](/glossary/s-z#shift-invariance).
+- **Introduced in.** [Softmax Stability and Masking](/course/part-10/theory/04-softmax-stability-and-masking#masking-methods).
 
 ### Master weights
 
@@ -711,6 +771,14 @@ next:
 - **Programming.** Adam uses averages of gradients and squared gradients.
 - **Related.** [Bias correction](/glossary/a-c#bias-correction).
 - **Introduced in.** [Part IV theory](/course/part-4/theory/06-optimizers#adam).
+
+### Multi-head attention
+
+- **Definition.** Several attention heads run in parallel, their outputs combined by an output projection.
+- **Mathematics.** $[H^{(1)}|\cdots|H^{(h)}]W_O=\sum_mH^{(m)}W_O^{(m)}$.
+- **Programming.** `MultiHeadAttention`, which adds the projected heads.
+- **Related.** [Attention head](/glossary/a-c#attention-head).
+- **Introduced in.** [Attention](/course/part-10/theory/03-attention#multi-head).
 
 ### Multilayer perceptron
 

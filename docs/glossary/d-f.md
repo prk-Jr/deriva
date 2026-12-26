@@ -65,6 +65,14 @@ next:
 - **Related.** [Mutex](/glossary/g-m#mutex).
 - **Introduced in.** [Part V](/course/part-5/theory/09-synchronization#partials).
 
+### Decoder-only transformer
+
+- **Definition.** A transformer of causal blocks that predicts the next token at every position; the architecture of language models.
+- **Mathematics.** Embeddings plus positions, $L$ blocks, a final layer norm, a linear layer to $V$ logits.
+- **Programming.** `deriva_attention::Transformer`.
+- **Related.** [Transformer](/glossary/s-z#transformer), [language model](/glossary/g-m#language-model).
+- **Introduced in.** [Training Language Models](/course/part-10/theory/07-training-language-models#loss).
+
 ### Dense layer
 
 - **Definition.** An affine layer in which every input feature connects to every output unit.
@@ -273,6 +281,30 @@ next:
 - **Programming.** `Tensor::map`, `Tensor::zip_with`.
 - **Related.** [Hadamard product](/glossary/g-m#hadamard-product).
 - **Introduced in.** [Element-wise Operations](/course/part-3/theory/06-element-wise-operations#element-wise).
+
+### Embedding
+
+- **Definition.** The learned vector that represents a token: one row of the embedding table.
+- **Intuition.** A token's coordinates, placed by training.
+- **Mathematics.** $E_i$, row $i$ of $E\in\mathbb R^{V\times d}$; equals $e_iE$ for the one-hot row $e_i$.
+- **Programming.** `Embedding::forward`.
+- **Related.** [Embedding table](#embedding-table), [one-hot encoding](/glossary/n-r#one-hot-encoding).
+- **Introduced in.** [Embeddings](/course/part-10/theory/02-embeddings#from-names).
+
+### Embedding table
+
+- **Definition.** The $[V, d]$ parameter matrix holding one embedding per token.
+- **Mathematics.** Its gradient is $X^{\mathsf T}G$: each used token's row gets the sum of its positions' gradients.
+- **Programming.** `Embedding::table`.
+- **Related.** [Embedding](#embedding), [gather](/glossary/g-m#gather).
+- **Introduced in.** [Embeddings](/course/part-10/theory/02-embeddings#gradient).
+
+### Embedding width
+
+- **Definition.** The number $d$ of entries in each embedding, and in each position's vector throughout the model.
+- **Programming.** `TransformerConfig::dim`.
+- **Related.** [Embedding](#embedding).
+- **Introduced in.** [Embeddings](/course/part-10/theory/02-embeddings#width).
 
 ### Enum
 

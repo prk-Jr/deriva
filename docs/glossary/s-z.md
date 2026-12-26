@@ -52,6 +52,13 @@ next: false
 - **Related.** [Vector](#vector).
 - **Introduced in.** [Gradients](/course/theory/05-gradients#vectors).
 
+### Scaled dot-product attention
+
+- **Definition.** Attention whose scores are query-key dot products divided by $\sqrt{d_k}$.
+- **Intuition.** The division keeps initial scores near unit size so softmax does not saturate.
+- **Related.** [Attention](/glossary/a-c#attention).
+- **Introduced in.** [Attention](/course/part-10/theory/03-attention#scaling).
+
 ### Scoped kernel selection
 
 - **Definition.** A temporary choice of kernel confined to a Rust call scope.
@@ -102,6 +109,12 @@ next: false
 - **Related.** [Tangent](#tangent), [Adjoint](/glossary/a-c#adjoint).
 - **Introduced in.** [Forward-Mode Differentiation](/course/part-2/theory/04-forward-mode-differentiation).
 
+### Self-attention
+
+- **Definition.** Attention in which queries, keys and values all come from the same sequence.
+- **Related.** [Attention](/glossary/a-c#attention).
+- **Introduced in.** [Attention](/course/part-10/theory/03-attention#soft-lookup).
+
 ### Send
 
 - **Definition.** A Rust auto trait indicating safe transfer of ownership between threads.
@@ -110,6 +123,11 @@ next: false
 - **Programming.** The compiler determines it from a type's contents and implementations.
 - **Related.** [Sync](#sync).
 - **Introduced in.** [Part V](/course/part-5/theory/02-cores-and-threads#thread-safety).
+
+### Sequence
+
+- **Definition.** An ordered list whose order carries meaning, of varying length.
+- **Introduced in.** [Sequences and Tokens](/course/part-10/theory/01-sequences-and-tokens#sequence).
 
 ### Serialization
 
@@ -134,6 +152,14 @@ next: false
 - **Programming.** `Tensor::shape`.
 - **Related.** [Axis](/glossary/a-c#axis), [rank](/glossary/n-r#rank).
 - **Introduced in.** [Tensor Shapes and Dimensions](/course/part-3/theory/02-tensor-shapes-and-dimensions#shape).
+
+### Shift invariance
+
+- **Definition.** Softmax is unchanged when the same constant is added to every score of a row.
+- **Mathematics.** $e^{s_j+c}/\sum_me^{s_m+c}=e^{s_j}/\sum_me^{s_m}$.
+- **Programming.** Why the row maximum can be subtracted as a `Var::constant`.
+- **Related.** [Softmax](#softmax).
+- **Introduced in.** [Softmax Stability and Masking](/course/part-10/theory/04-softmax-stability-and-masking#shift).
 
 ### Sigmoid
 
@@ -176,6 +202,13 @@ next: false
 - **Programming.** Part VII additionally counts operand occurrences and requires one edge before removing the temporary.
 - **Related.** [Use count](#use-count).
 - **Introduced in.** [Part VII theory](/course/part-7/theory/04-operator-fusion#single-consumer).
+
+### Sinusoidal positional encoding
+
+- **Definition.** Fixed position codes: column pair $i$ is $(\sin\omega_ip,\cos\omega_ip)$ with $\omega_i=10000^{-2i/d}$.
+- **Mathematics.** $\mathrm{PE}(p)\cdot\mathrm{PE}(p+k)=\sum_i\cos\omega_ik$ depends only on $k$.
+- **Programming.** `sinusoidal_positions`.
+- **Introduced in.** [Positional Information](/course/part-10/theory/05-positional-information#sinusoidal).
 
 ### Slice
 
@@ -487,6 +520,12 @@ next: false
 - **Related.** [Data parallelism](/glossary/d-f#data-parallelism).
 - **Introduced in.** [Part V](/course/part-5/theory/06-parallelism-vs-concurrency#distinction).
 
+### Temperature
+
+- **Definition.** A positive number dividing the logits before sampling; below 1 sharpens, above 1 flattens the distribution.
+- **Programming.** `Decoding::Sample { temperature, .. }`.
+- **Introduced in.** [Training Language Models](/course/part-10/theory/07-training-language-models#generation).
+
 ### Temporal locality
 
 - **Definition.** Reusing the same memory location close together in time.
@@ -573,6 +612,16 @@ next: false
 - **Related.** [Profiling](/glossary/n-r#profiling), [compute pass](/glossary/a-c#compute-pass).
 - **Introduced in.** [GPU Profiling](/course/part-6/theory/10-gpu-profiling#timestamps).
 
+### Token
+
+- **Definition.** The unit of text a model reads, identified by a token id.
+- **Introduced in.** [Sequences and Tokens](/course/part-10/theory/01-sequences-and-tokens#tokens).
+
+### Tokenization
+
+- **Definition.** Cutting text into tokens.
+- **Introduced in.** [Sequences and Tokens](/course/part-10/theory/01-sequences-and-tokens#tokens).
+
 ### Topological order
 
 - **Definition.** An order in which every node comes after its inputs.
@@ -621,6 +670,17 @@ next: false
 - **Programming.** Allows different closures to be stored in one collection, at the cost of an indirect call. This is called dynamic dispatch.
 - **Related.** [Generic](/glossary/g-m#generic), [monomorphization](/glossary/g-m#monomorphization).
 - **Introduced in.** [Rust Building Blocks §4](/course/theory/08-rust-building-blocks#the-alternative-trait-objects-dyn-fn).
+
+### Transformer
+
+- **Definition.** A network built from attention and position-wise MLPs with residual connections and normalization, without recurrence.
+- **Introduced in.** [Attention](/course/part-10/theory/03-attention#history).
+
+### Transformer block
+
+- **Definition.** One layer of a transformer: attention and an MLP, each with a layer norm and a residual connection.
+- **Programming.** `TransformerBlock`.
+- **Introduced in.** [The Transformer Block](/course/part-10/theory/06-the-transformer-block#block).
 
 ### Transpose
 
@@ -676,6 +736,11 @@ next: false
 - **Related.** [Barrier](/glossary/a-c#barrier), [workgroup](#workgroup).
 - **Introduced in.** [GPU Synchronization](/course/part-6/theory/09-gpu-synchronization#uniformity).
 
+### Unigram model
+
+- **Definition.** A predictor that gives each token its overall frequency, ignoring context.
+- **Introduced in.** [Training Language Models](/course/part-10/theory/07-training-language-models#perplexity).
+
 ### Unit roundoff
 
 - **Definition.** An upper bound on the relative error from rounding a result to nearest under the usual model, which excludes overflow and underflow.
@@ -730,6 +795,12 @@ next: false
 - **Programming.** Track remaining operand uses and protect the selected output.
 - **Related.** [Use count](#use-count).
 - **Introduced in.** [Part VII theory](/course/part-7/theory/05-memory-planning#last-use).
+
+### Value vector
+
+- **Definition.** In attention, the projected vector a position hands over when attended to.
+- **Mathematics.** $V=XW_V$; outputs are weighted averages of value rows.
+- **Introduced in.** [Attention](/course/part-10/theory/03-attention#qkv).
 
 ### Vanishing gradient
 
@@ -788,6 +859,12 @@ next: false
 - **Programming.** The root `Cargo.toml` after step 1 of the implementation lesson.
 - **Related.** [Workspace](#workspace).
 - **Introduced in.** [Numerical Derivatives in Rust, step 1](/course/implementation/01-numerical-derivatives#step-1-—-turn-the-repository-into-a-workspace).
+
+### Vocabulary
+
+- **Definition.** The set of distinct tokens a model knows; its size is $V$.
+- **Programming.** `deriva_attention::Vocabulary`.
+- **Introduced in.** [Sequences and Tokens](/course/part-10/theory/01-sequences-and-tokens#tokens).
 
 ### Warm-up
 

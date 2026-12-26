@@ -24,7 +24,7 @@ Also published:
 - **Visual Laboratory:** all eight planned instruments (Function, Derivative and Gradient explorers; Computational Graph Inspector; Backpropagation Animator; Tensor Explorer; Neural Network Playground; CPU/GPU Execution Inspector).
 - **Learning Journey:** start, how-to-use, roadmap and progress pages, with opt-in, browser-local completion tracking and no percentages.
 - **Engineering Workshop:** every planned page, including Benchmarking, is published.
-- **Reference Library:** glossary of 412 terms, notation, Rust concepts, algorithms, technology decisions, bibliography.
+- **Reference Library:** glossary of 455 terms, notation, Rust concepts, algorithms, technology decisions, bibliography.
 - **Research Journal:** questions, experiments, findings, future investigations.
 - **Decision records:** 0001–0018.
 
@@ -257,6 +257,10 @@ The owner approved both open suggestions. Every Part I–VII theory page (65) no
 ## GPU backends beyond Metal (2026-12-26)
 
 Part VI's device code selects its wgpu backend by operating system: Metal on macOS, Vulkan on Linux, Vulkan or DX12 on Windows (decision 0020, amending 0012). Every host-side rule is unchanged (`f32` only, element and magnitude caps, NaN and infinity rejection). Part VI theory 2 gains a section on backends, adapters and portability; the probe's NaN rows are labelled as Metal observations, and the `tanh(1)` probe tolerance follows WGSL's 1e-5 bound. A new non-required workflow (`gpu.yml`) runs the opt-in GPU tests of `deriva-gpu` and `deriva-engine` on Mesa's lavapipe, a Vulkan driver on the CPU. Recorded GPU outputs stay labelled with the Apple M3 / Metal stack. Hardware Vulkan was type-checked only, and DX12 has never been built.
+
+## Part X: Attention and Transformers (2026-12-26)
+
+Part X adds 7 theory lessons, 5 implementation lessons and practice pages (exercises, 9 experiments, a checkpoint with six debugging bugs) for a new crate, `deriva-attention`, built only from existing `Var` operations (decision 0021): one-hot embeddings, sinusoidal positions, a masked stable softmax, multi-head attention, layer norm with the square root composed from `exp` and `ln`, a pre-norm transformer block, a k-back task and a character language model trained on a public-domain excerpt of the Declaration of Independence. No earlier crate or lesson changed and no dependency was added. Verified on Apple M3: `verify:code` for Parts I–VIII and X (49 lessons, 47 outputs, 17 milestones), `verify:practice` (13 pages), the Part X checkpoint bugs, and 36 of 36 mutants killed. Training outputs are `Output of (macOS)` (platform maths); Linux runs them without comparing. Part IX (Convolutional Networks) is listed as Upcoming until its pages are published. 43 glossary terms were added.
 
 ## Known limitations and open decisions
 
