@@ -343,7 +343,7 @@ mod tests {
 
 ### Milestone 1: run the operation tests {#milestone-operation-tests}
 
-The rest of the engine only uses `Op` through `forward` and `local_derivatives`, so the crate already compiles with the new variants. Run the unit tests of `op.rs`; all nine pass (the `test` lines may appear in a different order, and the timing may differ):
+No code outside `op.rs` matches on every `Op` variant (the rest of the engine builds, compares and inspects particular variants), so the crate already compiles with the new variants. Run the unit tests of `op.rs`; all nine pass (the `test` lines may appear in a different order, and the timing may differ):
 
 ::: code-group
 
@@ -648,8 +648,8 @@ Save this short program as `crates/deriva-autograd/examples/graph_snapshot.rs` (
 ```rust [crates/deriva-autograd/examples/graph_snapshot.rs (milestone 2)]
 //! # Example: the new operations (first version)
 //!
-//! **Demonstrates:** subtraction, division, powers, relu and numbers on
-//! either side of an operator, with gradients from one backward pass.
+//! **Demonstrates:** subtraction, division, powers, relu and a number on
+//! the left of an operator, with gradients from one backward pass.
 //!
 //! **Run:** `cargo run --example graph_snapshot`
 //!
