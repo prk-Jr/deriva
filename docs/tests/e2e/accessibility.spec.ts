@@ -11,6 +11,7 @@ import type { Page } from '@playwright/test'
 import { expect, open, test } from './fixtures'
 
 const PAGES = [
+  '/',
   '/course/',
   '/course/theory/01-functions',
   '/course/theory/03-the-chain-rule',
