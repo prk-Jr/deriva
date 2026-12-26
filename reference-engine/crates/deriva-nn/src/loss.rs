@@ -30,7 +30,9 @@ pub fn mean_squared_error(prediction: &Var, target: &Tensor) -> Result<Var, NnEr
 ///
 /// # Errors
 ///
-/// If the logits are not a matrix with at least one column.
+/// If the logits are not a matrix with at least one column, and
+/// [`NnError::NotFinite`] if a logit is not finite or a row's shifted logits
+/// are not representable (for example `[1e308, -1e308]`).
 pub fn log_softmax(logits: &Var) -> Result<Var, NnError> {
     let value = logits.value();
     if value.rank() != 2 {
@@ -54,7 +56,9 @@ pub fn log_softmax(logits: &Var) -> Result<Var, NnError> {
 ///
 /// # Errors
 ///
-/// [`NnError::LabelOutOfRange`].
+/// [`NnError::LabelOutOfRange`], or [`TensorError::SizeOverflow`] (inside
+/// [`NnError::Tensor`]) before anything is allocated if the matrix is too
+/// large to store.
 pub fn one_hot(labels: &[usize], classes: usize) -> Result<Tensor, NnError> {
     let count = deriva_tensor::shape::element_count(&[labels.len(), classes])?;
     let mut data = vec![0.0; count];
@@ -74,7 +78,8 @@ pub fn one_hot(labels: &[usize], classes: usize) -> Result<Tensor, NnError> {
 /// # Errors
 ///
 /// If the logits are not a matrix, the number of labels differs from the
-/// number of rows or is 0, or a label is out of range.
+/// number of rows or is 0, or a label is out of range. [`NnError::NotFinite`]
+/// as for [`log_softmax`].
 pub fn cross_entropy(logits: &Var, labels: &[usize]) -> Result<Var, NnError> {
     let log_p = log_softmax(logits)?;
     let shape = log_p.shape();

@@ -8,7 +8,8 @@ use std::fmt;
 /// Because no variant holds an `f64`, the type can be `Eq`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum TensorError {
-    /// The number of elements in a shape does not fit in `usize`.
+    /// The number of elements in a shape does not fit in `usize`, or that many
+    /// `f64` values would not fit in one allocation.
     SizeOverflow {
         /// The shape whose product overflowed.
         shape: Vec<usize>,
@@ -82,7 +83,7 @@ impl fmt::Display for TensorError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::SizeOverflow { shape } => {
-                write!(f, "shape {shape:?} has more elements than usize can count")
+                write!(f, "shape {shape:?} has too many elements to store")
             }
             Self::DataLength { expected, actual } => {
                 write!(f, "shape needs {expected} elements, got {actual}")

@@ -103,6 +103,19 @@ fn wrong_shapes_are_errors_for_every_method() {
         matmul(&tall, &wide),
         Err(TensorError::SizeOverflow { .. })
     ));
+    // m * n fits in usize, but m * n f64s would not fit in memory.
+    let tall = Tensor::zeros(&[usize::MAX / 8, 0]).unwrap();
+    let wide = Tensor::zeros(&[0, 1]).unwrap();
+    assert!(matches!(
+        matmul(&tall, &wide),
+        Err(TensorError::SizeOverflow { .. })
+    ));
+    for method in Method::ALL {
+        assert!(matches!(
+            matmul_with(method, &tall, &wide),
+            Err(TensorError::SizeOverflow { .. })
+        ));
+    }
 }
 
 #[test]

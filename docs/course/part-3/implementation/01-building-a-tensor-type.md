@@ -130,7 +130,8 @@ use std::fmt;
 /// Because no variant holds an `f64`, the type can be `Eq`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum TensorError {
-    /// The number of elements in a shape does not fit in `usize`.
+    /// The number of elements in a shape does not fit in `usize`, or that many
+    /// `f64` values would not fit in one allocation.
     SizeOverflow {
         /// The shape whose product overflowed.
         shape: Vec<usize>,
@@ -204,7 +205,7 @@ impl fmt::Display for TensorError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::SizeOverflow { shape } => {
-                write!(f, "shape {shape:?} has more elements than usize can count")
+                write!(f, "shape {shape:?} has too many elements to store")
             }
             Self::DataLength { expected, actual } => {
                 write!(f, "shape needs {expected} elements, got {actual}")
@@ -254,10 +255,14 @@ impl std::error::Error for TensorError {}
 | Primitive | Why here |
 | --- | --- |
 | `try_fold` + `checked_mul` | A product that detects overflow ([Theory 2 §5](/course/part-3/theory/02-tensor-shapes-and-dimensions#usize)) · [Collections and options](/course/theory/08-rust-building-blocks#rust-collections-and-options) |
+| `Option::filter` | Keeps `Some(count)` only if the closure returns `true` for it, otherwise gives `None`: here, when the count is too large to allocate · [Collections and options](/course/theory/08-rust-building-blocks#rust-collections-and-options) |
+| `isize::MAX as usize / size_of::<f64>()` | `isize` is the signed pointer-sized integer, and `isize::MAX` bytes is the largest allocation Rust allows. `size_of::<f64>()` is 8, the bytes per value; `as usize` converts the positive maximum without loss. A `const`, so it is computed at compile time |
 | `ok_or_else` | Turns `None` into an `Err`, building the error only when needed · [Collections and options](/course/theory/08-rust-building-blocks#rust-collections-and-options) |
 | `(0..n).rev()` | Strides grow from the last axis ([Theory 3 §4](/course/part-3/theory/03-memory-layout-and-strides#deriving-strides)) |
 
 The zero check comes first: `[usize::MAX, 2, 0]` has no elements, although multiplying from the left would overflow. Once the count is known to fit, no stride can overflow, because every stride divides the count.
+
+A count that fits in `usize` can still be too large to store. Rust limits every allocation to `isize::MAX` bytes, and a vector that asks for more panics with "capacity overflow". At 8 bytes per `f64` that allows at most `isize::MAX / 8` elements, about $2^{60}$ on a 64-bit target. `element_count` reports a larger count as `SizeOverflow` too, so `Tensor::zeros(&[1 << 61, 1])` is an error and not a panic.
 
 *Alternative not chosen:* a `Shape` struct wrapping the `Vec`. It would be useful if shapes had more behaviour; two functions do not justify it.
 
@@ -274,7 +279,8 @@ use crate::TensorError;
 ///
 /// # Errors
 ///
-/// [`TensorError::SizeOverflow`] if the product does not fit in `usize`.
+/// [`TensorError::SizeOverflow`] if the product does not fit in `usize`, or
+/// if that many `f64` values would need more than `isize::MAX` bytes.
 pub fn element_count(shape: &[usize]) -> Result<usize, TensorError> {
     if shape.contains(&0) {
         return Ok(0);
@@ -282,16 +288,21 @@ pub fn element_count(shape: &[usize]) -> Result<usize, TensorError> {
     shape
         .iter()
         .try_fold(1_usize, |count, &size| count.checked_mul(size))
+        .filter(|&count| count <= MAX_ELEMENTS)
         .ok_or_else(|| TensorError::SizeOverflow {
             shape: shape.to_vec(),
         })
 }
 
+/// The most `f64` values one allocation can hold: Rust limits every
+/// allocation to `isize::MAX` bytes.
+const MAX_ELEMENTS: usize = isize::MAX as usize / size_of::<f64>();
+
 /// Row-major strides: how many elements apart neighbours on each axis are.
 ///
 /// # Errors
 ///
-/// [`TensorError::SizeOverflow`] if the element count does not fit in `usize`.
+/// [`TensorError::SizeOverflow`], as for [`element_count`].
 pub fn row_major_strides(shape: &[usize]) -> Result<Vec<usize>, TensorError> {
     let mut strides = vec![0; shape.len()];
     if element_count(shape)? == 0 {
@@ -333,6 +344,13 @@ mod tests {
             element_count(&shape),
             Err(TensorError::SizeOverflow { shape })
         );
+        // A count that fits in usize can still be too large to allocate.
+        assert_eq!(element_count(&[MAX_ELEMENTS]), Ok(MAX_ELEMENTS));
+        let shape = vec![MAX_ELEMENTS + 1];
+        assert_eq!(
+            element_count(&shape),
+            Err(TensorError::SizeOverflow { shape })
+        );
     }
 
     #[test]
@@ -363,7 +381,7 @@ mod tests {
 
 - `fmt_axis` is recursive: it follows strides one axis at a time. It therefore already works for the views of lesson 2. Recursion depth equals the rank, so it is safe.
 - Constructors that take a shape return `Result`, because a shape can be impossible. `scalar`, `vector` and `arange` cannot fail that way.
-- An element count that fits in `usize` can still exceed the vector’s allocation limits or the memory available. The constructors use ordinary `Vec` allocation, which may panic for an excessive capacity or invoke Rust’s allocation-error handler. `SizeOverflow` reports overflow of the shape’s element count.
+- `SizeOverflow` reports a count that does not fit in `usize` or exceeds Rust’s allocation limit (Step 3). A count below that limit can still exceed the memory available. The constructors use ordinary `Vec` allocation, which then invokes Rust’s allocation-error handler.
 - `len` is the number of elements, following `Vec`. Clippy asks every type with `len` to have `is_empty`.
 
 *Alternatives not chosen:* an owned `Vec<f64>`, `Rc<[f64]>`, and borrowed views are compared in [Theory 4 §7](/course/part-3/theory/04-contiguous-vs-non-contiguous-memory#decision). Generic elements (`Tensor<T>`) wait until a second number type is needed.
@@ -590,6 +608,11 @@ mod tests {
             Tensor::zeros(&[usize::MAX, 2]),
             Err(TensorError::SizeOverflow { .. })
         ));
+        // About 2^61 elements fit in usize, but not 8 bytes each in memory.
+        assert!(matches!(
+            Tensor::zeros(&[usize::MAX / 8, 1]),
+            Err(TensorError::SizeOverflow { .. })
+        ));
     }
 
     #[test]
@@ -737,7 +760,7 @@ rank 3: rank 3, shape [2, 2, 2], strides [4, 2, 1], 8 element(s)
   [0.5, 0.5]]]
 
 rejected: shape needs 4 elements, got 3
-rejected: shape [18446744073709551615, 2] has more elements than usize can count
+rejected: shape [18446744073709551615, 2] has too many elements to store
 ```
 
 :::

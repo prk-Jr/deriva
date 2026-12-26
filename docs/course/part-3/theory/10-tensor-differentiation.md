@@ -88,7 +88,7 @@ Element-wise rules work per element because $Y_j$ depends only on $X_j$: the sum
 
 The comparison `x > 0.0` is false for NaN, so a rule written as "1 if positive, else 0" gives gradient 0. The forward pass would show NaN, while the backward pass would look like a merely inactive unit. No number is right, so the slope is NaN. For the same reason the rule *multiplies* by the slope instead of writing 0 outright: $\text{NaN} \times 0$ is NaN, so a NaN arriving from later operations is not hidden either. (An infinite gradient times 0 is also NaN: again a visible failure.)
 
-The same principle applies to $\ln$ in the other direction. For a negative element the value is NaN, but $\bar Y / A$ would be an ordinary number ($-1$ at $-1$ for $\bar Y = 1$), so the gradient would hide the failure. The rule replaces each negative $A$ by NaN before dividing, which leaves every other element's result unchanged.
+The same principle applies to $\ln$ in the other direction. For a negative element the value is NaN, but $\bar Y / A$ would be an ordinary number ($-1$ at $-1$ for $\bar Y = 1$), so the gradient would hide the failure. The rule replaces each negative $A$ by NaN before dividing, which leaves every positive element's result unchanged. It also replaces $-0$ by $0$: they are the same point, so both get the slope $+\infty$.
 
 ### Rules under broadcasting {#broadcast-rule}
 

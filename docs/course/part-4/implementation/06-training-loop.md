@@ -271,7 +271,8 @@ impl Standardizer {
     ///
     /// # Errors
     ///
-    /// If a tensor operation fails.
+    /// If a tensor operation fails, and [`NnError::NotFinite`] if a mean or
+    /// variance overflows (for example for features of ±1e200).
     pub fn fit(data: &Dataset) -> Result<Self, NnError> {
         let x = data.features();
         let mean = x.mean_axis(0, true)?;
@@ -294,7 +295,8 @@ impl Standardizer {
     ///
     /// # Errors
     ///
-    /// If the dataset has another number of features.
+    /// If the dataset has another number of features, and
+    /// [`NnError::NotFinite`] if a standardized feature is not finite.
     pub fn apply(&self, data: &Dataset) -> Result<Dataset, NnError> {
         if data.width() != self.mean.len() {
             return Err(NnError::Shape {
@@ -1006,6 +1008,12 @@ fn a_constant_feature_becomes_zero_and_not_nan() {
     let data = Dataset::new(tiny, vec![0, 1], 2).unwrap();
     let scaled = Standardizer::fit(&data).unwrap().apply(&data).unwrap();
     assert_eq!(scaled.features().to_vec(), [1.0, -1.0]);
+    // A small spread around a large mean is a spread too.
+    let offset = Tensor::from_vec(vec![1000.0, 1000.5, 999.5], &[3, 1]).unwrap();
+    let data = Dataset::new(offset, vec![0; 3], 1).unwrap();
+    let scaled = Standardizer::fit(&data).unwrap().apply(&data).unwrap();
+    let variance = scaled.features().map(|x| x * x).mean().unwrap();
+    assert!((variance - 1.0).abs() < 1e-12, "{variance}");
     let wide = numbered(2);
     assert!(Standardizer::fit(&data).unwrap().apply(&wide).is_err());
 }
@@ -1495,6 +1503,11 @@ fn optimizers_refuse_computed_parameters_before_updating_anything() {
 #[test]
 fn one_hot_reports_shape_overflow() {
     assert!(deriva_nn::loss::one_hot(&[0, 0], usize::MAX).is_err());
+    // The count fits in usize, but that many f64s would not fit in memory.
+    assert!(matches!(
+        deriva_nn::loss::one_hot(&[0], usize::MAX / 8),
+        Err(NnError::Tensor(TensorError::SizeOverflow { .. }))
+    ));
 }
 
 #[test]

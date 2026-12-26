@@ -168,4 +168,8 @@ describe('log outside its domain', () => {
     assert.ok(Number.isNaN(localDerivative('log', [-1], 0, Number.NaN).value))
     assert.equal(localDerivative('log', [4], 0, Math.log(4)).value, 0.25)
   })
+
+  it('has slope +∞ at both zeros: −0 is the same point as 0', () => {
+    for (const u of [0, -0]) assert.equal(localDerivative('log', [u], 0, -Infinity).value, Infinity)
+  })
 })

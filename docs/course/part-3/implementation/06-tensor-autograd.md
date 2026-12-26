@@ -705,7 +705,7 @@ impl fmt::Debug for Var {
 - Each stack entry carries a flag. First visit: push the node again with `true`, then its parents. The second time, its parents are done, so it joins the order.
 - `sum_to_shape` appears **once**, after every rule. For operations that do not broadcast it changes nothing.
 - **`relu_slope` is NaN at NaN.** `NaN > 0.0` is false, so a rule without the check would return gradient 0: the value would show the failure and the gradient would hide it. Multiplying by the slope, instead of choosing between `g` and `0.0`, also keeps a NaN that *arrives* from later operations ([Theory 10 §4](/course/part-3/theory/10-tensor-differentiation#relu-nan)). Part II's engine makes the same choice.
-- **`ln_domain` keeps ln's gradient NaN where its value is NaN.** For a negative element, `ln` gives NaN but `g / x` alone would give an ordinary number (−1 at −1), hiding the failure. Replacing negative elements by NaN before dividing changes nothing else: every other element still gets exactly `g / x` ([Theory 10 §4](/course/part-3/theory/10-tensor-differentiation#relu-nan)). Part II's `log` makes the same choice.
+- **`ln_domain` keeps ln's gradient NaN where its value is NaN.** For a negative element, `ln` gives NaN but `g / x` alone would give an ordinary number (−1 at −1), hiding the failure. Replacing negative elements by NaN before dividing changes nothing for positive elements: they still get exactly `g / x` ([Theory 10 §4](/course/part-3/theory/10-tensor-differentiation#relu-nan)). It also turns `-0.0` into `0.0`. Both are the same point, where the slope is $+\infty$; `g / -0.0` alone would give $-\infty$ for a positive `g`. Part II's `log` makes the same choice.
 - The gradients of a pass live in their own map, and each node's total is added to its stored gradient when that node is visited. Adding straight into the stored gradients would let a second pass propagate the first pass's totals again.
 - Stored gradients are made contiguous, so `as_slice` works for optimizers.
 
@@ -779,10 +779,11 @@ fn parent_gradients(node: &Node, g: &Tensor) -> Result<Vec<Tensor>, TensorError>
 }
 
 /// ln is NaN for a negative input, so its slope must be NaN there too.
-/// Dividing by NaN gives NaN; any other input is returned unchanged, so
-/// `g / x` keeps its exact value where ln is defined.
+/// Dividing by NaN gives NaN. `-0.0` becomes `0.0`, the same point, so its
+/// slope is +inf like that of `0.0`, not -inf. Positive inputs are returned
+/// unchanged, so `g / x` keeps its exact value where ln is defined.
 fn ln_domain(x: f64) -> f64 {
-    if x < 0.0 { f64::NAN } else { x }
+    if x < 0.0 { f64::NAN } else { x.abs() }
 }
 
 /// The slope of relu. NaN has no slope, and answering 0 would hide it.
@@ -1015,6 +1016,11 @@ fn misuse_is_reported() {
         Err(TensorError::NotALeaf)
     );
     assert!(x.set_value(Tensor::scalar(1.0)).is_err());
+    let t = Tensor::vector(&[1.0, 2.0, 3.0, 6.0]);
+    assert_eq!(
+        Var::new(t.clone()).mean().unwrap().value().item(),
+        t.mean().ok()
+    );
     assert!(Var::new(Tensor::vector(&[])).mean().is_err());
 }
 
@@ -1062,6 +1068,10 @@ fn ln_does_not_hide_its_domain_in_the_backward_pass() {
     let grad = x.grad().unwrap().to_vec();
     assert!(grad[0].is_nan(), "{grad:?}");
     assert_eq!(grad[1..], [f64::INFINITY, 2.0, 0.5]);
+    // -0.0 is the same point as 0.0, so it gets the same slope.
+    let x = Var::new(Tensor::vector(&[-0.0, 0.0]));
+    x.ln().sum().backward().unwrap();
+    assert_eq!(x.grad().unwrap().to_vec(), [f64::INFINITY, f64::INFINITY]);
 }
 
 #[test]

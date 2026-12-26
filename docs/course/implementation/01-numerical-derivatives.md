@@ -256,7 +256,7 @@ Each row comes from the theory:
 | `x + h` or `x - h` rounds back to `x` | Spacing ([Numbers §4](/course/theory/06-numbers-inside-a-computer#when-adding-a-small-number-changes-nothing)); lopsided at powers of two ([Numbers §4](/course/theory/06-numbers-inside-a-computer#the-spacing-is-lopsided-at-powers-of-two)) | `StepTooSmall` |
 | `x + h` or `x - h` overflows to infinity | Overflow ([Numbers §5](/course/theory/06-numbers-inside-a-computer#_5-the-special-values)) | `StepTooLarge` |
 | `f` returns `NaN` or infinity | The calculation can leave its domain, overflow, or explicitly return a non-finite value. | `NonFiniteEvaluation` |
-| The quotient overflows | Finite inputs, infinite result | `NonFiniteResult` |
+| The quotient, or the difference of the samples, overflows | Finite inputs, infinite result | `NonFiniteResult` |
 
 **What validation cannot catch.** The sample-point checks reject a step if a required offset rounds back to `x`. Getting distinct sample points is only a starting condition for a useful answer:
 
@@ -507,7 +507,12 @@ pub enum DerivativeError {
         /// The non-finite value it returned.
         value: f64,
     },
-    /// Every sample was finite, but the difference quotient overflowed.
+    /// Every sample was finite, but the estimate is not.
+    ///
+    /// Either the quotient overflowed, or the difference of the two samples
+    /// did before the division. The second can happen even when the true
+    /// quotient fits: with samples `f64::MAX` and `-f64::MAX` and `h = 1`, the
+    /// central difference is `f64::MAX`, but their difference is infinite.
     NonFiniteResult {
         /// The non-finite estimate.
         value: f64,
@@ -589,6 +594,8 @@ where
 /// Returns a [`DerivativeError`] when `x` is not finite, `h` is not a finite
 /// positive number, `x + h` or `x - h` rounds to `x` or overflows, the
 /// function returns a non-finite value, or the quotient overflows.
+/// [`DerivativeError::NonFiniteResult`] is also returned when
+/// `f(x + h) - f(x - h)` overflows, even if the true quotient would fit.
 ///
 /// # Examples
 ///

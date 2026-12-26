@@ -122,6 +122,15 @@ fn validates_shapes_output_size_dispatch_and_range() {
         gpu.matmul(&product, &a),
         Err(ComputeError::ArithmeticRange { .. })
     ));
+    // The bound must grow with k: eight products of 2^48 add to 2^51.
+    let row = gpu
+        .upload(&Tensor::full(&[1, 8], (1_u64 << 48) as f64).unwrap())
+        .unwrap();
+    let column = gpu.upload(&Tensor::ones(&[8, 1]).unwrap()).unwrap();
+    let dot = gpu.matmul(&row, &column).unwrap();
+    let got = gpu.download(&dot).unwrap().item().unwrap();
+    assert_eq!(got, (1_u64 << 51) as f64);
+    assert!(got <= dot.magnitude_bound());
 
     let foreign = Gpu::new()
         .unwrap()

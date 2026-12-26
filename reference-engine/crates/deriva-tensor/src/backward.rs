@@ -63,10 +63,11 @@ fn parent_gradients(node: &Node, g: &Tensor) -> Result<Vec<Tensor>, TensorError>
 }
 
 /// ln is NaN for a negative input, so its slope must be NaN there too.
-/// Dividing by NaN gives NaN; any other input is returned unchanged, so
-/// `g / x` keeps its exact value where ln is defined.
+/// Dividing by NaN gives NaN. `-0.0` becomes `0.0`, the same point, so its
+/// slope is +inf like that of `0.0`, not -inf. Positive inputs are returned
+/// unchanged, so `g / x` keeps its exact value where ln is defined.
 fn ln_domain(x: f64) -> f64 {
-    if x < 0.0 { f64::NAN } else { x }
+    if x < 0.0 { f64::NAN } else { x.abs() }
 }
 
 /// The slope of relu. NaN has no slope, and answering 0 would hide it.

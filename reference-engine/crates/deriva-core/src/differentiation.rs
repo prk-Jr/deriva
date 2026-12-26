@@ -89,7 +89,12 @@ pub enum DerivativeError {
         /// The non-finite value it returned.
         value: f64,
     },
-    /// Every sample was finite, but the difference quotient overflowed.
+    /// Every sample was finite, but the estimate is not.
+    ///
+    /// Either the quotient overflowed, or the difference of the two samples
+    /// did before the division. The second can happen even when the true
+    /// quotient fits: with samples `f64::MAX` and `-f64::MAX` and `h = 1`, the
+    /// central difference is `f64::MAX`, but their difference is infinite.
     NonFiniteResult {
         /// The non-finite estimate.
         value: f64,
@@ -171,6 +176,8 @@ where
 /// Returns a [`DerivativeError`] when `x` is not finite, `h` is not a finite
 /// positive number, `x + h` or `x - h` rounds to `x` or overflows, the
 /// function returns a non-finite value, or the quotient overflows.
+/// [`DerivativeError::NonFiniteResult`] is also returned when
+/// `f(x + h) - f(x - h)` overflows, even if the true quotient would fit.
 ///
 /// # Examples
 ///

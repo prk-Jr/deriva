@@ -143,6 +143,11 @@ fn unusual_shapes_and_bad_axes_behave_like_the_reference() {
         reductions::sum_axis(&large, 1),
         Err(TensorError::AxisOutOfRange { axis: 1, rank: 1 })
     );
+    let wide = Tensor::zeros(&[0, usize::MAX / 8]).unwrap();
+    assert!(matches!(
+        reductions::sum_axis(&wide, 0),
+        Err(TensorError::SizeOverflow { .. })
+    ));
 }
 
 #[test]

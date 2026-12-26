@@ -144,7 +144,8 @@ impl Standardizer {
     ///
     /// # Errors
     ///
-    /// If a tensor operation fails.
+    /// If a tensor operation fails, and [`NnError::NotFinite`] if a mean or
+    /// variance overflows (for example for features of ±1e200).
     pub fn fit(data: &Dataset) -> Result<Self, NnError> {
         let x = data.features();
         let mean = x.mean_axis(0, true)?;
@@ -167,7 +168,8 @@ impl Standardizer {
     ///
     /// # Errors
     ///
-    /// If the dataset has another number of features.
+    /// If the dataset has another number of features, and
+    /// [`NnError::NotFinite`] if a standardized feature is not finite.
     pub fn apply(&self, data: &Dataset) -> Result<Dataset, NnError> {
         if data.width() != self.mean.len() {
             return Err(NnError::Shape {
