@@ -52,6 +52,25 @@ for (const name of INSTRUMENTS) {
   })
 }
 
+const DIAGRAMS: [route: string, name: string][] = [
+  ['/course/part-3/theory/07-reductions', 'axis-reduction'],
+  ['/course/part-3/theory/08-matrix-multiplication', 'matrix-product'],
+  ['/course/part-3/theory/10-tensor-differentiation', 'worked-example-graph'],
+]
+
+for (const [route, name] of DIAGRAMS) {
+  test(`diagram ${name} renders with an accessible name`, async ({ page, consoleProblems }) => {
+    void consoleProblems
+    await open(page, route)
+    const diagram = page.locator(`svg[data-tensor-diagram="${name}"]`)
+    await expect(diagram).toBeVisible()
+    await expect(diagram).toHaveAttribute('role', 'img')
+    expect(await diagram.locator('title').textContent()).toBeTruthy()
+    expect((await diagram.boundingBox())?.height ?? 0).toBeGreaterThan(150)
+    expect(await horizontalOverflow(page)).toBe(0)
+  })
+}
+
 test('lessons show their measured size', async ({ page, consoleProblems }) => {
   void consoleProblems
   await open(page, '/course/implementation/01-numerical-derivatives')

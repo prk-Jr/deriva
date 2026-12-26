@@ -110,6 +110,55 @@ One example, two inputs, one output: $X = [[1, 2]]$, $W = \begin{bmatrix} 3 \\ 4
 
 $\bar W$ has $W$'s shape, as it must.
 
+<figure style="margin: 1.5rem 0">
+  <svg data-tensor-diagram="worked-example-graph" viewBox="0 0 340 558" role="img" aria-labelledby="worked-graph-title worked-graph-desc" style="display: block; width: 100%; max-width: 340px; height: auto; margin: 0 auto" font-family="system-ui, sans-serif">
+    <title id="worked-graph-title">The graph of the worked example, with forward values and gradients</title>
+    <desc id="worked-graph-desc">Leaves X equal to 1, 2 (data, no gradient), W equal to 3 and 4 (gradient 12 and 24), b equal to 5 (gradient 12, summed over the stretched axis) and T equal to 10 (no gradient). P equals X times W is 11, gradient 12. Q equals P plus b is 16, gradient 12. E equals Q minus T is 6, gradient 12, the sum of two contributions of 6. S equals E times E element-wise is 36, gradient 1. L equals the sum of S is 36, with seed gradient 1. Arrows point from inputs to results; gradients flow back against them.</desc>
+    <rect x="8" y="8" width="150" height="62" rx="8" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="83.0" y="27" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">X · data</text>
+    <text x="83.0" y="46" text-anchor="middle" font-size="13" fill="currentColor">value [[1, 2]]</text>
+    <text x="83.0" y="64" text-anchor="middle" font-size="13" fill="currentColor">constant: no gradient</text>
+    <rect x="182" y="8" width="150" height="62" rx="8" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="257.0" y="27" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">W · parameter</text>
+    <text x="257.0" y="46" text-anchor="middle" font-size="13" fill="currentColor">value [[3], [4]]</text>
+    <text x="257.0" y="64" text-anchor="middle" font-size="13" font-weight="600" fill="var(--vp-c-brand-1)">grad [[12], [24]]</text>
+    <rect x="8" y="104" width="150" height="62" rx="8" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="83.0" y="123" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">P = X W · matmul</text>
+    <text x="83.0" y="142" text-anchor="middle" font-size="13" fill="currentColor">value [[11]]</text>
+    <text x="83.0" y="160" text-anchor="middle" font-size="13" font-weight="600" fill="var(--vp-c-brand-1)">grad [[12]]</text>
+    <rect x="182" y="104" width="150" height="62" rx="8" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="257.0" y="123" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">b · parameter, [1]</text>
+    <text x="257.0" y="142" text-anchor="middle" font-size="13" fill="currentColor">value [5]</text>
+    <text x="257.0" y="160" text-anchor="middle" font-size="13" font-weight="600" fill="var(--vp-c-brand-1)">grad [12], summed</text>
+    <rect x="8" y="200" width="150" height="62" rx="8" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="83.0" y="219" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">Q = P + b · add</text>
+    <text x="83.0" y="238" text-anchor="middle" font-size="13" fill="currentColor">value [[16]]</text>
+    <text x="83.0" y="256" text-anchor="middle" font-size="13" font-weight="600" fill="var(--vp-c-brand-1)">grad [[12]]</text>
+    <rect x="182" y="200" width="150" height="62" rx="8" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="257.0" y="219" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">T · target</text>
+    <text x="257.0" y="238" text-anchor="middle" font-size="13" fill="currentColor">value [[10]]</text>
+    <text x="257.0" y="256" text-anchor="middle" font-size="13" fill="currentColor">constant: no gradient</text>
+    <rect x="95" y="296" width="150" height="62" rx="8" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="170.0" y="315" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">E = Q − T · sub</text>
+    <text x="170.0" y="334" text-anchor="middle" font-size="13" fill="currentColor">value [[6]]</text>
+    <text x="170.0" y="352" text-anchor="middle" font-size="13" font-weight="600" fill="var(--vp-c-brand-1)">grad [[12]] = 6 + 6</text>
+    <rect x="95" y="392" width="150" height="62" rx="8" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="170.0" y="411" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">S = E ⊙ E · mul</text>
+    <text x="170.0" y="430" text-anchor="middle" font-size="13" fill="currentColor">value [[36]]</text>
+    <text x="170.0" y="448" text-anchor="middle" font-size="13" font-weight="600" fill="var(--vp-c-brand-1)">grad [[1]]</text>
+    <rect x="95" y="488" width="150" height="62" rx="8" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="170.0" y="507" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">L = sum(S)</text>
+    <text x="170.0" y="526" text-anchor="middle" font-size="13" fill="currentColor">value 36</text>
+    <text x="170.0" y="544" text-anchor="middle" font-size="13" font-weight="600" fill="var(--vp-c-brand-1)">grad 1 (the seed)</text>
+    <path d="M83 70v33m-5-5 5 5 5-5 M257 70L120 103m1-7-1 7 7 1 M83 166v33m-5-5 5 5 5-5 M257 166L130 199m1-7-1 7 7 1 M83 262L150 295m-7 1 7-1-1-7 M257 262L210 295m-7 0 7 0 0-7 M150 358v33m-5-5 5 5 5-5 M190 358v33m-5-5 5 5 5-5 M170 454v33m-5-5 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <g font-size="12" font-weight="600" fill="var(--vp-c-brand-1)">
+      <text x="128" y="380" text-anchor="end">+6</text>
+      <text x="212" y="380">+6</text>
+    </g>
+  </svg>
+  <figcaption>Arrows run forward, from inputs to results; the backward pass walks them in reverse. Gradients (the last line of each node) have the shape of their value, the two arrows from E to S each bring back 6, and b's gradient is summed over the axis it was stretched along.</figcaption>
+</figure>
+
 ## 6. The graph {#graph}
 
 Each operation records a **node**: the result, the operation, and its **parents** (inputs). The terms are those of Part II:
@@ -121,6 +170,8 @@ Each operation records a **node**: the result, the operation, and its **parents*
 - **Gradient accumulation.** A value used twice receives two contributions, which are added.
 
 **Two accumulations.** Each tensor backward pass collects fresh contributions for the chain rule. As it visits each reachable variable that needs a gradient, it adds that variable’s completed pass gradient to its stored gradient, including at intermediates. Calling `Var::zero_grad()` clears only that variable. In Part II, `Value::zero_grad()` walks the whole reachable graph. In Part III training, clearing the retained parameters and building a fresh loss graph gives fresh intermediates. If you keep the same tensor graph and want independent stored gradients, clear each retained variable you plan to inspect.
+
+**Seeing it in the Visual Lab.** The [Computational Graph Inspector](/visual-lab/computational-graph-inspector) and the [Backpropagation Animator](/visual-lab/backpropagation-animator) show Part II's *scalar* graphs, and the ideas carry over unchanged: topological order, a gradient completed before it is passed on, and two contributions added where a value is used twice. Three things differ for tensors. Each node holds a whole tensor, and its gradient has that tensor's shape. A broadcast operand's gradient is summed back to its own shape, as $b$'s is in the figure above. And a product's rule multiplies by a transposed operand ($\bar W = X^\top \bar P$) instead of by a single number. The instruments load scalar snapshots only, so use them for the graph mechanics and this page's figure for shapes.
 
 **Why $L$ must be a scalar.** Starting with $\bar L = 1$ assumes one output. For a matrix output there would be no single question to answer.
 

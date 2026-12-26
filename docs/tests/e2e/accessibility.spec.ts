@@ -16,6 +16,7 @@ const PAGES = [
   '/course/theory/03-the-chain-rule',
   '/course/implementation/01-numerical-derivatives',
   '/course/part-2/theory/07-backpropagation',
+  '/course/part-3/theory/10-tensor-differentiation',
   '/course/part-7/implementation/06-integrated-training-engine',
   '/course/progress',
   '/glossary/',
