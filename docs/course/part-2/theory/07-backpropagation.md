@@ -119,6 +119,14 @@ A **graph snapshot** is a JSON record of the nodes, values, gradients and steps 
 
 [Seppo Linnainmaa’s 1976 paper](https://papers.baulab.info/papers/also/Linnainmaa-1976.pdf#page=7) gives a reverse traversal for rounding-error analysis. In 1986, [Rumelhart, Hinton and Williams](https://www.cs.toronto.edu/~hinton/absps/naturebp.pdf) showed how to use backpropagation to train a network and learn useful hidden representations.
 
+## Key ideas {#key-ideas}
+
+- Backpropagation takes a topological order, resets the gradients of computed nodes, adds the seed $1$ to the root, and visits nodes users-first, adding `node.grad * local derivative` to each input.
+- Each edge is handled exactly once, so the work is proportional to nodes plus edges.
+- In the neuron $o = \tanh(x_1 w_1 + x_2 w_2 + b)$, the backward pass gives $\bar s = 1 - o^2$. Additions copy it to both products and to $b$, each multiplication scales it by the other input, and $\bar w_2 = 0$ because its input is $0$.
+- In a training step, backpropagation is only the backward step. It computes derivatives; the update $p \leftarrow p - \eta\,\bar p$ is gradient descent.
+- A derivative rule can live in a stored closure or in an `enum` of operations. Deriva uses the enum, because snapshots need to know what each node is and rules can be tested directly on plain numbers.
+
 ## Common misconceptions
 
 - **"Backpropagation is the learning algorithm."** It computes gradients. Gradient descent, or another optimiser, uses them.

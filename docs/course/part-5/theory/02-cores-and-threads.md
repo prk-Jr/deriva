@@ -76,6 +76,15 @@ The map implementation creates the output vector outside the scope, partitions i
 
 In the [inspector](/visual-lab/cpu-gpu-execution-inspector), increase CPU workers from one to four for twelve elements. Count three elements per worker. Real threads need not advance together or finish in worker-number order. Keeping ownership separate from timing makes the reasoning valid even when the scheduler changes its choices.
 
+## Key ideas {#key-ideas}
+
+- A core is an execution resource; a thread is a schedulable sequence of execution that the operating system assigns to available resources. Reported parallelism is a configuration hint, not a count of equal, independent cores.
+- Ideal balanced compute time is $W/P$; real execution adds scheduling, communication and imbalance.
+- `Send` lets ownership cross a thread boundary and `Sync` lets a shared reference cross it. They are safety properties, not promises of simultaneous execution or deterministic answers.
+- `Arc` shares an allocation with atomic ownership counts. Immutable tensors and borrowed slices can be shared; the single-threaded `Rc<RefCell<...>>` autograd graph is not.
+- `thread::scope` bounds worker lifetimes so workers can borrow local buffers, and it joins them before returning. Giving each worker its own output slice avoids locks.
+- Reason about ownership separately from timing: real threads need not advance together or finish in worker-number order.
+
 ## Common misconceptions
 
 - A software thread is a physical core. Threads are scheduled onto execution resources.

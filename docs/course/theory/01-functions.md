@@ -138,6 +138,15 @@ You do not need to understand these yet. They are here so you can see why this l
 
 Deep learning mostly uses functions with many inputs, not one. Everything in this lesson carries over. We start with one input because it can be drawn.
 
+## Key ideas {#key-ideas}
+
+- A function is a rule that assigns to each allowed input exactly one output. The output does not have to depend on the input.
+- In $f(x)$, $f$ is the name, $x$ is the input, and the parentheses mean "apply $f$ to". $f : \mathbb{R} \to \mathbb{R}$ says which kind of input maps to which kind of output, like a type signature.
+- The domain is the set of allowed inputs, the codomain is the declared set of outputs, and the range is the set of outputs that actually occur. Evaluating $\sqrt{x}$ slightly left of $0$, outside its domain, gives `NaN` in floating-point arithmetic.
+- The graph of $f$ is the set of points $(x, f(x))$. Any vertical line crosses the graph of a function at most once.
+- A program function that always gives the same output for the same input and has no side effects is a pure function. Deriva's numerical methods take pure functions, passed as closures.
+- Models, losses and activations are all functions, and a deep network is many simple functions composed one after another.
+
 ## 7. Common misconceptions
 
 - **"A function is a formula."** A formula is one way to describe a function. Tables, graphs and programs describe functions too. $|x|$ is often defined in two pieces: $x$ when $x \ge 0$, and $-x$ otherwise.

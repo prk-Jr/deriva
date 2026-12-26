@@ -81,6 +81,14 @@ The practical rule: **compare numerical results across platforms with tolerances
 - **Non-finite values can disrupt training.** The log of zero produces negative infinity, and a large positive exponential can overflow to positive infinity. A later operation such as subtracting two infinities of the same sign produces NaN. NaN can then travel through the loss and into parameter gradients.
 - **Gradient checking uses tolerances.** When finite differences are used to test automatic differentiation in Part II, the comparison must allow for the errors described in this lesson.
 
+## Key ideas {#key-ideas}
+
+- Subtracting two nearly equal numbers makes their tiny earlier rounding errors large relative to the small result. This is catastrophic cancellation, and the forward difference does exactly this subtraction before dividing by a tiny $h$.
+- Truncation error is roughly proportional to $h$ for the forward difference and to $h^2$ for the central difference. Rounding error, estimated roughly, has a scale of $\frac{\varepsilon\,|f(x)|}{h}$ and grows as $h$ shrinks.
+- Balancing the two gives a best step of $h \approx \sqrt{\varepsilon} \approx 1.5 \times 10^{-8}$ for the forward difference and $h \approx \sqrt[3]{\varepsilon} \approx 6 \times 10^{-6}$ for the central difference, when $f$ and its derivatives are around size 1.
+- The best forward step often grows with $|x|$, at a rate that depends on the function. $h = \sqrt{\varepsilon}\,\max(1, |x|)$ is a conservative starting guide.
+- Functions such as `f64::sin` have unspecified precision, and cancellation magnifies last-bit differences. Compare numerical results across platforms with tolerances, never digit-for-digit.
+
 ## 5. Common misconceptions
 
 - **"A smaller step always means a better derivative."** True on paper; false once rounding error dominates.

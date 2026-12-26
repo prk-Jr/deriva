@@ -119,6 +119,15 @@ Shape mistakes depend on data, so the compiler cannot find them all. Following [
 
 Layers are chosen so shapes connect: a layer of shape `[784, 128]` must be followed by one of shape `[128, …]`. The batch axis passes through unchanged. When a framework reports an error, it is most often two shapes that do not connect.
 
+## Key ideas {#key-ideas}
+
+- A shape is the ordered list of a tensor's axis sizes. Its length is the rank, and it says how to group numbers that would otherwise be ambiguous.
+- The element count is the product of the sizes, $N = \prod_{k=0}^{r-1} d_k$. The empty shape `[]` has one element, because an empty product is $1$; a zero size gives zero elements.
+- A reshape lists the same elements, in the same order, under another shape with the same count. It is not a transpose.
+- Shapes tell you whether an expression makes sense before you compute anything: for example, a matrix product takes `[m, k]` and `[k, n]` to `[m, n]`.
+- Sizes are `usize`, and the element count uses `checked_mul` with `try_fold`, so an overflow gives `None` instead of a wrong count.
+- A tensor stores its shape as a `Vec<usize>`, functions receive shapes as `&[usize]` slices, and impossible shapes are returned as variants of an error `enum` carrying the shapes involved.
+
 ## Common misconceptions
 
 - **"A scalar has shape `[1]`."** That is a vector of one element. A scalar has shape `[]`.

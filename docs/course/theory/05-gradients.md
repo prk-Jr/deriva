@@ -241,6 +241,15 @@ let dot: f64 = a.iter().zip(b).map(|(x, y)| x * y).sum();
 
 When a gradient fails, the caller wants both the coordinate and the original cause. `map_err` adds the coordinate as the error leaves the loop: `result.map_err(|source| MyError { index, source })?`. See [Formatting and error chains](/course/theory/08-rust-building-blocks#rust-error-formatting) for the `Error::source` contract.
 
+## Key ideas {#key-ideas}
+
+- A vector is an ordered list of numbers. Its length is $\lVert \mathbf{a} \rVert = \sqrt{a_1^2 + \dots + a_n^2}$, and the dot product $\mathbf{a} \cdot \mathbf{b} = \lVert \mathbf{a} \rVert \, \lVert \mathbf{b} \rVert \cos\theta$ measures agreement in direction.
+- The gradient $\nabla f(\mathbf{x})$ is the vector of all partial derivatives at a point, with one component per input.
+- The slope in the direction of a unit vector $\mathbf{u}$ is $\nabla f \cdot \mathbf{u}$. It is largest along the gradient, so the gradient points in the direction of steepest ascent, and its length is the slope in that direction.
+- Gradient descent repeats $\mathbf{x}_{k+1} = \mathbf{x}_k - \eta\, \nabla f(\mathbf{x}_k)$. "Converged" means the stopping tolerance was met, not that the best answer was found.
+- On $f(x) = \frac{c}{2}x^2$ each step multiplies $x$ by $1 - \eta c$: the method converges for $0 < \eta < 2/c$ and diverges for $\eta > 2/c$. With several curvatures, the steepest direction limits the learning rate.
+- In Rust, a function that takes `&[f64]` accepts arrays and `Vec`s alike. The course returns a new `Vec` for gradients and uses `&mut` for the update step.
+
 ## Common misconceptions
 
 - **"The gradient points to the minimum."** It points uphill, and its opposite is the locally steepest way down, which need not aim at the minimum.

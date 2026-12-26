@@ -86,6 +86,15 @@ The [implementation](../implementation/01-linear-layer) therefore builds a layer
 
 A learned feature can appear in a hidden layer: its output becomes an input to later layers. The network learns numerical transformations that help its objective. It does not assign a human interpretation to each unit automatically.
 
+## Key ideas {#key-ideas}
+
+- A neuron computes the pre-activation $z = \sum_{i=1}^{d} w_i x_i + b$: the weights scale the input features and the bias shifts the result. Features are supplied to the model; weights and the bias are adjustable.
+- An activation function $\phi$ turns the pre-activation into the output, $a = \phi(z)$. Without a nonlinear activation, compositions of weighted sums remain weighted sums; with the identity activation the unit is affine.
+- One neuron is already a graph of products, a sum, a bias addition and an activation. Part III's tensor graph differentiates it; no second differentiation system is needed.
+- Backward from a loss gives each parameter's gradient. Its sign says how increasing that parameter would initially change the loss, and learning takes a small step in the opposite direction.
+- A dense layer is several neurons reading the same feature vector, computed at once by matrix multiplication. Its weights are a matrix and its biases a vector, stored in `Var` leaves.
+- "Neuron" names a mathematical unit. The weighted sum and activation omit biological timing, chemistry and learning mechanisms.
+
 ## Common misconceptions
 
 - **A weight is the importance of a feature in isolation.** Rescaling the feature changes the needed weight. Other features and subsequent layers also affect its role.

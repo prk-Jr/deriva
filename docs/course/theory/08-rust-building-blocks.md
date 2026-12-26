@@ -328,6 +328,15 @@ Part I illustrates `Cell` and boxed trait objects, and uses `Box<dyn Error>` in 
 
 Part II uses `Rc<Node>` with separate mutable fields. A `Vec` of nodes addressed by index is another design. It can avoid per-node reference counting and dynamic borrow checks by giving the graph ownership of the whole collection. [Part II graph design](/course/part-2/theory/03-computational-graphs)
 
+## Key ideas {#key-ideas}
+
+- Cargo builds crates from packages. The project is a workspace, so later parts can add their own crates with shared build settings.
+- A reference lends access without transferring ownership: `&T` is shared, `&mut T` is exclusive. A lifetime describes how long a borrow must be valid.
+- A closure is an anonymous function that can capture variables from its surroundings. The implementation requires `Fn` because a finite difference calls `f` several times; `Fn` does not guarantee a pure function.
+- A generic function with a trait bound such as `F: Fn(f64) -> f64` is specialised for each concrete type (monomorphization). A `dyn Fn` trait object uses dynamic dispatch and lets different closures be stored together.
+- The implementation returns `Result` with an `enum` error, so the caller learns why a computation failed, and `?` returns early on `Err`.
+- A type containing `f64` can derive `PartialEq` but not `Eq`, because `NaN != NaN`. Unit tests can see private items; integration tests and doc tests see only the public API.
+
 ## 10. Common misconceptions
 
 - **"A closure is just a lambda without captures."** Rust closures are anonymous function expressions. A closure can capture variables from its surroundings, and a closure with no captures is still a closure.

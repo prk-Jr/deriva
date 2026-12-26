@@ -56,6 +56,15 @@ For scale, normal nearest rounding to binary32 near one has unit roundoff $u=2^{
 
 A possible mixed-precision system keeps narrow activations but uses a wider accumulator or a wider master copy of its weights. A master copy is the version updated by the optimizer. **Loss scaling** multiplies the loss by a scale factor before backpropagation so the chain rule carries that factor into the gradients. This can preserve small gradients that would otherwise round to zero during narrow backward computation. Divide by the scale in wider arithmetic before the optimizer uses those gradients. Scaling cannot recover values already lost to rounding. The scale can also make some gradients overflow, so a training implementation needs non-finite checks and a policy such as skipping an update and trying a smaller scale. Part VII keeps training in `f64`. [Mixed Precision Training](https://arxiv.org/abs/1710.03740).
 
+## Key ideas {#key-ideas}
+
+- Precision is how finely nearby values can be distinguished; range is how large or small a magnitude can be. `f32` has 24 significant binary digits for normal numbers and `f64` has 53.
+- Narrowing can lose bits that widening never recovers: $1+2^{-24}$ rounds to $1$ in binary32.
+- Binary16 has eleven significant bits and a smallest positive normal of $2^{-14}$. Bfloat16 has eight significant bits but keeps binary32's exponent range, so a gradient of $10^{-8}$ stays nonzero in bfloat16 and rounds to zero in binary16.
+- All Part VII training uses `f64`. The Metal forward backend narrows on upload, computes in `f32` and widens checked results, with finite checks at the boundary.
+- Compare finite GPU and reference values with $|g-r|\le a+b|r|$. A tolerance shown on one fixture holds for that fixture and device, not for arbitrary inputs.
+- A possible mixed-precision training system keeps narrow activations with a wider accumulator or master copy of the weights. Loss scaling can preserve small gradients but can make some overflow, so training needs non-finite checks.
+
 ## Common misconceptions
 
 - Widening a device result recovers the precision lost during upload.

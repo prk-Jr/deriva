@@ -116,6 +116,15 @@ The owned design is the right one when tensors are small or never transposed.
 
 Swapping axes or taking a basic slice can produce a view. PyTorch exposes this distinction with `view`, `reshape`, `is_contiguous` and `contiguous`. Its `reshape` may return a view or a copy, depending on the layout.
 
+## Key ideas {#key-ideas}
+
+- A view uses another tensor's storage with its own shape, strides and offset. Transpose swaps two axes' sizes and strides, select adds $i \cdot s_k$ to the offset and drops the axis, and narrow adds $\text{start} \cdot s_k$ to the offset and shortens the axis. Each costs the same for ten elements or ten million.
+- A tensor is contiguous if its elements, in row-major order, occupy consecutive cells. The test compares its strides with those of a fresh row-major tensor of that shape, ignoring axes of size 1; empty tensors count as contiguous.
+- A contiguous tensor is an ordinary slice `&[f64]`, so loops are simple and neighbours share cache lines. A non-contiguous tensor needs the position formula for every element, or a copy.
+- Deriva reshapes contiguous tensors as views and copies others first, because the elements of a non-contiguous tensor may need steps that no single stride produces.
+- Tensors are immutable: every operation creates a new tensor, so aliases that share storage cannot change each other's data.
+- Storage is shared through `Arc<[f64]>`. The reference count drops the data after the last handle goes away, atomic counting makes it safe across threads, and broadcasting and automatic differentiation can reuse the data without copying it.
+
 ## Common misconceptions
 
 - **"A transpose rearranges memory."** A view only swaps two sizes and two strides.

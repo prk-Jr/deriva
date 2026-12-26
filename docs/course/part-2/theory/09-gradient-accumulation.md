@@ -105,6 +105,15 @@ The rule: **after an update, rebuild the graph.** The training loop does so natu
 
 Every training loop clears gradients, runs forward and backward, and updates. Weight sharing, where one parameter is used in many places (as in convolutional and recurrent networks), depends on within-pass accumulation.
 
+## Key ideas {#key-ideas}
+
+- Within one pass, a node with several users adds one contribution from each. This is required by the chain rule: in $d = ab + a$, $\bar a$ goes $0 \to 1 \to 4$.
+- Across passes, Deriva, like PyTorch, adds to the gradients already stored in leaves. This is a convention, useful for running a large dataset in pieces, and the seed is added too.
+- A computed node's gradient is a message in transit and is reset on every pass; a leaf's gradient is a result being collected.
+- Without `zero_grad`, each update uses the sum of all past gradients. A falling loss does not prove the gradients are right: without clearing, the gradient is not that of the current loss, which a gradient check catches and a loss curve may not.
+- A graph is allocated during the forward pass and freed when the loss handle is dropped. Parameters survive because the network holds handles to them, and nothing leaks because the graph has no cycles.
+- Changing a leaf does not recompute nodes built from it, so after an update, rebuild the graph.
+
 ## Common misconceptions
 
 - **"`+=` is an optimisation."** Within a pass, it *is* the chain rule.

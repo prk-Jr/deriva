@@ -46,6 +46,15 @@ A slot count describes values owned by the plan. It does not count different siz
 
 Autograd poses an additional lifetime: a forward value can be needed later by a backward rule. The liveness policy in this lesson applies to a forward-only plan. The training graph keeps its existing saved tensors and differentiates them on the CPU.
 
+## Key ideas {#key-ideas}
+
+- A value is live while a later operation or the caller still needs it. Each pending count starts at the node's number of uses and drops by one per operand consumed; at zero the engine can release its ownership.
+- Protect the selected output, either as a separate ID or with a synthetic use, so it is not dropped as soon as it is computed.
+- A node used twice by one consumer, as in $q=p+p$, survives both reads, and its count decreases by two after the operation.
+- A report of peak liveness must state its observation point, because counting slots at step boundaries can miss a transient peak.
+- Slots are a `Vec<Option<Value>>`: `Option::take` releases a value and leaves `None`, keeping every other node's index.
+- A live-slot count measures planner ownership only, not bytes or allocations. This policy applies to a forward-only plan; the training graph keeps its saved tensors for backward.
+
 ## Common misconceptions
 
 - Zero remaining forward consumers means that the requested output should be dropped.

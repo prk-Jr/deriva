@@ -104,6 +104,15 @@ Part I gave you derivatives and a numerical way to estimate them. AD replaces th
 
 Every mainstream deep-learning framework has an AD engine at its core. The same technique appears wherever derivatives of programs are needed, such as optimisation, physical simulation and probabilistic modelling.
 
+## Key ideas {#key-ideas}
+
+- A partial derivative is the ordinary derivative with every other input treated as a constant. The list of all partial derivatives of one output is its gradient.
+- However long a program is, it is built from a small menu of primitive operations. Its evaluation trace lists each step, and each is simple enough to differentiate on sight.
+- The chain rule combines the local derivatives: multiply along each route, and add the routes when an input reaches the output more than once.
+- Automatic differentiation computes derivatives of a program by applying the chain rule to the elementary operations it performs, using numbers rather than formulas.
+- Forward mode answers for one input and all outputs in one sweep; reverse mode answers for one output and all inputs. Deep learning has one output and very many inputs, so it uses reverse mode.
+- AD has no step $h$, so it has no truncation error. Its only error is floating-point rounding: it is exact up to rounding.
+
 ## Common misconceptions
 
 - **"AD is finite differences done carefully."** There is no step size anywhere in AD.

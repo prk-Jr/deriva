@@ -144,8 +144,6 @@ The homepage has a pre-existing VitePress 1.6.4 hydration-style warning: `VPHome
 | Decision 0007 is "Accepted (pending owner review)" | `research/decisions/0007-scalar-autograd-graph.md` | Approve, or change the autograd design (Rc nodes vs arena) |
 | The PRD was renamed `intial-prd.md` → `PRD.md` | repository root | Keep or revert |
 | Very deep graphs overflow the stack on drop (Parts II and III, documented) | engine code | Iterative `Drop`, as a lesson or experiment |
-| A short "Key ideas" recap at the end of each theory page | `authoring/SPEC.md` page template, 65 theory pages | Add (changes the template) or keep the current structure |
-| The GitHub repository has no description, website or topics | repository settings | Proposed: "Deriva: a deep-learning engine in Rust, built from first principles, and the course that teaches you to build it", https://prk-jr.github.io/deriva/, topics rust, deep-learning, autograd, tensors, gpu, education |
 
 ## 4. How to run the work
 

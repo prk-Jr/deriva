@@ -58,6 +58,15 @@ A **backend** is an implementation of operations for a particular execution envi
 
 A common CPU/GPU trait would require a shared policy for device selection, layout, precision and errors. Keeping the two paths explicit lets the CPU remain a separately inspectable correctness reference and exposes conversion and transfer. This milestone exercises GPU operations and numeric comparisons. Part IV's training and tensor differentiation continue through their own existing execution path.
 
+## Key ideas {#key-ideas}
+
+- A dispatch launches a grid of workgroups, and each invocation runs one copy of the shader entry point with its own indices. Invocations in a workgroup can share scratch memory and synchronize with a barrier.
+- A CPU reduces the latency of individual instruction streams; a GPU devotes its resources to throughput across many similar pieces of work, hiding memory latency by scheduling other resident groups.
+- Workgroup dimensions do not identify the hardware's SIMD width. When invocations executing together take different branches, hardware may run both paths with lane masks.
+- Compute takes about $W/P$ seconds and movement about $B/Q$; their maximum is an idealized lower bound, and real execution adds preparation, queuing and readback.
+- Element-wise addition of `f32` values does about $1/12$ operations per byte, while tiled matrix multiplication reuses each input many times, so their limiting resources can differ.
+- Part VI keeps an explicit boundary between the host `Tensor` (`f64`) and the device `GpuTensor` (compact row-major `f32`): upload, chain resident operations, then download.
+
 ## Common misconceptions
 
 - **“A thousand invocations require a thousand physical cores.”** The GPU schedules logical invocations onto the lanes available, and those lanes can execute several groups over time.

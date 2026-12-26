@@ -109,6 +109,14 @@ It also combines with reverse mode to compute second derivatives efficiently (Pa
 
 Forward mode applies the chain rule from the input end, while the program runs. [Reverse-Mode Differentiation](/course/part-2/theory/05-reverse-mode-differentiation) applies it from the output end. Deriva records the graph to recover the dependencies and values its backward rules need. The forward example carries tangents alongside the values.
 
+## Key ideas {#key-ideas}
+
+- Forward mode carries a tangent $\dot v = \frac{\partial v}{\partial a}$ beside each value. The seed sets the chosen input's tangent to $1$ and the others to $0$.
+- A dual number $v + \dot v\,\epsilon$ with $\epsilon^2 = 0$ packages a value and its tangent. Ordinary multiplication of duals produces the product rule in the coefficient of $\epsilon$.
+- Forward mode needs no graph and no stored history: in Rust, a dual number is two `f64`s with overloaded operators.
+- One pass costs a small constant multiple of the plain program but answers for one input, so a gradient of $n$ inputs takes $n$ passes.
+- Forward mode computes one column of the Jacobian per pass; reverse mode computes one row. Forward mode wins with few inputs and many outputs, when memory is tight, and for directional questions.
+
 ## Common misconceptions
 
 - **"Forward mode is the forward pass."** The forward pass computes values. Forward *mode* computes derivatives during it.

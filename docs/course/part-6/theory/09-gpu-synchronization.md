@@ -54,6 +54,14 @@ wgpu requires CPU mapping and device use of a buffer to be exclusive. Copy the v
 
 A concurrent readback test uses `std::thread::scope` so spawned host workers can borrow the device and tensor while the scope waits for all of them to finish. It also gives those workers a `std::sync::Barrier` with the same participant count as the number of workers. Each call to `wait()` blocks its host thread until all participants reach the start line. This deliberately aligns the first readbacks to exercise overlapping host submission and polling. The Rust barrier has no relationship to the shader's `workgroupBarrier()`, which coordinates invocations and memory within one launched GPU workgroup. Spawning threads without a common start might rarely exercise the scheduling overlap. [Scoped threads](/course/part-5/theory/02-cores-and-threads#scoped-threads), [Rust Barrier](https://doc.rust-lang.org/std/sync/struct.Barrier.html).
 
+## Key ideas {#key-ideas}
+
+- `workgroupBarrier()` makes the invocations of one workgroup rendezvous and orders their workgroup-memory accesses. It does not coordinate different workgroups.
+- A barrier must be in uniform control flow: every invocation in the workgroup executes the same sequence of barriers. Out-of-range lanes stay active and guard only their invalid accesses.
+- Successful shader creation does not prove that invocations will all rendezvous: in a pinned check on Apple M3 Metal, Naga and wgpu 30.0.2 accepted, at shader-module creation, shaders with an early return or a barrier inside a lane-dependent branch.
+- Dependencies between workgroups go through the queue: each group writes its own slot, and a later dispatch on the same queue consumes the completed buffer.
+- Host readback needs `Device::poll` to complete the work and a separate check of the map callback's result. A channel carries that result to synchronous Rust, received with `recv` after polling.
+
 ## Common misconceptions
 
 - **“A workgroup barrier waits for the host or for other workgroups.”** It synchronizes participating invocations in the same workgroup. Queue completion and inter-dispatch ordering use separate mechanisms.

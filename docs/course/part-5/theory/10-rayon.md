@@ -105,6 +105,15 @@ The [parallel lesson](../implementation/02-parallel-tensor-operations)'s tests c
 
 The [inspector](/visual-lab/cpu-gpu-execution-inspector) uses fixed worker labels to explain assignments. Real Rayon work can be stolen and executed by different workers; its labels are not Rayon thread identities. Predict output positions and partial order, then run the [parallel lesson](../implementation/02-parallel-tensor-operations). Correct outputs must not depend on which worker did each chunk.
 
+## Key ideas {#key-ideas}
+
+- Rayon keeps a reusable thread pool. `rayon::join` puts one closure on the worker's deque and runs the other; an idle worker can steal the pending one (work stealing).
+- Parallel iterators split their input recursively, and stealing can change the splits. A general `.reduce` may therefore regroup partials, so it does not give floating-point reproducibility.
+- Indexed iterators keep logical positions: ordered collection preserves positions even though jobs finish in any order. Side effects such as printing have no such order.
+- `ThreadPoolBuilder` with `.num_threads(p)` and `pool.install` make worker-count experiments explicit. Build the pool outside timed steady-state loops. Oversubscription, more runnable workers than the workload can use, can raise scheduling and contention costs.
+- `map_init` and `for_each_init` reuse scratch state per job grouping, not per thread. `with_min_len(n)` limits how small splits become, counted in iterator items.
+- Tests observe which threads ran callbacks with `ThreadId` and capture unwinding worker panics with `catch_unwind`; normal validation still uses `Result`.
+
 ## Common misconceptions
 
 - Rayon assigns one fixed chunk to each thread. Work is dynamically scheduled.

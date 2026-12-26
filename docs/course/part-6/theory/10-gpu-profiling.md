@@ -53,6 +53,15 @@ For comparable workloads let $T_c$ be CPU time and $T_g$ be GPU time. Speedup is
 
 The Part III CPU reference works in `f64` and the shaders in `f32`. A comparison of these paths measures their behavior as implemented with different precision and algorithms. It cannot isolate the processor architecture alone. Report the observed times and precision together. An exact integer fixture can catch coordinate errors, while ordinary floats need tolerances and interpretation appropriate to their operation. Actual transfer and timing samples are in [Transfer Overhead Experiments](/course/part-6/practice/experiments).
 
+## Key ideas {#key-ideas}
+
+- Define the timing boundary first: end to end, resident inputs and output, submit and return, or a device pass timestamp interval each include different costs.
+- Warm the pipeline and run the workload before sampling, so cold shader compilation stays out of steady-state measurements.
+- A timestamp query must be enabled on the device. With native wgpu the pass duration is $(q_1-q_0)p$ nanoseconds, and it excludes host encoding, transfers and readback.
+- Host timing uses `Instant::now()` and `.elapsed()` in a release build, around exactly the operations the sample claims.
+- Repeat after warm-up, and record spread, sample count, shape, numeric type, backend, profile, toolchain and measurement boundary.
+- Speedup is $T_c/T_g$. If one side includes transfers and the other does not, the comparison is valid at application level only when those boundaries reflect a real caller's costs. The CPU path uses `f64` and the shaders `f32`, so the comparison cannot isolate the processor architecture alone.
+
 ## Common misconceptions
 
 - **“Stopping the timer at `submit` measures shader completion.”** A host interval ending there measures submission. A completion interval needs an explicit wait.

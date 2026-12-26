@@ -54,6 +54,15 @@ For a `[2,3]` matrix, summing axis 1 gives one result per row, shape `[2]`; summ
 
 In the [inspector](/visual-lab/cpu-gpu-execution-inspector), first map ten elements with four CPU workers and check that outputs are disjoint. Then switch to reduction, retaining inputs and watching private partials before combination. Its balanced 3,3,2,2 assignment is a schematic example, not the fixed chunk tree of our Rust implementation. Replace small integers on paper with mixed-magnitude values to see why the grouping policy matters. The [reduction implementation](../implementation/03-parallel-reductions) makes that policy executable.
 
+## Key ideas {#key-ideas}
+
+- A map $y_i=f(x_i)$ with immutable inputs and distinct output slots has independent iterations. Any assignment order gives the same values if `f` depends only on its argument; equivalence claims require pure, deterministic closures.
+- Broadcasting happens before matching flat positions. A broadcast input may be read from several logical positions, but each output position is allocated separately.
+- A reduction combines a collection through private partials and a combine stage. Floating-point addition is not associative, so the reduction tree is part of the numerical result.
+- This part fixes contiguous chunk boundaries, sums each chunk pairwise, collects partials in chunk order and sums them pairwise again. Scheduling chooses who computes a node, not the tree.
+- The reduction policy is explicit: an empty sum is 0, an empty mean and an empty public maximum are errors, NaN stays visible, and the maximum keeps the first of equal values, including signed zeros.
+- An axis reduction produces one independent output per lane, and each lane's additions still follow the selected order.
+
 ## Common misconceptions
 
 - Thread-safe closures are necessarily pure. Atomics and locks allow observable side effects.

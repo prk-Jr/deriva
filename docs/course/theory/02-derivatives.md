@@ -217,6 +217,15 @@ Drag h from 1e0 down to 1e-12 and watch the error columns. Both errors fall at f
 - **Models can have millions of parameters.** The central difference needs two evaluations per parameter. Part II’s *reverse-mode automatic differentiation* obtains the derivatives of one scalar loss in one backward sweep, using the local derivative rules and floating-point arithmetic.
 - **Finite differences remain essential for testing.** They check automatic differentiation: if the two disagree, there is a bug. That is called *gradient checking*, and it is why we implement finite differences first.
 
+## Key ideas {#key-ideas}
+
+- The slope of a line is rise over run. For a curve, the average rate of change $\frac{f(x + h) - f(x)}{h}$ is the slope of the secant line through two points.
+- As $h$ approaches $0$, the secant becomes the tangent line. The derivative $f'(x) = \lim_{h \to 0} \frac{f(x + h) - f(x)}{h}$ is its slope, when the limit exists.
+- From the definition, the derivative of $x^2$ is $2x$.
+- At a corner, such as $|x|$ at $0$, the two sides give different slopes and the derivative does not exist.
+- A computer uses a fixed small $h$. The forward difference is first order (its truncation error shrinks in proportion to $h$) and the central difference $\frac{f(x + h) - f(x - h)}{2h}$ is second order (in proportion to $h^2$), which is why the central difference is usually better.
+- Shrinking $h$ lowers truncation error but raises rounding error from catastrophic cancellation, so the best $h$ balances the two.
+
 ## 8. Common misconceptions
 
 - **"The derivative is the function's value."** No. $f(1) = 1$ for $x^2$, but $f'(1) = 2$. One is a height, the other a slope.

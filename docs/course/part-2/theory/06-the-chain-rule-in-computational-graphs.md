@@ -98,6 +98,14 @@ Functions not met before:
 
 Every layer is made of these operations. Their local derivatives explain training behaviour. Where $\tanh$ is flat its factor is near 0, and gradients passing through shrink (*vanishing gradients*, Part IV). Where relu is off, nothing passes at all.
 
+## Key ideas {#key-ideas}
+
+- A local derivative describes one operation in isolation. The upstream gradient $\frac{\partial d}{\partial n}$ summarises everything between a node and the output. Upstream times local is the contribution along one edge.
+- When a node has several users, their contributions add: $\frac{\partial d}{\partial x} = \sum_{i=1}^{k} \frac{\partial d}{\partial u_i}\,\frac{\partial u_i}{\partial x}$. Interactions between small effects are products of two small quantities, which vanish compared with $\delta$ as $\delta$ shrinks.
+- The number of paths can be exponential. Reverse mode adds contributions at a node before passing them on, which handles all the paths through that node at once.
+- Each engine operation has a table entry of local derivatives, such as $y$ and $x$ for $x y$, $1/x$ for $\ln x$, and $1 - \tanh^2 x$ for $\tanh x$. Most depend on forward values.
+- Some cases need conventions or special handling: relu at 0 uses 0, a NaN operand to relu gives NaN, and pow with $n = 0$ is handled as a special case.
+
 ## Common misconceptions
 
 - **"The gradient of a product is the product of the gradients."** For $z = xy$ each input receives upstream times *the other input*.

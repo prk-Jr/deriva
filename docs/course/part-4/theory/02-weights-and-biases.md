@@ -78,6 +78,15 @@ Part III's `Var` clone makes another handle to the same `Rc` graph node. That is
 
 The forward graph retains values needed for its backward rules. After a parameter update, compute a **new forward pass** for the next batch. An old loss graph is a record of an old computation, not a recipe automatically reevaluated at new parameters. Clear gradients before each independent update.
 
+## Key ideas {#key-ideas}
+
+- Parameters, here the weights and biases, are selected by learning and persist between examples and forward passes. Hyperparameters, such as learning rate or hidden width, are chosen outside the gradient update.
+- The shape convention is $X\in\mathbb{R}^{B\times I}$, $W\in\mathbb{R}^{I\times O}$, $b\in\mathbb{R}^{O}$ and $Z=XW+b$. Every example occupies a row, and the one bias vector broadcasts across rows.
+- A dense layer has $IO+O$ parameters, regardless of batch size.
+- Every row uses the same parameters, so their gradients combine the whole batch: $\frac{\partial L}{\partial W}=X^\top G$, and the bias gradient sums $G$ over the rows. A gradient buffer has its parameter's shape.
+- A mean loss already divides by batch size, so layers must not divide again.
+- A cloned `Var` is another handle to the same parameter leaf, so the layer and its optimizer update the same value; `set_value` replaces a leaf's value while preserving its identity. After an update, compute a new forward pass for the next batch, and clear gradients before each independent update.
+
 ## Common misconceptions
 
 - **Batch size changes parameter count.** It changes activation storage and how many terms contribute, not the shape of $W$ or $b$.

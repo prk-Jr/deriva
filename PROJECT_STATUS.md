@@ -250,9 +250,13 @@ The finished engine is presented as the product the course builds, not as a refe
 - **The product's front doors (#34, #35).** The README, homepage and architecture page present `deriva/` as the product the course builds; the README's run commands were run.
 - **Learner walkthroughs (#38, #39).** Agents followed every implementation lesson literally, from an empty folder (Parts I–II) or from `product:snapshot` after Parts II and IV, including every Metal test on Apple M3. Every command, recorded output, test count and quoted error matched. They found stale doc-test line numbers in an unchecked excerpt, milestone commands given only in tab titles (all 12 now have a command block), a step that tested a file before anything compiled it, a wrong test-helper comment, three unexplained primitives, unanchored theory links and an experiment without its code.
 
+## Key ideas recaps and repository details (2026-12-26)
+
+The owner approved both open suggestions. Every Part I–VII theory page (65) now has a `## Key ideas {#key-ideas}` section before its misconceptions: three to six bullets restating what the page taught, adding nothing new, each checked against its page by an independent reviewer. `authoring/SPEC.md` adds the section to the theory template. The GitHub repository now has a description ("Deriva: a deep-learning engine in Rust, built from first principles, and the course that teaches you to build it"), the site as its website and the topics rust, deep-learning, autograd, tensors, gpu and education.
+
 ## Known limitations and open decisions
 
-- **Owner decisions pending:** decision 0007 review; keep or revert the PRD rename; whether to add "Key ideas" recaps to theory pages; the repository description and topics. See the handoff, §3.4.
+- **Owner decisions pending:** decision 0007 review; keep or revert the PRD rename. See the handoff, §3.4.
 - **Known engine limits:** deep graphs overflow the stack on drop (Parts II and III, documented).
 - **Documentation build dependencies:** `npm audit` reports advisories in build-time tools only (Vite and esbuild in the local `npm run dev` server, which listens on localhost; cheerio via `markdown-it-mathjax3` 4.3.2, which parses only the course's own Markdown). VitePress 1.6.4 is the latest stable release, and `markdown-it-mathjax3` 5.x replaces the vulnerable chain with a native-addon dependency, so neither is adopted yet. The published site ships none of these.
 - **Part IV limits:** distinct untied parameter handles; rank-based weight-decay policy; parameter-only early-stop restoration; evaluation still creates a transient graph; biased finite-bit index sampling; platform-dependent transcendental rounding. Small synthetic successes do not establish broader generalization.

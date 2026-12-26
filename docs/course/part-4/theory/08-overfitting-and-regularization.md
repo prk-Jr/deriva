@@ -83,6 +83,15 @@ To design a separate classification comparison, use SGD in both runs and change 
 
 The [Neural Network Playground](/visual-lab/neural-network-playground) shows fitting to displayed points and cannot diagnose overfitting because it has no held-out split. A beautiful decision surface is a representation to inspect, not a generalization score.
 
+## Key ideas {#key-ideas}
+
+- Generalization is useful behavior on examples not used to choose the model. Underfitting misses relevant structure even in the training data; overfitting fits details of the training sample that do not carry over to unseen examples.
+- A generalization gap compares the same metric, preprocessing and fixed model on training and held-out data. If training loss keeps falling while validation loss worsens, overfitting is a useful hypothesis to check against evidence.
+- An L2 penalty adds $\frac\lambda2\sum_k W_k^2$ to the loss, so each weight's gradient gains $\lambda W_k$, and plain SGD multiplies the weight by $1-\eta\lambda$: weight decay.
+- This part's SGD adds the penalty gradient before its momentum recurrence and applies it to weight matrices, not to rank-1 biases. Adam here has no weight-decay setting.
+- Early stopping records validation loss after each epoch, saves the parameters at each new strict minimum, stops after the configured patience without improvement, and restores the best epoch's parameters only.
+- A fair comparison changes one setting, chooses settings on validation data, and measures the test score only after that choice.
+
 ## Common misconceptions
 
 - **Overfitting means low training accuracy.** It can occur with excellent training performance and poor held-out performance.

@@ -103,6 +103,15 @@ A model can have high training accuracy and fail on new data. Loss choice is par
 
 The [browser playground](/visual-lab/neural-network-playground) uses one sigmoid probability with **binary** cross-entropy. Our Rust example uses two logits with multiclass cross-entropy, even for XOR. Their losses describe related objectives, but their parameterization and implementation differ. Do not expect identical printed numbers.
 
+## Key ideas {#key-ideas}
+
+- A loss is a scalar function of predictions and targets that supplies a differentiable training signal. A separate metric, such as accuracy, describes the decisions made with that signal.
+- Mean squared error averages $(P_k-T_k)^2$ over all elements, with gradient $\frac{2}{N}(P_k-T_k)$. The target must have the predictions' shape: this loss refuses broadcasting.
+- Softmax turns a row of logits into probabilities that sum to 1 in exact arithmetic. The prediction is the argmax, which is not part of the training graph.
+- Mean class cross-entropy is $L=-\frac1B\sum_{r=1}^{B}\ln p_{r,y_r}$. A uniform prediction over two classes gives $\ln 2\approx0.6931$ per example.
+- Log probabilities are computed directly after subtracting each row's largest score, so the exponentials cannot overflow. The shift is a constant, so the graph does not differentiate through max; non-finite logits are rejected with a `NotFinite` error.
+- The gradient with respect to the logits is $\frac{p_{rj}-q_{rj}}{B}$: lower the overpredicted wrong classes and raise the correct one. Autograd obtains it by composing existing operations.
+
 ## Common misconceptions
 
 - **Cross-entropy expects probabilities here.** It expects logits; applying softmax first would train a different computation.

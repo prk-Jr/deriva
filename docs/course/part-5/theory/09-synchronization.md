@@ -103,6 +103,14 @@ A **barrier** makes all participants wait at a shared phase boundary. A **deadlo
 
 In CPU reduction mode in the [inspector](/visual-lab/cpu-gpu-execution-inspector), retain private partials as the final combination appears. Explain why the combine cannot read unfinished partials. Compare this dependency with the fixed private-partial implementation in [parallel reductions](../implementation/03-parallel-reductions). A sequential animation does not demonstrate actual lock contention or ordering on hardware.
 
+## Key ideas {#key-ideas}
+
+- A data race is unsynchronized conflicting access to the same memory location, which safe Rust prevents. A logical race is a schedule-dependent protocol mistake, such as a lost update, which race-free primitives do not prevent automatically.
+- `Mutex<T>` gives exclusive access through a guard; dropping the guard releases the lock. Keep the guard's lifetime as short as the protected operation requires.
+- A panic while holding the lock normally poisons it: later locks return an error, so callers can decide whether protected invariants need repair.
+- Atomic operations are indivisible. Memory ordering (`Relaxed`, `Acquire`/`Release`, `AcqRel`, `SeqCst`) controls their relationship to other memory accesses, not numerical accuracy.
+- A locked shared total is race-free but its addition order depends on lock acquisition. Private partials combined at task completion avoid contended shared mutation and keep the reduction tree a separate, explicit choice.
+
 ## Common misconceptions
 
 - A mutex makes addition deterministic. It serializes access but does not fix acquisition order.

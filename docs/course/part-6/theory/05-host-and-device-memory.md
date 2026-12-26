@@ -97,6 +97,15 @@ Use `is_finite` before conversion to identify NaN and infinities in the original
 
 `map_async` requests access and supplies a callback. On native wgpu, device polling can both wait for queued work and deliver callbacks. The callback sends the mapping result through a channel and returns. The waiting code checks both channel delivery and the status the callback sent before obtaining the mapped range. A view borrows the mapped bytes. Copying the view gives owned Rust data. Drop the view before calling `unmap` so mapping ends after the last access. The protocol is detailed in [Host synchronization](./09-gpu-synchronization#host-synchronization).
 
+## Key ideas {#key-ideas}
+
+- Apple GPUs use unified physical memory, but visibility still depends on the resource's storage mode and synchronization, so queue commands and staging work remain.
+- A resident tensor keeps its storage buffer on the device for later operations. Cloning its handle keeps the same allocation alive without copying bytes.
+- Upload walks the host tensor in logical order, validates and narrows each value, writes little-endian bytes and submits the queued write.
+- Readback copies the result to a separate `COPY_DST | MAP_READ` staging buffer, maps it, copies the bytes out and decodes them.
+- Converting `f64` to `f32` can lose low-order bits or range. Check `is_finite` before conversion; widening back with `f64::from` is exact but does not recover lost digits.
+- `map_async` completes through device polling and a callback. The host checks the callback's status before reading, and drops the view before `unmap`.
+
 ## Common misconceptions
 
 - **“Uploading a transpose copies physical storage and preserves the view automatically.”** The upload walks the host tensor in logical order and packs a compact device tensor with that same logical shape.

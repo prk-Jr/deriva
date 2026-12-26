@@ -118,6 +118,15 @@ The result establishes the behavior of these inputs on the recorded stack. The W
 
 Use an independent CPU computation to check coordinates and mathematical results. A practical approximate comparison accepts $|g-r|\le A+R|r|$, where $g$ is the GPU value, $r$ a reference value, $A$ the absolute tolerance and $R$ the relative tolerance. Check finiteness first. Absolute tolerance covers small values and cancellation near zero. Relative tolerance scales with result magnitude. Also assert shape and exercise adversarial cases where feasible. If you want to isolate kernel arithmetic from input conversion, use a reference built from the already rounded singles widened back to doubles.
 
+## Key ideas {#key-ideas}
+
+- A WGSL compute entry point turns its `global_invocation_id` into a flat index, guards it against the logical length, and writes each valid output exactly once. One entry point selects the operation with a uniform tag.
+- A bind group connects numbered shader resource declarations to concrete resources. Its entries must match the pipeline's inferred layout.
+- WGSL's finite math assumption lets implementations assume no overflow, NaN or infinity during shader execution, so validation of the original values belongs on the host before dispatch.
+- The host carries a conservative magnitude estimate for each result and checks it again before a later bounded arithmetic request. Because the rule uses metadata, it can reject an operation whose actual values are safe.
+- Stable tanh computes $t=e^{-2|x|}$ and $y=(1-t)/(1+t)$, then restores the sign, so the exponential argument is never positive. On the tested Apple M3 Metal stack, built-in `tanh` returned NaN for the positive inputs 50, 88 and 100.
+- GPU results are compared with an independent CPU reference using $|g-r|\le A+R|r|$ after a finiteness check.
+
 ## Common misconceptions
 
 - **“WGSL `f32` has the same behavior as Rust `f32` for every operation.”** WGSL permits different rounding and finite-math assumptions. The course validates numerical inputs on the host.

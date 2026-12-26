@@ -50,6 +50,15 @@ Positive tests compare optimized and unoptimized execution on a graph with the r
 
 The engine can use this analysis to avoid materializing a result and the memory planner can use it to release a result after its last read. One analysis supports two decisions with distinct preconditions.
 
+## Key ideas {#key-ideas}
+
+- A rewrite must preserve the selected result, shapes and relevant failures. Because this runner evaluates all declared nodes, removing an unselected branch would change its contract.
+- Real-number identities can change floating-point results: treating `x * 0` as zero would erase NaN from infinity and can change signed-zero behavior.
+- Use counts $u_i$ count operand edges, with repeated operands counted separately. An output may need to stay available even with zero operand uses.
+- One scan computes all use counts in work proportional to $V+E$, stored in a vector indexed by node ID.
+- Test both sides: positive tests compare optimized and unoptimized results, and negative tests check that the rule refuses when its preconditions fail.
+- The same use analysis lets the engine skip materializing a result and lets the memory planner release a result after its last read.
+
 ## Common misconceptions
 
 - The word dead follows from a value having zero operand uses even when it is the selected output.

@@ -54,6 +54,15 @@ Let $m$ be a momentum buffer, $\beta$ its persistence coefficient and $g$ the cu
 
 The implementation demonstrates this distinction from actual runs and tests that the loaded parameters reproduce the saved predictions. Extending it to optimizer state requires deciding how to locate each parameter and version each optimizer's state. That extension belongs to practice.
 
+## Key ideas {#key-ideas}
+
+- A model-only file stores a dense architecture and its parameters, enough for inference or a training starting point. A training checkpoint would also hold state such as optimizer buffers and random state.
+- The version-one wire format is the magic number `b"DRVAMDL\0"`, a version byte, an activation code, a width count, little-endian `u32` widths, then each layer's row-major weights and biases as `f64` words.
+- A layer with widths $m$ and $n$ stores $mn+n$ parameter words, so the reader derives every count from the widths.
+- The loader checks signature, version, activation code and widths, counts parameters with checked arithmetic and verifies the exact payload length before allocating. It accepts only finite values; a passing byte check does not authenticate the author.
+- Encoding uses `to_le_bytes` and `from_le_bytes` with fixed-size arrays instead of dumping Rust structs from memory.
+- Loading weights with a fresh optimizer gives the same predictions but can produce a different next update, as in $m_\mathrm{next}=\beta m+g$ with fresh $m=0$.
+
 ## Common misconceptions
 
 - A readable byte length alone proves a model file is valid.

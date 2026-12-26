@@ -117,6 +117,15 @@ A `Vec<f64>` or `[f64]` guarantees its elements are consecutive, so it is the na
 
 `ndarray` provides n-dimensional arrays with strides, views and broadcasting, and can use BLAS for matrix products. For an application it is usually the right choice: it is mature, tested and tuned. Here, the goal is to understand what it does, so we build the small subset we need. Choose `ndarray` when you need arrays rather than an understanding of arrays.
 
+## Key ideas {#key-ideas}
+
+- Memory is one line of cells. Row-major order stores whole rows, so the last index changes fastest; column-major order stores whole columns, so the first index changes fastest. Deriva creates tensors in row-major order.
+- The stride of an axis is the distance in memory, counted in elements, between neighbours along that axis. The element at index $(i_0, \dots, i_{r-1})$ is at position $o + \sum_{k=0}^{r-1} i_k \, s_k$, where $o$ is the offset.
+- Row-major strides are derived from the right: $s_{r-1} = 1$ and $s_k = d_{k+1}\, s_{k+1}$. For `[2, 3, 4]` they are `[12, 4, 1]`.
+- The odometer visits every element in row-major order: increase the last index and carry into the index to its left. The order depends only on the shape, so one loop works for every layout.
+- Layout affects speed because caches group bytes into cache lines: reading one element can bring its whole line into cache, and reading nearby elements can reuse that line (spatial locality).
+- A `Vec<f64>` or `[f64]` keeps its elements consecutive, so it is the natural flat storage. Its bounds checks mean a wrong stride can produce a wrong number or a panic, but never read memory that is not ours.
+
 ## Common misconceptions
 
 - **"A stride is the size of an axis."** It is the distance between neighbours. Shape `[2, 3]` has strides `[3, 1]`.

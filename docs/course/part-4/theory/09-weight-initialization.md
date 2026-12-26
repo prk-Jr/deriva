@@ -96,6 +96,15 @@ Test initialization formulas separately from sampling. A wrong factor of two cou
 
 Only after those checks compare training. Keep architecture, optimizer, split and random-call order fixed as much as possible while varying initialization. Record several seeds and failures, not just the best successful run. The [linear-layer tests](../implementation/01-linear-layer) check the sampler. The [XOR experiment](../practice/experiments#_2-does-zero-initialization-break-hidden-unit-symmetry) compares the same tanh model with Xavier and all-zero initialization.
 
+## Key ideas {#key-ideas}
+
+- Hidden units with identical incoming weights, bias and outgoing connections receive the same gradient and stay identical. Random hidden weights break this symmetry; biases may start at zero.
+- A pre-activation sums $I$ weighted inputs, so its variance is approximately $I s_w^2 q$ under the stated assumptions. To keep the scale from growing with width, reduce the weight variance as width grows.
+- Xavier initialization uses $s_w^2=\frac{2}{I+O}$, suited to tanh-like behavior near initialization. He initialization uses $s_w^2=\frac{2}{I}$, because ReLU keeps half the second moment of a symmetric pre-activation.
+- A pseudorandom generator is a deterministic state machine: the same seed and the same sequence of calls give the same sequence. `Random` implements SplitMix64 with explicit state, and normal samples use the Box–Muller transform.
+- The generator's arithmetic wraps modulo $2^{64}$ on purpose, while sizes use `checked_mul`. `shuffle` is a Fisher–Yates arrangement over a mutable slice.
+- Test fixed-seed outputs, formulas and sample statistics before comparing training, then vary only the initialization and record several seeds, not just the best run.
+
 ## Common misconceptions
 
 - **Every zero bias causes symmetry.** Random incoming weights can already distinguish units; zero biases are conventional here.

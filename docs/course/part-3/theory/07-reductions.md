@@ -143,6 +143,15 @@ The loss averages over a batch. Softmax divides by a sum over classes. Accuracy 
 
 **Cost.** A reduction reads each element once: $N$ operations, written $O(N)$.
 
+## Key ideas {#key-ideas}
+
+- A reduction combines many elements into fewer: all of them into one, or all those along an axis. Sum, mean and max are the reductions used here.
+- Reducing over axis $k$ makes index $k$ disappear: the axis you name is the axis that disappears. Summing `[2, 3]` over axis 0 leaves `[3]`.
+- With `keep_dim` the reduced axis stays with size 1, so the result can broadcast against the original, as in dividing each row by its sum.
+- The sum of nothing is $0$, the identity element of addition. In Deriva an empty max or mean returns `Err(EmptyReduction)`, and the maximum returns NaN if any element is NaN.
+- Floating-point addition is not associative, so the order of a sum affects its last digits.
+- Summing forward means broadcasting backward: the result's gradient is copied to every element. For the mean it is also divided by $N$.
+
 ## Common misconceptions
 
 - **"Axis 0 means reduce each row."** Reducing axis 0 moves *down* the rows and leaves one value per column.

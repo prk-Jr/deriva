@@ -179,6 +179,15 @@ One warning carries over: the best $h$ depends on the size of the input ([Precis
 - **Debugging.** If $\frac{\partial L}{\partial w}$ is $0$ for a weight $w$ throughout training, that weight is not learning.
 - **Corners.** An operation such as $\max(x, y)$ passes slope $1$ to the larger input and $0$ to the other. At a tie the partial derivatives do not exist, and an engine must pick a convention.
 
+## Key ideas {#key-ideas}
+
+- A function of several inputs still returns a single number. With two inputs its graph is a surface.
+- A partial derivative is the slope when only one input moves and the others keep their current values. Freezing the others leaves a one-input function, so lesson 2 applies in full.
+- To compute $\frac{\partial f}{\partial x}$, treat every other input as a constant and use the one-input rules. The result is usually still a function of all the inputs.
+- For small changes, $\Delta f \approx \frac{\partial f}{\partial x}\,\Delta x + \frac{\partial f}{\partial y}\,\Delta y$: each input contributes its slope times its own change, and the contributions add.
+- The multivariable chain rule adds one product per path from $x$ to $f$. In a network, adding these contributions is called gradient accumulation.
+- A partial derivative can be estimated with a central difference in one input. In Rust, a closure that captures the other inputs holds them fixed.
+
 ## Common misconceptions
 
 - **"$\partial$ means something different from $d$."** The limit is the same. $\partial$ only announces that other inputs exist and are fixed.

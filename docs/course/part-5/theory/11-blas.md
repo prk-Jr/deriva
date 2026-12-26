@@ -64,6 +64,15 @@ Packing adds work before reuse can save it. Benchmark total matrix calls, includ
 
 In the [inspector](/visual-lab/cpu-gpu-execution-inspector), use CPU independent outputs as a schematic for row ownership, then draw four-by-eight output tiles on paper. The instrument has no matrix-packing or cache simulation. The [matrix implementation](../implementation/04-optimized-matrix-multiplication) supplies actual layouts, tests and complete files; the [benchmark workshop](/workshop/benchmarking) explains how to compare them.
 
+## Key ideas {#key-ideas}
+
+- BLAS is a standard interface family: Level 1 for vectors, Level 2 for matrix-vector and Level 3 for matrix-matrix operations. GEMM computes $C\leftarrow\alpha\,\operatorname{op}(A)\operatorname{op}(B)+\beta C$.
+- Part V implements ordinary rank-two products in safe Rust and links no BLAS library, so the arithmetic and ownership stay inspectable.
+- Loop reordering and blocking change locality while each output $C_{ij}$ still receives its products in increasing $p$ order.
+- Packing copies panels into contiguous order for a microkernel that updates a 4 by 8 output tile. Zero padding fills partial tiles, and only valid outputs are written back.
+- Output rows belong to independent tasks and depth blocks proceed in increasing order, so all six methods share one numerical contract.
+- Packing adds work before reuse can save it: benchmark complete calls, including allocation and packing, for the caller's cost.
+
 ## Common misconceptions
 
 - BLAS is one particular binary library. It is an interface family with multiple implementations.
