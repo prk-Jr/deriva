@@ -1,0 +1,19 @@
+[package]
+name = "deriva-attention"
+description = "Attention, transformer blocks and a character language model for Deriva."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+# Everything is built from the tensor operations and layers of Parts III and IV.
+[dependencies]
+deriva-nn = { path = "../deriva-nn" }
+deriva-tensor = { path = "../deriva-tensor" }
+
+# Tests compare gradients with the finite differences from Part I.
+[dev-dependencies]
+deriva-core = { path = "../deriva-core" }
+
+[lints]
+workspace = true

@@ -24,5 +24,6 @@ Each significant technical decision gets a numbered record: its context, the dec
 | [0018](0018-lesson-milestones.md) | Runnable milestones inside long implementation lessons | Accepted |
 | [0019](0019-the-product.md) | Present the engine as the product the course builds | Accepted |
 | [0020](0020-gpu-portability.md) | Portable backend selection for the Part VI GPU code | Accepted |
+| [0021](0021-attention-from-existing-ops.md) | Attention and transformers from existing operations (Part X) | Accepted |
 
 The documentation site includes these files on its [Decision records](../../docs/architecture/decisions.md) page.

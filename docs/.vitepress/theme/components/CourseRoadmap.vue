@@ -159,10 +159,10 @@ function written(partIndex: number): string {
   background: var(--deriva-completed-soft);
 }
 .is-upcoming {
-  color: var(--vp-c-text-3);
+  color: var(--vp-c-text-2);
 }
 .is-upcoming .roadmap-status {
-  color: var(--vp-c-text-3);
+  color: var(--vp-c-text-2);
   border: 1px solid var(--vp-c-divider);
 }
 </style>

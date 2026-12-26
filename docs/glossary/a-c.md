@@ -197,6 +197,33 @@ next:
 - **Related.** [Memory ordering](/glossary/g-m#memory-ordering).
 - **Introduced in.** [Part V](/course/part-5/theory/09-synchronization#atomics).
 
+### Attention
+
+- **Definition.** A layer in which every position computes a weighted average of value vectors, with weights from a softmax over query-key scores.
+- **Intuition.** A soft dictionary lookup: every key matches a little, the best matches count most.
+- **Mathematics.** $\operatorname{softmax}(QK^{\mathsf T}/\sqrt{d_k})\,V$.
+- **Programming.** `Head::forward` in `deriva-attention`, built from `matmul`, `transpose`, `mul_scalar` and `masked_softmax`.
+- **Related.** [Self-attention](/glossary/s-z#self-attention), [softmax](/glossary/s-z#softmax), [attention weights](#attention-weights).
+- **Introduced in.** [Attention](/course/part-10/theory/03-attention#soft-lookup).
+
+### Attention head
+
+- **Definition.** One set of query, key and value projections with its own attention weights.
+- **Intuition.** One independent way of looking at the sequence.
+- **Mathematics.** Projections of shape $[d, d/h]$ when $h$ heads share width $d$.
+- **Programming.** `deriva_attention::Head`.
+- **Related.** [Multi-head attention](/glossary/g-m#multi-head-attention).
+- **Introduced in.** [Attention](/course/part-10/theory/03-attention#multi-head).
+
+### Attention weights
+
+- **Definition.** The $[T, T]$ matrix of softmax outputs; row $i$ says how much position $i$ takes from each position.
+- **Intuition.** Where each position looks.
+- **Mathematics.** Rows are non-negative and sum to 1.
+- **Programming.** `Head::weights`, `Transformer::attention_weights`.
+- **Related.** [Attention](#attention), [causal mask](#causal-mask).
+- **Introduced in.** [Attention](/course/part-10/theory/03-attention#formula).
+
 ### Auto-vectorization
 
 - **Definition.** A compiler transformation introducing vector operations from suitable scalar code.
@@ -213,6 +240,14 @@ next:
 - **Programming.** `value.backward()`.
 - **Related.** [Forward mode](/glossary/d-f#forward-mode), [Reverse mode](/glossary/n-r#reverse-mode).
 - **Introduced in.** [What Is Automatic Differentiation?](/course/part-2/theory/01-what-is-automatic-differentiation).
+
+### Autoregressive generation
+
+- **Definition.** Producing a sequence one token at a time, each chosen from the model's prediction given everything generated so far.
+- **Intuition.** Writing by repeatedly asking "what comes next?".
+- **Programming.** `deriva_attention::generate`.
+- **Related.** [Greedy decoding](/glossary/g-m#greedy-decoding), [temperature](/glossary/s-z#temperature), [context window](#context-window).
+- **Introduced in.** [Training Language Models](/course/part-10/theory/07-training-language-models#generation).
 
 ### Axis
 
@@ -314,6 +349,15 @@ next:
 - **Programming.** Adam tracks beta powers and corrects both gradient moments.
 - **Related.** [Moving average](/glossary/g-m#moving-average).
 - **Introduced in.** [Part IV theory](/course/part-4/theory/06-optimizers#adam).
+
+### Bigram model
+
+- **Definition.** A predictor of the next token from the previous token only, usually from counts.
+- **Intuition.** "What usually follows this character?"
+- **Mathematics.** $P(x_{t+1}\mid x_t)$ estimated by (count of the pair + 1) / (count of $x_t$ + $V$) with add-one smoothing.
+- **Programming.** `count_baselines` in `attn_charlm.rs`.
+- **Related.** [Unigram model](/glossary/s-z#unigram-model), [perplexity](/glossary/n-r#perplexity).
+- **Introduced in.** [Sequences and Tokens](/course/part-10/theory/01-sequences-and-tokens#why-not-mlp).
 
 ### Binary16
 
@@ -462,6 +506,15 @@ next:
 - **Programming.** The main cause of rounding error in `f(x + h) - f(x)` when `h` is tiny.
 - **Related.** [Rounding error](/glossary/n-r#rounding-error), [floating-point number](/glossary/d-f#floating-point-number), [step size](/glossary/s-z#step-size).
 - **Introduced in.** [Understanding Derivatives §6](/course/theory/02-derivatives#why-smaller-is-not-always-better).
+
+### Causal mask
+
+- **Definition.** The lower-triangular mask that lets each position attend only to itself and earlier positions.
+- **Intuition.** No peeking at the answer.
+- **Mathematics.** $M_{ij}=1$ if $j\le i$, else 0.
+- **Programming.** `deriva_attention::causal_mask`.
+- **Related.** [Mask](/glossary/g-m#mask), [masked softmax](/glossary/g-m#masked-softmax).
+- **Introduced in.** [Softmax Stability and Masking](/course/part-10/theory/04-softmax-stability-and-masking#causal-mask).
 
 ### Cell
 
@@ -651,6 +704,14 @@ next:
 - **Programming.** Hold worker count fixed when studying a CPU schedule at that count.
 - **Related.** [Paired trial](/glossary/n-r#paired-trial), [claim boundary](#claim-boundary).
 - **Introduced in.** [Designing Experiments](/course/part-8/research-foundations/designing-experiments#pair-observations).
+
+### Context window
+
+- **Definition.** The maximum number of tokens a model reads at once.
+- **Intuition.** How far back the model can see.
+- **Programming.** `CONTEXT` in `attn_charlm.rs`; the `context` argument of `generate`.
+- **Related.** [Autoregressive generation](#autoregressive-generation), [quadratic cost of attention](/glossary/n-r#quadratic-cost-of-attention).
+- **Introduced in.** [Training Language Models](/course/part-10/theory/07-training-language-models#generation).
 
 ### Contiguous
 

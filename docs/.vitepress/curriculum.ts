@@ -329,6 +329,57 @@ export const parts: readonly Part[] = [
       },
     ],
   },
+  {
+    id: 'IX',
+    title: 'Convolutional Networks',
+    release: 'After 1.0',
+    goal: 'Learn how convolution exploits the structure of images, and build it from the engine you have.',
+    groups: [
+      theory(
+        { title: 'Images as Tensors' },
+        { title: 'Convolution and Cross-Correlation' },
+        { title: 'Channels, Filters and Parameter Sharing' },
+        { title: 'Convolution as Matrix Multiplication' },
+        { title: 'Backpropagation Through Convolution' },
+        { title: 'Pooling and CNN Architecture' },
+      ),
+      implementation(
+        { title: 'Patches as a Matrix' },
+        { title: 'Convolution Layer' },
+        { title: 'Pooling' },
+        { title: 'Synthetic Shape Images' },
+        { title: 'Capstone: MLP versus CNN' },
+      ),
+      practice(exercises('Convolution Exercises'), experiments('Convolution Experiments')),
+    ],
+    checkpoint: { title: 'Part IX Checkpoint' },
+  },
+  {
+    id: 'X',
+    title: 'Attention and Transformers',
+    release: 'After 1.0',
+    goal: 'Understand attention and build a small transformer that learns from text.',
+    groups: [
+      theory(
+        { title: 'Sequences and Tokens', link: '/course/part-10/theory/01-sequences-and-tokens' },
+        { title: 'Embeddings', link: '/course/part-10/theory/02-embeddings' },
+        { title: 'Attention', link: '/course/part-10/theory/03-attention' },
+        { title: 'Softmax Stability and Masking', link: '/course/part-10/theory/04-softmax-stability-and-masking' },
+        { title: 'Positional Information', link: '/course/part-10/theory/05-positional-information' },
+        { title: 'The Transformer Block', link: '/course/part-10/theory/06-the-transformer-block' },
+        { title: 'Training Language Models', link: '/course/part-10/theory/07-training-language-models' },
+      ),
+      implementation(
+        { title: 'Tokens, Embeddings and Positions', link: '/course/part-10/implementation/01-tokens-and-embeddings' },
+        { title: 'Scaled Dot-Product Attention', link: '/course/part-10/implementation/02-scaled-dot-product-attention' },
+        { title: 'The Transformer Block', link: '/course/part-10/implementation/03-transformer-block' },
+        { title: 'The Transformer and the k-back Task', link: '/course/part-10/implementation/04-transformer-and-k-back-task' },
+        { title: 'A Character Language Model', link: '/course/part-10/implementation/05-character-language-model' },
+      ),
+      practice(exercises('Attention and Transformer Exercises', '/course/part-10/practice/exercises'), experiments('Attention and Transformer Experiments', '/course/part-10/practice/experiments')),
+    ],
+    checkpoint: { title: 'Part X Checkpoint', link: '/course/part-10/practice/checkpoint' },
+  },
 ]
 
 export const visualLab: Section = {

@@ -205,6 +205,10 @@
 
 /* Inline maths that is wider than the screen (a matrix written in a sentence)
    scrolls on its own instead of widening the page. */
+.vp-doc mjx-container[tabindex='0']:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
+}
 .vp-doc mjx-container:not([display='true']) {
   display: inline-block;
   max-width: 100%;

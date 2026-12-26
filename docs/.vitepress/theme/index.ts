@@ -1,5 +1,6 @@
 import type { Theme } from 'vitepress'
-import { defineAsyncComponent } from 'vue'
+import { useRoute } from 'vitepress'
+import { defineAsyncComponent, nextTick, onMounted, watch } from 'vue'
 import DefaultTheme from 'vitepress/theme'
 import Layout from './Layout.vue'
 import CourseRoadmap from './components/CourseRoadmap.vue'
@@ -25,5 +26,25 @@ export default {
     app.component('NeuralNetworkPlayground', defineAsyncComponent(() => import('./components/NeuralNetworkPlayground.vue')))
     app.component('TensorExplorer', defineAsyncComponent(() => import('./components/TensorExplorer.vue')))
     app.component('LessonMeta', LessonMeta)
+  },
+  setup() {
+    // Inline maths wider than the screen scrolls on its own (style.css). A
+    // keyboard user can scroll it only if it can take focus, so the equations
+    // that actually overflow get tabindex 0, and only those.
+    const route = useRoute()
+    const mark = (): void => {
+      for (const el of document.querySelectorAll<HTMLElement>('.vp-doc mjx-container:not([display="true"])')) {
+        if (el.scrollWidth > el.clientWidth) el.setAttribute('tabindex', '0')
+        else el.removeAttribute('tabindex')
+      }
+    }
+    onMounted(() => {
+      mark()
+      window.addEventListener('resize', mark)
+    })
+    watch(
+      () => route.path,
+      () => nextTick(mark),
+    )
   },
 } satisfies Theme
