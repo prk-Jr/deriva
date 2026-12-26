@@ -26,7 +26,7 @@ if (process.env.VERIFY_TARGET_DIR) env.CARGO_TARGET_DIR = resolve(process.env.VE
 /** Practice pages in course order, with their part. */
 function practicePages() {
   const dirs = [{ part: 'I', dir: join(docsRoot, 'course', 'practice') }]
-  for (let n = 2; n <= 8; n += 1) dirs.push({ part: ROMAN[n - 1], dir: join(docsRoot, 'course', `part-${n}`, 'practice') })
+  for (let n = 2; n <= ROMAN.length; n += 1) dirs.push({ part: ROMAN[n - 1], dir: join(docsRoot, 'course', `part-${n}`, 'practice') })
   return dirs
     .filter(({ dir }) => existsSync(dir))
     .flatMap(({ part, dir }) =>
