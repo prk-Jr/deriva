@@ -43,7 +43,7 @@ Build the host-to-shader binding contract, guard the tail of a dispatch, and ver
 | `src/compute.rs` | Validate dispatch sizes, build bindings and submit a shader. |
 | `src/elementwise.rs`, `src/shaders/elementwise.wgsl` | Validate requests and implement four operations. |
 | `src/probe.rs`, `src/shaders/float_probe.wgsl` | Run an unchecked raw float experiment only in the test build. |
-| `tests/metal_elementwise.rs` | Verify the checked operations on physical Metal. |
+| `tests/metal_elementwise.rs` | Verify the checked operations on a real adapter. |
 
 **Overview only.** `gpu.add(&a, &b)?`, `gpu.mul(&a, &b)?`, `gpu.relu(&a)?`, and `gpu.tanh(&a)?` return resident tensors. Binary shapes must match exactly. Kernel operations borrow `&mut Gpu` to update the cache. Transfer methods still use a shared borrow.
 
@@ -57,7 +57,7 @@ Build the host-to-shader binding contract, guard the tail of a dispatch, and ver
 | `pub(crate)` | Share device fields with sibling GPU modules while keeping handles and the cache out of the public API. [Visibility](/course/theory/08-rust-building-blocks#_7-visibility-and-documentation) |
 | `OpenError` | Preserve the existing startup failures as typed values before exposing any new compute methods. [Host errors](/course/part-6/theory/02-gpu-execution-model#rust-error-handling) |
 | `Default::default()` | Start descriptors with the existing defaults so pipeline support does not change device features or limits. [Device setup](/course/part-6/theory/02-gpu-execution-model#device-setup) |
-| `cfg!` | Guard the Metal device path with the macOS target check. [Device setup](/course/part-6/theory/02-gpu-execution-model#device-setup) |
+| `const BACKENDS` with `cfg!` | Keep the per-platform backend choice from lesson 1. [Backends and portability](/course/part-6/theory/02-gpu-execution-model#portability) |
 | `pollster::block_on` | Complete asynchronous adapter and device requests within the existing synchronous constructor. [Device setup](/course/part-6/theory/02-gpu-execution-model#device-setup) |
 | `submit([])` | Preserve the smoke check's empty submission so it exercises the queue without a shader. [Host synchronization](/course/part-6/theory/09-gpu-synchronization#host-synchronization) |
 | `poll` | Preserve the separate host wait so later batched work need not wait after every dispatch. [Host synchronization](/course/part-6/theory/09-gpu-synchronization#host-synchronization) |
@@ -69,16 +69,16 @@ Recompiling every shader for every call would make repeated dispatch costs inclu
 ::: code-group
 
 ```rust [crates/deriva-gpu/src/device.rs]
-//! Find a Metal adapter and open a headless compute device.
+//! Find a GPU adapter and open a headless compute device.
 
 use std::{collections::HashMap, error::Error, fmt, sync::Arc};
 
-/// Why a Metal device could not be opened.
+/// Why a GPU device could not be opened.
 #[derive(Debug)]
 pub enum OpenError {
-    /// This course targets native macOS.
+    /// The course selects no backend for this operating system.
     UnsupportedPlatform,
-    /// wgpu could not select a Metal adapter.
+    /// wgpu found no adapter on the selected backends.
     Adapter(wgpu::RequestAdapterError),
     /// wgpu could not create the device and queue.
     Device(wgpu::RequestDeviceError),
@@ -87,16 +87,30 @@ pub enum OpenError {
 impl fmt::Display for OpenError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::UnsupportedPlatform => f.write_str("the GPU lessons require macOS with Metal"),
-            Self::Adapter(error) => write!(f, "selecting Metal adapter: {error}"),
-            Self::Device(error) => write!(f, "opening Metal device: {error}"),
+            Self::UnsupportedPlatform => {
+                f.write_str("the GPU lessons need macOS (Metal), Linux (Vulkan) or Windows")
+            }
+            Self::Adapter(error) => write!(f, "selecting a GPU adapter: {error}"),
+            Self::Device(error) => write!(f, "opening the GPU device: {error}"),
         }
     }
 }
 
 impl Error for OpenError {}
 
-/// A headless Metal device and its queue.
+/// The wgpu backends the course may select when built for this operating system:
+/// Metal on macOS, Vulkan on Linux, Vulkan or Direct3D 12 on Windows, none elsewhere.
+const BACKENDS: wgpu::Backends = if cfg!(target_os = "macos") {
+    wgpu::Backends::METAL
+} else if cfg!(target_os = "linux") {
+    wgpu::Backends::VULKAN
+} else if cfg!(target_os = "windows") {
+    wgpu::Backends::VULKAN.union(wgpu::Backends::DX12)
+} else {
+    wgpu::Backends::empty()
+};
+
+/// A headless GPU device and its queue.
 pub struct Gpu {
     pub(crate) device: wgpu::Device,
     pub(crate) queue: wgpu::Queue,
@@ -106,9 +120,10 @@ pub struct Gpu {
 }
 
 impl Gpu {
-    /// Open a Metal device with the default limits and no optional features.
+    /// Open a device on this platform's backend with the default limits and no
+    /// optional features.
     pub fn new() -> Result<Self, OpenError> {
-        if !cfg!(target_os = "macos") {
+        if BACKENDS.is_empty() {
             return Err(OpenError::UnsupportedPlatform);
         }
         pollster::block_on(Self::open())
@@ -116,11 +131,15 @@ impl Gpu {
 
     async fn open() -> Result<Self, OpenError> {
         let instance = wgpu::Instance::new(wgpu::InstanceDescriptor {
-            backends: wgpu::Backends::METAL,
+            backends: BACKENDS,
             ..wgpu::InstanceDescriptor::new_without_display_handle()
         });
         let adapter = instance
-            .request_adapter(&wgpu::RequestAdapterOptions::default())
+            .request_adapter(&wgpu::RequestAdapterOptions {
+                // Rank hardware GPUs before a CPU implementation such as lavapipe.
+                power_preference: wgpu::PowerPreference::HighPerformance,
+                ..Default::default()
+            })
             .await
             .map_err(OpenError::Adapter)?;
         let (device, queue) = adapter
@@ -553,7 +572,7 @@ A public unchecked upload convenience would undermine the range contract for dow
 ::: code-group
 
 ```rust [crates/deriva-gpu/src/lib.rs]
-//! Compute kernels for the Part VI Metal lessons.
+//! Compute kernels for the Part VI GPU lessons.
 
 mod compute;
 mod device;
@@ -574,8 +593,8 @@ mod probe;
 
 | Primitive or library API | Why this file uses it |
 | --- | --- |
-| `#[ignore]` | Require an explicit opt-in before using the physical Metal adapter. [Kinds of tests](/course/theory/08-rust-building-blocks#_8-three-kinds-of-tests) |
-| `Gpu::new` | Run the probe through the real device and queue so it observes the pinned backend. [Metal probe](/course/part-6/theory/06-gpu-kernels#metal-probe) |
+| `#[ignore]` | Require an explicit opt-in before using the real GPU adapter. [Kinds of tests](/course/theory/08-rust-building-blocks#_8-three-kinds-of-tests) |
+| `Gpu::new` | Run the probe through the real device and queue so it observes the selected backend, whose name it prints. [Metal probe](/course/part-6/theory/06-gpu-kernels#metal-probe) |
 | `include_str!` | Embed the diagnostic WGSL with the test binary. [Bindings](/course/part-6/theory/06-gpu-kernels#bindings) |
 | `f32::NAN` | Send a NaN as runtime data for the predicate and maximum cases. [Float contract](/course/part-6/theory/06-gpu-kernels#float-contract) |
 | `f32::INFINITY` | Test an infinite runtime input alongside large finite controls. [Float contract](/course/part-6/theory/06-gpu-kernels#float-contract) |
@@ -591,7 +610,7 @@ mod probe;
 | `f32::from_le_bytes` | Decode observed values in the order they were written. [Rust bytes](/course/part-6/theory/05-host-and-device-memory#rust-bytes) |
 | `zip` | Pair each original input with the three decoded values it produced. [Metal probe](/course/part-6/theory/06-gpu-kernels#metal-probe) · [Collections and options](/course/theory/08-rust-building-blocks#rust-collections-and-options) |
 | `println!` | Record the adapter and observed outputs for reproducing the study. [Metal probe](/course/part-6/theory/06-gpu-kernels#metal-probe) |
-| `assert!` | Compare the finite control's tanh against a CPU result with a tolerance. [Comparison](/course/part-6/theory/06-gpu-kernels#comparison) |
+| `assert!` | Compare the finite control's tanh against a CPU result with a tolerance of `2e-5`, twice the absolute error WGSL allows built-in `tanh`, so any conforming backend passes. [Comparison](/course/part-6/theory/06-gpu-kernels#comparison) |
 | `assert_eq!` | Check that the maximum and predicate columns for the finite control have their expected exact values. [Comparison](/course/part-6/theory/06-gpu-kernels#comparison) |
 
 Hard-coding NaN on every device as a required outcome would turn a backend observation into a portable claim. A host-only evaluation would test Rust floating-point behavior while missing shader translation and compilation. Supplying shader literals instead of storage values would introduce a different constant-evaluation path.
@@ -606,7 +625,7 @@ use crate::{Gpu, compute::Job};
 const SHADER: &str = include_str!("shaders/float_probe.wgsl");
 
 #[test]
-#[ignore = "requires a physical Metal adapter"]
+#[ignore = "requires a GPU adapter (Metal, Vulkan or DX12)"]
 fn observes_raw_tanh_nan_predicate_and_max() {
     let mut gpu = Gpu::new().unwrap();
     let values = [
@@ -652,7 +671,8 @@ fn observes_raw_tanh_nan_predicate_and_max() {
     }
 
     // The ordinary finite control checks wiring. Exceptional rows are observations.
-    assert!((result[0] - 1.0_f32.tanh()).abs() < 2e-6);
+    // WGSL allows built-in tanh an absolute error of 1e-5; 2e-5 leaves room for rounding.
+    assert!((result[0] - 1.0_f32.tanh()).abs() < 2e-5);
     assert_eq!(&result[1..3], &[0.0, 1.0]);
 }
 ```
@@ -725,13 +745,13 @@ Testing only 64 elements would miss under-dispatch at 65. Comparing only the ran
 ::: code-group
 
 ```rust [crates/deriva-gpu/tests/metal_elementwise.rs]
-//! Verify elementwise computation and its admission rules on Metal.
+//! Verify elementwise computation and its admission rules on the GPU.
 
 use deriva_gpu::{ComputeError, Gpu};
 use deriva_tensor::Tensor;
 
 #[test]
-#[ignore = "requires a physical Metal adapter"]
+#[ignore = "requires a GPU adapter (Metal, Vulkan or DX12)"]
 fn round_up_and_chain_device_operations() {
     let mut gpu = Gpu::new().unwrap();
     let a = gpu.upload(&Tensor::full(&[65], -3.0).unwrap()).unwrap();
@@ -745,7 +765,7 @@ fn round_up_and_chain_device_operations() {
 }
 
 #[test]
-#[ignore = "requires a physical Metal adapter"]
+#[ignore = "requires a GPU adapter (Metal, Vulkan or DX12)"]
 fn stable_tanh_saturates_and_matches_cpu_near_zero() {
     let mut gpu = Gpu::new().unwrap();
     let x = Tensor::vector(&[
@@ -766,7 +786,7 @@ fn stable_tanh_saturates_and_matches_cpu_near_zero() {
 }
 
 #[test]
-#[ignore = "requires a physical Metal adapter"]
+#[ignore = "requires a GPU adapter (Metal, Vulkan or DX12)"]
 fn validates_shape_range_and_ownership() {
     let mut gpu = Gpu::new().unwrap();
     let a = gpu.upload(&Tensor::ones(&[2, 2]).unwrap()).unwrap();
@@ -822,7 +842,7 @@ fn validates_shape_range_and_ownership() {
 }
 
 #[test]
-#[ignore = "requires a physical Metal adapter"]
+#[ignore = "requires a GPU adapter (Metal, Vulkan or DX12)"]
 fn accounts_for_subnormal_rounding_in_the_metadata() {
     let mut gpu = Gpu::new().unwrap();
     let tiny = f64::from(f32::from_bits(1));
@@ -843,7 +863,7 @@ cargo test -p deriva-gpu --test metal_elementwise -- --ignored
 cargo test -p deriva-gpu --lib observes_raw_tanh_nan_predicate_and_max -- --ignored --nocapture
 ```
 
-Four checked elementwise tests passed on the physical Apple M3. The raw test passed its finite control assertions and printed these lines in that configuration.
+Four checked elementwise tests passed on the physical Apple M3. The raw test passed its finite control assertions and printed these lines in that configuration, Metal on Apple M3. On another adapter or backend the exceptional rows can differ; only the first row is asserted ([why](/course/part-6/theory/06-gpu-kernels#metal-probe)).
 
 ```text
 Adapter: Apple M3
@@ -866,7 +886,7 @@ Predict what `gpu.add` does with shape `[65]` when only one workgroup is dispatc
 ## Completion criteria
 
 - [ ] Explain which code rejects each invalid input and which code guards each tail invocation.
-- [ ] Run the portable checks and the explicit checked and raw Metal tests.
+- [ ] Run the portable checks and the explicit checked and raw hardware tests.
 - [ ] Describe the three observed raw outcomes and the separate fixes in the checked path.
 
 ## Next

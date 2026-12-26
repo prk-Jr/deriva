@@ -9,7 +9,7 @@ prerequisites:
 
 # Part VI Checkpoint
 
-Use the learner workspace from the six implementation lessons. Explain the contracts first, then implement the operation before revealing the reference. Checking it against a real adapter requires Metal access.
+Use the learner workspace from the six implementation lessons. Explain the contracts first, then implement the operation before revealing the reference. Checking it against a real adapter requires a GPU adapter: Metal on macOS, Vulkan on Linux, or Vulkan or DX12 on Windows.
 
 ## 1. Explain without documentation
 
@@ -22,7 +22,7 @@ Use the learner workspace from the six implementation lessons. Explain the contr
 
 ::: details Self-check
 
-Metal is the native backend, an adapter describes the chosen GPU, the device creates its resources, and the queue orders submissions. The elementwise tail can return because its work has no local barrier. Reduction must supply zeros and still rendezvous. The matrix load barrier makes the tile readable, and the second waits for readers before overwrite. The tested raw tanh produced NaN for several large positives, while the shader NaN predicate flag and max returned zero for NaN. The checked kernel uses a bounded exponent and accepts only finite CPU inputs under the lesson caps. Mapping staging memory requires copy completion followed by callback delivery. A poll can make work complete while another thread is carrying out the callback. Resident measurements start with device inputs and include host command setup, submission and completion. End-to-end starts and ends with host tensors.
+A backend is the native API wgpu drives (Metal on macOS, Vulkan on Linux, Vulkan or DX12 on Windows), an adapter describes the chosen GPU, the device creates its resources, and the queue orders submissions. The elementwise tail can return because its work has no local barrier. Reduction must supply zeros and still rendezvous. The matrix load barrier makes the tile readable, and the second waits for readers before overwrite. The tested raw tanh produced NaN for several large positives, while the shader NaN predicate flag and max returned zero for NaN. The checked kernel uses a bounded exponent and accepts only finite CPU inputs under the lesson caps. Mapping staging memory requires copy completion followed by callback delivery. A poll can make work complete while another thread is carrying out the callback. Resident measurements start with device inputs and include host command setup, submission and completion. End-to-end starts and ends with host tensors.
 
 :::
 
@@ -54,7 +54,7 @@ use deriva_tensor::Tensor;
 use squared_norm::squared_norm;
 
 #[test]
-#[ignore = "requires a physical Metal adapter"]
+#[ignore = "requires a GPU adapter (Metal, Vulkan or DX12)"]
 fn squared_norm_checks_signs_tails_and_empty_identity() {
     let mut gpu = Gpu::new().unwrap();
     let mut tail = vec![1.0; 64];
@@ -72,7 +72,7 @@ fn squared_norm_checks_signs_tails_and_empty_identity() {
 }
 
 #[test]
-#[ignore = "requires a physical Metal adapter"]
+#[ignore = "requires a GPU adapter (Metal, Vulkan or DX12)"]
 fn squared_norm_propagates_admission_error() {
     let mut gpu = Gpu::new().unwrap();
     let value = (1_u64 << 30) as f64;
@@ -156,7 +156,7 @@ Keeping host tensor semantics preserves noncontiguous views and rank while packi
 ## Completion criteria
 
 - [ ] Explain the queue, tail, barrier and numerical contracts aloud.
-- [ ] Implement the resident squared norm and pass the acceptance tests on a physical Metal adapter.
+- [ ] Implement the resident squared norm and pass the acceptance tests on a real GPU adapter.
 - [ ] Run both wrong variants and explain each diagnosed failure.
 - [ ] Defend a design choice and name the cost it imposes.
 

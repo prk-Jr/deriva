@@ -25,7 +25,7 @@ Write down which formula would count only the raw payload size. Each element occ
 
 ## 2. Run release builds and retain each trial
 
-Use the complete example from [CPU/GPU Backend Comparison](/course/part-6/implementation/06-cpu-gpu-backend-comparison). Run in a learner workspace on a machine with Metal access.
+Use the complete example from [CPU/GPU Backend Comparison](/course/part-6/implementation/06-cpu-gpu-backend-comparison). Run in a learner workspace on a machine with a GPU adapter. The reference results below are Metal results on an Apple M3; other backends and adapters give different timings.
 
 ```bash
 cargo build --release -p deriva-gpu --example gpu_transfer_study

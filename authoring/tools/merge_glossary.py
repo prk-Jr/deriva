@@ -23,6 +23,9 @@ def entries(text):
     out = {}
     for block in re.split(r'(?m)^(?=### )', text):
         if block.startswith('### '):
+            # An entry ends at the next level-2 heading too, so hand-off section
+            # headings (`## g-m`) and notes after the last entry are not copied.
+            block = re.split(r'(?m)^## ', block, maxsplit=1)[0]
             name = block.split('\n', 1)[0][4:].strip()
             out[name] = block.strip()
     return out

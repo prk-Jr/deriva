@@ -1,10 +1,10 @@
-//! Upload and download through the actual Metal queue.
+//! Upload and download through the actual GPU queue.
 
 use deriva_gpu::{Gpu, GpuError};
 use deriva_tensor::Tensor;
 
 #[test]
-#[ignore = "requires a physical Metal adapter"]
+#[ignore = "requires a GPU adapter (Metal, Vulkan or DX12)"]
 fn transfers_logical_order_and_f32_values() {
     let gpu = Gpu::new().unwrap();
     let source = Tensor::from_vec(vec![0.1, 2.0, 3.0, 4.0, -0.0, 6.0], &[2, 3])
@@ -27,7 +27,7 @@ fn transfers_logical_order_and_f32_values() {
 }
 
 #[test]
-#[ignore = "requires a physical Metal adapter"]
+#[ignore = "requires a GPU adapter (Metal, Vulkan or DX12)"]
 fn rejects_nan_and_a_foreign_device() {
     let gpu = Gpu::new().unwrap();
     let other = Gpu::new().unwrap();
@@ -49,7 +49,7 @@ fn rejects_nan_and_a_foreign_device() {
 }
 
 #[test]
-#[ignore = "requires a physical Metal adapter"]
+#[ignore = "requires a GPU adapter (Metal, Vulkan or DX12)"]
 fn concurrent_readbacks_deliver_each_callback() {
     let gpu = Gpu::new().unwrap();
     let value = Tensor::vector(&[2.0, -3.0, 5.0]);

@@ -226,7 +226,7 @@ next:
 ### Backend
 
 - **Definition.** An implementation of operations for a particular execution environment.
-- **Programming.** Part VI has a separate device tensor type for its GPU backend.
+- **Programming.** Part VI has a separate device tensor type for its GPU backend. Not to be confused with wgpu's graphics API backend (Metal, Vulkan, DX12), which Part VI selects per operating system; see [Graphics API backend](/glossary/g-m#graphics-api-backend).
 - **Related.** [Tensor](/glossary/s-z#tensor), [resident tensor](/glossary/n-r#resident-tensor).
 - **Introduced in.** [CPU vs GPU Architecture](/course/part-6/theory/01-cpu-vs-gpu-architecture#backend-boundary).
 

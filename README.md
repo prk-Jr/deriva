@@ -6,7 +6,7 @@
 
 Deriva is a deep-learning engine written in Rust from first principles, and a course that teaches you to build it. This repository holds both:
 
-- **The product**, [`deriva/`](deriva/): seven crates, from numerical derivatives and automatic differentiation to tensors, neural networks, parallel CPU and Metal GPU kernels, and an execution engine that trains, saves and reloads models. It ends with a classifier trained on the Iris dataset.
+- **The product**, [`deriva/`](deriva/): seven crates, from numerical derivatives and automatic differentiation to tensors, neural networks, parallel CPU kernels, GPU kernels (Metal on macOS, Vulkan or DX12 elsewhere), and an execution engine that trains, saves and reloads models. It ends with a classifier trained on the Iris dataset.
 - **The course**, in [`docs/`](docs/) and [live online](https://prk-jr.github.io/deriva/): theory lessons, implementation lessons that give every file in full, an interactive visual laboratory, a glossary and a research journal. You build your own Deriva by following it.
 
 > **Course status: All eight parts are available.** Mathematical foundations, scalar autograd, tensor computing, neural networks, CPU computing, GPU computing and deep learning systems include theory, complete-file implementation lessons, practice and checkpoints. Part VII covers forward execution across CPU and Metal, CPU matmul dispatch in training and model serialization. Part VIII covers research methods, advanced theory, kernel experiments and independent projects. The Visual Laboratory has eight instruments and the benchmarking workshop is available. See [PROJECT_STATUS.md](PROJECT_STATUS.md).

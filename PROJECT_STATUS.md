@@ -24,7 +24,7 @@ Also published:
 - **Visual Laboratory:** all eight planned instruments (Function, Derivative and Gradient explorers; Computational Graph Inspector; Backpropagation Animator; Tensor Explorer; Neural Network Playground; CPU/GPU Execution Inspector).
 - **Learning Journey:** start, how-to-use, roadmap and progress pages, with opt-in, browser-local completion tracking and no percentages.
 - **Engineering Workshop:** every planned page, including Benchmarking, is published.
-- **Reference Library:** glossary of 409 terms, notation, Rust concepts, algorithms, technology decisions, bibliography.
+- **Reference Library:** glossary of 412 terms, notation, Rust concepts, algorithms, technology decisions, bibliography.
 - **Research Journal:** questions, experiments, findings, future investigations.
 - **Decision records:** 0001–0018.
 
@@ -254,6 +254,10 @@ The finished engine is presented as the product the course builds, not as a refe
 
 The owner approved both open suggestions. Every Part I–VII theory page (65) now has a `## Key ideas {#key-ideas}` section before its misconceptions: three to six bullets restating what the page taught, adding nothing new, each checked against its page by an independent reviewer. `authoring/SPEC.md` adds the section to the theory template. The GitHub repository now has a description ("Deriva: a deep-learning engine in Rust, built from first principles, and the course that teaches you to build it"), the site as its website and the topics rust, deep-learning, autograd, tensors, gpu and education.
 
+## GPU backends beyond Metal (2026-12-26)
+
+Part VI's device code selects its wgpu backend by operating system: Metal on macOS, Vulkan on Linux, Vulkan or DX12 on Windows (decision 0020, amending 0012). Every host-side rule is unchanged (`f32` only, element and magnitude caps, NaN and infinity rejection). Part VI theory 2 gains a section on backends, adapters and portability; the probe's NaN rows are labelled as Metal observations, and the `tanh(1)` probe tolerance follows WGSL's 1e-5 bound. A new non-required workflow (`gpu.yml`) runs the opt-in GPU tests of `deriva-gpu` and `deriva-engine` on Mesa's lavapipe, a Vulkan driver on the CPU. Recorded GPU outputs stay labelled with the Apple M3 / Metal stack. Hardware Vulkan was type-checked only, and DX12 has never been built.
+
 ## Known limitations and open decisions
 
 - **Owner decisions pending:** decision 0007 review; keep or revert the PRD rename. See the handoff, §3.4.
@@ -262,7 +266,7 @@ The owner approved both open suggestions. Every Part I–VII theory page (65) no
 - **Part IV limits:** distinct untied parameter handles; rank-based weight-decay policy; parameter-only early-stop restoration; evaluation still creates a transient graph; biased finite-bit index sampling; platform-dependent transcendental rounding. Small synthetic successes do not establish broader generalization.
 - **Pre-existing homepage warning:** the VitePress 1.6.4 `VPHomeContent.vue` wrapper emits a Vue hydration-style warning (`--vp-offset`). Reproduced in the earlier prepublication build as well as the updated homepage. HTTP 200, no overflow; all Part IV pages are clean. No dependency or theme workaround was introduced.
 - **Part V limits:** standalone plain-tensor CPU operations do not replace autograd or accelerate the trainer automatically; pure deterministic closures are a numerical precondition; fixed trees are build/platform policies, not exact-real or NaN-payload guarantees. Benchmark constants are teaching choices and the short four-worker campaign is exploratory; original timed-byte hash is unavailable.
-- **Part VI limits:** native Metal and bounded f32 operations over plain tensors. Other platforms, GPU autograd and integration with training require later work. Timing observations cover this hardware and these boundaries. The shader probe does not identify which compiler lowering produced the observed NaN behavior.
+- **Part VI limits:** bounded f32 operations over plain tensors, with recorded results from Metal on Apple M3; Vulkan runs in CI on lavapipe only, hardware Vulkan is untested and DX12 has never been built. GPU autograd and integration with training require later work. Timing observations cover this hardware and these boundaries. The shader probe does not identify which compiler lowering produced the observed NaN behavior.
 - **CI scope:** pull requests run the Node tests, build, link check, browser tests, the product's checks, the Linux lesson replay, practice pages and checkpoint bugs. The macOS output comparison runs weekly, and the opt-in Metal suite runs only on a Mac with a GPU, by hand.
 - **Development dependency:** the course lockfile includes esbuild 0.21.5. The upstream advisory concerns esbuild’s own development server. GitHub Pages serves the static build. See [decision 0003](research/decisions/0003-documentation-stack.md).
 

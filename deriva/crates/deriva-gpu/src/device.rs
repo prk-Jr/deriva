@@ -1,13 +1,13 @@
-//! Find a Metal adapter and open a headless compute device.
+//! Find a GPU adapter and open a headless compute device.
 
 use std::{collections::HashMap, error::Error, fmt, sync::Arc};
 
-/// Why a Metal device could not be opened.
+/// Why a GPU device could not be opened.
 #[derive(Debug)]
 pub enum OpenError {
-    /// This course targets native macOS.
+    /// The course selects no backend for this operating system.
     UnsupportedPlatform,
-    /// wgpu could not select a Metal adapter.
+    /// wgpu found no adapter on the selected backends.
     Adapter(wgpu::RequestAdapterError),
     /// wgpu could not create the device and queue.
     Device(wgpu::RequestDeviceError),
@@ -16,16 +16,30 @@ pub enum OpenError {
 impl fmt::Display for OpenError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::UnsupportedPlatform => f.write_str("the GPU lessons require macOS with Metal"),
-            Self::Adapter(error) => write!(f, "selecting Metal adapter: {error}"),
-            Self::Device(error) => write!(f, "opening Metal device: {error}"),
+            Self::UnsupportedPlatform => {
+                f.write_str("the GPU lessons need macOS (Metal), Linux (Vulkan) or Windows")
+            }
+            Self::Adapter(error) => write!(f, "selecting a GPU adapter: {error}"),
+            Self::Device(error) => write!(f, "opening the GPU device: {error}"),
         }
     }
 }
 
 impl Error for OpenError {}
 
-/// A headless Metal device and its queue.
+/// The wgpu backends the course may select when built for this operating system:
+/// Metal on macOS, Vulkan on Linux, Vulkan or Direct3D 12 on Windows, none elsewhere.
+const BACKENDS: wgpu::Backends = if cfg!(target_os = "macos") {
+    wgpu::Backends::METAL
+} else if cfg!(target_os = "linux") {
+    wgpu::Backends::VULKAN
+} else if cfg!(target_os = "windows") {
+    wgpu::Backends::VULKAN.union(wgpu::Backends::DX12)
+} else {
+    wgpu::Backends::empty()
+};
+
+/// A headless GPU device and its queue.
 pub struct Gpu {
     pub(crate) device: wgpu::Device,
     pub(crate) queue: wgpu::Queue,
@@ -35,9 +49,10 @@ pub struct Gpu {
 }
 
 impl Gpu {
-    /// Open a Metal device with the default limits and no optional features.
+    /// Open a device on this platform's backend with the default limits and no
+    /// optional features.
     pub fn new() -> Result<Self, OpenError> {
-        if !cfg!(target_os = "macos") {
+        if BACKENDS.is_empty() {
             return Err(OpenError::UnsupportedPlatform);
         }
         pollster::block_on(Self::open())
@@ -45,11 +60,15 @@ impl Gpu {
 
     async fn open() -> Result<Self, OpenError> {
         let instance = wgpu::Instance::new(wgpu::InstanceDescriptor {
-            backends: wgpu::Backends::METAL,
+            backends: BACKENDS,
             ..wgpu::InstanceDescriptor::new_without_display_handle()
         });
         let adapter = instance
-            .request_adapter(&wgpu::RequestAdapterOptions::default())
+            .request_adapter(&wgpu::RequestAdapterOptions {
+                // Rank hardware GPUs before a CPU implementation such as lavapipe.
+                power_preference: wgpu::PowerPreference::HighPerformance,
+                ..Default::default()
+            })
             .await
             .map_err(OpenError::Adapter)?;
         let (device, queue) = adapter

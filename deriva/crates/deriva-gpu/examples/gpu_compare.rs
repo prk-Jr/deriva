@@ -1,4 +1,4 @@
-//! Compare a checked Metal product against the Part III CPU reference.
+//! Compare a checked GPU product against the Part III CPU reference.
 
 use deriva_gpu::Gpu;
 use deriva_tensor::Tensor;
