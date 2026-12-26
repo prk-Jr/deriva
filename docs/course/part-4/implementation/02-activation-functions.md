@@ -51,9 +51,9 @@ Add the activation module to the crate root so learners can import fixed activat
 
 | Primitive or library | Why here | Theory |
 | --- | --- | --- |
-| `pub mod` | Expose the new `activation` module where its implementation lives. | [Visibility and modules](/course/theory/08-rust-building-blocks) |
-| `pub use` | Make `Activation` available alongside `Linear` and `Layer` in crate-root imports. | [Visibility and modules](/course/theory/08-rust-building-blocks) |
-| `//!` and the Rust documentation test | Check from the documented import path that a batch of four rows entering a two-input layer returns shape `[4, 3]`. | [Documentation tests](/course/theory/08-rust-building-blocks) |
+| `pub mod` | Expose the new `activation` module where its implementation lives. | [Visibility and modules](/course/theory/08-rust-building-blocks#_7-visibility-and-documentation) |
+| `pub use` | Make `Activation` available alongside `Linear` and `Layer` in crate-root imports. | [Visibility and modules](/course/theory/08-rust-building-blocks#_7-visibility-and-documentation) |
+| `//!` and the Rust documentation test | Check from the documented import path that a batch of four rows entering a two-input layer returns shape `[4, 3]`. | [Documentation tests](/course/theory/08-rust-building-blocks#_8-three-kinds-of-tests) |
 
 **Alternatives.** Putting activation rules in `linear.rs` would tie element-wise functions to an affine layer even though they also run on their own. Exposing only `deriva_nn::activation::Activation` would require callers to mix module-qualified and crate-root imports for layers that share the same interface.
 
@@ -178,7 +178,7 @@ After copying the remaining files in this lesson, run `cargo test -p deriva-nn` 
 
 Check every activation’s values and slopes away from kinks, the chosen zero slopes, saturation, invalid settings, and nonlinear NaN/negative-infinite/positive-infinite gradient paths.
 
-The test helper `at(f, z)` returns the output value. Despite its doc comment, `slope(f, z)` returns only the scalar input gradient after backpropagation. At a kink that gradient follows the engine’s chosen backward rule.
+The test helper `at(f, z)` returns the output value, and `slope(f, z)` returns the scalar input gradient after backpropagation. At a kink that gradient follows the engine’s chosen backward rule.
 
 | Primitive or library | Why here | Theory |
 | --- | --- | --- |
@@ -212,7 +212,7 @@ fn at(f: Activation, z: f64) -> f64 {
     y.value().item().unwrap()
 }
 
-/// The value and the slope at one point.
+/// The input gradient (local slope) at one point, after backpropagation.
 fn slope(f: Activation, z: f64) -> f64 {
     let z = Var::new(Tensor::scalar(z));
     f.apply(&z).unwrap().backward().unwrap();

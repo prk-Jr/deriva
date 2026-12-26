@@ -48,9 +48,9 @@ Add the loss module to the crate root while preserving the earlier model imports
 
 | Primitive or library | Why here | Theory |
 | --- | --- | --- |
-| `pub mod` | Expose `loss` so callers can reach specialist helpers such as `loss::one_hot`. | [Visibility and modules](/course/theory/08-rust-building-blocks) |
-| `pub use` | Give the three main loss and log-probability routines direct import paths without putting every helper at the root. | [Visibility and modules](/course/theory/08-rust-building-blocks) |
-| `//!` and the Rust documentation test | Check from the documented import path that a batch of four rows entering a two-input layer returns shape `[4, 3]`. | [Documentation tests](/course/theory/08-rust-building-blocks) |
+| `pub mod` | Expose `loss` so callers can reach specialist helpers such as `loss::one_hot`. | [Visibility and modules](/course/theory/08-rust-building-blocks#_7-visibility-and-documentation) |
+| `pub use` | Give the three main loss and log-probability routines direct import paths without putting every helper at the root. | [Visibility and modules](/course/theory/08-rust-building-blocks#_7-visibility-and-documentation) |
+| `//!` and the Rust documentation test | Check from the documented import path that a batch of four rows entering a two-input layer returns shape `[4, 3]`. | [Documentation tests](/course/theory/08-rust-building-blocks#_8-three-kinds-of-tests) |
 
 **Alternatives.** Re-exporting `one_hot` too would give a low-level encoding helper the same visibility in root imports as the common loss routines. Keeping the module private would require a separate re-export before callers could use the helper at all.
 

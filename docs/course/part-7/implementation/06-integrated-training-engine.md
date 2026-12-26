@@ -786,6 +786,7 @@ Replace the learner's Part V matrix multiplication file with this complete versi
 | Primitive or library | Why here |
 | --- | --- |
 | `thread_local!` and `RefCell<Option<Vec<Method>>>` | Keep independent traces on concurrent calling threads. `None` makes tracing opt-in. The vector holds the actual method for each call in order. · [Thread-local access](/course/theory/08-rust-building-blocks#rust-thread-local) |
+| `LocalKey::with_borrow_mut` | For a thread-local `RefCell`, borrow its value mutably for the length of one closure: `METHOD_TRACE.with_borrow_mut(\|trace\| ...)` pushes onto this thread's list. It is shorthand for `KEY.with(\|cell\| f(&mut cell.borrow_mut()))`, so a nested borrow of the same key would panic like any `RefCell`. · [Thread-local access](/course/theory/08-rust-building-blocks#rust-thread-local) |
 | `LocalKey::replace`, `take` and the `Drop` guard | Suspend an outer trace for a nested capture and restore it even when the inner closure panics. Move out the result list without copying it. · [Thread-local access](/course/theory/08-rust-building-blocks#rust-thread-local) |
 | `FnOnce() -> R` and a tuple | Run the original training call once and preserve its return value alongside the observations. |
 | `match`, checked element counts and Rayon slice iterators | Keep the existing Part V shape and scheduling rules. Each selected method retains its allocation policy and per-output arithmetic order. |
@@ -1693,7 +1694,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 
 :::
 
-Run these separately so compilation is outside the sampling window. The command below sets `RAYON_NUM_THREADS=4` for this process before the first parallel operation initializes the global Rayon pool.
+Run these separately so compilation is outside the sampling window. The command below sets `RAYON_NUM_THREADS=4` for this process before the first parallel operation initializes the global Rayon pool. If you have set `CARGO_TARGET_DIR`, the program is under that directory instead of `./target`.
 
 ```bash
 cargo build --release -p deriva-engine --example engine_training_perf

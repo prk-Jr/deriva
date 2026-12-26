@@ -19,7 +19,7 @@ fn at(f: Activation, z: f64) -> f64 {
     y.value().item().unwrap()
 }
 
-/// The value and the slope at one point.
+/// The input gradient (local slope) at one point, after backpropagation.
 fn slope(f: Activation, z: f64) -> f64 {
     let z = Var::new(Tensor::scalar(z));
     f.apply(&z).unwrap().backward().unwrap();

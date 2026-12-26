@@ -469,7 +469,13 @@ For this two-by-two chain, inputs have magnitudes below one, the dot product has
 
 ## Experiment
 
-Switch the CPU choice from parallel packed to textbook and predict the four values. Try passing a scalar to a vector binary map and inspect the shape error.
+Switch the CPU choice from parallel packed to textbook (`Method::Textbook`, and change the `"parallel packed"` label too) and predict the four values. Then pass a scalar to a vector binary map: add these lines inside the loop of `examples/forward_backends.rs`, after the `println!`, and inspect the shape error.
+
+```rust
+let scalar = backend.load(&Tensor::scalar(1.0))?;
+let vector = backend.load(&Tensor::vector(&[1.0, 2.0]))?;
+println!("{label} scalar + vector: {:?}", backend.add(&scalar, &vector).map(|_| ()));
+```
 
 ## Common mistakes and debugging
 

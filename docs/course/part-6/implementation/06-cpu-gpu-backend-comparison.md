@@ -206,6 +206,8 @@ cargo build --release -p deriva-gpu --example gpu_transfer_study
 target/release/examples/gpu_transfer_study
 ```
 
+If you have set `CARGO_TARGET_DIR`, the program is under that directory instead of `./target`.
+
 The ignored test command executes all hardware checks included in the implementation lessons. The timing program prints an adapter line, one CSV header and 15 rows. The header is:
 
 ```text

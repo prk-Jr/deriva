@@ -676,6 +676,7 @@ pub use tensor::Tensor;
 | `tests/support/mod.rs` | Shared by test files. A file directly in `tests/` would become a test program of its own |
 | SplitMix64 | A tiny **pseudo-random generator**: looks random, but the same seed gives the same sequence, so failures can be reproduced |
 | `wrapping_add`, `wrapping_mul` | Overflow is intended here, so we say so |
+| `^`, `>>` and literals such as `0x9E37_79B9_7F4A_7C15` | `^` is bitwise XOR and `>>` shifts bits right; together they mix high bits into low ones. `0x` starts a hexadecimal literal and `_` only separates digits. [Weight Initialization §5](/course/part-4/theory/09-weight-initialization#rust-random) explains these operators fully when Part IV builds its own generator |
 | `impl FnMut` | The check may modify what it captures |
 
 *Alternatives not chosen:* `proptest`, which shrinks failing cases to small ones; our shapes are already small. The `rand` crate, whose sequences may change between versions.
