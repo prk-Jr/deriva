@@ -1,17 +1,18 @@
 # Architecture
 
-Deriva has four parts that evolve together in one repository but stay independent of each other.
+Deriva is a product, a deep-learning engine in Rust, built together with the course that teaches it. The repository has four parts that evolve together but stay independent of each other.
 
 | Part | Technology | Location | Status |
 | --- | --- | --- | --- |
 | **Course** | VitePress, Markdown | `docs/course/`, `docs/glossary/` | All eight parts available |
 | **Visual Laboratory** | Vue 3, SVG | `docs/visual-lab/`, `docs/.vitepress/theme/` | Eight instruments available |
 | **Research Lab** | Markdown | `research/`, `docs/research-notes/` | Journal started |
-| **Rust Engine** | Rust (stable) | `crates/`, created by the learner | Numerical, autograd, tensor, neural-network, CPU, GPU and systems crates taught in Parts I–VII, with research experiments in Part VIII |
+| **Product** (the Rust engine) | Rust (stable) | `deriva/`, generated from the lessons; each learner builds their own copy | Seven crates, from numerical derivatives to the execution engine, taught in Parts I–VII, with research experiments and the Iris capstone in Part VIII |
 
 ## Boundaries
 
-- **The engine knows nothing about the documentation.** No Rust crate depends on anything in `docs/`.
+- **The product knows nothing about the documentation.** No Rust crate depends on anything in `docs/`.
+- **The lessons are the product's source.** `npm run product:write` writes `deriva/` from the lessons' complete files, and CI's `npm run product:check` fails if the two differ, so the course and the product cannot drift apart ([decision 0019](/architecture/decisions)).
 - **The published site runs independently of the engine.** The Visual Laboratory computes its examples in TypeScript and has its own tests.
 - **Learner files live in the lessons.** `npm run verify:code` extracts complete-file blocks into a temporary workspace and builds and tests the workspace.
 - **Snapshots bridge execution and inspection.** The [scalar autograd lesson](/course/part-2/implementation/06-building-the-scalar-autograd-engine) exports version-1 JSON graph snapshots that the [graph inspector](/visual-lab/computational-graph-inspector) validates and displays. The exchange format stays independent of the frontend.
@@ -20,10 +21,10 @@ Part VII adds a [forward executor](/course/part-7/implementation/02-graph-execut
 
 ## Rust workspace
 
-You build the engine in your own project, outside the course repository. [Implementation lesson 1](/course/implementation/01-numerical-derivatives) creates it and turns it into the initial workspace; later lessons add crates incrementally:
+The product is one Cargo workspace, in `deriva/`. You build your own copy in your own project, outside the course repository: [implementation lesson 1](/course/implementation/01-numerical-derivatives) creates it and turns it into the initial workspace, and later lessons add crates incrementally:
 
 ```text
-Cargo.toml                 learner workspace manifest
+Cargo.toml                 workspace manifest
 crates/
 ├── deriva-core/           Part I: numerical differentiation and descent
 ├── deriva-autograd/       Part II: scalar graphs and snapshots
@@ -31,11 +32,11 @@ crates/
 ├── deriva-nn/             Part IV: layers, losses, optimizers and training
 ├── deriva-cpu/            Part V: explicit sequential and parallel CPU kernels
 ├── deriva-gpu/            Part VI: f32 compute kernels on Metal
-└── deriva-engine/         Part VII: execution, model loading and CPU training dispatch
+└── deriva-engine/         Parts VII–VIII: execution, model loading, CPU training dispatch, Iris capstone
 examples/                  Part I examples package
 ```
 
-Later parts put runnable examples inside each crate's `examples/` directory. Complete files and commands are in the implementation track; the extracted workspace is verified in a temporary directory rather than added to this repository.
+Later parts put runnable examples inside each crate's `examples/` directory. Complete files and commands are in the implementation track. `npm run verify:code` replays the lessons in a temporary directory, checking every intermediate state a learner reaches, and the finished state is the product in `deriva/`.
 
 | Crate | Responsibility | Course status |
 | --- | --- | --- |
@@ -45,7 +46,7 @@ Later parts put runnable examples inside each crate's `examples/` directory. Com
 | `deriva-nn` | Layers, losses, optimizers and training | Part IV available |
 | `deriva-cpu` | CPU execution kernels and parallelism | Part V available |
 | `deriva-gpu` | Explicit GPU transfers, element-wise operations, reductions and matrix multiplication | Part VI available |
-| `deriva-engine` | Forward graphs, CPU fusion, last-use release, model serialization and CPU matmul selection for training | Part VII available |
+| `deriva-engine` | Forward graphs, CPU fusion, last-use release, model serialization and CPU matmul selection for training; the Iris capstone | Parts VII–VIII available |
 
 Future crate boundaries remain subject to evidence from implementation. The [decision records](/architecture/decisions) explain the choices made so far.
 
@@ -53,5 +54,5 @@ Future crate boundaries remain subject to evidence from implementation. The [dec
 
 - Correctness before performance. The CPU implementation is the reference that every faster backend is compared against.
 - No dependency without a written reason. See the [decision records](/architecture/decisions).
-- The learner workspace uses stable Rust and forbids `unsafe` code through its workspace lint configuration.
-- The learner workspace enables the `missing_docs` warning, and its Clippy check treats warnings as errors.
+- The workspace (the product and each learner's copy) uses stable Rust and forbids `unsafe` code through its workspace lint configuration.
+- The workspace enables the `missing_docs` warning, and its Clippy check treats warnings as errors.
