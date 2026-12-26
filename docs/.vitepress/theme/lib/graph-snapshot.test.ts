@@ -57,6 +57,20 @@ describe('predefined snapshots', () => {
     })
   }
 
+  it('tanh neuron: the numbers printed by Part II, Micrograd-Style Experiments', () => {
+    // Output of `cargo run --quiet --example micrograd_neuron`, to six decimals.
+    const s = load('tanh-neuron.json')
+    const node = (id: string) => s.nodes.find((n) => n.id === id)
+    assert.equal(node('o')?.value.toFixed(6), '0.604368')
+    const printed: Record<string, [number, string]> = {
+      x1: [2, '-1.904219'], w1: [-3, '1.269479'], x2: [0, '0.634740'], w2: [1, '0.000000'], b: [6.7, '0.634740'],
+    }
+    for (const [id, [value, grad]] of Object.entries(printed)) {
+      assert.equal(node(id)?.value, value, id)
+      assert.equal(node(id)?.grad?.toFixed(6), grad, id)
+    }
+  })
+
   it('PRD example: d = 8, dd/da = 4, dd/db = 2, with accumulation 1 + 3 at a', () => {
     const s = load('mul-add.json')
     const { grads, history } = replay(s, s.steps.length)
