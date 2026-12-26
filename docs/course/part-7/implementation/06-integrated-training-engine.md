@@ -592,6 +592,10 @@ mod tests {
 
 With both replacements saved, the workspace builds again. Run the tensor autograd and gradient-check suites, which exercise matrix-product nodes through the new saved-kernel path; every test should pass, as it did before the change (the order of the `test` lines and the timings may differ):
 
+```bash
+cargo test -p deriva-tensor --test autograd --test gradient_check
+```
+
 ::: code-group
 
 ```text [Output of (milestone 1): cargo test -p deriva-tensor --test autograd --test gradient_check]
@@ -762,6 +766,10 @@ fn main() -> Result<(), Box<dyn Error>> {
 :::
 
 Run it; all six methods should match:
+
+```bash
+cargo run --quiet -p deriva-engine --example engine_training
+```
 
 ::: code-group
 

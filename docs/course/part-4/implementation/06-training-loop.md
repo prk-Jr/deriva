@@ -356,6 +356,10 @@ fn main() -> Result<(), NnError> {
 
 Run it from the learner workspace root. Every row keeps its label after the shuffle (odd row numbers have label 1), and the validation rows are scaled with the mean and spread measured on the four training rows, so they need not come out at mean 0:
 
+```bash
+cargo run --quiet --example nn_training
+```
+
 ::: code-group
 
 ```text [Output of (milestone 1): cargo run --quiet --example nn_training]
@@ -632,6 +636,10 @@ fn main() -> Result<(), NnError> {
 :::
 
 Run `cargo run --quiet --example nn_training`. Three of the four predictions are right, the tie in the third row goes to class 0, and the spiral generator gives 60 two-feature points per class:
+
+```bash
+cargo run --quiet --example nn_training
+```
 
 ::: code-group
 
@@ -1054,6 +1062,10 @@ fn noise_moves_points_by_about_its_size() {
 ### Milestone 3: run the data tests {#milestone-data-tests}
 
 Every module now exists, so the crate builds with its complete root. Run the dataset tests you just saved; all eight pass (the order of the `test` lines and the timing can differ):
+
+```bash
+cargo test -p deriva-nn --test data
+```
 
 ::: code-group
 

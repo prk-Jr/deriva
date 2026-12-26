@@ -357,6 +357,10 @@ fn main() -> Result<(), TensorError> {
 
 Run it. You should see the value $L = 5.5$ and one gradient per element of each input:
 
+```bash
+cargo run --quiet --example tensor_autograd
+```
+
 ::: code-group
 
 ```text [Output of (milestone 1): cargo run --quiet --example tensor_autograd]
@@ -901,6 +905,10 @@ You already saved this file at [milestone 1](#milestone-first-graph), and it doe
 ### Milestone 2: run the backward unit tests {#milestone-backward-tests}
 
 With the complete `autograd.rs` and `backward.rs` in place, run the two unit tests at the bottom of `backward.rs`. Both should pass; the other unit tests of the crate are filtered out, and the timings may differ:
+
+```bash
+cargo test -p deriva-tensor --lib backward::
+```
 
 ::: code-group
 
