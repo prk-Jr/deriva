@@ -348,6 +348,10 @@ mod tests {
 
 No code outside `op.rs` matches on every `Op` variant (the rest of the engine builds, compares and inspects particular variants), so the crate already compiles with the new variants. Run the unit tests of `op.rs`; all nine pass (the `test` lines may appear in a different order, and the timing may differ):
 
+```bash
+cargo test -p deriva-autograd --lib op::tests
+```
+
 ::: code-group
 
 ```text [Output of (milestone 1): cargo test -p deriva-autograd --lib op::tests]
@@ -675,6 +679,10 @@ fn main() {
 :::
 
 With $a = 4$ and $b = 2$: $e = 1 + 16 - 0 + 0.25$; $\partial e/\partial a = 1/b + 2a - 0 - 1/a^2 = 8.4375$ (relu contributes 0 because $-a < 0$); $\partial e/\partial b = -a/b^2 = -1$. Every number is exact in binary, so you should see exactly:
+
+```bash
+cargo run --quiet --example graph_snapshot
+```
 
 ::: code-group
 
