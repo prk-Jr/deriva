@@ -1,6 +1,6 @@
 # Project Status
 
-**Last updated:** 2026-12-26 (tooling and handoff consolidation)
+**Last updated:** 2026-12-26 (whole-site checks and learner walkthroughs)
 **Continue from:** [`authoring/HANDOFF.md`](authoring/HANDOFF.md)
 
 ## Scope of this repository
@@ -243,9 +243,16 @@ Verified on Apple M3: `scripts/check.sh` and the Metal suite in `reference-engin
 
 The finished engine is presented as the product the course builds, not as a reference answer (decision 0019). `reference-engine/` is now `deriva/`, with a product README (what it does, its seven crates, how to run it, how to build it yourself); the scripts are `product:check`, `product:write` and `product:snapshot` (`docs/scripts/product.mjs`). It is still generated from the lessons and checked in CI, so the course and the product cannot drift apart. The required check `Engine (fmt, clippy, tests)` keeps its name. Dated sections above keep the old folder name.
 
+## Whole-site checks and learner walkthroughs (2026-12-26)
+
+- **Every page in the browser (#31, #36, #37).** `every-page.spec.ts` loads all 177 built pages at 375 px and checks the status, console, unrendered TeX, horizontal overflow and axe-core's WCAG 2.2 AA rules. The first sweeps found two inline equations too wide for a phone (now display equations) and, in the dark theme, a homepage button at 4.17:1 contrast (now 7.4:1). The homepage joined the axe pages tested in both themes.
+- **External links (#32).** `npm run check:external` checks the course's 158 external URLs and their anchors, weekly in CI. Its first run fixed three: a renamed Rust Reference anchor, a removed WGSL anchor and Pixar's moved *Shade Trees* PDF (now cited by DOI).
+- **The product's front doors (#34, #35).** The README, homepage and architecture page present `deriva/` as the product the course builds; the README's run commands were run.
+- **Learner walkthroughs (#38, #39).** Agents followed every implementation lesson literally, from an empty folder (Parts I–II) or from `product:snapshot` after Parts II and IV, including every Metal test on Apple M3. Every command, recorded output, test count and quoted error matched. They found stale doc-test line numbers in an unchecked excerpt, milestone commands given only in tab titles (all 12 now have a command block), a step that tested a file before anything compiled it, a wrong test-helper comment, three unexplained primitives, unanchored theory links and an experiment without its code.
+
 ## Known limitations and open decisions
 
-- **Owner decisions pending:** decision 0007 review; keep or revert the PRD rename. See the handoff, §3.4.
+- **Owner decisions pending:** decision 0007 review; keep or revert the PRD rename; whether to add "Key ideas" recaps to theory pages; the repository description and topics. See the handoff, §3.4.
 - **Known engine limits:** deep graphs overflow the stack on drop (Parts II and III, documented).
 - **Documentation build dependencies:** `npm audit` reports advisories in build-time tools only (Vite and esbuild in the local `npm run dev` server, which listens on localhost; cheerio via `markdown-it-mathjax3` 4.3.2, which parses only the course's own Markdown). VitePress 1.6.4 is the latest stable release, and `markdown-it-mathjax3` 5.x replaces the vulnerable chain with a native-addon dependency, so neither is adopted yet. The published site ships none of these.
 - **Part IV limits:** distinct untied parameter handles; rank-based weight-decay policy; parameter-only early-stop restoration; evaluation still creates a transient graph; biased finite-bit index sampling; platform-dependent transcendental rounding. Small synthetic successes do not establish broader generalization.
