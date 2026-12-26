@@ -92,4 +92,6 @@ A separate channel scale keeps a large channel from determining the grid used fo
 
 [Graph Compilation](./graph-compilation) shows how a system can prepare an execution plan for a known representation and backend.
 
+Experiment: [Int8 Quantization of the Iris Model](/course/part-8/implementation-experiments/iris-int8-quantization) quantizes the capstone's weights and measures logit error and held-out accuracy.
+
 New terms from this lesson: [Affine quantization](/glossary/a-c#affine-quantization), [Quantization scale](/glossary/n-r#quantization-scale), [Zero point](/glossary/s-z#zero-point).

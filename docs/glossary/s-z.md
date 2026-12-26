@@ -461,6 +461,15 @@ next: false
 - **Related.** [Expression swell](/glossary/d-f#expression-swell).
 - **Introduced in.** [Numerical vs Symbolic vs Automatic Differentiation](/course/part-2/theory/02-numerical-vs-symbolic-vs-automatic-differentiation).
 
+### Symmetric quantization
+
+- **Definition.** Quantization with zero point 0 and a code range symmetric about zero, such as -127..=127 for 8-bit codes.
+- **Intuition.** One scale maps the largest magnitude to the largest code; `q` and `-q` reconstruct `x` and `-x`.
+- **Mathematics.** $s = \max_i |x_i| / 127$, $q = \operatorname{sat}(\operatorname{round}_{\text{even}}(x/s))$, $\hat x = s q$.
+- **Programming.** `symmetric_scale` and `quantize` in the int8 experiment's `examples/support/quantize.rs`.
+- **Related.** [Affine quantization](/glossary/a-c#affine-quantization), [Quantization scale](/glossary/n-r#quantization-scale), [Zero point](/glossary/s-z#zero-point).
+- **Introduced in.** [Int8 Quantization of the Iris Model](/course/part-8/implementation-experiments/iris-int8-quantization#int8-method).
+
 ### Sync
 
 - **Definition.** A Rust auto trait indicating safe sharing of references between threads.

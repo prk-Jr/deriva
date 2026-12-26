@@ -319,7 +319,7 @@ export const parts: readonly Part[] = [
         title: 'Implementation Experiments',
         kind: 'research',
         numbered: false,
-        items: [{ title: 'Custom GPU Kernels', link: '/course/part-8/implementation-experiments/custom-gpu-kernels' }, { title: 'Automatic Kernel Selection', link: '/course/part-8/implementation-experiments/automatic-kernel-selection' }, { title: 'Capstone: Iris Classifier', link: '/course/part-8/implementation-experiments/iris-capstone' }],
+        items: [{ title: 'Custom GPU Kernels', link: '/course/part-8/implementation-experiments/custom-gpu-kernels' }, { title: 'Automatic Kernel Selection', link: '/course/part-8/implementation-experiments/automatic-kernel-selection' }, { title: 'Hessian-Vector Products', link: '/course/part-8/implementation-experiments/hessian-vector-products' }, { title: 'Sparse Matrix Products', link: '/course/part-8/implementation-experiments/sparse-matrix-products' }, { title: 'Capstone: Iris Classifier', link: '/course/part-8/implementation-experiments/iris-capstone' }, { title: 'Int8 Quantization of the Iris Model', link: '/course/part-8/implementation-experiments/iris-int8-quantization' }, { title: 'Simulated Reduced-Precision Training', link: '/course/part-8/implementation-experiments/reduced-precision-training' }],
       },
       {
         title: 'Research Projects',

@@ -24,7 +24,7 @@ Also published:
 - **Visual Laboratory:** all eight planned instruments (Function, Derivative and Gradient explorers; Computational Graph Inspector; Backpropagation Animator; Tensor Explorer; Neural Network Playground; CPU/GPU Execution Inspector).
 - **Learning Journey:** start, how-to-use, roadmap and progress pages, with opt-in, browser-local completion tracking and no percentages.
 - **Engineering Workshop:** every planned page, including Benchmarking, is published.
-- **Reference Library:** glossary of 455 terms, notation, Rust concepts, algorithms, technology decisions, bibliography.
+- **Reference Library:** glossary of 461 terms, notation, Rust concepts, algorithms, technology decisions, bibliography.
 - **Research Journal:** questions, experiments, findings, future investigations.
 - **Decision records:** 0001–0018.
 
@@ -257,6 +257,10 @@ The owner approved both open suggestions. Every Part I–VII theory page (65) no
 ## GPU backends beyond Metal (2026-12-26)
 
 Part VI's device code selects its wgpu backend by operating system: Metal on macOS, Vulkan on Linux, Vulkan or DX12 on Windows (decision 0020, amending 0012). Every host-side rule is unchanged (`f32` only, element and magnitude caps, NaN and infinity rejection). Part VI theory 2 gains a section on backends, adapters and portability; the probe's NaN rows are labelled as Metal observations, and the `tanh(1)` probe tolerance follows WGSL's 1e-5 bound. A new non-required workflow (`gpu.yml`) runs the opt-in GPU tests of `deriva-gpu` and `deriva-engine` on Mesa's lavapipe, a Vulkan driver on the CPU. Recorded GPU outputs stay labelled with the Apple M3 / Metal stack. Hardware Vulkan was type-checked only, and DX12 has never been built.
+
+## Four Part VIII implementation experiments (2026-12-26)
+
+Part VIII gains four implementation experiments, each linked from its theory page: Hessian-vector products (central differences of reverse-mode gradients, not forward-over-reverse), CSR sparse matrix products (bit-identical to `Tensor::matmul`; timings only in labelled text), int8 quantization of the Iris capstone model (no held-out prediction changed), and simulated reduced-precision training (storage rounding on the f64 engine, not hardware mixed precision). They add twelve files to `deriva-engine` (examples, support modules and 52 tests) with no dependency change; 66 of 68 mutants were killed and the two survivors are equivalent. Six glossary terms were added.
 
 ## Part X: Attention and Transformers (2026-12-26)
 
