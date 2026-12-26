@@ -103,8 +103,8 @@ describe('snapshot', () => {
   })
 
   it('equals the product after every part', () => {
-    const out = join(scratch, 'through-viii')
-    assert.equal(run(['snapshot', '--through', 'VIII', '--out', out]).status, 0)
+    const out = join(scratch, 'through-x')
+    assert.equal(run(['snapshot', '--through', 'X', '--out', out]).status, 0)
     assert.equal(run(['check'], { PRODUCT_DIR: out }).status, 0)
   })
 
