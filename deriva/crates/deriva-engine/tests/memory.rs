@@ -89,7 +89,7 @@ fn metal_last_use_preserves_public_gpu_result() {
         Tensor::from_vec(vec![0.1, -0.5, 0.125, 0.875], &[2, 2]).unwrap(),
         Tensor::from_vec(vec![0.2, 0.75, -0.25, -0.375], &[2, 2]).unwrap(),
     ];
-    let mut gpu = Gpu::new().expect("a physical GPU adapter is required");
+    let mut gpu = Gpu::new().expect("a GPU adapter is required");
     let (got, stats) = g.execute_planned(&mut gpu, &inputs).unwrap();
     let cpu = g.execute(&mut CpuBackend::Reference, &inputs).unwrap();
     assert_eq!(stats.peak_live_values, 4);

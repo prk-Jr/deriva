@@ -217,10 +217,6 @@ next: false
 - **Related.** [Adapter](/glossary/a-c#adapter), [Power preference](/glossary/n-r#power-preference).
 - **Introduced in.** [GPU Execution Model](/course/part-6/theory/02-gpu-execution-model#portability).
 
-## Suggested edit to an existing entry
-
-`### Backend` (a-c): add to **Programming**: "Not to be confused with wgpu's graphics API backend (Metal, Vulkan, DX12), which Part VI selects per operating system; see [Graphics API backend](/glossary/g-m#graphics-api-backend)."
-
 ### Spacing
 
 - **Definition.** The gap between a floating-point number and the next representable one. Also called the *ulp* (unit in the last place).

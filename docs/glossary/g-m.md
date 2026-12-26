@@ -138,8 +138,6 @@ next:
 - **Related.** [Backend](/glossary/a-c#backend) (Deriva's own, broader sense), [Adapter](/glossary/a-c#adapter), [Software adapter](/glossary/s-z#software-adapter).
 - **Introduced in.** [GPU Execution Model](/course/part-6/theory/02-gpu-execution-model#portability).
 
-## n-r
-
 ### Gustafson’s law {#gustafsons-law}
 
 - **Definition.** With a workload scaled to the worker count, ideal scaled speedup is $s_P+P(1-s_P)$, where $s_P$ is the measured serial time fraction on $P$ workers.

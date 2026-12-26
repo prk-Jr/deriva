@@ -307,8 +307,6 @@ next:
 - **Related.** [Adapter](/glossary/a-c#adapter), [Software adapter](/glossary/s-z#software-adapter).
 - **Introduced in.** [GPU Execution Model](/course/part-6/theory/02-gpu-execution-model#portability).
 
-## s-z
-
 ### Pre-activation
 
 - **Definition.** The weighted sum before a neuron's activation function.

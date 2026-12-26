@@ -47,7 +47,7 @@ Part VI pins wgpu 30.0.2 and pollster 1.0.1 and declares a minimum Rust 1.87 for
 
 ## 3. Backends, adapters and portability {#portability}
 
-A **backend** is the native graphics and compute API that wgpu translates its calls into. wgpu 30.0.2 offers Metal on macOS and iOS, Vulkan on Linux, Windows and Android, and Direct3D 12 (DX12) on Windows. **Portability** here means that one Rust host program and one set of WGSL shaders open a device through whichever of these the operating system provides. It does not mean that every backend produces the same bits.
+A **backend** is the native graphics and compute API that wgpu translates its calls into. wgpu 30.0.2 offers Metal on macOS and iOS, Vulkan on Linux, Windows, Android and FreeBSD, and Direct3D 12 (DX12) on Windows. The course enables Metal on macOS, Vulkan on Linux, and Vulkan or DX12 on Windows. **Portability** here means that one Rust host program and one set of WGSL shaders open a device through whichever of these the operating system provides. It does not mean that every backend produces the same bits.
 
 Three separate decisions determine which backend runs.
 
