@@ -52,7 +52,7 @@ Every topic in Deriva follows the same eight steps, so you always know what come
 
 ## What you will build
 
-Deriva, a deep-learning engine in seven Rust crates. Each part of the course builds one; the finished product is in the repository's [`deriva/`](https://github.com/prk-Jr/deriva/tree/main/deriva) folder.
+Deriva, a deep-learning engine in nine Rust crates. Each part of the course builds one; the finished product is in the repository's [`deriva/`](https://github.com/prk-Jr/deriva/tree/main/deriva) folder.
 
 | Crate | What it does | Part |
 | --- | --- | --- |

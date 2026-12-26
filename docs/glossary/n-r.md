@@ -37,6 +37,14 @@ next:
 - **Related.** [Weight](/glossary/s-z#weight), [Bias](/glossary/a-c#bias).
 - **Introduced in.** [Backpropagation](/course/part-2/theory/07-backpropagation#neuron).
 
+### Next-token prediction
+
+- **Definition.** Training a model to predict each token of a text from the ones before it.
+- **Intuition.** The text is its own label.
+- **Programming.** `next_token_window`.
+- **Related.** [Language model](/glossary/g-m#language-model).
+- **Introduced in.** [Sequences and Tokens](/course/part-10/theory/01-sequences-and-tokens#next-token).
+
 ### Node
 
 - **Definition.** One value in a computational graph, with the operation that produced it.
@@ -248,6 +256,15 @@ next:
 - **Related.** [Loss](/glossary/g-m#loss), [hyperparameter](/glossary/g-m#hyperparameter).
 - **Introduced in.** [Partial Derivatives](/course/theory/04-partial-derivatives#computing).
 
+### Parameter sharing
+
+- **Definition.** Using one parameter in many places of the same computation.
+- **Intuition.** One detector, reused at every position.
+- **Mathematics.** The shared parameter's gradient is the sum of its contributions from every use.
+- **Programming.** Every position of every image uses `Conv2d`'s one weight matrix.
+- **Related.** [Filter](/glossary/d-f#filter), [translation equivariance](/glossary/s-z#translation-equivariance).
+- **Introduced in.** [Channels, Filters and Parameter Sharing](/course/part-9/theory/03-channels-filters-and-sharing#sharing).
+
 ### Partial derivative
 
 - **Definition.** The derivative with respect to one input, with the others held fixed.
@@ -274,6 +291,15 @@ next:
 - **Related.** [Early stopping](/glossary/d-f#early-stopping).
 - **Introduced in.** [Part IV theory](/course/part-4/theory/08-overfitting-and-regularization#early-stopping).
 
+### Per-channel quantization
+
+- **Definition.** Quantization with one scale (and zero point) per output channel of a weight tensor instead of one per tensor.
+- **Intuition.** A channel of small weights gets a fine grid of its own instead of sharing the grid of the largest channel.
+- **Mathematics.** For $y_j = \sum_i x_i w_{ij}$, a scale $s_j$ per output $j$ is constant along the reduction and factors out: $y_j \approx s_j \sum_i x_i q_{ij}$.
+- **Programming.** `Granularity::PerColumn` (columns of Deriva's `[inputs, outputs]` weights).
+- **Related.** [Quantization scale](/glossary/n-r#quantization-scale).
+- **Introduced in.** [Int8 Quantization of the Iris Model](/course/part-8/implementation-experiments/iris-int8-quantization#int8-support).
+
 ### Permutation
 
 - **Definition.** A reordering of axes.
@@ -282,6 +308,29 @@ next:
 - **Programming.** `Tensor::permute`.
 - **Related.** [Transpose](/glossary/s-z#transpose), [view](/glossary/s-z#view).
 - **Introduced in.** [Contiguous vs Non-contiguous Memory](/course/part-3/theory/04-contiguous-vs-non-contiguous-memory#view).
+
+### Permutation equivariance
+
+- **Definition.** Permuting the inputs permutes the outputs in the same way.
+- **Intuition.** Attention without positions treats its input as a set.
+- **Related.** [Positional encoding](#positional-encoding).
+- **Introduced in.** [Attention](/course/part-10/theory/03-attention#order-blind).
+
+### Perplexity
+
+- **Definition.** The exponential of the mean cross-entropy per token.
+- **Intuition.** The effective number of equally likely choices; uniform over $V$ tokens gives $V$.
+- **Mathematics.** $e^{L}$.
+- **Related.** [Cross-entropy](/glossary/a-c#cross-entropy).
+- **Introduced in.** [Training Language Models](/course/part-10/theory/07-training-language-models#perplexity).
+
+### Pixel
+
+- **Definition.** One sample of an image at one position (picture element).
+- **Intuition.** One square of the grid.
+- **Programming.** In Deriva, one number per channel, at $c\,HW + yW + x$ in an image row.
+- **Related.** [Image channel](/glossary/g-m#image-channel).
+- **Introduced in.** [Images as Tensors](/course/part-9/theory/01-images-as-tensors#pixels).
 
 ### Poisoning
 
@@ -292,6 +341,27 @@ next:
 - **Related.** [Mutex](/glossary/g-m#mutex).
 - **Introduced in.** [Part V](/course/part-5/theory/09-synchronization#mutex).
 
+### Pooling
+
+- **Definition.** Summarising each window of each channel by one number, with no parameters.
+- **Intuition.** Shrink the map and keep its gist.
+- **Programming.** `AvgPool2d`; max pooling in the checkpoint.
+- **Related.** [Average pooling](/glossary/a-c#average-pooling), [max pooling](/glossary/g-m#max-pooling).
+- **Introduced in.** [Pooling and CNN Architecture](/course/part-9/theory/06-pooling-and-cnn-architecture#pooling).
+
+### Position-wise feedforward network
+
+- **Definition.** The MLP inside a transformer block, applied to every position separately with the same weights.
+- **Programming.** Two `deriva_nn::Linear` layers with relu in `TransformerBlock`.
+- **Related.** [Feedforward network](/glossary/d-f#feedforward-network).
+- **Introduced in.** [The Transformer Block](/course/part-10/theory/06-the-transformer-block#mlp).
+
+### Positional encoding
+
+- **Definition.** A vector per position added to the token embeddings so attention can use order.
+- **Related.** [Sinusoidal positional encoding](/glossary/s-z#sinusoidal-positional-encoding), [learned position embedding](/glossary/g-m#learned-position-embedding).
+- **Introduced in.** [Positional Information](/course/part-10/theory/05-positional-information#where).
+
 ### Post-order
 
 - **Definition.** Listing a node after everything below it.
@@ -299,6 +369,13 @@ next:
 - **Programming.** `order.push` after the loop.
 - **Related.** [Depth-first search](/glossary/d-f#depth-first-search).
 - **Introduced in.** [Topological Sorting](/course/part-2/theory/08-topological-sorting#dfs).
+
+### Power preference
+
+- **Definition.** A hint passed to `request_adapter` for choosing among several adapters: `None`, `LowPower` or `HighPerformance`.
+- **Programming.** In wgpu 30.0.2, `None` keeps the drivers' enumeration order; `HighPerformance` sorts discrete, integrated, other, virtual, then CPU adapters. Deriva uses `HighPerformance` so that a CPU implementation such as lavapipe is chosen only when nothing else is available.
+- **Related.** [Adapter](/glossary/a-c#adapter), [Software adapter](/glossary/s-z#software-adapter).
+- **Introduced in.** [GPU Execution Model](/course/part-6/theory/02-gpu-execution-model#portability).
 
 ### Pre-activation
 
@@ -308,6 +385,12 @@ next:
 - **Programming.** Linear returns pre-activations; a separate Activation transforms them.
 - **Related.** [Activation function](/glossary/a-c#activation-function).
 - **Introduced in.** [Part IV theory](/course/part-4/theory/01-what-is-a-neuron#weighted-sum).
+
+### Pre-norm
+
+- **Definition.** Placing layer normalization at the input of each sub-layer, inside the residual branch: $x+f(\operatorname{LN}(x))$.
+- **Related.** [Layer normalization](/glossary/g-m#layer-normalization), [residual connection](#residual-connection).
+- **Introduced in.** [The Transformer Block](/course/part-10/theory/06-the-transformer-block#pre-norm).
 
 ### Primitive operation
 
@@ -332,6 +415,12 @@ next:
 - **Related.** [Benchmark](/glossary/a-c#benchmark), [timestamp query](/glossary/s-z#timestamp-query).
 - **Introduced in.** [GPU Profiling](/course/part-6/theory/10-gpu-profiling#measurement-boundaries).
 
+### Prompt
+
+- **Definition.** The tokens generation starts from.
+- **Programming.** The `prompt` argument of `generate`.
+- **Introduced in.** [Training Language Models](/course/part-10/theory/07-training-language-models#generation).
+
 ### Pseudorandom generator
 
 - **Definition.** A deterministic state machine producing a sequence intended to resemble random samples for a stated purpose.
@@ -349,6 +438,12 @@ next:
 - **Related.** [Function](/glossary/d-f#function), [closure](/glossary/a-c#closure).
 - **Introduced in.** [Understanding Functions §5](/course/theory/01-functions#_5-functions-in-programs-vs-functions-in-mathematics).
 
+### Quadratic cost of attention
+
+- **Definition.** The $T^2$ growth of attention's score computation and stored weights with sequence length $T$.
+- **Mathematics.** $2T^2d$ multiply-adds and $T^2$ weights per head and layer.
+- **Introduced in.** [Training Language Models](/course/part-10/theory/07-training-language-models#cost).
+
 ### Quantization scale
 
 - **Definition.** The positive spacing between adjacent values represented by an affine integer quantizer.
@@ -356,6 +451,13 @@ next:
 - **Mathematics.** The distance between reconstructed values for $q$ and $q+1$ is $s$.
 - **Related.** [Affine quantization](/glossary/a-c#affine-quantization), [Zero point](/glossary/s-z#zero-point).
 - **Introduced in.** [Quantization](/course/part-8/advanced-theory/quantization#affine-encoding).
+
+### Query
+
+- **Definition.** In attention, the projected vector a position uses to score the keys.
+- **Mathematics.** $Q=XW_Q$.
+- **Related.** [Key](/glossary/g-m#key).
+- **Introduced in.** [Attention](/course/part-10/theory/03-attention#qkv).
 
 ### Range
 
@@ -412,6 +514,15 @@ next:
 - **Programming.** `f64` approximates real numbers but can represent only finitely many of them.
 - **Related.** [Floating-point number](/glossary/d-f#floating-point-number).
 - **Introduced in.** [Understanding Functions §2](/course/theory/01-functions#_2-reading-the-notation).
+
+### Receptive field
+
+- **Definition.** The region of the input that can influence one output.
+- **Intuition.** How far one unit can see.
+- **Mathematics.** $r \leftarrow r + (k-1)j$, $j \leftarrow js$ layer by layer, from $r = j = 1$.
+- **Programming.** The capstone's second convolution sees $8 \times 8$.
+- **Related.** [Convolution stride](/glossary/a-c#convolution-stride).
+- **Introduced in.** [Convolution and Cross-Correlation](/course/part-9/theory/02-convolution#receptive-field).
 
 ### Reduction
 
@@ -520,6 +631,14 @@ next:
 - **Programming.** Chaining kernels on resident tensors avoids reading every intermediate back to the host.
 - **Related.** [Device memory](/glossary/d-f#device-memory).
 - **Introduced in.** [Host and Device Memory](/course/part-6/theory/05-host-and-device-memory#resident-tensors).
+
+### Residual connection
+
+- **Definition.** Adding a sub-layer's input to its output: $y=x+f(x)$.
+- **Intuition.** Learn the change, keep the rest; a direct path for gradients.
+- **Programming.** The two `try_add`s in `TransformerBlock::forward`.
+- **Related.** [Vanishing gradient](/glossary/s-z#vanishing-gradient).
+- **Introduced in.** [The Transformer Block](/course/part-10/theory/06-the-transformer-block#residual).
 
 ### Result
 

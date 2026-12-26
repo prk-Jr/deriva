@@ -1,4 +1,4 @@
-//! Forward backend contract and physical Metal integration tests.
+//! Forward backend contract and physical GPU integration tests.
 
 use deriva_cpu::matmul::Method;
 use deriva_engine::{
@@ -46,12 +46,12 @@ fn cpu_elementwise_checks_shapes_and_preserves_nan() {
 }
 
 #[test]
-#[ignore = "requires an Apple Metal adapter; run the documented hardware command"]
+#[ignore = "requires a GPU adapter (Metal, Vulkan or DX12); run the documented hardware command"]
 fn metal_retains_intermediates_and_checks_host_inputs() {
     let a = matrix(&[0.1, -0.5, 0.125, 0.875]).transpose(0, 1).unwrap();
     let b = matrix(&[0.2, 0.75, -0.25, -0.375]);
     let mut cpu = CpuBackend::Reference;
-    let mut gpu = Gpu::new().expect("a physical Metal adapter is required");
+    let mut gpu = Gpu::new().expect("a GPU adapter is required");
     let ga = gpu.load(&a).unwrap();
     let gb = gpu.load(&b).unwrap();
     let gc = ForwardBackend::matmul(&mut gpu, &ga, &gb).unwrap();

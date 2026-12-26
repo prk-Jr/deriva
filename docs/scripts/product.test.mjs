@@ -12,6 +12,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { after, describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { ROMAN } from './lesson-files.mjs'
 
 const scripts = dirname(fileURLToPath(import.meta.url))
 const script = join(scripts, 'product.mjs')
@@ -103,8 +104,8 @@ describe('snapshot', () => {
   })
 
   it('equals the product after every part', () => {
-    const out = join(scratch, 'through-x')
-    assert.equal(run(['snapshot', '--through', 'X', '--out', out]).status, 0)
+    const out = join(scratch, 'through-last')
+    assert.equal(run(['snapshot', '--through', ROMAN[ROMAN.length - 1], '--out', out]).status, 0)
     assert.equal(run(['check'], { PRODUCT_DIR: out }).status, 0)
   })
 

@@ -176,14 +176,14 @@ fn main(
 | --- | --- |
 | `mod reduction` | Compile the inherent `Gpu::sum` method while keeping its shader path and constants private. [Visibility](/course/theory/08-rust-building-blocks#_7-visibility-and-documentation) |
 | `pub use` | Preserve the existing public names across the file replacement. [Visibility](/course/theory/08-rust-building-blocks#_7-visibility-and-documentation) |
-| `#[cfg(test)]` | Keep the raw Metal probe confined to the test build. [Kinds of tests](/course/theory/08-rust-building-blocks#_8-three-kinds-of-tests) |
+| `#[cfg(test)]` | Keep the raw float probe confined to the test build. [Kinds of tests](/course/theory/08-rust-building-blocks#_8-three-kinds-of-tests) |
 
 A public free function called through `reduction::sum` would require passing the connection separately at every call. Putting this pipeline directly in the elementwise module would mix their different dispatch and output contracts.
 
 ::: code-group
 
 ```rust [crates/deriva-gpu/src/lib.rs]
-//! Compute kernels for the Part VI Metal lessons.
+//! Compute kernels for the Part VI GPU lessons.
 
 mod compute;
 mod device;
@@ -217,7 +217,7 @@ mod probe;
 | `assert_eq!` | Compare the exact integer sums and check the scalar shape separately. [Comparison](/course/part-6/theory/06-gpu-kernels#comparison) |
 | `matches!` | Match range or wrong-connection rejection instead of accepting any failure. [Host errors](/course/part-6/theory/02-gpu-execution-model#rust-error-handling) · [Patterns](/course/theory/08-rust-building-blocks#rust-control-and-patterns) |
 | `unwrap` | Surface unexpected failures when the operator explicitly runs the hardware tests. [Kinds of tests](/course/theory/08-rust-building-blocks#_8-three-kinds-of-tests) |
-| `#[ignore]` | Make the physical Metal requirement opt-in. [Kinds of tests](/course/theory/08-rust-building-blocks#_8-three-kinds-of-tests) |
+| `#[ignore]` | Make the GPU adapter requirement opt-in. [Kinds of tests](/course/theory/08-rust-building-blocks#_8-three-kinds-of-tests) |
 
 Using only the sum of ones could hide a permutation or compensating omission in the tree. An input length of exactly 64 would exercise neither padding nor a second pass. Bit equality for the noninteger chain would overstate the precision expected after f32 narrowing and a changed summation tree.
 
@@ -230,7 +230,7 @@ use deriva_gpu::{ComputeError, Gpu};
 use deriva_tensor::Tensor;
 
 #[test]
-#[ignore = "requires a physical Metal adapter"]
+#[ignore = "requires a GPU adapter (Metal, Vulkan or DX12)"]
 fn sums_empty_scalar_and_multi_pass_inputs() {
     let mut gpu = Gpu::new().unwrap();
     for n in [0, 1, 2, 63, 64, 65, 4096, 4097] {
@@ -248,7 +248,7 @@ fn sums_empty_scalar_and_multi_pass_inputs() {
 }
 
 #[test]
-#[ignore = "requires a physical Metal adapter"]
+#[ignore = "requires a GPU adapter (Metal, Vulkan or DX12)"]
 fn bounded_reductions_can_chain_and_reject_large_operands() {
     let mut gpu = Gpu::new().unwrap();
     let cpu = Tensor::full(&[257], 0.001).unwrap();
@@ -304,7 +304,7 @@ Trace a group with only the first three lanes occupied. List the values supplied
 
 - [ ] Trace the 64-lane tree and show which lanes participate in every barrier.
 - [ ] Distinguish a scalar zero from a tensor with no elements.
-- [ ] With Metal access, run the reduction integration tests including the three-pass case.
+- [ ] With a GPU adapter, run the reduction integration tests including the three-pass case.
 
 ## Next
 

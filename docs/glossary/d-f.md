@@ -65,6 +65,14 @@ next:
 - **Related.** [Mutex](/glossary/g-m#mutex).
 - **Introduced in.** [Part V](/course/part-5/theory/09-synchronization#partials).
 
+### Decoder-only transformer
+
+- **Definition.** A transformer of causal blocks that predicts the next token at every position; the architecture of language models.
+- **Mathematics.** Embeddings plus positions, $L$ blocks, a final layer norm, a linear layer to $V$ logits.
+- **Programming.** `deriva_attention::Transformer`.
+- **Related.** [Transformer](/glossary/s-z#transformer), [language model](/glossary/g-m#language-model).
+- **Introduced in.** [Training Language Models](/course/part-10/theory/07-training-language-models#loss).
+
 ### Dense layer
 
 - **Definition.** An affine layer in which every input feature connects to every output unit.
@@ -274,6 +282,30 @@ next:
 - **Related.** [Hadamard product](/glossary/g-m#hadamard-product).
 - **Introduced in.** [Element-wise Operations](/course/part-3/theory/06-element-wise-operations#element-wise).
 
+### Embedding
+
+- **Definition.** The learned vector that represents a token: one row of the embedding table.
+- **Intuition.** A token's coordinates, placed by training.
+- **Mathematics.** $E_i$, row $i$ of $E\in\mathbb R^{V\times d}$; equals $e_iE$ for the one-hot row $e_i$.
+- **Programming.** `Embedding::forward`.
+- **Related.** [Embedding table](#embedding-table), [one-hot encoding](/glossary/n-r#one-hot-encoding).
+- **Introduced in.** [Embeddings](/course/part-10/theory/02-embeddings#from-names).
+
+### Embedding table
+
+- **Definition.** The $[V, d]$ parameter matrix holding one embedding per token.
+- **Mathematics.** Its gradient is $X^{\mathsf T}G$: each used token's row gets the sum of its positions' gradients.
+- **Programming.** `Embedding::table`.
+- **Related.** [Embedding](#embedding), [gather](/glossary/g-m#gather).
+- **Introduced in.** [Embeddings](/course/part-10/theory/02-embeddings#gradient).
+
+### Embedding width
+
+- **Definition.** The number $d$ of entries in each embedding, and in each position's vector throughout the model.
+- **Programming.** `TransformerConfig::dim`.
+- **Related.** [Embedding](#embedding).
+- **Introduced in.** [Embeddings](/course/part-10/theory/02-embeddings#width).
+
 ### Enum
 
 - **Definition.** A type whose value is exactly one of a listed set of variants, each of which can carry data.
@@ -380,6 +412,14 @@ next:
 - **Related.** [Input](/glossary/g-m#input).
 - **Introduced in.** [Part IV theory](/course/part-4/theory/01-what-is-a-neuron#weighted-sum).
 
+### Feature map
+
+- **Definition.** The grid of one filter's responses at every position of an image.
+- **Intuition.** A map of where the filter's pattern appears.
+- **Programming.** One output channel of `Conv2d`.
+- **Related.** [Filter](#filter), [feature](/glossary/d-f#feature).
+- **Introduced in.** [Convolution and Cross-Correlation](/course/part-9/theory/02-convolution#sliding).
+
 ### Feedforward network
 
 - **Definition.** A network whose forward computation moves from inputs toward outputs without feedback loops in that computation.
@@ -388,6 +428,15 @@ next:
 - **Programming.** Sequential evaluates its ordered layers.
 - **Related.** [Multilayer perceptron](/glossary/g-m#multilayer-perceptron).
 - **Introduced in.** [Part IV theory](/course/part-4/theory/04-layers-and-networks#architecture).
+
+### Filter
+
+- **Definition.** A small grid of weights, one $k \times k$ grid per input channel, slid over an image by a convolutional layer.
+- **Intuition.** A pattern detector applied everywhere.
+- **Mathematics.** $C k^2$ weights and one bias; a layer of $F$ filters has $(C k^2 + 1)F$ parameters.
+- **Programming.** One column of `Conv2d`'s `[C·k·k, F]` weight. Often called a kernel elsewhere; the course reserves [kernel](/glossary/g-m#kernel) for compute routines.
+- **Related.** [Feature map](#feature-map), [parameter sharing](/glossary/n-r#parameter-sharing).
+- **Introduced in.** [Convolution and Cross-Correlation](/course/part-9/theory/02-convolution#sliding).
 
 ### Finite difference
 

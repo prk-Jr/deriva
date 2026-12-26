@@ -36,7 +36,7 @@ Compare a known CPU and GPU result, then distinguish the cost of a resident subm
 
 ## What you will build
 
-Add `examples/gpu_compare.rs` and `examples/gpu_transfer_study.rs`. The first can run its CPU reference on a machine with no GPU adapter. The second explicitly opens Metal for its measurements. These examples call the backends separately. Backend integration with the trainer or autograd is outside this milestone.
+Add `examples/gpu_compare.rs` and `examples/gpu_transfer_study.rs`. The first can run its CPU reference on a machine with no GPU adapter. The second explicitly opens the GPU for its measurements. These examples call the backends separately. Backend integration with the trainer or autograd is outside this milestone.
 
 ## Step 1 — Check a hand-computable product
 
@@ -48,7 +48,7 @@ Add `examples/gpu_compare.rs` and `examples/gpu_transfer_study.rs`. The first ca
 | `std::env::args()` | Read owned process arguments starting with the executable name. [Backend boundary](/course/part-6/theory/01-cpu-vs-gpu-architecture#backend-boundary) |
 | `nth(1)` | Select the first learner-supplied argument, since position zero holds the executable name. |
 | `as_deref()` | Borrow the optional argument as `Option<&str>` to compare it with a string literal. |
-| `Some("--cpu")` | Select the CPU-only path so the reference can run on a machine without Metal. |
+| `Some("--cpu")` | Select the CPU-only path so the reference can run on a machine without a GPU adapter. |
 | `Gpu::new` | Open the real device only after checking whether the learner requested CPU-only mode. [Comparison](/course/part-6/theory/06-gpu-kernels#comparison) |
 | `upload` | Convert and copy both inputs to resident GPU storage. |
 | Resident `Gpu::matmul` | Multiply the resident inputs on the device without intermediate downloads. |
@@ -58,12 +58,12 @@ Add `examples/gpu_compare.rs` and `examples/gpu_transfer_study.rs`. The first ca
 | `?` | Abort when construction, compute or transfer fails because the example has no valid result to compare. |
 | `println!` | Report the CPU shape and values and, when requested, the GPU values the learner should observe. |
 
-Testing the GPU product against the GPU result from a second call would miss a consistent indexing error. Using only random, noninteger inputs with a loose tolerance would make it harder to diagnose a first mismatch. Automatically falling back to CPU when Metal fails would conceal whether the GPU path actually executed.
+Testing the GPU product against the GPU result from a second call would miss a consistent indexing error. Using only random, noninteger inputs with a loose tolerance would make it harder to diagnose a first mismatch. Automatically falling back to CPU when opening the GPU fails would conceal whether the GPU path actually executed.
 
 ::: code-group
 
 ```rust [crates/deriva-gpu/examples/gpu_compare.rs]
-//! Compare a checked Metal product against the Part III CPU reference.
+//! Compare a checked GPU product against the Part III CPU reference.
 
 use deriva_gpu::Gpu;
 use deriva_tensor::Tensor;
@@ -104,7 +104,7 @@ CPU values: [58.0, 64.0, 139.0, 154.0]
 
 :::
 
-With Metal access run `cargo run --quiet -p deriva-gpu --example gpu_compare`. On the tested adapter the executable printed:
+With a GPU adapter run `cargo run --quiet -p deriva-gpu --example gpu_compare`. On the tested adapter, an Apple M3 with Metal, the executable printed:
 
 ```text
 CPU shape: [2, 2]

@@ -1,10 +1,10 @@
-//! Verify elementwise computation and its admission rules on Metal.
+//! Verify elementwise computation and its admission rules on the GPU.
 
 use deriva_gpu::{ComputeError, Gpu};
 use deriva_tensor::Tensor;
 
 #[test]
-#[ignore = "requires a physical Metal adapter"]
+#[ignore = "requires a GPU adapter (Metal, Vulkan or DX12)"]
 fn round_up_and_chain_device_operations() {
     let mut gpu = Gpu::new().unwrap();
     let a = gpu.upload(&Tensor::full(&[65], -3.0).unwrap()).unwrap();
@@ -18,7 +18,7 @@ fn round_up_and_chain_device_operations() {
 }
 
 #[test]
-#[ignore = "requires a physical Metal adapter"]
+#[ignore = "requires a GPU adapter (Metal, Vulkan or DX12)"]
 fn stable_tanh_saturates_and_matches_cpu_near_zero() {
     let mut gpu = Gpu::new().unwrap();
     let x = Tensor::vector(&[
@@ -39,7 +39,7 @@ fn stable_tanh_saturates_and_matches_cpu_near_zero() {
 }
 
 #[test]
-#[ignore = "requires a physical Metal adapter"]
+#[ignore = "requires a GPU adapter (Metal, Vulkan or DX12)"]
 fn validates_shape_range_and_ownership() {
     let mut gpu = Gpu::new().unwrap();
     let a = gpu.upload(&Tensor::ones(&[2, 2]).unwrap()).unwrap();
@@ -95,7 +95,7 @@ fn validates_shape_range_and_ownership() {
 }
 
 #[test]
-#[ignore = "requires a physical Metal adapter"]
+#[ignore = "requires a GPU adapter (Metal, Vulkan or DX12)"]
 fn accounts_for_subnormal_rounding_in_the_metadata() {
     let mut gpu = Gpu::new().unwrap();
     let tiny = f64::from(f32::from_bits(1));

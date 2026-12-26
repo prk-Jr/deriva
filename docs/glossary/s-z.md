@@ -52,6 +52,13 @@ next: false
 - **Related.** [Vector](#vector).
 - **Introduced in.** [Gradients](/course/theory/05-gradients#vectors).
 
+### Scaled dot-product attention
+
+- **Definition.** Attention whose scores are query-key dot products divided by $\sqrt{d_k}$.
+- **Intuition.** The division keeps initial scores near unit size so softmax does not saturate.
+- **Related.** [Attention](/glossary/a-c#attention).
+- **Introduced in.** [Attention](/course/part-10/theory/03-attention#scaling).
+
 ### Scoped kernel selection
 
 - **Definition.** A temporary choice of kernel confined to a Rust call scope.
@@ -102,6 +109,21 @@ next: false
 - **Related.** [Tangent](#tangent), [Adjoint](/glossary/a-c#adjoint).
 - **Introduced in.** [Forward-Mode Differentiation](/course/part-2/theory/04-forward-mode-differentiation).
 
+### Selection matrix
+
+- **Definition.** A constant 0/1 matrix that copies chosen entries of a row into new positions when the row is multiplied by it.
+- **Intuition.** A matrix that only moves numbers.
+- **Mathematics.** For patches: one row per pixel, one column per window entry per position, a single 1 per column or none for padding.
+- **Programming.** `selection_matrix`; stored by `Conv2d` as a `Var::constant`. Grows with the square of the pixel count.
+- **Related.** [im2col](/glossary/g-m#im2col), [transposed selection](#transposed-selection).
+- **Introduced in.** [Convolution as Matrix Multiplication](/course/part-9/theory/04-convolution-as-matrix-multiplication#selection).
+
+### Self-attention
+
+- **Definition.** Attention in which queries, keys and values all come from the same sequence.
+- **Related.** [Attention](/glossary/a-c#attention).
+- **Introduced in.** [Attention](/course/part-10/theory/03-attention#soft-lookup).
+
 ### Send
 
 - **Definition.** A Rust auto trait indicating safe transfer of ownership between threads.
@@ -110,6 +132,11 @@ next: false
 - **Programming.** The compiler determines it from a type's contents and implementations.
 - **Related.** [Sync](#sync).
 - **Introduced in.** [Part V](/course/part-5/theory/02-cores-and-threads#thread-safety).
+
+### Sequence
+
+- **Definition.** An ordered list whose order carries meaning, of varying length.
+- **Introduced in.** [Sequences and Tokens](/course/part-10/theory/01-sequences-and-tokens#sequence).
 
 ### Serialization
 
@@ -134,6 +161,14 @@ next: false
 - **Programming.** `Tensor::shape`.
 - **Related.** [Axis](/glossary/a-c#axis), [rank](/glossary/n-r#rank).
 - **Introduced in.** [Tensor Shapes and Dimensions](/course/part-3/theory/02-tensor-shapes-and-dimensions#shape).
+
+### Shift invariance
+
+- **Definition.** Softmax is unchanged when the same constant is added to every score of a row.
+- **Mathematics.** $e^{s_j+c}/\sum_me^{s_m+c}=e^{s_j}/\sum_me^{s_m}$.
+- **Programming.** Why the row maximum can be subtracted as a `Var::constant`.
+- **Related.** [Softmax](#softmax).
+- **Introduced in.** [Softmax Stability and Masking](/course/part-10/theory/04-softmax-stability-and-masking#shift).
 
 ### Sigmoid
 
@@ -177,6 +212,13 @@ next: false
 - **Related.** [Use count](#use-count).
 - **Introduced in.** [Part VII theory](/course/part-7/theory/04-operator-fusion#single-consumer).
 
+### Sinusoidal positional encoding
+
+- **Definition.** Fixed position codes: column pair $i$ is $(\sin\omega_ip,\cos\omega_ip)$ with $\omega_i=10000^{-2i/d}$.
+- **Mathematics.** $\mathrm{PE}(p)\cdot\mathrm{PE}(p+k)=\sum_i\cos\omega_ik$ depends only on $k$.
+- **Programming.** `sinusoidal_positions`.
+- **Introduced in.** [Positional Information](/course/part-10/theory/05-positional-information#sinusoidal).
+
 ### Slice
 
 - **Definition.** A borrowed view of consecutive elements.
@@ -208,6 +250,14 @@ next: false
 - **Programming.** Subtract the maximum first to avoid overflow.
 - **Related.** [Reduction](/glossary/n-r#reduction).
 - **Introduced in.** [Numerical Precision](/course/part-3/theory/09-numerical-precision-in-tensor-computing#softmax).
+
+### Software adapter
+
+- **Definition.** An adapter whose graphics API is implemented on the CPU; wgpu reports it as `DeviceType::Cpu`. Mesa's lavapipe, a Vulkan driver, is an example.
+- **Intuition.** A GPU-shaped program running on ordinary CPU cores: useful to check that GPU code selects a device and computes correct values without GPU hardware, useless for judging GPU speed.
+- **Programming.** The course's Linux CI job runs the opt-in GPU tests on lavapipe.
+- **Related.** [Adapter](/glossary/a-c#adapter), [Power preference](/glossary/n-r#power-preference).
+- **Introduced in.** [GPU Execution Model](/course/part-6/theory/02-gpu-execution-model#portability).
 
 ### Spacing
 
@@ -420,6 +470,15 @@ next: false
 - **Related.** [Expression swell](/glossary/d-f#expression-swell).
 - **Introduced in.** [Numerical vs Symbolic vs Automatic Differentiation](/course/part-2/theory/02-numerical-vs-symbolic-vs-automatic-differentiation).
 
+### Symmetric quantization
+
+- **Definition.** Quantization with zero point 0 and a code range symmetric about zero, such as -127..=127 for 8-bit codes.
+- **Intuition.** One scale maps the largest magnitude to the largest code; `q` and `-q` reconstruct `x` and `-x`.
+- **Mathematics.** $s = \max_i |x_i| / 127$, $q = \operatorname{sat}(\operatorname{round}_{\text{even}}(x/s))$, $\hat x = s q$.
+- **Programming.** `symmetric_scale` and `quantize` in the int8 experiment's `examples/support/quantize.rs`.
+- **Related.** [Affine quantization](/glossary/a-c#affine-quantization), [Quantization scale](/glossary/n-r#quantization-scale), [Zero point](/glossary/s-z#zero-point).
+- **Introduced in.** [Int8 Quantization of the Iris Model](/course/part-8/implementation-experiments/iris-int8-quantization#int8-method).
+
 ### Sync
 
 - **Definition.** A Rust auto trait indicating safe sharing of references between threads.
@@ -478,6 +537,12 @@ next: false
 - **Programming.** Loading a batch and processing another is distinct from mapping one buffer.
 - **Related.** [Data parallelism](/glossary/d-f#data-parallelism).
 - **Introduced in.** [Part V](/course/part-5/theory/06-parallelism-vs-concurrency#distinction).
+
+### Temperature
+
+- **Definition.** A positive number dividing the logits before sampling; below 1 sharpens, above 1 flattens the distribution.
+- **Programming.** `Decoding::Sample { temperature, .. }`.
+- **Introduced in.** [Training Language Models](/course/part-10/theory/07-training-language-models#generation).
 
 ### Temporal locality
 
@@ -565,6 +630,16 @@ next: false
 - **Related.** [Profiling](/glossary/n-r#profiling), [compute pass](/glossary/a-c#compute-pass).
 - **Introduced in.** [GPU Profiling](/course/part-6/theory/10-gpu-profiling#timestamps).
 
+### Token
+
+- **Definition.** The unit of text a model reads, identified by a token id.
+- **Introduced in.** [Sequences and Tokens](/course/part-10/theory/01-sequences-and-tokens#tokens).
+
+### Tokenization
+
+- **Definition.** Cutting text into tokens.
+- **Introduced in.** [Sequences and Tokens](/course/part-10/theory/01-sequences-and-tokens#tokens).
+
 ### Topological order
 
 - **Definition.** An order in which every node comes after its inputs.
@@ -614,6 +689,35 @@ next: false
 - **Related.** [Generic](/glossary/g-m#generic), [monomorphization](/glossary/g-m#monomorphization).
 - **Introduced in.** [Rust Building Blocks §4](/course/theory/08-rust-building-blocks#the-alternative-trait-objects-dyn-fn).
 
+### Transformer
+
+- **Definition.** A network built from attention and position-wise MLPs with residual connections and normalization, without recurrence.
+- **Introduced in.** [Attention](/course/part-10/theory/03-attention#history).
+
+### Transformer block
+
+- **Definition.** One layer of a transformer: attention and an MLP, each with a layer norm and a residual connection.
+- **Programming.** `TransformerBlock`.
+- **Introduced in.** [The Transformer Block](/course/part-10/theory/06-the-transformer-block#block).
+
+### Translation equivariance
+
+- **Definition.** Shifting the input shifts the output correspondingly: $f(TX) = T'f(X)$.
+- **Intuition.** The pattern moves, the response moves with it.
+- **Mathematics.** Holds exactly for a step-1 convolution away from the border; steps above 1 and pooling with a step break it.
+- **Programming.** `tests/translation.rs`, `shifting_the_image_shifts_every_feature_map`.
+- **Related.** [Translation invariance](#translation-invariance), [parameter sharing](/glossary/n-r#parameter-sharing).
+- **Introduced in.** [Channels, Filters and Parameter Sharing](/course/part-9/theory/03-channels-filters-and-sharing#equivariance).
+
+### Translation invariance
+
+- **Definition.** Shifting the input leaves the output unchanged: $f(TX) = f(X)$.
+- **Intuition.** The answer does not depend on where the object is.
+- **Mathematics.** The mean over all positions of an equivariant map is invariant, away from the border.
+- **Programming.** Global average pooling; `global_averaging_forgets_the_position`.
+- **Related.** [Global average pooling](/glossary/g-m#global-average-pooling).
+- **Introduced in.** [Channels, Filters and Parameter Sharing](/course/part-9/theory/03-channels-filters-and-sharing#invariance).
+
 ### Transpose
 
 - **Definition.** A tensor with two axes exchanged.
@@ -622,6 +726,24 @@ next: false
 - **Programming.** `Tensor::transpose`, a view.
 - **Related.** [Permutation](/glossary/n-r#permutation), [view](#view).
 - **Introduced in.** [Matrix Multiplication](/course/part-3/theory/08-matrix-multiplication#laws).
+
+### Transposed convolution
+
+- **Definition.** The operation that maps a convolution's output gradient back to its input: a full convolution with the filter, with zeros inserted between outputs when the step is above 1.
+- **Intuition.** Running the convolution's wiring backwards.
+- **Mathematics.** Equals multiplication by the transposed selection after multiplying by the transposed filter matrix.
+- **Programming.** Not implemented as an operation; it appears in `Conv2d`'s backward pass.
+- **Related.** [Transposed selection](#transposed-selection).
+- **Introduced in.** [Backpropagation Through Convolution](/course/part-9/theory/05-backpropagation-through-convolution#full-convolution).
+
+### Transposed selection
+
+- **Definition.** The transpose $S^\top$ of a selection matrix: it adds each copied value back to the position it was copied from.
+- **Intuition.** A scatter with addition.
+- **Mathematics.** $(gS^\top)_i = \sum_{j \text{ selecting } i} g_j$.
+- **Programming.** Computed by `Var::matmul`'s backward rule; tested by `the_transpose_adds_patches_back_onto_their_pixels`.
+- **Related.** [col2im](/glossary/a-c#col2im), [selection matrix](#selection-matrix).
+- **Introduced in.** [Backpropagation Through Convolution](/course/part-9/theory/05-backpropagation-through-convolution#transposed-selection).
 
 ### Truncation error
 
@@ -667,6 +789,11 @@ next: false
 - **Programming.** All lanes reach a workgroup barrier even when only some lanes update scratch.
 - **Related.** [Barrier](/glossary/a-c#barrier), [workgroup](#workgroup).
 - **Introduced in.** [GPU Synchronization](/course/part-6/theory/09-gpu-synchronization#uniformity).
+
+### Unigram model
+
+- **Definition.** A predictor that gives each token its overall frequency, ignoring context.
+- **Introduced in.** [Training Language Models](/course/part-10/theory/07-training-language-models#perplexity).
 
 ### Unit roundoff
 
@@ -722,6 +849,12 @@ next: false
 - **Programming.** Track remaining operand uses and protect the selected output.
 - **Related.** [Use count](#use-count).
 - **Introduced in.** [Part VII theory](/course/part-7/theory/05-memory-planning#last-use).
+
+### Value vector
+
+- **Definition.** In attention, the projected vector a position hands over when attended to.
+- **Mathematics.** $V=XW_V$; outputs are weighted averages of value rows.
+- **Introduced in.** [Attention](/course/part-10/theory/03-attention#qkv).
 
 ### Vanishing gradient
 
@@ -780,6 +913,12 @@ next: false
 - **Programming.** The root `Cargo.toml` after step 1 of the implementation lesson.
 - **Related.** [Workspace](#workspace).
 - **Introduced in.** [Numerical Derivatives in Rust, step 1](/course/implementation/01-numerical-derivatives#step-1-—-turn-the-repository-into-a-workspace).
+
+### Vocabulary
+
+- **Definition.** The set of distinct tokens a model knows; its size is $V$.
+- **Programming.** `deriva_attention::Vocabulary`.
+- **Introduced in.** [Sequences and Tokens](/course/part-10/theory/01-sequences-and-tokens#tokens).
 
 ### Warm-up
 
@@ -910,6 +1049,15 @@ next: false
 - **Programming.** `value.zero_grad()`.
 - **Related.** [Gradient accumulation](/glossary/g-m#gradient-accumulation).
 - **Introduced in.** [Gradient Accumulation](/course/part-2/theory/09-gradient-accumulation#zero-grad).
+
+### Zero padding
+
+- **Definition.** Rows and columns of zeros added around an image before a window slides over it.
+- **Intuition.** A dark frame that lets the window reach the border.
+- **Mathematics.** $p$ in $O = \lfloor (N + 2p - k)/s \rfloor + 1$; $p = (k-1)/2$ keeps the size for odd $k$ and step 1.
+- **Programming.** `Window`'s `padding`; a zero column of the selection matrix. Different from layout [padding](/glossary/n-r#padding).
+- **Related.** [Convolution stride](/glossary/a-c#convolution-stride).
+- **Introduced in.** [Convolution and Cross-Correlation](/course/part-9/theory/02-convolution#padding).
 
 ### Zero point
 

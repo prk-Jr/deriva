@@ -76,6 +76,9 @@ Primary sources checked for the Part VI additions on 2026-11-30.
 - **Apple Metal documentation.** Checked [Calculating threadgroup and grid sizes](https://developer.apple.com/documentation/metal/calculating-threadgroup-and-grid-sizes) and [Choosing a resource storage mode for Apple GPUs](https://developer.apple.com/documentation/metal/choosing-a-resource-storage-mode-for-apple-gpus). Apple execution grouping and unified memory are background for the measured platform.
 - **Rust language and standard-library documentation.** Checked [numeric casts](https://doc.rust-lang.org/reference/expressions/operator-expr.html#numeric-cast), [mpsc channel](https://doc.rust-lang.org/std/sync/mpsc/fn.channel.html), [Barrier](https://doc.rust-lang.org/std/sync/struct.Barrier.html) and [Instant](https://doc.rust-lang.org/std/time/struct.Instant.html). Supports input narrowing, map-result delivery, concurrent readback tests and wall-clock timing.
 
+- **wgpu 30.0.2 Rust API documentation (portability, checked 2026-12-26).** Checked the [feature flags](https://docs.rs/wgpu/30.0.2/wgpu/#feature-flags) (`metal` on macOS and iOS, `vulkan` on Windows, Linux and Android, `dx12` on Windows), [`Backends`](https://docs.rs/wgpu/30.0.2/wgpu/struct.Backends.html), [`PowerPreference`](https://docs.rs/wgpu/30.0.2/wgpu/enum.PowerPreference.html) and [`DeviceType`](https://docs.rs/wgpu/30.0.2/wgpu/enum.DeviceType.html). The adapter ordering and the hiding of non-conformant Vulkan drivers were read in the wgpu 30.0.2 source.
+- **Khronos Group. Conformant Products (Vulkan).** [Conformant products](https://www.khronos.org/conformance/adopters/conformant-products) lists Mesa lavapipe 22.1.2 as conformant for Vulkan 1.3. The course's Linux CI job uses lavapipe to run the GPU tests on the CPU.
+
 ## Part VII sources
 
 - **Rust Reference.** [Associated types](https://doc.rust-lang.org/reference/items/associated-items.html#associated-types). Checked the language rule permitting a trait implementation to supply the concrete type.
@@ -96,3 +99,25 @@ Primary sources checked for the Part VI additions on 2026-11-30.
 - **R. A. Fisher (1936). *Iris* [Dataset].** UCI Machine Learning Repository. [DOI](https://doi.org/10.24432/C56C76). Licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/), as stated on the [dataset page](https://archive.ics.uci.edu/dataset/53/iris). The capstone prints `iris.data` from the repository's download unchanged, as `crates/deriva-engine/data/iris.csv`. Used in [Capstone: Iris Classifier](/course/part-8/implementation-experiments/iris-capstone) and [Evaluating on Held-Out Data](/course/part-8/research-foundations/held-out-evaluation).
 - **R. A. Fisher (1936). "The use of multiple measurements in taxonomic problems."** *Annals of Eugenics* 7(2), 179–188. [DOI](https://doi.org/10.1111/j.1469-1809.1936.tb02137.x). The paper that published the measurements; checked against its Crossref record. The repository notes that its rows 35 and 38 differ from this paper's table.
 - **PyTorch 2.15 documentation.** [DistributedDataParallel](https://docs.pytorch.org/docs/2.15/generated/torch.nn.parallel.DistributedDataParallel.html). Checked gradient synchronization, the caller's input-partitioning responsibility and gradient bucketing.
+
+## Part IX sources
+
+- **Chellapilla, K., Puri, S., and Simard, P. (2006). "High Performance Convolutional Neural Networks for Document Processing."** Tenth International Workshop on Frontiers in Handwriting Recognition. [HAL inria-00112631](https://inria.hal.science/inria-00112631). Lays out patches as matrix rows and columns (im2col) so that convolution uses matrix multiplication. Cited in [Convolution as Matrix Multiplication](/course/part-9/theory/04-convolution-as-matrix-multiplication#linear).
+- **LeCun, Y., Bottou, L., Bengio, Y., and Haffner, P. (1998). "Gradient-based learning applied to document recognition."** *Proceedings of the IEEE* 86(11), 2278–2324. [DOI](https://doi.org/10.1109/5.726791). Convolutional networks with local windows, shared weights and subsampling, trained by gradient descent. Cited in [Pooling and CNN Architecture](/course/part-9/theory/06-pooling-and-cnn-architecture#history).
+- **Lin, M., Chen, Q., and Yan, S. (2013). "Network In Network."** [arXiv:1312.4400](https://arxiv.org/abs/1312.4400). Proposes global average pooling in place of dense layers at the end of a convolutional classifier. Cited in [Pooling and CNN Architecture](/course/part-9/theory/06-pooling-and-cnn-architecture#global-pooling).
+- **Mathieu, M., Henaff, M., and LeCun, Y. (2013). "Fast Training of Convolutional Networks through FFTs."** [arXiv:1312.5851](https://arxiv.org/abs/1312.5851). Convolution via the Fourier transform for training. Cited in [Convolution as Matrix Multiplication](/course/part-9/theory/04-convolution-as-matrix-multiplication#real-kernels).
+- **Lavin, A., and Gray, S. (2016). "Fast Algorithms for Convolutional Neural Networks."** 2016 IEEE Conference on Computer Vision and Pattern Recognition (CVPR), 4013–4021. [DOI](https://doi.org/10.1109/CVPR.2016.435). Winograd's minimal filtering algorithms for small convolutions. Cited in [Convolution as Matrix Multiplication](/course/part-9/theory/04-convolution-as-matrix-multiplication#real-kernels).
+
+## Part X sources
+
+- D. Bahdanau, K. Cho, Y. Bengio (2014). *Neural Machine Translation by Jointly Learning to Align and Translate.* arXiv:1409.0473. https://arxiv.org/abs/1409.0473
+- A. Vaswani, N. Shazeer, N. Parmar, J. Uszkoreit, L. Jones, A. N. Gomez, Ł. Kaiser, I. Polosukhin (2017). *Attention Is All You Need.* arXiv:1706.03762. https://arxiv.org/abs/1706.03762
+- K. He, X. Zhang, S. Ren, J. Sun (2015). *Deep Residual Learning for Image Recognition.* arXiv:1512.03385. https://arxiv.org/abs/1512.03385
+- J. L. Ba, J. R. Kiros, G. E. Hinton (2016). *Layer Normalization.* arXiv:1607.06450. https://arxiv.org/abs/1607.06450
+- R. Xiong, Y. Yang, D. He, K. Zheng, S. Zheng, C. Xing, H. Zhang, Y. Lan, L. Wang, T.-Y. Liu (2020). *On Layer Normalization in the Transformer Architecture.* ICML 2020 (journal_ref on arXiv). arXiv:2002.04745. https://arxiv.org/abs/2002.04745
+- A. Haviv, O. Ram, O. Press, P. Izsak, O. Levy (2022). *Transformer Language Models without Positional Encodings Still Learn Positional Information.* arXiv:2203.16634. https://arxiv.org/abs/2203.16634
+
+### Data and its status (pages fetched 2026-12-26)
+
+- U.S. National Archives, *Declaration of Independence: A Transcription.* https://www.archives.gov/founding-docs/declaration-transcript (states the transcription follows the 1823 engraving, spelling and punctuation as the original).
+- P. B. Hirtle, *Copyright Term and the Public Domain in the United States*, Cornell University Library (chart "Last updated 1 January, 2026"). https://guides.library.cornell.edu/copyright/publicdomain — row: published in the U.S. "Before 1931": "None. In the public domain due to copyright expiration".

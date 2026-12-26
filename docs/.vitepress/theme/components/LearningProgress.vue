@@ -267,7 +267,7 @@ function clearAll(): void {
   color: var(--vp-c-brand-1);
 }
 .cp-upcoming {
-  color: var(--vp-c-text-3);
+  color: var(--vp-c-text-2);
 }
 .progress-actions {
   display: flex;

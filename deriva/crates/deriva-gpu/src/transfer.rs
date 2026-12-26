@@ -62,7 +62,7 @@ impl fmt::Display for GpuError {
 
 impl Error for GpuError {}
 
-/// Immutable row-major f32 values on one Metal device.
+/// Immutable row-major f32 values on one GPU device.
 pub struct GpuTensor {
     pub(crate) buffer: wgpu::Buffer,
     shape: Vec<usize>,

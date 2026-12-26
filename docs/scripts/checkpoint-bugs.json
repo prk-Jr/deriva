@@ -412,6 +412,81 @@
           ]
         }
       }
+    },
+    {
+      "name": "Part X (bugs A–F)",
+      "page": "course/part-10/practice/checkpoint.md",
+      "throughPart": "X",
+      "cargoArgs": [
+        "-p",
+        "deriva-attention"
+      ],
+      "docTests": false,
+      "bugs": {
+        "A": {
+          "file": "crates/deriva-attention/src/softmax.rs",
+          "find": "if k == 1.0 && (score.is_nan() || score > best) {",
+          "replace": "if score.is_nan() || score > best {",
+          "fails": [
+            "a_causal_head_never_looks_ahead",
+            "huge_scores_do_not_overflow_and_shifts_change_nothing",
+            "scores_for_earlier_positions_ignore_later_tokens",
+            "softmax::tests::maxima_ignore_masked_scores_but_not_nan"
+          ]
+        },
+        "B": {
+          "file": "crates/deriva-attention/src/attention.rs",
+          "find": ".mul_scalar(1.0 / head_dim.sqrt());",
+          "replace": ".mul_scalar(1.0);",
+          "fails": [
+            "a_head_computes_softmax_of_scaled_dot_products"
+          ]
+        },
+        "C": {
+          "file": "crates/deriva-attention/src/softmax.rs",
+          "find": "if k % len <= k / len { 1.0 } else { 0.0 }",
+          "replace": "if k % len >= k / len { 1.0 } else { 0.0 }",
+          "fails": [
+            "a_block_keeps_earlier_positions_independent_of_later_ones",
+            "a_causal_head_never_looks_ahead",
+            "a_short_run_learns_the_k_back_task",
+            "every_position_gets_one_score_per_token",
+            "huge_scores_do_not_overflow_and_shifts_change_nothing",
+            "rows_sum_to_one_and_masked_weights_are_exactly_zero",
+            "scores_for_earlier_positions_ignore_later_tokens",
+            "softmax::tests::the_causal_mask_is_lower_triangular",
+            "softmax_gradients_match_finite_differences_and_skip_masked_scores",
+            "without_position_codes_one_block_cannot_tell_the_order_apart"
+          ]
+        },
+        "D": {
+          "file": "crates/deriva-attention/src/block.rs",
+          "find": "let h = input.try_add(&mixed)?;",
+          "replace": "let h = mixed;",
+          "fails": [
+            "the_mlp_is_not_a_linear_map",
+            "with_both_branches_silenced_a_block_is_the_identity"
+          ]
+        },
+        "E": {
+          "file": "crates/deriva-attention/src/norm.rs",
+          "find": "            .add_scalar(self.epsilon)\n",
+          "replace": "",
+          "fails": [
+            "a_constant_row_becomes_zeros_thanks_to_epsilon",
+            "every_row_gets_mean_zero_and_variance_close_to_one",
+            "gain_and_shift_are_applied_after_normalizing"
+          ]
+        },
+        "F": {
+          "file": "crates/deriva-attention/src/model.rs",
+          "find": "let scale = 1.0 / batch.len() as f64;",
+          "replace": "let scale = 1.0;",
+          "fails": [
+            "a_training_step_follows_the_gradient_of_the_mean_loss"
+          ]
+        }
+      }
     }
   ]
 }

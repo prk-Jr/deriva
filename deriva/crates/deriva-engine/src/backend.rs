@@ -1,4 +1,4 @@
-//! Forward execution contracts and concrete CPU and Metal implementations.
+//! Forward execution contracts and concrete CPU and GPU implementations.
 
 use std::{error::Error, fmt};
 
@@ -35,9 +35,9 @@ impl CpuBackend {
 pub enum ForwardError {
     /// The CPU detected invalid tensor dimensions or capacity.
     Tensor(TensorError),
-    /// The Metal boundary rejected a host transfer or its readback failed.
+    /// The GPU boundary rejected a host transfer or its readback failed.
     Transfer(GpuError),
-    /// A resident Metal operation rejected the operands or dispatch.
+    /// A resident GPU operation rejected the operands or dispatch.
     Compute(ComputeError),
 }
 
@@ -45,8 +45,8 @@ impl fmt::Display for ForwardError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Tensor(e) => write!(f, "CPU tensor: {e}"),
-            Self::Transfer(e) => write!(f, "Metal transfer: {e}"),
-            Self::Compute(e) => write!(f, "Metal compute: {e}"),
+            Self::Transfer(e) => write!(f, "GPU transfer: {e}"),
+            Self::Compute(e) => write!(f, "GPU compute: {e}"),
         }
     }
 }
@@ -64,7 +64,7 @@ impl Error for ForwardError {
 /// A host-to-host forward boundary with backend-specific intermediate storage.
 ///
 /// Element-wise binary operands have equal shapes and matrix products are rank
-/// two. The CPU and Metal share operation names and shapes. Their precision
+/// two. The CPU and GPU share operation names and shapes. Their precision
 /// and accepted value ranges differ.
 pub trait ForwardBackend {
     /// An owned value for this backend.

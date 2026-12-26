@@ -12,6 +12,14 @@ next:
 
 [All sections](/glossary/) · [A–C](/glossary/a-c) · [D–F](/glossary/d-f) · **G–M** · [N–R](/glossary/n-r) · [S–Z](/glossary/s-z)
 
+### Gather
+
+- **Definition.** An operation that copies chosen rows (or elements) of a tensor by index; its backward pass adds gradients back into those rows.
+- **Intuition.** Indexing as a tensor operation.
+- **Programming.** Not in Deriva's `Var`; `select_rows` computes the same result as a one-hot matrix product.
+- **Related.** [Embedding table](/glossary/d-f#embedding-table).
+- **Introduced in.** [Embeddings](/course/part-10/theory/02-embeddings#cost).
+
 ### GEMM
 
 - **Definition.** General matrix-matrix multiplication with scaling and optional transposition.
@@ -46,6 +54,15 @@ next:
 - **Programming.** `fn forward_difference<F>(f: F, ...) where F: Fn(f64) -> f64`.
 - **Related.** [Trait bound](/glossary/s-z#trait-bound), [monomorphization](#monomorphization), [trait object](/glossary/s-z#trait-object).
 - **Introduced in.** [Rust Building Blocks §4](/course/theory/08-rust-building-blocks#_4-traits-and-generics).
+
+### Global average pooling
+
+- **Definition.** Average pooling with one window covering the whole feature map: one number per channel.
+- **Intuition.** "How much of this feature is there, anywhere?"
+- **Mathematics.** Invariant to shifts of the map's content that stay away from the border.
+- **Programming.** `AvgPool2d::global`.
+- **Related.** [Translation invariance](/glossary/s-z#translation-invariance), [average pooling](/glossary/a-c#average-pooling).
+- **Introduced in.** [Pooling and CNN Architecture](/course/part-9/theory/06-pooling-and-cnn-architecture#global-pooling).
 
 ### GPU
 
@@ -129,6 +146,22 @@ next:
 - **Programming.** Format `deriva-graph-snapshot`, version 1. Nodes are listed in topological order and steps in execution order.
 - **Related.** [Graph](#graph).
 - **Introduced in.** [Computational Graph Inspector](/visual-lab/computational-graph-inspector#the-snapshot-format).
+
+### Graphics API backend
+
+- **Definition.** The native graphics and compute interface that wgpu translates its calls into: Metal, Vulkan or Direct3D 12 (DX12) in this course.
+- **Intuition.** wgpu is one front door; the graphics API backend is the corridor it uses on a given operating system.
+- **Programming.** Compiled in by the wgpu Cargo features `metal`, `vulkan` and `dx12`, allowed by the instance's `wgpu::Backends` flags, and reported by `AdapterInfo::backend`. Deriva allows Metal on macOS, Vulkan on Linux, Vulkan or DX12 on Windows.
+- **Related.** [Backend](/glossary/a-c#backend) (Deriva's own, broader sense), [Adapter](/glossary/a-c#adapter), [Software adapter](/glossary/s-z#software-adapter).
+- **Introduced in.** [GPU Execution Model](/course/part-6/theory/02-gpu-execution-model#portability).
+
+### Greedy decoding
+
+- **Definition.** Choosing the highest-scoring token at every generation step.
+- **Intuition.** Always take the most likely next step; often ends in a loop.
+- **Programming.** `Decoding::Greedy`.
+- **Related.** [Temperature](/glossary/s-z#temperature), [autoregressive generation](/glossary/a-c#autoregressive-generation).
+- **Introduced in.** [Training Language Models](/course/part-10/theory/07-training-language-models#generation).
 
 ### Gustafson’s law {#gustafsons-law}
 
@@ -248,6 +281,23 @@ next:
 - **Related.** [Floating-point number](/glossary/d-f#floating-point-number), [correctly rounded](/glossary/a-c#correctly-rounded).
 - **Introduced in.** [Numbers Inside a Computer §1](/course/theory/06-numbers-inside-a-computer#_1-a-computer-cannot-store-every-number).
 
+### im2col
+
+- **Definition.** Laying out every window of an image as a row or column of a matrix, so that one matrix product applies the filters.
+- **Intuition.** Copy the patches out, then multiply once.
+- **Mathematics.** A linear map; in Deriva, the product with a constant 0/1 selection matrix.
+- **Programming.** `selection_matrix` and `extract_patches`.
+- **Related.** [Selection matrix](/glossary/s-z#selection-matrix), [col2im](/glossary/a-c#col2im).
+- **Introduced in.** [Convolution as Matrix Multiplication](/course/part-9/theory/04-convolution-as-matrix-multiplication#linear).
+
+### Image channel
+
+- **Definition.** One layer of numbers of an image, one number per pixel: brightness for grayscale, or red, green or blue.
+- **Intuition.** A colour picture is three grayscale pictures stacked.
+- **Programming.** Convolutional layers read $C$ channels and write one per filter. Unrelated to the message-passing [channel](/glossary/a-c#channel) of Part VI.
+- **Related.** [Pixel](/glossary/n-r#pixel), [channels-first order](/glossary/a-c#channels-first-order).
+- **Introduced in.** [Images as Tensors](/course/part-9/theory/01-images-as-tensors#pixels).
+
 ### Indexed parallel iterator
 
 - **Definition.** A parallel iterator with exact length and exact-position splitting.
@@ -256,6 +306,14 @@ next:
 - **Programming.** Ranges and slice iterators support positional adapters.
 - **Related.** [Iterator](#iterator).
 - **Introduced in.** [Part V](/course/part-5/theory/10-rayon#indexed-order).
+
+### Inductive bias
+
+- **Definition.** An assumption built into a model that makes some functions easier to learn than others before any data is seen.
+- **Intuition.** What the model expects the world to be like.
+- **Programming.** Convolutional layers assume locality and that position does not change meaning.
+- **Related.** [Parameter sharing](/glossary/n-r#parameter-sharing), [translation equivariance](/glossary/s-z#translation-equivariance).
+- **Introduced in.** [Images as Tensors](/course/part-9/theory/01-images-as-tensors#locality).
 
 ### Initialization
 
@@ -382,6 +440,13 @@ next:
 - **Related.** [Backend](/glossary/a-c#backend).
 - **Introduced in.** [Part VII theory](/course/part-7/theory/06-kernel-selection#cpu-selection).
 
+### Key
+
+- **Definition.** In attention, the projected vector a position offers to be matched against queries.
+- **Mathematics.** $K=XW_K$; scores are $q_i\cdot k_j$.
+- **Related.** [Query](/glossary/n-r#query), [value vector](/glossary/s-z#value-vector).
+- **Introduced in.** [Attention](/course/part-10/theory/03-attention#qkv).
+
 ### L2 penalty
 
 - **Definition.** An objective term proportional to the squared Euclidean norm of chosen weights.
@@ -398,6 +463,14 @@ next:
 - **Programming.** The argument of the function in `reduce_axis`.
 - **Related.** [Reduction](/glossary/n-r#reduction), [axis](/glossary/a-c#axis).
 - **Introduced in.** [Reductions](/course/part-3/theory/07-reductions#axis).
+
+### Language model
+
+- **Definition.** A model that assigns probabilities to the next token given the previous ones.
+- **Mathematics.** $P(x_{t+1}\mid x_0,\dots,x_t)$ at every position.
+- **Programming.** `Transformer` trained in `attn_charlm.rs`.
+- **Related.** [Next-token prediction](/glossary/n-r#next-token-prediction), [perplexity](/glossary/n-r#perplexity).
+- **Introduced in.** [Sequences and Tokens](/course/part-10/theory/01-sequences-and-tokens#next-token).
 
 ### Last-use release
 
@@ -425,6 +498,15 @@ next:
 - **Related.** [Dense layer](/glossary/d-f#dense-layer).
 - **Introduced in.** [Part IV theory](/course/part-4/theory/04-layers-and-networks#architecture).
 
+### Layer normalization
+
+- **Definition.** Rescaling each row to mean 0 and variance 1, followed by a learned per-column gain and shift.
+- **Intuition.** Keep every sub-layer's input at a predictable size.
+- **Mathematics.** $y_c=\gamma_c(x_c-\mu)/\sqrt{\sigma^2+\varepsilon}+\beta_c$.
+- **Programming.** `deriva_attention::LayerNorm`; the root as $\exp(-\tfrac12\ln(\sigma^2+\varepsilon))$.
+- **Related.** [Pre-norm](/glossary/n-r#pre-norm), [standardization](/glossary/s-z#standardization).
+- **Introduced in.** [The Transformer Block](/course/part-10/theory/06-the-transformer-block#layer-norm).
+
 ### Leading dimension
 
 - **Definition.** Physical storage spacing between adjacent major matrix slices in a BLAS layout.
@@ -451,6 +533,12 @@ next:
 - **Related.** [Activation function](/glossary/a-c#activation-function).
 - **Introduced in.** [Part IV theory](/course/part-4/theory/03-activation-functions#relu).
 
+### Learned position embedding
+
+- **Definition.** A trained $[T_{\max}, d]$ table with one row per position, added to the token embeddings.
+- **Related.** [Positional encoding](/glossary/n-r#positional-encoding).
+- **Introduced in.** [Positional Information](/course/part-10/theory/05-positional-information#learned).
+
 ### Learning rate
 
 - **Definition.** The positive number that scales the gradient into a step.
@@ -475,6 +563,15 @@ next:
 - **Mathematics.** $\lim_{h \to 0} g(h) = L$ means $g(h)$ gets as close to $L$ as we like when $h$ is close enough to $0$ (but not equal to $0$).
 - **Related.** [Derivative](/glossary/d-f#derivative).
 - **Introduced in.** [Understanding Derivatives §3](/course/theory/02-derivatives#_3-shrinking-the-step-the-tangent-line).
+
+### Linear map
+
+- **Definition.** A function $f$ with $f(a + b) = f(a) + f(b)$ and $f(\alpha a) = \alpha f(a)$.
+- **Intuition.** Doubling the input doubles the output; adding inputs adds outputs.
+- **Mathematics.** Between finite rows of numbers, every linear map is multiplication by a matrix. A nonzero bias makes a map affine, not linear.
+- **Programming.** Patch extraction and average pooling are linear, so they are products with constant matrices.
+- **Related.** [im2col](#im2col).
+- **Introduced in.** [Convolution as Matrix Multiplication](/course/part-9/theory/04-convolution-as-matrix-multiplication#linear).
 
 ### Load balance
 
@@ -528,6 +625,15 @@ next:
 - **Related.** [Gradient descent](#gradient-descent), [parameter](/glossary/n-r#parameter).
 - **Introduced in.** [Gradients](/course/theory/05-gradients#_5-why-training-needs-the-gradient).
 
+### Loss scaling
+
+- **Definition.** Multiplying the loss (and so every gradient) by a scale factor before gradients are stored in a narrow format, and dividing by it in wider arithmetic before the update.
+- **Intuition.** Shift small gradients up into the range the narrow format can represent.
+- **Mathematics.** Store $\operatorname{round}(S g)$, update with $\operatorname{round}(S g)/S$.
+- **Programming.** `Policy::loss_scale` in the reduced-precision experiment.
+- **Related.** [Mixed precision](/glossary/g-m#mixed-precision), [Subnormal](/glossary/s-z#subnormal).
+- **Introduced in.** [Mixed Precision](/course/part-7/theory/07-mixed-precision#training-precision-policy).
+
 ### Lowering
 
 - **Definition.** Translating higher-level operations into forms supported at a lower abstraction level.
@@ -551,6 +657,20 @@ next:
 - **Programming.** Check the initial bytes before decoding a version. A matching signature does not authenticate authorship.
 - **Related.** [Wire format](/glossary/s-z#wire-format).
 - **Introduced in.** [Part VII theory](/course/part-7/theory/08-serialization#wire-format).
+
+### Mask
+
+- **Definition.** A 0/1 matrix saying which entries an operation may use.
+- **Programming.** A `Tensor` of 0.0 and 1.0 passed to `masked_softmax`.
+- **Related.** [Causal mask](/glossary/a-c#causal-mask).
+- **Introduced in.** [Softmax Stability and Masking](/course/part-10/theory/04-softmax-stability-and-masking#causal-mask).
+
+### Masked softmax
+
+- **Definition.** Softmax over the allowed entries of each row only; masked entries get weight exactly 0.
+- **Programming.** `masked_softmax`: maximum over allowed entries as a constant, mask applied before and after `exp`.
+- **Related.** [Softmax](/glossary/s-z#softmax), [shift invariance](/glossary/s-z#shift-invariance).
+- **Introduced in.** [Softmax Stability and Masking](/course/part-10/theory/04-softmax-stability-and-masking#masking-methods).
 
 ### Master weights
 
@@ -577,6 +697,15 @@ next:
 - **Programming.** `Tensor::matmul`.
 - **Related.** [Dot product](/glossary/d-f#dot-product), [Hadamard product](#hadamard-product).
 - **Introduced in.** [Matrix Multiplication](/course/part-3/theory/08-matrix-multiplication#definition).
+
+### Max pooling
+
+- **Definition.** Pooling that replaces each window by its largest value.
+- **Intuition.** "Is the feature present anywhere in this window?"
+- **Mathematics.** The gradient goes to the window's argmax; ties need a convention.
+- **Programming.** No `Var` operation; buildable as $a + \operatorname{relu}(b-a)$ or with a constant argmax mask (the Part IX checkpoint).
+- **Related.** [Argmax](/glossary/a-c#argmax), [average pooling](/glossary/a-c#average-pooling).
+- **Introduced in.** [Pooling and CNN Architecture](/course/part-9/theory/06-pooling-and-cnn-architecture#max-pooling).
 
 ### Mean squared error
 
@@ -703,6 +832,14 @@ next:
 - **Programming.** Adam uses averages of gradients and squared gradients.
 - **Related.** [Bias correction](/glossary/a-c#bias-correction).
 - **Introduced in.** [Part IV theory](/course/part-4/theory/06-optimizers#adam).
+
+### Multi-head attention
+
+- **Definition.** Several attention heads run in parallel, their outputs combined by an output projection.
+- **Mathematics.** $[H^{(1)}|\cdots|H^{(h)}]W_O=\sum_mH^{(m)}W_O^{(m)}$.
+- **Programming.** `MultiHeadAttention`, which adds the projected heads.
+- **Related.** [Attention head](/glossary/a-c#attention-head).
+- **Introduced in.** [Attention](/course/part-10/theory/03-attention#multi-head).
 
 ### Multilayer perceptron
 

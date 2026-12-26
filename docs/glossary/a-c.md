@@ -197,6 +197,33 @@ next:
 - **Related.** [Memory ordering](/glossary/g-m#memory-ordering).
 - **Introduced in.** [Part V](/course/part-5/theory/09-synchronization#atomics).
 
+### Attention
+
+- **Definition.** A layer in which every position computes a weighted average of value vectors, with weights from a softmax over query-key scores.
+- **Intuition.** A soft dictionary lookup: every key matches a little, the best matches count most.
+- **Mathematics.** $\operatorname{softmax}(QK^{\mathsf T}/\sqrt{d_k})\,V$.
+- **Programming.** `Head::forward` in `deriva-attention`, built from `matmul`, `transpose`, `mul_scalar` and `masked_softmax`.
+- **Related.** [Self-attention](/glossary/s-z#self-attention), [softmax](/glossary/s-z#softmax), [attention weights](#attention-weights).
+- **Introduced in.** [Attention](/course/part-10/theory/03-attention#soft-lookup).
+
+### Attention head
+
+- **Definition.** One set of query, key and value projections with its own attention weights.
+- **Intuition.** One independent way of looking at the sequence.
+- **Mathematics.** Projections of shape $[d, d/h]$ when $h$ heads share width $d$.
+- **Programming.** `deriva_attention::Head`.
+- **Related.** [Multi-head attention](/glossary/g-m#multi-head-attention).
+- **Introduced in.** [Attention](/course/part-10/theory/03-attention#multi-head).
+
+### Attention weights
+
+- **Definition.** The $[T, T]$ matrix of softmax outputs; row $i$ says how much position $i$ takes from each position.
+- **Intuition.** Where each position looks.
+- **Mathematics.** Rows are non-negative and sum to 1.
+- **Programming.** `Head::weights`, `Transformer::attention_weights`.
+- **Related.** [Attention](#attention), [causal mask](#causal-mask).
+- **Introduced in.** [Attention](/course/part-10/theory/03-attention#formula).
+
 ### Auto-vectorization
 
 - **Definition.** A compiler transformation introducing vector operations from suitable scalar code.
@@ -214,6 +241,23 @@ next:
 - **Related.** [Forward mode](/glossary/d-f#forward-mode), [Reverse mode](/glossary/n-r#reverse-mode).
 - **Introduced in.** [What Is Automatic Differentiation?](/course/part-2/theory/01-what-is-automatic-differentiation).
 
+### Autoregressive generation
+
+- **Definition.** Producing a sequence one token at a time, each chosen from the model's prediction given everything generated so far.
+- **Intuition.** Writing by repeatedly asking "what comes next?".
+- **Programming.** `deriva_attention::generate`.
+- **Related.** [Greedy decoding](/glossary/g-m#greedy-decoding), [temperature](/glossary/s-z#temperature), [context window](#context-window).
+- **Introduced in.** [Training Language Models](/course/part-10/theory/07-training-language-models#generation).
+
+### Average pooling
+
+- **Definition.** Pooling that replaces each window of each channel by the mean of its values.
+- **Intuition.** A blur followed by keeping every $s$-th value.
+- **Mathematics.** $Y[o_y,o_x] = \frac{1}{k^2}\sum_{d_y,d_x} X[o_y s + d_y, o_x s + d_x]$; linear, so a product with a constant matrix; each pixel receives $1/k^2$ of each covering window's gradient.
+- **Programming.** `AvgPool2d`, a product with `averaging_matrix`.
+- **Related.** [Pooling](/glossary/n-r#pooling), [global average pooling](/glossary/g-m#global-average-pooling).
+- **Introduced in.** [Pooling and CNN Architecture](/course/part-9/theory/06-pooling-and-cnn-architecture#pooling).
+
 ### Axis
 
 - **Definition.** One direction of a tensor, numbered from 0.
@@ -226,7 +270,7 @@ next:
 ### Backend
 
 - **Definition.** An implementation of operations for a particular execution environment.
-- **Programming.** Part VI has a separate device tensor type for its GPU backend.
+- **Programming.** Part VI has a separate device tensor type for its GPU backend. Not to be confused with wgpu's graphics API backend (Metal, Vulkan, DX12), which Part VI selects per operating system; see [Graphics API backend](/glossary/g-m#graphics-api-backend).
 - **Related.** [Tensor](/glossary/s-z#tensor), [resident tensor](/glossary/n-r#resident-tensor).
 - **Introduced in.** [CPU vs GPU Architecture](/course/part-6/theory/01-cpu-vs-gpu-architecture#backend-boundary).
 
@@ -289,6 +333,15 @@ next:
 - **Related.** [Throughput](/glossary/s-z#throughput).
 - **Introduced in.** [Part V](/workshop/benchmarking#question).
 
+### Bfloat16
+
+- **Definition.** A 16-bit floating-point format with 1 sign bit, 8 exponent bits and 7 stored fraction bits (8 significant bits).
+- **Intuition.** Binary32's range with far fewer digits.
+- **Mathematics.** Spacing near 1 is $2^{-7}$; smallest positive normal $2^{-126}$.
+- **Programming.** Simulated by `BF16` and `BF16_TRUNCATED` in `examples/support/precision.rs`.
+- **Related.** [Mixed precision](/glossary/g-m#mixed-precision), [Spacing](/glossary/s-z#spacing).
+- **Introduced in.** [Mixed Precision](/course/part-7/theory/07-mixed-precision#precision-and-range).
+
 ### Bias
 
 - **Definition.** The constant a neuron adds to its weighted sum.
@@ -305,6 +358,24 @@ next:
 - **Programming.** Adam tracks beta powers and corrects both gradient moments.
 - **Related.** [Moving average](/glossary/g-m#moving-average).
 - **Introduced in.** [Part IV theory](/course/part-4/theory/06-optimizers#adam).
+
+### Bigram model
+
+- **Definition.** A predictor of the next token from the previous token only, usually from counts.
+- **Intuition.** "What usually follows this character?"
+- **Mathematics.** $P(x_{t+1}\mid x_t)$ estimated by (count of the pair + 1) / (count of $x_t$ + $V$) with add-one smoothing.
+- **Programming.** `count_baselines` in `attn_charlm.rs`.
+- **Related.** [Unigram model](/glossary/s-z#unigram-model), [perplexity](/glossary/n-r#perplexity).
+- **Introduced in.** [Sequences and Tokens](/course/part-10/theory/01-sequences-and-tokens#why-not-mlp).
+
+### Binary16
+
+- **Definition.** The IEEE 754 16-bit format: 1 sign bit, 5 exponent bits, 10 stored fraction bits (11 significant bits); also called half precision.
+- **Intuition.** More digits than bfloat16, much less range.
+- **Mathematics.** Largest finite 65504; smallest normal $2^{-14}$; smallest subnormal $2^{-24}$.
+- **Programming.** Simulated by `F16` in `examples/support/precision.rs` (Rust's `f16` type is unstable).
+- **Related.** [Subnormal](/glossary/s-z#subnormal), [IEEE 754](/glossary/g-m#ieee-754).
+- **Introduced in.** [Mixed Precision](/course/part-7/theory/07-mixed-precision#precision-and-range).
 
 ### Bind group
 
@@ -413,6 +484,14 @@ next:
 - **Related.** [Cache hit](#cache-hit).
 - **Introduced in.** [Part V](/course/part-5/theory/03-cache-hierarchy#hierarchy).
 
+### Calibration
+
+- **Definition.** Choosing quantization parameters, such as the range of an activation, from representative data.
+- **Intuition.** Look at typical values before fixing the grid.
+- **Programming.** The int8 experiment calibrates the input scale on the 120 training rows only, so the validation rows stay held out.
+- **Related.** [Data leakage](/glossary/d-f#data-leakage), [Held-out data](/glossary/g-m#held-out-data).
+- **Introduced in.** [Quantization](/course/part-8/advanced-theory/quantization#quantization-evidence).
+
 ### Callback
 
 - **Definition.** A function or closure registered for invocation after an event.
@@ -436,6 +515,15 @@ next:
 - **Programming.** The main cause of rounding error in `f(x + h) - f(x)` when `h` is tiny.
 - **Related.** [Rounding error](/glossary/n-r#rounding-error), [floating-point number](/glossary/d-f#floating-point-number), [step size](/glossary/s-z#step-size).
 - **Introduced in.** [Understanding Derivatives §6](/course/theory/02-derivatives#why-smaller-is-not-always-better).
+
+### Causal mask
+
+- **Definition.** The lower-triangular mask that lets each position attend only to itself and earlier positions.
+- **Intuition.** No peeking at the answer.
+- **Mathematics.** $M_{ij}=1$ if $j\le i$, else 0.
+- **Programming.** `deriva_attention::causal_mask`.
+- **Related.** [Mask](/glossary/g-m#mask), [masked softmax](/glossary/g-m#masked-softmax).
+- **Introduced in.** [Softmax Stability and Masking](/course/part-10/theory/04-softmax-stability-and-masking#causal-mask).
 
 ### Cell
 
@@ -469,6 +557,15 @@ next:
 - **Programming.** A staging readback uses a channel to deliver a map result from a callback.
 - **Related.** [Callback](#callback), [synchronization](/glossary/s-z#synchronization).
 - **Introduced in.** [GPU Synchronization](/course/part-6/theory/09-gpu-synchronization#rust-concurrency).
+
+### Channels-first order
+
+- **Definition.** Storing an image's numbers channel by channel, each channel row by row: axes $(C, H, W)$ in row-major order.
+- **Intuition.** All of the red picture, then all of the green, then all of the blue.
+- **Mathematics.** Pixel $(y, x)$ of channel $c$ is at $c\,HW + yW + x$.
+- **Programming.** Deriva's image rows; a reshape to `[B·C, H·W]` puts one channel per row without copying. The alternative is channels-last, $(H, W, C)$.
+- **Related.** [Row-major order](/glossary/n-r#row-major-order), [image channel](/glossary/g-m#image-channel).
+- **Introduced in.** [Images as Tensors](/course/part-9/theory/01-images-as-tensors#layout).
 
 ### Checked arithmetic
 
@@ -519,6 +616,15 @@ next:
 - **Programming.** Like a declared return type.
 - **Related.** [Domain](/glossary/d-f#domain), [range](/glossary/n-r#range).
 - **Introduced in.** [Understanding Functions §3](/course/theory/01-functions#_3-domain-codomain-and-range).
+
+### col2im
+
+- **Definition.** The reverse of im2col: adding each value of a patch matrix back to the image position it was copied from.
+- **Intuition.** Scatter with addition; pixels in several windows collect several values.
+- **Mathematics.** Multiplication by the transposed selection matrix, $g S^\top$.
+- **Programming.** Not a separate function in Deriva: `Var::matmul`'s backward rule computes it.
+- **Related.** [im2col](/glossary/g-m#im2col), [transposed selection](/glossary/s-z#transposed-selection).
+- **Introduced in.** [Backpropagation Through Convolution](/course/part-9/theory/05-backpropagation-through-convolution#transposed-selection).
 
 ### Collective
 
@@ -626,6 +732,14 @@ next:
 - **Related.** [Paired trial](/glossary/n-r#paired-trial), [claim boundary](#claim-boundary).
 - **Introduced in.** [Designing Experiments](/course/part-8/research-foundations/designing-experiments#pair-observations).
 
+### Context window
+
+- **Definition.** The maximum number of tokens a model reads at once.
+- **Intuition.** How far back the model can see.
+- **Programming.** `CONTEXT` in `attn_charlm.rs`; the `context` argument of `generate`.
+- **Related.** [Autoregressive generation](#autoregressive-generation), [quadratic cost of attention](/glossary/n-r#quadratic-cost-of-attention).
+- **Introduced in.** [Training Language Models](/course/part-10/theory/07-training-language-models#generation).
+
 ### Contiguous
 
 - **Definition.** Elements in row-major order occupy consecutive memory cells.
@@ -658,6 +772,32 @@ next:
 - **Programming.** `StopReason::Converged`. It does not prove that the minimum was found.
 - **Related.** [Divergence](/glossary/d-f#divergence), [gradient descent](/glossary/g-m#gradient-descent).
 - **Introduced in.** [Gradients](/course/theory/05-gradients#stopping).
+
+### Convolution
+
+- **Definition.** In mathematics and signal processing, sliding a flipped filter over a signal and summing products; in deep learning, the name used for cross-correlation.
+- **Intuition.** A weighted average that moves along the signal.
+- **Mathematics.** $(X * K)[i,j] = \sum_{m,n} X[i-m, j-n]\,K[m,n]$; commutative and associative.
+- **Programming.** `Conv2d` computes cross-correlation, as deep-learning libraries do.
+- **Related.** [Cross-correlation](#cross-correlation), [filter](/glossary/d-f#filter).
+- **Introduced in.** [Convolution and Cross-Correlation](/course/part-9/theory/02-convolution#flip).
+
+### Convolution stride
+
+- **Definition.** The distance, in pixels, between neighbouring positions of a sliding window.
+- **Intuition.** How far the filter jumps each time.
+- **Mathematics.** $s$ in $O = \lfloor (N + 2p - k)/s \rfloor + 1$.
+- **Programming.** Called `step` in Deriva's `Window`, to keep it apart from a tensor's memory [stride](/glossary/s-z#stride).
+- **Related.** [Zero padding](/glossary/s-z#zero-padding), [receptive field](/glossary/n-r#receptive-field).
+- **Introduced in.** [Convolution and Cross-Correlation](/course/part-9/theory/02-convolution#conv-stride).
+
+### Convolutional neural network
+
+- **Definition.** A network whose early layers are convolutions, usually with pooling, followed by a classifier. Abbreviated CNN.
+- **Intuition.** Local detectors shared across the image, combined into larger patterns layer by layer.
+- **Programming.** The capstone's CNN: two `Conv2d` layers, `AvgPool2d`, global averaging and a `Linear` head.
+- **Related.** [Parameter sharing](/glossary/n-r#parameter-sharing), [multilayer perceptron](/glossary/g-m#multilayer-perceptron).
+- **Introduced in.** [Pooling and CNN Architecture](/course/part-9/theory/06-pooling-and-cnn-architecture#history).
 
 ### Core
 
@@ -707,6 +847,15 @@ next:
 - **Mathematics.** $\nabla f(\mathbf{x}) = \mathbf{0}$.
 - **Related.** [Saddle point](/glossary/s-z#saddle-point), [gradient](/glossary/g-m#gradient).
 - **Introduced in.** [Gradients](/course/theory/05-gradients#_5-why-training-needs-the-gradient).
+
+### Cross-correlation
+
+- **Definition.** Sliding a filter over a signal without flipping it, and summing the products at each position.
+- **Intuition.** "How much does this window look like the filter?"
+- **Mathematics.** $Y[o_y,o_x] = b + \sum_{d_y,d_x} K[d_y,d_x]\,X[o_y s + d_y - p,\, o_x s + d_x - p]$.
+- **Programming.** What `Conv2d` computes; a single bright pixel comes out as the filter rotated by 180°.
+- **Related.** [Convolution](#convolution).
+- **Introduced in.** [Convolution and Cross-Correlation](/course/part-9/theory/02-convolution#formula).
 
 ### Cross-entropy
 
