@@ -4,7 +4,7 @@ use deriva_gpu::{ComputeError, Gpu};
 use deriva_tensor::Tensor;
 
 #[test]
-#[ignore = "requires a physical Metal adapter"]
+#[ignore = "requires a GPU adapter (Metal, Vulkan or DX12)"]
 fn sums_empty_scalar_and_multi_pass_inputs() {
     let mut gpu = Gpu::new().unwrap();
     for n in [0, 1, 2, 63, 64, 65, 4096, 4097] {
@@ -22,7 +22,7 @@ fn sums_empty_scalar_and_multi_pass_inputs() {
 }
 
 #[test]
-#[ignore = "requires a physical Metal adapter"]
+#[ignore = "requires a GPU adapter (Metal, Vulkan or DX12)"]
 fn bounded_reductions_can_chain_and_reject_large_operands() {
     let mut gpu = Gpu::new().unwrap();
     let cpu = Tensor::full(&[257], 0.001).unwrap();

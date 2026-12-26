@@ -1,4 +1,4 @@
-//! Compare a composed add and ReLU with one Metal dispatch.
+//! Compare a composed add and ReLU with one GPU dispatch.
 
 use std::error::Error;
 
@@ -23,20 +23,20 @@ fn main() -> Result<(), Box<dyn Error>> {
     println!("{} elements", cpu.len());
     println!("CPU reference, first four: {}", first_four(&cpu));
 
-    if std::env::args().nth(1).as_deref() == Some("--metal") {
+    if std::env::args().nth(1).as_deref() == Some("--gpu") {
         let mut gpu = Gpu::new()?;
         let a = gpu.upload(&a)?;
         let b = gpu.upload(&b)?;
         let intermediate = gpu.add(&a, &b)?;
         let staged = gpu.relu(&intermediate)?;
         let fused = gpu.add_relu(&a, &b)?;
-        println!("Metal adapter: {}", gpu.adapter_info().name);
+        println!("GPU adapter: {}", gpu.adapter_info().name);
         println!(
-            "Two-pass Metal, first four: {}",
+            "Two-pass GPU, first four: {}",
             first_four(&gpu.download(&staged)?)
         );
         println!(
-            "Fused Metal, first four: {}",
+            "Fused GPU, first four: {}",
             first_four(&gpu.download(&fused)?)
         );
     }

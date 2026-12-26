@@ -48,7 +48,7 @@ Keep the lesson 1 manifest, test and example. Replace the crate root and device 
 | `src/device.rs` | Add an identity token to each device connection. |
 | `src/transfer.rs` | Own tensor buffers and implement host conversion and queue transfers. |
 | `src/lib.rs` | Publish the new types. |
-| `tests/metal_transfers.rs` | Check packing, device ownership and callback delivery on Metal. |
+| `tests/metal_transfers.rs` | Check packing, device ownership and callback delivery on a real adapter. |
 
 **Overview only.** `let resident = gpu.upload(&host)?;` followed by `let restored = gpu.download(&resident)?;`. The metadata, including the size and a conservative magnitude bound, stays on the CPU. This lesson's buffers use at most four bytes per logical element, with a four-byte allocation even for an empty tensor.
 
@@ -62,14 +62,14 @@ The backend keeps the device handle private from callers. Each connection gets a
 | `Arc::new(())` | Give each opened connection a distinct allocation because two unit values have equal contents. |
 | `pub(crate)` | Let sibling modules use the device, queue and token while excluding those handles from the public API. [Visibility](/course/theory/08-rust-building-blocks#_7-visibility-and-documentation) |
 | `OpenError` | Keep startup failures separate from tensor and transfer errors. [Host errors](/course/part-6/theory/02-gpu-execution-model#rust-error-handling) |
-| `cfg!` | Refuse non-macOS targets before attempting to open Metal. |
+| `const BACKENDS` with `cfg!` | Keep lesson 1's per-platform backend choice and refuse unsupported operating systems before any request. [Backends and portability](/course/part-6/theory/02-gpu-execution-model#portability) |
 | `pollster::block_on` | Keep the device-opening entry point synchronous because the executable can wait during setup. [Rust async](/course/part-6/theory/02-gpu-execution-model#rust-async) |
 | `.await` | Complete adapter selection before opening a logical device on that adapter. |
 | `.map_err` | Tag wgpu failures with their stage so startup errors retain their origin. [Formatting and errors](/course/theory/08-rust-building-blocks#rust-error-formatting) |
 | `?` | Return immediately when a request or poll fails instead of proceeding with missing handles. |
 | `InstanceDescriptor` | Describe a headless instance because compute needs no display surface. [Device setup](/course/part-6/theory/02-gpu-execution-model#device-setup) |
-| `Backends::METAL` | Select the backend tested in this part. |
-| `RequestAdapterOptions::default()` | Avoid asking for a particular display surface or custom power preference. |
+| `backends: BACKENDS` | Select this platform's backend: Metal, Vulkan, or Vulkan or DX12. |
+| `PowerPreference::HighPerformance` | Keep lesson 1's ranking of hardware GPUs before CPU implementations; the other request options stay at their defaults, with no display surface. |
 | `DeviceDescriptor::default()` | Keep the course's default device limits and avoid enabling optional features. |
 | `submit([])` | Retain the queue smoke test from lesson 1. [Host synchronization](/course/part-6/theory/09-gpu-synchronization#host-synchronization) |
 | `Device::poll` | Drive progress for the queue wait, which later transfer code also calls. |
@@ -79,16 +79,16 @@ Comparing the raw wgpu device handles was tried. On the tested system two separa
 ::: code-group
 
 ```rust [crates/deriva-gpu/src/device.rs]
-//! Find a Metal adapter and open a headless compute device.
+//! Find a GPU adapter and open a headless compute device.
 
 use std::{error::Error, fmt, sync::Arc};
 
-/// Why a Metal device could not be opened.
+/// Why a GPU device could not be opened.
 #[derive(Debug)]
 pub enum OpenError {
-    /// This course targets native macOS.
+    /// The course selects no backend for this operating system.
     UnsupportedPlatform,
-    /// wgpu could not select a Metal adapter.
+    /// wgpu found no adapter on the selected backends.
     Adapter(wgpu::RequestAdapterError),
     /// wgpu could not create the device and queue.
     Device(wgpu::RequestDeviceError),
@@ -97,16 +97,30 @@ pub enum OpenError {
 impl fmt::Display for OpenError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::UnsupportedPlatform => f.write_str("the GPU lessons require macOS with Metal"),
-            Self::Adapter(error) => write!(f, "selecting Metal adapter: {error}"),
-            Self::Device(error) => write!(f, "opening Metal device: {error}"),
+            Self::UnsupportedPlatform => {
+                f.write_str("the GPU lessons need macOS (Metal), Linux (Vulkan) or Windows")
+            }
+            Self::Adapter(error) => write!(f, "selecting a GPU adapter: {error}"),
+            Self::Device(error) => write!(f, "opening the GPU device: {error}"),
         }
     }
 }
 
 impl Error for OpenError {}
 
-/// A headless Metal device and its queue.
+/// The wgpu backends the course may select when built for this operating system:
+/// Metal on macOS, Vulkan on Linux, Vulkan or Direct3D 12 on Windows, none elsewhere.
+const BACKENDS: wgpu::Backends = if cfg!(target_os = "macos") {
+    wgpu::Backends::METAL
+} else if cfg!(target_os = "linux") {
+    wgpu::Backends::VULKAN
+} else if cfg!(target_os = "windows") {
+    wgpu::Backends::VULKAN.union(wgpu::Backends::DX12)
+} else {
+    wgpu::Backends::empty()
+};
+
+/// A headless GPU device and its queue.
 pub struct Gpu {
     pub(crate) device: wgpu::Device,
     pub(crate) queue: wgpu::Queue,
@@ -115,9 +129,10 @@ pub struct Gpu {
 }
 
 impl Gpu {
-    /// Open a Metal device with the default limits and no optional features.
+    /// Open a device on this platform's backend with the default limits and no
+    /// optional features.
     pub fn new() -> Result<Self, OpenError> {
-        if !cfg!(target_os = "macos") {
+        if BACKENDS.is_empty() {
             return Err(OpenError::UnsupportedPlatform);
         }
         pollster::block_on(Self::open())
@@ -125,11 +140,15 @@ impl Gpu {
 
     async fn open() -> Result<Self, OpenError> {
         let instance = wgpu::Instance::new(wgpu::InstanceDescriptor {
-            backends: wgpu::Backends::METAL,
+            backends: BACKENDS,
             ..wgpu::InstanceDescriptor::new_without_display_handle()
         });
         let adapter = instance
-            .request_adapter(&wgpu::RequestAdapterOptions::default())
+            .request_adapter(&wgpu::RequestAdapterOptions {
+                // Rank hardware GPUs before a CPU implementation such as lavapipe.
+                power_preference: wgpu::PowerPreference::HighPerformance,
+                ..Default::default()
+            })
             .await
             .map_err(OpenError::Adapter)?;
         let (device, queue) = adapter
@@ -294,7 +313,7 @@ impl fmt::Display for GpuError {
 
 impl Error for GpuError {}
 
-/// Immutable row-major f32 values on one Metal device.
+/// Immutable row-major f32 values on one GPU device.
 pub struct GpuTensor {
     pub(crate) buffer: wgpu::Buffer,
     shape: Vec<usize>,
@@ -509,7 +528,7 @@ A public `transfer` module would expose file organization in user code. Renaming
 ::: code-group
 
 ```rust [crates/deriva-gpu/src/lib.rs]
-//! Compute kernels for the Part VI Metal lessons.
+//! Compute kernels for the Part VI GPU lessons.
 
 mod device;
 mod transfer;
@@ -537,20 +556,20 @@ pub use transfer::{GpuError, GpuTensor, MAX_ELEMENTS};
 | `spawn` | Overlap independent readbacks so concurrent callback delivery is exercised. |
 | `Barrier::new(12)` | Line up all workers at the start so they can enter the same readback path together. |
 | `#[test]` | Register each check with the Rust test runner. [Kinds of tests](/course/theory/08-rust-building-blocks#_8-three-kinds-of-tests) |
-| `#[ignore]` | Require explicit opt-in because these tests open a physical Metal adapter. |
+| `#[ignore]` | Require explicit opt-in because these tests open a real GPU adapter. |
 
 Only checking the length of the flat result would miss a transpose mapping bug and a changed rank. A fresh private buffer per thread would omit the shared-device path. Testing only NaN would fail to exercise ownership validation.
 
 ::: code-group
 
 ```rust [crates/deriva-gpu/tests/metal_transfers.rs]
-//! Upload and download through the actual Metal queue.
+//! Upload and download through the actual GPU queue.
 
 use deriva_gpu::{Gpu, GpuError};
 use deriva_tensor::Tensor;
 
 #[test]
-#[ignore = "requires a physical Metal adapter"]
+#[ignore = "requires a GPU adapter (Metal, Vulkan or DX12)"]
 fn transfers_logical_order_and_f32_values() {
     let gpu = Gpu::new().unwrap();
     let source = Tensor::from_vec(vec![0.1, 2.0, 3.0, 4.0, -0.0, 6.0], &[2, 3])
@@ -573,7 +592,7 @@ fn transfers_logical_order_and_f32_values() {
 }
 
 #[test]
-#[ignore = "requires a physical Metal adapter"]
+#[ignore = "requires a GPU adapter (Metal, Vulkan or DX12)"]
 fn rejects_nan_and_a_foreign_device() {
     let gpu = Gpu::new().unwrap();
     let other = Gpu::new().unwrap();
@@ -595,7 +614,7 @@ fn rejects_nan_and_a_foreign_device() {
 }
 
 #[test]
-#[ignore = "requires a physical Metal adapter"]
+#[ignore = "requires a GPU adapter (Metal, Vulkan or DX12)"]
 fn concurrent_readbacks_deliver_each_callback() {
     let gpu = Gpu::new().unwrap();
     let value = Tensor::vector(&[2.0, -3.0, 5.0]);
@@ -634,7 +653,7 @@ Replace the test input with a noncontiguous slice or a broadcast view and predic
 
 - [ ] Show the logical row-major order of the transposed input.
 - [ ] Explain why a transfer can preserve the sign of zero and round away a small nonzero value.
-- [ ] Run the unit checks and, with Metal access, the three ignored integration tests.
+- [ ] Run the unit checks and, with a GPU adapter, the three ignored integration tests.
 
 ## Next
 

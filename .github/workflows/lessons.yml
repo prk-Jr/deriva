@@ -7,8 +7,8 @@ name: Lesson code
 # A block titled "Output of (macOS): ..." was recorded on macOS and depends on
 # the platform (Part I's sin table takes its last digits from the system maths
 # library). Linux runs the command but compares its exact output only on
-# macOS, in the weekly job below. Metal GPU tests are #[ignore] and need Apple
-# silicon, so they stay a manual check.
+# macOS, in the weekly job below. GPU tests are #[ignore]: gpu.yml runs the
+# product's on a software Vulkan driver, and Metal runs stay a manual check.
 on:
   pull_request:
     branches: [main]

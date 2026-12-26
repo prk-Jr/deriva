@@ -15,9 +15,9 @@ companions:
 <LessonMeta />
 
 ::: info Platform and scope
-GPU execution in Part VI requires macOS with a physical Metal adapter. The course tested it on Apple M3. The GPU path runs forward operations on `f32` tensors. Autograd stays on the CPU. Part VII uses this backend for its Metal examples and tests.
+GPU execution in Part VI needs a GPU adapter on one of three backends: Metal on macOS, Vulkan on Linux, or Vulkan or DX12 on Windows ([backends and portability](/course/part-6/theory/02-gpu-execution-model#portability)). Every recorded GPU result in this part comes from Metal on an Apple M3. A continuous-integration job is set up to run the hardware tests on Linux through lavapipe, a Vulkan driver that runs on the CPU; the course has not run DX12. The GPU path runs forward operations on `f32` tensors. Autograd stays on the CPU. Part VII uses this backend for its GPU examples and tests.
 
-On other platforms the crate builds, the normal test suite skips the ignored hardware tests, and `Gpu::new()` returns `UnsupportedPlatform`. After [CPU/GPU Backend Comparison](/course/part-6/implementation/06-cpu-gpu-backend-comparison), you can run the CPU-only example with `cargo run --quiet -p deriva-gpu --example gpu_compare -- --cpu`. Run `rustup update` if Cargo reports that a GPU dependency requires Rust 1.87.
+Without an adapter the crate still builds, the normal test suite skips the ignored hardware tests, and `Gpu::new()` returns an error: `UnsupportedPlatform` on other operating systems, or an adapter error. After [CPU/GPU Backend Comparison](/course/part-6/implementation/06-cpu-gpu-backend-comparison), you can run the CPU-only example with `cargo run --quiet -p deriva-gpu --example gpu_compare -- --cpu`. Run `rustup update` if Cargo reports that a GPU dependency requires Rust 1.87.
 :::
 
 A linear layer can compute every output dot product from shared inputs. A few CPU workers can each compute a row, as in Part V. A graphics processing unit, or GPU, can instead run many copies of one small program, with each copy given the coordinates of an output. The opportunity is to divide a large workload into similar pieces that rarely have to wait for each other.
