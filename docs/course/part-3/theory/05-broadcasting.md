@@ -102,6 +102,15 @@ where $\odot$ multiplies matching elements. The implementation tests this identi
 
 Adding biases, scaling by a scalar, normalising each column by its mean, dividing each row by its sum in softmax, and applying masks.
 
+## Key ideas {#key-ideas}
+
+- Broadcasting combines tensors of different shapes by repeating the smaller one along the axes where it has size 1 or no axis at all, so $X + \mathbf{b}$ needs neither a loop nor a copy of $\mathbf{b}$.
+- The rule: align the shapes at their last axes, treat a missing axis as size 1, and accept two sizes if they are equal or one of them is 1. Otherwise it is an error.
+- Only size 1 may stretch, because repeating a single value has only one possible meaning.
+- A stretched axis is a view with stride 0, so moving along it keeps reading the same element. Deriva shares the storage and creates new shape and stride metadata.
+- Accidental broadcasting does not fail: predictions `[4]` minus targets `[4, 1]` give shape `[4, 4]`. Check `shape()` after a subtraction and keep explicit axes.
+- Stretching forward means summing backward: the gradient of a broadcast input is the output gradient summed over exactly the stretched axes.
+
 ## Common misconceptions
 
 - **"Shapes align at the first axis."** They align at the last. `[2, 3]` with `[2]` fails.

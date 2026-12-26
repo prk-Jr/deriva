@@ -54,6 +54,15 @@ This choice keeps correctness and order inspectable before machine specializatio
 
 The [execution inspector](/visual-lab/cpu-gpu-execution-inspector) shows CPU worker assignments and GPU grouping; it does not display CPU vector registers. With one CPU worker, imagine replacing each scalar group of four independent outputs by one hypothetical four-lane instruction. Then increase worker count. Explain why this adds a second dimension of parallel execution without changing the element-wise mathematical formula.
 
+## Key ideas {#key-ideas}
+
+- SIMD applies one instruction to several lanes of packed values within one worker's instruction stream. Multithreading schedules several streams; neither count determines the other.
+- Auto-vectorization is a compiler transformation. Independent iterations make it possible, but source structure cannot guarantee it, and timing alone does not prove it happened.
+- A running sum has a dependency on the previous total. Splitting it into independent accumulators changes the order of floating-point additions and can change the result.
+- `sum_lanes` keeps eight scalar running totals; it is an independent-accumulator experiment, not proof that SIMD instructions ran.
+- `chunks_exact` yields only full groups, so its `remainder()` tail must be processed too.
+- This milestone uses safe scalar Rust that the compiler may optimize, with no intrinsics, `unsafe`, SIMD crate or fast-math flags.
+
 ## Common misconceptions
 
 - SIMD width equals worker count. One is lanes per instruction; the other counts execution streams.

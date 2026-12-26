@@ -58,6 +58,15 @@ If a benchmark processes $N$ elements in $t$ seconds, report $N/t$ elements/s. R
 
 In the [inspector](/visual-lab/cpu-gpu-execution-inspector), increase CPU workers while holding element count constant. The picture still shows assignments, not a shared bandwidth ceiling. Predict when a cheap map might stop improving, then test that question with repeated release benchmarks. An animation with more active lanes cannot establish a speedup.
 
+## Key ideas {#key-ideas}
+
+- Latency is the delay before one request completes; bandwidth is a rate of data transfer; throughput counts completed work per time.
+- If $B$ is a sustained bandwidth for the relevant traffic path, moving $Q$ bytes takes at least $Q/B$ seconds. $Q$ and $B$ must refer to the same level of the memory system.
+- Arithmetic intensity $I=F/Q$ is flops per byte. A map $y_i=2x_i$ has $I=1/16$, while a square matrix product has $I\approx n/12$ under the optimistic assumption that every input is read once and the output written once.
+- The ceiling model $R\le \min(P,BI)$ separates bandwidth-bound from compute-bound cases. It is a conditional model, not a diagnosis.
+- Adding threads can stop helping once a shared memory path saturates.
+- Benchmarks must keep sizes, arithmetic, layout and timing boundaries equivalent. Logical bytes per second is a declared accounting, not measured memory bus bandwidth.
+
 ## Common misconceptions
 
 - Bandwidth and latency are interchangeable. One is a rate; one is a delay.

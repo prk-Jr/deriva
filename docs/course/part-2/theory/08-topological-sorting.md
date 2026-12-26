@@ -114,6 +114,15 @@ Dropping overflows too, because freeing a node frees its inputs, which free thei
 
 Build systems, package managers, spreadsheets and instruction schedulers all sort dependencies this way. In deep learning the order also decides what may run in parallel.
 
+## Key ideas {#key-ideas}
+
+- A topological order lists the nodes of a DAG so that every node comes after all its inputs. Usually several orders are valid; the backward order is the reverse.
+- Simply exploring from the root fails when a node can be reached by a short route and a long one, and it can pass tests by luck.
+- Depth-first post-order appends a node only after visiting all its inputs, which gives a valid order in $O(V + E)$.
+- A `HashSet` of node ids records visited nodes. Without it, the cost is the tree size.
+- Kahn's algorithm counts inputs instead of recursing, but needs links from nodes to their users, which Deriva's graph does not store, so Deriva uses DFS.
+- Each recursive call uses a stack frame, so a very deep graph can overflow the stack, both when sorting and when dropping the graph.
+
 ## Common misconceptions
 
 - **"There is one topological order."** Usually there are many.

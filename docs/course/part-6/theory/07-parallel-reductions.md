@@ -85,6 +85,15 @@ On the host, update the logical count after each dispatch using ceiling division
 
 In the [CPU/GPU Execution Inspector](/visual-lab/cpu-gpu-execution-inspector), choose GPU reduction with eight threads per block. Step through strides four, two and one. Focus on who writes a scratch slot, who reads it next, and which threads are waiting. The inspector ends by copying the block sums to the host and adding them there. In the implementation, subsequent GPU dispatches combine those partials on the device before the scalar is read back.
 
+## Key ideas {#key-ideas}
+
+- A workgroup reduces its slots as a tree: each round, the first half of the active lanes add entries from the other half, with a barrier between rounds. Out-of-range lanes write zero, the identity, and still reach every barrier.
+- A barrier coordinates only one workgroup. Each group writes one partial to its own slot, and further dispatches reduce the partials until one value remains.
+- Resident multipass reduction keeps the result on the device for a following shader, without a readback.
+- Every partial of $n$ inputs bounded by $a$ has magnitude at most $na$, so one rounding margin covers the whole pass sequence.
+- The tree groups additions differently from a sequential sum, so results can differ by rounding. Use exact integer fixtures to check indexing and a justified tolerance for general data.
+- A loop exit based only on the halving stride gives every invocation the same number of barriers. The host updates the count by ceiling division after each pass.
+
 ## Common misconceptions
 
 - **“A workgroup barrier makes every partial in the dispatch ready.”** It coordinates only one workgroup. A later dispatch combines partials from different groups.

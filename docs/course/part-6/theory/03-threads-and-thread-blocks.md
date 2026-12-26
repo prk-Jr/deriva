@@ -77,6 +77,14 @@ In the [CPU/GPU Execution Inspector](/visual-lab/cpu-gpu-execution-inspector), s
 
 <CpuGpuExecutionInspector />
 
+## Key ideas {#key-ideas}
+
+- `@workgroup_size(X,Y,Z)` sets invocations per group and `dispatch_workgroups(G_x,G_y,G_z)` sets the number of groups. On the x-axis the global coordinate is $gs+\ell$.
+- A one-dimensional dispatch needs $g=\lceil n/s\rceil$ groups. The padded positions beyond $n$ must skip their accesses, and a zero-size operation can return without a dispatch.
+- Round up with `div_ceil` before converting, and check the padded span in a wider type, since WGSL IDs are `u32`.
+- `u32::try_from` reports an error where an `as` cast would silently discard high bits.
+- A simple map lets only invocations with `i < count` load and store. A cooperative kernel keeps tail invocations participating: they initialize their slot to the identity value and reach every barrier.
+
 ## Common misconceptions
 
 - **“`dispatch_workgroups(64, 1, 1)` always launches 64 invocations.”** The arguments count workgroups. With 64 invocations per workgroup, the dispatch launches 4,096 invocations.

@@ -48,6 +48,15 @@ Let $T_\mathrm{seq}$ be elapsed time for one reference training run and $T_\math
 
 Use `std::time::Instant` to delimit host elapsed time. This CPU experiment measures whole training calls. It includes operations whose kernels did not change. Small products or expensive normalization and packing can dominate a mixed workload. Worker startup, input size, shape and scheduling can affect observed improvements. Record measurements separately from deterministic stdout. This testing policy does not guarantee bitwise agreement across architectures, compilers or future kernels. [Part V benchmarking workshop](/workshop/benchmarking)
 
+## Key ideas {#key-ideas}
+
+- A backend chooses a representation and execution environment; kernel selection chooses the arithmetic routine within it. The CPU choices are Part III's `Tensor::matmul` and the six Part V methods.
+- An explicit enum choice makes runs reproducible and testable, while a size heuristic can hide a kernel change. A GPU path would change representation and precision too.
+- Unsupported cases return errors instead of silently substituting another kernel.
+- A `match` returns one function pointer, which the matmul node keeps so the forward product and both backward products, $dA=GB^\mathsf{T}$ and $dB=A^\mathsf{T}G$, use the same kernel.
+- Equal outputs do not prove a method was called: instrumented kernels check dispatch, while losses, parameter bits, finite differences and NaN injection check correctness.
+- The ratio $T_\mathrm{seq}/T_\mathrm{par}$ holds only for the measured conditions; define the timing boundary and keep data, parameters and settings the same.
+
 ## Common misconceptions
 
 - The same printed loss proves the same backend was selected.

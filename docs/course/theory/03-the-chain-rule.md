@@ -219,6 +219,15 @@ square_of_line(2.0);            // 49.0
 
 The numerical-gradient lesson builds a one-input closure around a many-input function. That is composition too.
 
+## Key ideas {#key-ideas}
+
+- Composition feeds one function's output into another. In $f(g(x))$, $g$ is the inner function and runs first; $f$ is the outer function and runs last.
+- Rates of change multiply: a nudge scaled by $g'(x)$ is scaled again by $f'(u)$.
+- The chain rule is $\frac{d}{dx}\, f(g(x)) = f'(g(x)) \cdot g'(x)$, or $\frac{dy}{dx} = \frac{dy}{du} \cdot \frac{du}{dx}$. Each local derivative is evaluated at the value flowing into its own piece.
+- A chain of any length is one product with one factor per link.
+- When $x$ reaches the output along several routes, multiply along a path and add across paths. The sum and product rules follow this pattern.
+- Backpropagation applies the chain rule from the output backward: each piece needs only its local derivative, every intermediate slope is reused, and forward values must be kept.
+
 ## Common misconceptions
 
 - **"$(f(g(x)))' = f'(g'(x))$."** The outer derivative is evaluated at the inner *value* $g(x)$, then multiplied by the inner slope.

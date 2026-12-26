@@ -107,6 +107,15 @@ In the [Neural Network Playground](/visual-lab/neural-network-playground), pause
 
 Start with a small hidden width and inspect how the boundary changes as you advance training. Then reset to the same seed and change only width. A changed width consumes a different number of random values, so the new model is not an identical initialization with extra unused units. Treat this as an architecture experiment rather than a perfectly controlled per-parameter comparison.
 
+## Key ideas {#key-ideas}
+
+- A layer is a reusable transformation. A hidden layer is internal, and its units become learned features for the next layer. A multilayer perceptron is a feedforward network of dense affine maps separated by nonlinear activations.
+- Two affine layers with no activation between them collapse into one affine function, with weight $W_1W_2$ and bias $b_1W_2+b_2$. A nonlinear $\phi$ between them prevents that collapse.
+- XOR cannot be separated by one affine score with a threshold. A hidden nonlinear layer can create different intermediate features for the corners.
+- Read an architecture as shapes: widths $[2,8,2]$ give 42 adjustable numbers, and the final affine map returns logits with no activation after it.
+- In Rust, the `Layer` trait gives one interface, and `Vec<Box<dyn Layer>>` owns a sequence of different layer types called through dynamic dispatch. A trait used behind `dyn` must be dyn-compatible.
+- A `Sequential` owns its layers; the layers and the optimizer hold handles to the same parameter leaves. Each forward call builds a fresh temporary graph, so keep a training loss as an `f64`, not as its graph.
+
 ## Common misconceptions
 
 - **More affine layers imply a nonlinear model.** Without nonlinearities, their composition remains affine.

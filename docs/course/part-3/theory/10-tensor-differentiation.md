@@ -222,6 +222,15 @@ This needs two evaluations per element, which is too slow for training but ideal
 - **Avoid kinks** such as relu at 0.
 - **Choose $h$** by balancing truncation and rounding; we use $10^{-5}$ with central differences.
 
+## Key ideas {#key-ideas}
+
+- The gradient of a scalar loss $L$ with respect to a tensor $X$, written $\bar X$, has the same shape as $X$. If a gradient has another shape, something is wrong.
+- Reverse mode starts with $\bar L = 1$ and works backward with $\bar X_i = \sum_j \bar Y_j \,\frac{\partial Y_j}{\partial X_i}$. Each operation computes this vector–Jacobian product directly, so the Jacobian is never built.
+- Every operation has a backward rule. For a binary operation that broadcasts, apply the plain rule at the result's shape, then sum each operand's gradient back to that operand's shape. The relu and $\ln$ rules keep NaN visible.
+- Each operation records a node with its parents and any saved tensors. Backward goes through the topological order in reverse, and a value used twice receives two contributions, which are added.
+- In Rust, nodes are shared with `Rc`, gradients are written through `RefCell`, operations are an `enum` so each variant must have a backward rule, and nodes are identified by address with `Rc::as_ptr`.
+- Gradient checking compares each rule, element by element, with central differences: weight the outputs, avoid kinks, and use $h = 10^{-5}$.
+
 ## Common misconceptions
 
 - **"The gradient of a matrix is a Jacobian."** The gradient of a *scalar* with respect to a matrix is a matrix of that shape.

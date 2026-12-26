@@ -71,6 +71,15 @@ A **shader module** holds validated shader code. A **compute pipeline** configur
 
 Pipeline creation is setup work. Creating the pipeline on its first use and reusing it on the same device pays that cost once per pipeline the program actually uses. Creating every variant at device startup instead moves the cost out of later dispatches and can prepare variants that never run. [Element-wise GPU Operations](/course/part-6/implementation/03-element-wise-gpu-operations) shows where the course stores its pipelines and how it looks them up.
 
+## Key ideas {#key-ideas}
+
+- WebGPU specifies the device, queue, resource and command model; wgpu implements it on native backends such as Metal; WGSL describes the program that runs on the GPU.
+- An `Adapter` is a device candidate with features and limits. Requesting a `Device` and `Queue` opens usable handles with a specific feature and limit contract, which can be lower than the adapter advertises.
+- Device requests are `async`. `pollster::block_on` polls one future to completion, so a small CLI keeps a synchronous outer API.
+- Deriva returns typed error enums so a caller can tell startup failures from later operation failures. wgpu also validates resource creation and use at runtime.
+- A command encoder records compute passes; `finish` produces a command buffer and `submit` hands it to the queue. The CPU can return while the device is still working.
+- Pipeline creation is setup work: creating a pipeline on first use and reusing it pays that cost once per pipeline.
+
 ## Common misconceptions
 
 - **“A successful compile proves a graphics driver and compatible device are installed.”** Compilation checks the host program. Requesting an adapter and device tests availability at runtime.

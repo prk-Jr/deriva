@@ -56,6 +56,15 @@ Use CPU element-wise mode in the [inspector](/visual-lab/cpu-gpu-execution-inspe
 
 [Gustafson’s 1988 scaled-speedup argument](https://jeewhanchoi.github.io/uocis531f23/Gustafson.pdf) asks what would happen if one worker had to perform the larger workload completed in a fixed parallel time. If the serial fraction of that parallel time is $s_P$, the ideal one-worker time in units of that time is $s_P+P(1-s_P)$. With four workers and $s_P=0.2$, the scaled speedup is $3.4$. The fraction is taken from the parallel run on the scaled problem. It differs from $s$ in Amdahl’s fixed-workload formula, which is measured against one-worker time. Neither model accounts for scheduling or memory overhead by itself.
 
+## Key ideas {#key-ideas}
+
+- Concurrency organizes activities whose progress can overlap; parallelism executes work at the same time. The CPU milestone uses data parallelism: the same operation on different partitions.
+- `async` describes suspendable computation for waiting on I/O. It does not divide a CPU loop among cores.
+- Speedup is $S_P=T_1/T_P$ and parallel efficiency is $E_P=S_P/P$.
+- Amdahl's law: with serial fraction $s$ and the rest divided perfectly, ignoring overhead, $S_P=\frac{1}{s+(1-s)/P}$. The serial part limits the gain: with $s=0.2$, even infinitely many ideal workers give speedup at most 5.
+- Only some phases of a tensor operation are divided among workers; validation, materialization, allocation, scheduling and combine stages are sources of serial work and overhead. Joins and barriers may be needed for correctness even when they reduce efficiency.
+- Strong scaling fixes the total workload; weak scaling grows it with the worker count. Gustafson's scaled speedup takes its serial fraction from the parallel run on the scaled problem.
+
 ## Common misconceptions
 
 - Concurrent work must run at the same instant. Interleaving is sufficient for concurrency.

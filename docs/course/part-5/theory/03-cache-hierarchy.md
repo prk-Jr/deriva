@@ -57,6 +57,14 @@ Safe borrowing rules prevent data races; they do not promise absence of false sh
 
 The [execution inspector](/visual-lab/cpu-gpu-execution-inspector) leaves caches out. Select element-wise CPU work and identify adjacent output chunks. Sketch a hypothetical line crossing one chunk boundary, then another layout where workers alternate elements. Explain why both assignments can be race-free but have different line-sharing behavior. Do not interpret animation steps as cache misses. The [matrix experiment](../implementation/04-optimized-matrix-multiplication) measures complete methods; a hardware counter study would be needed to attribute a difference specifically to misses.
 
+## Key ideas {#key-ideas}
+
+- Caches keep copies of memory data near execution resources. A hit finds the data in a cache; a miss needs another level. Levels, sizes and line size depend on the actual processor.
+- Caches move data in cache lines. In row-major layout a row walk uses consecutive values, while a column walk generally skips values and can waste most of each fetched line.
+- The working set is the data actively reused during a phase. An `f64` tile of $r$ by $c$ values holds $8rc$ bytes, but that payload size alone does not show how it fits or stays in a cache.
+- Loop order changes reuse: for $C_{ij}=\sum_p A_{ip}B_{pj}$, the $i,p,j$ order walks rows of $B$ and $C$ and reuses one $A_{ip}$. Blocking and packing seek more reuse, and must be benchmarked.
+- Workers writing different elements on one cache line can still slow each other through cache coherence (false sharing). Safe borrowing prevents data races, not false sharing; better partitioning can reduce it.
+
 ## Common misconceptions
 
 - A cache miss is a correctness error. It is a request served from elsewhere.

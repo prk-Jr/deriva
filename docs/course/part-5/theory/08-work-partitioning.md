@@ -79,6 +79,14 @@ Different output rows can be computed independently while sharing inputs. Assign
 
 In the [inspector](/visual-lab/cpu-gpu-execution-inspector), predict the balanced lengths for 11 elements and 4 CPU workers before stepping. Then compute the ceiling-chunk assignment separately. Mark each interval as half-open, such as `[0,3)`: it includes 0,1,2 and excludes 3. Both constructions should form a complete, non-overlapping cover. Their execution order remains unspecified.
 
+## Key ideas {#key-ideas}
+
+- A partition must assign every output exactly once. A balanced partition gives $q+1$ elements to the first $r$ workers and $q$ to the rest; ceiling chunks use size $c=\max(1,\lceil N/P\rceil)$.
+- `split_at_mut` and `chunks_mut` split one mutable slice into non-overlapping regions. Giving each worker its own `&mut [f64]` is a static proof of unique output ownership, with no locks.
+- Rayon's `par_chunks_mut` keeps the same disjoint-region contract while its scheduler decides how chunks become jobs. Validate full lengths before pairing chunks with `zip`.
+- Chunk, task and worker are different things. Grain size trades scheduling overhead against load balance, as in the simplified model $T\approx W/P+Kh+T_{\text{tail}}$.
+- Matrix products partition by output rows, which keeps the increasing depth order inside each dot product. Buffer-size arithmetic must use checked operations.
+
 ## Common misconceptions
 
 - Chunk size is worker count. Chunks describe data; workers execute jobs.

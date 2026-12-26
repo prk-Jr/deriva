@@ -91,6 +91,15 @@ Open the [Neural Network Playground](/visual-lab/neural-network-playground), whi
 
 For an activation comparison, use the [Rust activation example](../implementation/02-activation-functions). Predict outputs for negative, zero and positive inputs, then inspect their gradients. Change one activation at a time while keeping the input tensor fixed. Do not compare gradient formulas only at zero.
 
+## Key ideas {#key-ideas}
+
+- An activation applies the same scalar function $\phi$ to each entry of a tensor. Backward contributes $g\phi'(z)$, so choosing an activation also chooses how gradients pass.
+- ReLU has derivative 1 for positive inputs and 0 for negative inputs; at zero this engine chooses the backward value 0, as a convention. A unit that is negative for every training example passes zero gradients to its incoming weights.
+- Leaky ReLU uses a small fixed slope $\alpha$ on the negative side. It is a hyperparameter, and the engine builds the function as $\operatorname{ReLU}(z)-\alpha\operatorname{ReLU}(-z)$.
+- Tanh maps inputs between $-1$ and 1 with derivative $1-a^2$; sigmoid, $\sigma(z)=\frac{1}{1+e^{-z}}$, maps them between 0 and 1 with derivative $a(1-a)$. In their nearly flat regions they saturate, and repeated small slopes can make gradients vanish.
+- Sigmoid is computed as $\sigma(z)=\frac{1+\tanh(z/2)}{2}$. This reuses the tanh rule and keeps the backward path bounded, at the cost of accuracy in the negative tail.
+- NaN must stay visible: ReLU preserves NaN in its value and slope, and backward multiplies the upstream gradient by the slope instead of returning zero.
+
 ## Common misconceptions
 
 - **ReLU's derivative at zero is mathematically 0.** It is undefined there; 0 is our backward convention.

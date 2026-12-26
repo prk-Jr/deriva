@@ -125,6 +125,15 @@ A function of many inputs, $f(x_0, x_1, \dots, x_{n-1})$, is a function of *one 
 
 A **batch** is a group of examples processed together. Putting it on the first axis is a convention, not a law.
 
+## Key ideas {#key-ideas}
+
+- Deep learning groups numbers into blocks: one name and one operation replace thousands of separate numbers, which shortens notation, keeps graphs small and can help the hardware.
+- A scalar is one number, $x \in \mathbb{R}$. A vector is an ordered list whose length is its dimension, $\mathbf{v} \in \mathbb{R}^n$. A matrix is a rectangular table with $m$ rows and $n$ columns, $A \in \mathbb{R}^{m \times n}$, with element $A_{ij}$.
+- This part counts from 0 everywhere, including in formulas, so formulas and code match.
+- In deep learning a tensor is an $n$-dimensional array. Each direction is an axis, and the number of axes is the rank: 0 for a scalar, 1 for a vector, 2 for a matrix.
+- The course says axis for a direction, size for an axis's length and rank for the number of axes. The rank of a tensor is not the linear-algebra rank of a matrix.
+- A loss that depends on a weight matrix has a gradient that is a matrix of the same size.
+
 ## Common misconceptions
 
 - **"A tensor must have three or more axes."** Scalars, vectors and matrices are tensors of rank 0, 1 and 2.

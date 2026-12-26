@@ -63,6 +63,15 @@ A function pointer is a callable value with a fixed signature. Here each eligibl
 
 A guard is a local value with a destructor that restores the previous pointer when the value leaves its scope. Rust's `Drop` runs on ordinary exit and on panic unwinding. This restores the outer kernel during nested calls. A process abort ends the program. Keeping a pointer on each matmul operation means its backward pass uses the forward choice even after the caller's temporary selection has ended. A captured context would need additional ownership rules. Passing new arguments through every layer call would enlarge the earlier API for a single selected operation. [Rust thread-local storage](https://doc.rust-lang.org/std/macro.thread_local.html) · [Rust Drop](https://doc.rust-lang.org/std/ops/trait.Drop.html)
 
+## Key ideas {#key-ideas}
+
+- An execution engine decides the sequence of operations and when values enter or leave a backend; a backend implements the operations on its own values; a kernel performs the arithmetic.
+- The Part VII forward plan accepts and returns host tensors. On Metal a chain can keep a resident `f32` value between operations until the final readback, and non-finite inputs are rejected before submission.
+- A trait with an associated value type ties each backend to its value type in the signature: `Tensor` for the CPU, a resident handle for Metal.
+- Separate shape errors from device errors so the caller can tell an invalid mathematical call from an execution environment that could not carry it out.
+- In training, only the three CPU matmul products ($AB$, $GB^\mathsf{T}$ and $A^\mathsf{T}G$) take the selected kernel. Everything else stays on the existing CPU `f64` path, and the Metal tests exercise forward execution only.
+- A scoped selection stores a function pointer in a `thread_local!` `Cell`, and a guard restores the previous pointer on drop. Each matmul node keeps its pointer so backward uses the forward choice.
+
 ## Common misconceptions
 
 - An execution engine and an arithmetic kernel are the same layer.

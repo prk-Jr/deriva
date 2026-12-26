@@ -130,6 +130,15 @@ Shapes may not match, so an addition can fail.
 
 Activations, adding biases, errors in a loss, optimizer updates, masks and normalisation.
 
+## Key ideas {#key-ideas}
+
+- An element-wise operation computes each output element from the input elements at the same index, and from nothing else. A unary one has one operand, a binary one two, and the output has the operands' shape after broadcasting.
+- The Hadamard product $\odot$ multiplies matching entries and is not the matrix product $AB$. In Deriva `*` and `try_mul` are Hadamard; `matmul` is the matrix product.
+- The element-wise functions needed are `exp`, `ln`, `tanh` and `relu`. Relu, $\max(0, x)$, has a corner at 0, where by convention we use slope 0.
+- Deriva returns `Err` for shape errors and leaves NaN or infinity visible when an operation produces one.
+- A Rust iterator produces values one at a time through `next`. Adapters such as `map` and `zip` are lazy, and because `zip` stops at the shorter input, the shape check must come first.
+- `try_add` returns a `Result` for code that receives unknown shapes; `+`, implemented for `&Tensor`, panics with the same message for code whose shapes are fixed by construction.
+
 ## Common misconceptions
 
 - **"`*` multiplies matrices."** Here it is the Hadamard product.

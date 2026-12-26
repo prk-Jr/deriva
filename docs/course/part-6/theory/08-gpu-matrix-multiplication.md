@@ -83,6 +83,14 @@ Test rectangular and edge dimensions with values arranged to make row/column swa
 
 A larger tile could expose more reuse and increase scratch demand or wasted edge work. A device-specific matrix library could specialize tile selection and instructions further. The simple square tile makes index, memory and synchronization rules visible with no additional math library.
 
+## Key ideas {#key-ideas}
+
+- Output $C_{r,c}$ accumulates $A_{r,d} B_{d,c}$ over $d$. The row-major indices are $rk+d$, $dn+c$ and $rn+c$; global y names the row and global x the column.
+- In the tiled kernel one eight-by-eight workgroup owns an eight-by-eight output tile. For each depth chunk, every invocation loads one left and one right value into workgroup arrays, then adds eight products to a private accumulator.
+- Two barriers per depth strip protect the tiles: one before any lane reads them and one before they are overwritten. For a full tile, source-level storage reads drop from 1024 to 128, which says nothing about physical traffic.
+- At edges, each input load is checked independently and replaced by zero when invalid. Every lane reaches both barriers, and only lanes with valid output coordinates store a result.
+- The host checks rank, inner dimensions, sizes and dispatch limits before allocating. Every partial dot product is bounded by $kab$, so the check cannot rely on the expected final magnitude.
+
 ## Common misconceptions
 
 - **“Each workgroup owns only one scalar output.”** In the tiled implementation it covers an output tile, with one possible result per lane.

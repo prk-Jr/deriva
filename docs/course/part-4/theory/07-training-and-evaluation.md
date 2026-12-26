@@ -115,6 +115,15 @@ Record model widths, activation, initialization, random seeds, data split, batch
 
 A deterministic tiny example is a regression check, not a universal learning result. Compare multiple seeds for broader claims; report the distribution of outcomes and any failures. The [browser playground](/visual-lab/neural-network-playground) trains on all its displayed points and has no separate test set. It demonstrates fitting and architecture, not held-out generalization.
 
+## Key ideas {#key-ideas}
+
+- Each update runs forward, builds a scalar loss, clears the gradients with `zero_grad`, runs `backward` and asks the optimizer to `step`. Clearing must happen before that backward call, never between it and the update, and the next batch needs a fresh forward graph.
+- An epoch visits the training examples once and can contain many updates. The smaller final batch is kept, and an epoch average weights each batch's mean loss by its number of examples.
+- Each batch's loss is measured before its own update, so the training average is a trace, not the loss of the final model. To measure that, evaluate one fixed model after the epoch.
+- Training data supplies the gradients, validation data informs model choices, and test data is reserved for a final assessment. A data leak lets information that should be unavailable influence fitting or model selection.
+- Standardization recenters and rescales each feature with the mean and standard deviation fitted on the training subset only, then applies them unchanged to training, validation and test subsets.
+- `evaluate` computes cross-entropy and accuracy without calling backward or the optimizer; report both. Record seeds and settings, and treat a deterministic tiny example as a regression check, not a universal result.
+
 ## Common misconceptions
 
 - **One epoch means one update.** It does only when the full dataset forms one batch.

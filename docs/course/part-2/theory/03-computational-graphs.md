@@ -231,6 +231,15 @@ impl<'t> Mul for Var<'t> {
 
 Every framework holds a computational graph in some form. Graph size sets memory use, graph shape limits parallelism, and graph rewriting is how compilers optimise models.
 
+## Key ideas {#key-ideas}
+
+- A computational graph has a node for each value and an edge from each input to the operation that uses it. Its edges never loop back, so it is a directed acyclic graph (DAG), and a node can be used more than once, so it is not a tree.
+- The engine builds the graph while computing the forward pass. This is define-by-run, or a dynamic graph.
+- Shared nodes need shared ownership. `Rc` counts handles and frees a node when the count reaches 0; Deriva's graph is acyclic by construction, so it does not need `Weak`.
+- The backward pass writes gradients into shared nodes through interior mutability. A gradient is an `f64`, so `Cell` is enough; `RefCell` checks borrow rules at run time and is used for the optional name.
+- Each node gets a serial number from a thread-local counter as its identity, and operator traits such as `Mul` make `&a * &b + &a` build nodes.
+- Deriva chooses `Rc` nodes over an arena or tape for Part II: parameters persist across steps, user code has no lifetimes, and the topological sort is built and inspectable.
+
 ## Common misconceptions
 
 - **"Cloning an `Rc` copies the data."** It copies a pointer and adds one to a counter.

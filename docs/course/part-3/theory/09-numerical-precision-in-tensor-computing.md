@@ -128,6 +128,15 @@ shifted:  [0.2689, 0.7311]
 
 (Measured with Deriva's tensors.) The lesson generalises: rearrange a formula so its intermediate values stay moderate.
 
+## Key ideas {#key-ideas}
+
+- Every floating-point addition rounds; with rounding to nearest, its relative error is at most $u = \varepsilon/2 \approx 1.1 \times 10^{-16}$ (barring overflow and underflow). So floating-point addition is not associative, and a small value added to a large one can vanish completely.
+- Naive left-to-right summation has an error bound of about $(n - 1)\,u \sum_i |x_i|$. Pairwise summation splits the list in half recursively, so each element passes through only about $\log_2 n$ additions; Deriva's tensor reductions use it.
+- Kahan summation estimates the rounding error of each addition and feeds the correction into the next one. Its error bound is practically independent of $n$, at four additions per element instead of one.
+- Splitting a sum differently changes its last digits, so compare tensors with a tolerance, not with `==`, unless all values are exactly representable.
+- `f32` has about 7 decimal digits and needs more care than `f64`. Deriva uses `f64` for the reference implementation and CPU training.
+- Softmax overflows for large scores. Subtracting $m = \max z$ from every score does not change the result and makes the largest exponent 0: rearrange a formula so its intermediate values stay moderate.
+
 ## Common misconceptions
 
 - **"`f64` is accurate enough to ignore rounding."** Usually, until cancellation or a very long sum.

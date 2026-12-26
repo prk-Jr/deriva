@@ -131,6 +131,15 @@ Three consequences matter for us:
 
 The largest finite `f64` is about $1.8 \times 10^{308}$ (`f64::MAX`). The smallest positive normal value is about $2.2 \times 10^{-308}$. Below that, *subnormal* numbers fill the gap down to about $5 \times 10^{-324}$, with reduced precision.
 
+## Key ideas {#key-ideas}
+
+- A fixed-size format holds only a finite set of values. Rounding to the nearest representable value is the usual default.
+- An `f64` stores a sign, an 11-bit exponent and a 52-bit fraction, which gives 53 bits of precision: about 15–16 significant decimal digits.
+- Most decimals, such as $0.1$, have no exact binary form, so `0.1 + 0.2` is `0.30000000000000004`. Tests of computed approximations compare with a tolerance.
+- In the normal range, the spacing between neighbouring `f64` values stays constant between consecutive powers of two and doubles at each boundary as the magnitude increases. Just above $1$ it is machine epsilon, $\varepsilon = 2^{-52} \approx 2.22 \times 10^{-16}$.
+- Adding less than half the spacing changes nothing, so a step can leave `x + h == x`. A central difference must check `x - h` as well as `x + h`.
+- `inf`, `-inf`, `NaN` and `-0.0` are special values. `NaN` spreads silently through basic arithmetic and makes equality and ordering comparisons false, so the implementation checks `is_finite()`.
+
 ## 6. Common misconceptions
 
 - **"Computers do arithmetic exactly; errors are bugs."** Rounding is part of the design. The bugs come from ignoring it.

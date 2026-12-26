@@ -101,6 +101,14 @@ Limits to remember:
 
 Training uses AD. Tests of new operations use gradient checking. Symbolic ideas reappear in compilers that simplify graphs before running them (Part VII).
 
+## Key ideas {#key-ideas}
+
+- Numerical differentiation runs the function at nearby points and gives an approximate number. Symbolic differentiation rewrites a formula into another formula. Automatic differentiation applies the chain rule to numbers as the operations run.
+- Numerical gradients are limited in precision by truncation and rounding error, and cost $2n$ evaluations of $f$ for $n$ inputs with the central difference.
+- Symbolic derivatives can suffer expression swell: differentiating a product of $n$ factors gives $n$ terms of $n$ factors each, so the derivative formula can become far larger than the original.
+- For a scalar result and operations with bounded local derivative costs, reverse mode visits each operation once forward and once back, so the full gradient costs a constant multiple of the forward work, plus storing the input gradients. It keeps the intermediate values the backward sweep needs.
+- Gradient checking compares an AD gradient with a finite difference using the relative error $\frac{|g_\text{auto} - g_\text{num}|}{\max(|g_\text{auto}|, |g_\text{num}|, 1)}$. It checks only the points and expressions tested, and is meaningless at corners.
+
 ## Common misconceptions
 
 - **"AD is symbolic differentiation by a program."** No formula for the derivative is ever built.

@@ -68,6 +68,15 @@ The implementation's tests use a small deterministic input generator so failures
 
 The parallel lessons' tests also record which threads ran a callback and catch a panic raised inside a worker. Those tools need threads and locks first, so they are explained in [Rayon §5](/course/part-5/theory/10-rayon#parallel-test-primitives).
 
+## Key ideas {#key-ideas}
+
+- A CPU executes machine instructions defined by an ISA. The compiler translates Rust source into instructions and may combine or rearrange them.
+- Conceptually, `y = x * 2` loads `x[i]` into a register, multiplies it and stores the result to `y[i]`. Clock frequency alone does not set the running time; dependencies and data movement matter too.
+- Count work before timing it: $y_i=2x_i$ over $N$ `f64` elements is $N$ multiplications and $16N$ logical bytes. These are derived counts, not measurements.
+- A kernel here is a small computation over numeric buffers. `map_into` reads borrowed input slices and writes an existing output slice, separate from allocation and shape handling.
+- The tensor wrapper must respect logical order: a transposed or broadcast view may need to be materialized as contiguous values before the slice kernel runs.
+- Tests use a deterministic input generator so failures can be replayed. `to_bits()` reinterprets an `f64` as its `u64` representation, which distinguishes signed zeros; NaN is checked with `is_nan()`.
+
 ## Common misconceptions
 
 - Rust source corresponds one-to-one to instructions. Compiler choices and the ISA intervene.

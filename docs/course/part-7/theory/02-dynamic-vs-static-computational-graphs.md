@@ -55,6 +55,15 @@ A plan can be reused for different tensor values or a different compatible backe
 
 This runner evaluates the ordered list even when a node is not reachable from the selected output. An error in such a node is visible. Deleting a node just because its result is unused could change that behavior. This choice gives the [Graph Optimization lesson](./03-graph-optimization#safe-rewrite) an explicit contract to preserve.
 
+## Key ideas {#key-ideas}
+
+- An eager operation produces its value at the call. A dynamic autograd graph records only the operations that actually ran, so each step can yield a different graph.
+- A static graph fixes its operations before the runner evaluates the inputs. Part VII stores it as a zero-based list in topological order, with a separately selected output index.
+- If node $i$ reads node $j$, validation requires $j<i$, which makes cycles impossible and lets the runner evaluate nodes in list order.
+- External input positions differ from node indices. Execution still checks that each input exists and that shapes suit each operation.
+- In Rust the plan is a `Vec` of enum variants that name operands by `usize` index, so a validated list needs no references between nodes.
+- One plan can run with different tensors or a compatible backend. The runner evaluates every node, even one not reachable from the selected output, so its errors stay visible.
+
 ## Common misconceptions
 
 - A static graph requires input values to be known during graph construction.

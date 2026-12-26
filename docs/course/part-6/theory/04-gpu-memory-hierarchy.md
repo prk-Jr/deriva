@@ -52,6 +52,15 @@ Larger groups or tiles bring more participants and reuse potential. They also al
 
 If nearby lanes read adjacent elements, hardware can often service their requests using fewer memory transactions. This merging is **coalescing**. When all lanes read addresses a row apart, they may require many transactions even though they do the same arithmetic. Part V changed CPU loop order and packed panels to improve locality. A GPU tile makes the reuse explicit with cooperative loads and scratch. Using x as the column gives nearby x coordinates adjacent output addresses in row-major order. The portable execution model leaves the hardware transaction size and cache behavior implementation dependent.
 
+## Key ideas {#key-ideas}
+
+- A WGSL address space sets where a variable is visible and which accesses are allowed: function-local `var`, `var<workgroup>`, `var<uniform>` and `var<storage, ...>`.
+- Caches are automatic hardware resources. Workgroup scratch is explicitly allocated and indexed by shader code.
+- A compact `array<f32>` puts element $i$ at byte $4i$, and row $r$, column $c$ of a row-major matrix of width $w$ at element $rw+c$. The shader declaration, not the Rust type, decides how bytes are interpreted.
+- Parameters are bound as one `vec4<u32>`: 16 bytes with fields at offsets 0, 4, 8 and 12, matching the host encoding.
+- Workgroup scratch lets a reduction or a matrix tile reuse values. Larger groups or tiles use more registers and scratch, so tuning claims need measurements.
+- When nearby lanes read adjacent elements, hardware can often merge their requests (coalescing). Using x as the column gives nearby x coordinates adjacent output addresses.
+
 ## Common misconceptions
 
 - **“A WGSL local variable guarantees a hardware register.”** The compiler decides where to keep a value and may spill it to other storage.

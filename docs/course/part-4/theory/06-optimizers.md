@@ -97,6 +97,15 @@ Use [the optimizer example](../implementation/05-optimizers) to inspect one or t
 
 Adam and SGD learning rates have different practical interpretations because their update scales differ. Comparing both at the same numerical rate does not by itself establish which method is better. Record the settings, not just the optimizer name.
 
+## Key ideas {#key-ideas}
+
+- Gradient descent updates $\theta_{t+1}=\theta_t-\eta g_t$, and SGD uses a sampled example or mini-batch for each update. `step` changes the parameter and `zero_grad` clears the gradient buffer; they are separate operations.
+- Momentum keeps a velocity, $v_{t+1}=\mu v_t+g_t$, and steps $\theta_{t+1}=\theta_t-\eta v_{t+1}$, carrying part of the previous direction. In SGD, optional weight decay adds $\lambda\theta_t$ to the gradient of weight tensors before the momentum recurrence.
+- Adam tracks moving averages of the gradient and of the squared gradient, corrects their zero-initialization bias by dividing by $1-\beta_1^t$ and $1-\beta_2^t$, and divides each element's step by $\sqrt{\widehat v_t}+\varepsilon$.
+- Optimizer state is plain `Tensor` values, matched to parameters by position. The parameters must be distinct, trainable leaves.
+- Invalid settings are rejected, and a missing gradient is an error reported before any parameter is updated.
+- To compare optimizers, keep the model, seed, data order, loss reduction and update count fixed, and record the settings.
+
 ## Common misconceptions
 
 - **Backpropagation updates weights.** It computes gradients. `step` applies the chosen update rule.

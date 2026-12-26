@@ -90,6 +90,15 @@ The chain rule multiplies a row of factors. Multiplication may be grouped from e
 
 Reverse mode applied to a neural network's loss is called **backpropagation** ([Backpropagation](/course/part-2/theory/07-backpropagation)).
 
+## Key ideas {#key-ideas}
+
+- The adjoint of a node is $\bar v = \frac{\partial d}{\partial v}$: how much the output changes per unit change in $v$. In deep learning it is called the node's gradient.
+- Reverse mode runs in two sweeps. The forward sweep computes and stores every value; the backward sweep starts from the seed $\bar d = 1$ and each node hands every input its own adjoint times the local derivative.
+- Contributions to the same node add, and one backward sweep gives the partial derivatives for every input.
+- Backward rules need forward values, so reverse mode spends memory to save time.
+- A gradient of $n$ inputs takes $n$ sweeps in forward mode, but one forward and one backward sweep in reverse mode.
+- A node may hand out its adjoint only when it is complete, after every node that uses it has contributed.
+
 ## Common misconceptions
 
 - **"Reverse mode runs the program backwards."** It runs derivative rules backwards. Nothing is un-computed.

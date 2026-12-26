@@ -188,6 +188,15 @@ $$
 
 The implementation works on flat slices. `a.chunks_exact(k)` yields consecutive pieces of length `k`, one per row. `chunks_exact_mut` yields mutable pieces. The iterator leaves a shorter remainder out of the chunks so every chunk has the same length. A chunk size of zero panics, so zero sizes are handled first. Direct indexing with `a[i * k + p]` would also work, but would repeat the row-offset arithmetic in the source.
 
+## Key ideas {#key-ideas}
+
+- $C = AB$ has elements $C_{ij} = \sum_{p=0}^{k-1} A_{ip} B_{pj}$: the dot product, or weighted sum, of row $i$ of $A$ with column $j$ of $B$. `[m, k]` times `[k, n]` gives `[m, n]`, and the inner sizes must be equal.
+- The definition is function composition written with numbers. In exact arithmetic the product is associative and distributive; it is not commutative, and $(AB)^\top = B^\top A^\top$.
+- A linear layer computes $Y = XW + \mathbf{b}$: each output is a dot product of an example with one column of weights, plus a bias that broadcasts over the batch.
+- The product costs roughly $2mnk$ flops, $O(n^3)$ for square matrices, while the data is only $3n^2$ numbers, so each number is reused many times.
+- The six loop orders give the same algebraic result but move through memory differently. Deriva uses i, p, j, whose inner loop is consecutive in $B$ and $C$.
+- The gradients are $\frac{\partial L}{\partial A} = G B^\top$ and $\frac{\partial L}{\partial B} = A^\top G$, and the shapes confirm the order of the factors.
+
 ## Common misconceptions
 
 - **"Matrix multiplication multiplies matching elements."** That is the [Hadamard product](/course/part-3/theory/06-element-wise-operations#hadamard).

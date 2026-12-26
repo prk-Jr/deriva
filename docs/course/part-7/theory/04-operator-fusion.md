@@ -46,6 +46,14 @@ A loop or iterator combination walks the logical tensor elements, forms the prod
 
 As alternatives, two calls to existing tensor kernels minimize specialized code but allocate the intermediate. A general graph compiler could fuse more patterns but would need shape, failure-order and rounding tests for every rule. The Part VII experiment implements one CPU pattern and leaves Metal on its original separate kernels.
 
+## Key ideas {#key-ideas}
+
+- Operator fusion combines work from several operations into one execution step. Fusing $p_i=a_ib_i$ and $q_i=p_i+c_i$ keeps $p_i$ in a local scalar instead of writing and rereading a tensor.
+- For $N$ elements of 8 bytes the logical traffic drops from $6\times8N$ to $4\times8N$ bytes. This is an accounting estimate, not proof of a speedup.
+- The rule fuses an adjacent CPU multiply and add only when the product has exactly one operand use and is not the selected output. It keeps operand order and validates the multiply shape before the add shape.
+- Loop fusion keeps two roundings, $\operatorname{round}(\operatorname{round}(ab)+c)$. A fused multiply-add rounds once and can give a different result, as the witness $a=1+2^{-27}$, $b=1-2^{-27}$, $c=-1$ shows.
+- The fused Rust loop walks logical elements with `zip` after shape validation, so views behave like their values. Metal keeps its original separate kernels.
+
 ## Common misconceptions
 
 - A fused loop must use one rounded FMA.
