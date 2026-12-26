@@ -120,7 +120,11 @@ A matrix describes a linear function: $\mathbf{y} = B\mathbf{x}$ makes each outp
 | Identity: $AI = IA = A$ | Yes; $I$ has ones on its diagonal, zeros elsewhere |
 | Transpose: $(AB)^\top = B^\top A^\top$ | Yes; note the reversed order |
 
-$A^\top$, "A transpose", exchanges rows and columns: $(A^\top)_{ij} = A_{ji}$. The last law follows directly: $(AB)_{ji} = \sum_p A_{jp}B_{pi} = \sum_p (B^\top)_{ip}(A^\top)_{pj}$.
+$A^\top$, "A transpose", exchanges rows and columns: $(A^\top)_{ij} = A_{ji}$. The last law follows directly:
+
+$$
+(AB)_{ji} = \sum_p A_{jp}B_{pi} = \sum_p (B^\top)_{ip}(A^\top)_{pj}
+$$
 
 ## 4. A linear layer {#linear-layer}
 
