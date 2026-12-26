@@ -10,13 +10,15 @@ This file lets a new Claude Code thread, or OpenAI Codex, continue without the p
 
 ## 1. State at this checkpoint
 
-Figures measured on `main` at `15aa560` (2026-12-26). Earlier records remain in `PROJECT_STATUS.md`.
+Figures measured on `main` after #38 (2026-12-26). Earlier records remain in `PROJECT_STATUS.md`.
 
 | Check | Result |
 | --- | --- |
-| `cd docs && npm test` | 133 passed, 0 failed |
-| Pages build and link check with `DOCS_BASE=/deriva/` | 178 HTML pages, 39,443 checked links, zero problems |
-| `npm run test:e2e` (Playwright) | 126 tests in 5 files |
+| `cd docs && npm test` | 135 passed, 0 failed |
+| Pages build and link check with `DOCS_BASE=/deriva/` | 178 HTML pages, 39,462 checked links, zero problems |
+| `npm run test:e2e` (Playwright) | 492 tests listed in 6 files: every built page once in the light theme (status, console, TeX, overflow and axe WCAG 2.2 AA), plus key pages and instruments in both themes |
+| `npm run check:external` (weekly CI) | 158 external URLs: 140 ok, 0 broken, 18 refused by publishers (not counted as failures) |
+| Learner walkthroughs | Every implementation lesson of Parts I–VIII followed literally from an empty folder or a per-part snapshot, including the Metal tests on Apple M3; every command, recorded output and test count matched (fixes in #38 and #39) |
 | Cumulative I–VIII replay (`verify:code`, Linux CI) | 44 lesson files, 40 final outputs matched, 12 milestones checked; one macOS-only output run but not compared |
 | `verify:practice` (Linux CI) | 11 practice pages with code verified |
 | Apple M3 Metal (2026-12-02 record) | 422 workspace tests passed with ignored tests enabled, including the Part VI–VIII hardware cases |
@@ -32,11 +34,12 @@ Changes reach `main` only through pull requests with signed commits; the owner m
 | --- | --- | --- | --- |
 | `ci.yml` | Site | pull requests and pushes to `main` | `npm test`, `product:check`, build with `DOCS_BASE=/deriva/`, `check:links` |
 | `ci.yml` | Engine (fmt, clippy, tests) | pull requests and pushes to `main` | `cargo fetch --locked`, then `deriva/scripts/check.sh` |
-| `ci.yml` | Browser tests | pull requests and pushes to `main` | Playwright and axe suites in `docs/tests/e2e/` against the built site |
+| `ci.yml` | Browser tests | pull requests and pushes to `main` | Playwright and axe suites in `docs/tests/e2e/` against the built site, including `every-page.spec.ts` |
 | `lessons.yml` | Verify lesson code (all parts) | pull requests, pushes to `main`, weekly and manual runs | `verify:code` for Parts I–VIII on Linux, then `verify:practice` |
 | `lessons.yml` | Verify checkpoint bugs (Parts I–III) | pull requests, pushes to `main`, weekly and manual runs | `checkpoints:check` |
 | `lessons.yml` | Verify lesson code on macOS (weekly) | schedule or manual dispatch | `verify:code`, comparing the `Output of (macOS):` blocks too |
 | `docs.yml` | build and deploy | pushes to `main` | `npm test`, `product:check`, build, link check, GitHub Pages deployment |
+| `links.yml` | Check external links | weekly (Mondays) and manual dispatch | `check:external`; refused, down or unreachable sites are listed but do not fail the run |
 
 `main` requires the Site, Browser tests, Engine and Verify lesson code (all parts) checks, with the branch up to date before merging; force pushes and deletion are blocked. `lessons.yml` cancels an older run on the same ref, so a manual dispatch on `main` cancels a push run that is still going. GitHub's macOS runners sometimes fail with "job was not acquired"; re-run the job.
 
@@ -50,7 +53,8 @@ What exists:
 - `docs/scripts/checkpoint-bugs.mjs` with `checkpoint-bugs.json` (`checkpoints:check`, `checkpoints:record`): applies each documented Part I–III debugging change and checks which tests fail.
 - `docs/scripts/product.mjs` (`product:check`, `product:write`, `product:snapshot`): keeps the product, `deriva/`, equal to the lessons.
 - `docs/scripts/check-links.mjs`: links, anchors and static files in a built site.
-- `docs/tests/e2e/`: Playwright smoke, lab-control, progress, accessibility (axe) and embedded-instrument tests. `E2E_PORT` (default 4173) lets two runs share a machine.
+- `docs/scripts/check-external-links.mjs` (`check:external`): every external URL and `#anchor` in the Markdown, weekly in `links.yml`.
+- `docs/tests/e2e/`: Playwright smoke, lab-control, progress, accessibility (axe), embedded-instrument and every-page tests. `E2E_PORT` (default 4173) lets two runs share a machine.
 - `docs/glossary/`: five section pages (`a-c` … `s-z`); the index redirects old `/glossary/#term` links.
 - `research/decisions/0001–0018`: decision records.
 - Part IV evidence: `authoring/work/additions/part-4/{COMPLETION,REPORT,REVIEW,implementation-evidence,mutation-evidence,coordinator-evidence}.md` plus raw captures (git-ignored). Preserve these for the final review.
@@ -140,6 +144,8 @@ The homepage has a pre-existing VitePress 1.6.4 hydration-style warning: `VPHome
 | Decision 0007 is "Accepted (pending owner review)" | `research/decisions/0007-scalar-autograd-graph.md` | Approve, or change the autograd design (Rc nodes vs arena) |
 | The PRD was renamed `intial-prd.md` → `PRD.md` | repository root | Keep or revert |
 | Very deep graphs overflow the stack on drop (Parts II and III, documented) | engine code | Iterative `Drop`, as a lesson or experiment |
+| A short "Key ideas" recap at the end of each theory page | `authoring/SPEC.md` page template, 65 theory pages | Add (changes the template) or keep the current structure |
+| The GitHub repository has no description, website or topics | repository settings | Proposed: "Deriva: a deep-learning engine in Rust, built from first principles, and the course that teaches you to build it", https://prk-jr.github.io/deriva/, topics rust, deep-learning, autograd, tensors, gpu, education |
 
 ## 4. How to run the work
 
