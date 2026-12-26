@@ -1,6 +1,6 @@
 # Project Status
 
-**Last updated:** 2026-12-25 (ln gradient NaN outside its domain)
+**Last updated:** 2026-12-25 (Iris capstone)
 **Continue from:** [`authoring/HANDOFF.md`](authoring/HANDOFF.md)
 
 ## Scope of this repository
@@ -18,17 +18,17 @@ This repository holds the **course**. The learner builds the engine in their own
 | V · CPU & Parallelism | **Published** | 11 theory, 5 implementation, exercises, experiments, checkpoint; benchmarking workshop | `deriva-cpu` (sequential/scoped/Rayon kernels, fixed reductions, six matrix methods and benchmarks) |
 | VI · GPU Computing | **Published** | 10 theory, 6 implementation, exercises, experiments, checkpoint | `deriva-gpu` (native Metal compute, explicit transfers, bounded f32 kernels and CPU comparison) |
 | VII · Deep Learning Systems | **Published** | 8 theory, 6 implementation, exercises, experiments, checkpoint | `deriva-engine` (forward backends, loop fusion, last-use release, model archives and CPU matmul dispatch) |
-| VIII · Research & Advanced Topics | **Published** | 3 research foundations, 5 advanced theory, 2 implementation experiments, 1 projects guide | CPU selector and Metal fusion experiments in existing learner crates |
+| VIII · Research & Advanced Topics | **Published** | 4 research foundations, 5 advanced theory, 2 implementation experiments and the Iris capstone, 1 projects guide | CPU selector and Metal fusion experiments in existing learner crates; the capstone's parser, example and tests in `deriva-engine` |
 
 Also published:
 - **Visual Laboratory:** all eight planned instruments (Function, Derivative and Gradient explorers; Computational Graph Inspector; Backpropagation Animator; Tensor Explorer; Neural Network Playground; CPU/GPU Execution Inspector).
 - **Learning Journey:** start, how-to-use, roadmap and progress pages, with opt-in, browser-local completion tracking and no percentages.
 - **Engineering Workshop:** every planned page, including Benchmarking, is published.
-- **Reference Library:** glossary of 401 terms, notation, Rust concepts, algorithms, technology decisions, bibliography.
+- **Reference Library:** glossary of 409 terms, notation, Rust concepts, algorithms, technology decisions, bibliography.
 - **Research Journal:** questions, experiments, findings, future investigations.
-- **Decision records:** 0001–0015.
+- **Decision records:** 0001–0017.
 
-Curriculum: **138 of 138** planned items are available.
+Curriculum: **140 of 140** planned items are available.
 
 ## Earlier verification record (Parts I–III checkpoint)
 
@@ -195,7 +195,7 @@ Pull requests now run checks before merging. `ci.yml` runs the visualization uni
 
 ## Generated reference engine (2026-12-25)
 
-`reference-engine/` holds the finished engine (Parts I–VIII, 165 files) generated from the lesson file blocks by `docs/scripts/reference-engine.mjs`, which shares its extraction with `verify-lesson-code.mjs` through `lesson-files.mjs` (decision 0016). `npm run reference:check` runs in pull-request CI and the deployment workflow and fails when the folder differs from the lessons; `reference:write` regenerates it; `reference:snapshot -- --through <part>` writes the project after a part (cumulative lists only). The CI `Engine (fmt, clippy, tests)` job runs the folder's `scripts/check.sh` on every pull request, after `cargo fetch --locked`. `scripts/reference-engine.test.mjs` (12 tests, in `npm test`) runs the script against scratch copies: drift detection, repair, ignored OS files, the lock-file reminder and snapshot rules. The unused root `cargo new` scaffold was removed. The folder passes its own `scripts/check.sh` and, on Apple M3, the opt-in Metal tests.
+`reference-engine/` holds the finished engine (Parts I–VIII, 169 files) generated from the lesson file blocks by `docs/scripts/reference-engine.mjs`, which shares its extraction with `verify-lesson-code.mjs` through `lesson-files.mjs` (decision 0016). `npm run reference:check` runs in pull-request CI and the deployment workflow and fails when the folder differs from the lessons; `reference:write` regenerates it; `reference:snapshot -- --through <part>` writes the project after a part (cumulative lists only). The CI `Engine (fmt, clippy, tests)` job runs the folder's `scripts/check.sh` on every pull request, after `cargo fetch --locked`. `scripts/reference-engine.test.mjs` (12 tests, in `npm test`) runs the script against scratch copies: drift detection, repair, ignored OS files, the lock-file reminder and snapshot rules. The unused root `cargo new` scaffold was removed. The folder passes its own `scripts/check.sh` and, on Apple M3, the opt-in Metal tests.
 
 ## ln gradient outside its domain (2026-12-25)
 
@@ -208,6 +208,10 @@ Every checkpoint implementation task except Part III's `Var::sqrt` now shows an 
 ## Runnable milestones in long lessons (2026-12-25)
 
 The six heaviest implementation lessons now stop part-way so the learner runs something before pasting everything (decision 0018). Lines pasted before the first run: Part I lesson 1, 489 → 147; Part II lesson 6, 938 → 243; Part III lesson 6, 825 → 261; Part IV lesson 1, 653 → 136; Part IV lesson 6, 1,103 → 247; Part VII lesson 6, about 756 → 490. There are 12 milestones in total, each a block titled `<path> (milestone N)` (a complete intermediate file) or a run on the files so far, with an `Output of (milestone N): …` block. `lesson-files.mjs` parses them (`lessonPlan`, with unit tests in `npm test`). `verify:code` replays each page in order up to every milestone, runs the full checks and compares the milestone output; for `cargo test`, it ignores the order of the test lines and the timings. The lessons' final files are unchanged: `reference:check` passes without regeneration, and per-part snapshots match the previous lessons. Milestone blocks never reach `reference-engine/`, checkpoints or practice projects.
+
+## Iris capstone (2026-12-25)
+
+Part VIII ends with [Capstone: Iris Classifier](docs/course/part-8/implementation-experiments/iris-capstone.md) and its theory companion [Evaluating on Held-Out Data](docs/course/part-8/research-foundations/held-out-evaluation.md) (decision 0017). The learner runs the unchanged engine on the UCI Iris dataset (CC BY 4.0, printed byte for byte as `crates/deriva-engine/data/iris.csv`): a standard-library parser that rejects malformed rows with line numbers, a seeded 120/30 split, Part IV's `Standardizer`, training through `fit_with_backend` with the Part V packed kernel, and a Part VII save and reload with bit-identical logits. With settings fixed before the first run, the default split gives 27 of 30 held-out flowers; the theory page records 27 to 30 (mean 29.1) over split seeds 1 to 20 on Apple M3. The lesson adds a shared module, an example and 11 integration tests to `deriva-engine`, with no dependency or `Cargo.lock` change. A lenient parser that skipped bad rows failed 5 of the 11 tests, and twelve one-rule mutations of the shared module (finite check, blank lines, field count, line and field numbers, species order, split order, seed, error text, size check, saved size) each failed at least one test. Four glossary terms and two bibliography entries were added. The capstone's output has not yet been compared on Linux; pull-request CI does that.
 
 ## Known limitations and open decisions
 

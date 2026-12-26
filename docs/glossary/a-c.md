@@ -717,6 +717,15 @@ next:
 - **Related.** [Softmax](/glossary/s-z#softmax).
 - **Introduced in.** [Part IV theory](/course/part-4/theory/05-loss-functions#cross-entropy).
 
+### Cross-validation
+
+- **Definition.** Evaluating a training recipe by dividing the rows into $k$ folds and training $k$ models, each tested on the one fold it did not train on.
+- **Intuition.** Every row is held out exactly once.
+- **Mathematics.** $k$ fold scores give a mean and a spread from non-overlapping test sets.
+- **Programming.** Shuffle indices once with a seed, cut them into folds and build each part with `Dataset::subset`.
+- **Related.** [Held-out data](/glossary/g-m#held-out-data), [Test set](/glossary/s-z#test-set).
+- **Introduced in.** [Evaluating on Held-Out Data](/course/part-8/research-foundations/held-out-evaluation#heldout-cross-validation).
+
 ### Curvature
 
 - **Definition.** The rate at which a slope itself changes.

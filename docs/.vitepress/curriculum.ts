@@ -301,7 +301,7 @@ export const parts: readonly Part[] = [
         title: 'Research Foundations',
         kind: 'research',
         numbered: false,
-        items: [{ title: 'Reading Research Papers', link: '/course/part-8/research-foundations/reading-research-papers' }, { title: 'Designing Experiments', link: '/course/part-8/research-foundations/designing-experiments' }, { title: 'Reproducible Measurements', link: '/course/part-8/research-foundations/reproducible-measurements' }],
+        items: [{ title: 'Reading Research Papers', link: '/course/part-8/research-foundations/reading-research-papers' }, { title: 'Designing Experiments', link: '/course/part-8/research-foundations/designing-experiments' }, { title: 'Reproducible Measurements', link: '/course/part-8/research-foundations/reproducible-measurements' }, { title: 'Evaluating on Held-Out Data', link: '/course/part-8/research-foundations/held-out-evaluation' }],
       },
       {
         title: 'Advanced Theory',
@@ -319,7 +319,7 @@ export const parts: readonly Part[] = [
         title: 'Implementation Experiments',
         kind: 'research',
         numbered: false,
-        items: [{ title: 'Custom GPU Kernels', link: '/course/part-8/implementation-experiments/custom-gpu-kernels' }, { title: 'Automatic Kernel Selection', link: '/course/part-8/implementation-experiments/automatic-kernel-selection' }],
+        items: [{ title: 'Custom GPU Kernels', link: '/course/part-8/implementation-experiments/custom-gpu-kernels' }, { title: 'Automatic Kernel Selection', link: '/course/part-8/implementation-experiments/automatic-kernel-selection' }, { title: 'Capstone: Iris Classifier', link: '/course/part-8/implementation-experiments/iris-capstone' }],
       },
       {
         title: 'Research Projects',

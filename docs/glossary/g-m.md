@@ -163,6 +163,15 @@ next:
 - **Related.** [Initialization](#initialization).
 - **Introduced in.** [Part IV theory](/course/part-4/theory/09-weight-initialization#xavier-he).
 
+### Held-out data
+
+- **Definition.** Examples the model received no gradients from, used to estimate how it does on new data.
+- **Intuition.** Questions kept back from the study material.
+- **Mathematics.** Its score estimates generalization only if it comes from the same population and influenced no choice.
+- **Programming.** The capstone's 30 validation rows, split off with a seed before scaling or training.
+- **Related.** [Validation set](/glossary/s-z#validation-set), [Test set](/glossary/s-z#test-set), [Data leakage](/glossary/d-f#data-leakage).
+- **Introduced in.** [Evaluating on Held-Out Data](/course/part-8/research-foundations/held-out-evaluation#heldout-estimate).
+
 ### Hessian
 
 - **Definition.** The matrix of second partial derivatives of a scalar-valued function.

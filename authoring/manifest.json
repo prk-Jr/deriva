@@ -721,6 +721,12 @@
  },
  {
   "part": "VIII",
+  "group": "Research Foundations",
+  "title": "Evaluating on Held-Out Data",
+  "path": "/course/part-8/research-foundations/held-out-evaluation"
+ },
+ {
+  "part": "VIII",
   "group": "Advanced Theory",
   "title": "Higher-Order Differentiation",
   "path": "/course/part-8/advanced-theory/higher-order-differentiation"
@@ -760,6 +766,12 @@
   "group": "Implementation Experiments",
   "title": "Automatic Kernel Selection",
   "path": "/course/part-8/implementation-experiments/automatic-kernel-selection"
+ },
+ {
+  "part": "VIII",
+  "group": "Implementation Experiments",
+  "title": "Capstone: Iris Classifier",
+  "path": "/course/part-8/implementation-experiments/iris-capstone"
  },
  {
   "part": "VIII",

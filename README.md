@@ -81,3 +81,5 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 Deriva's code is available under your choice of the [MIT License](LICENSE-MIT) or the [Apache License, Version 2.0](LICENSE-APACHE). Lesson code blocks are MIT OR Apache-2.0, so learners can copy and adapt the code under either licence. The same choice applies to scripts, `xtask`, and the docs theme and tooling.
 
 The course text and diagrams in `docs/` are available under [Creative Commons Attribution 4.0 International](LICENSE-docs). Copyright © 2026 prk-Jr.
+
+The Iris data printed in the capstone lesson (`crates/deriva-engine/data/iris.csv` in `reference-engine/`) is not covered by the licences above. It is R. A. Fisher's Iris dataset from the UCI Machine Learning Repository ([doi.org/10.24432/C56C76](https://doi.org/10.24432/C56C76)), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
