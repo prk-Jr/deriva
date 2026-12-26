@@ -47,6 +47,11 @@ fn rejects_a_row_with_a_missing_or_extra_field() {
     );
     let extra = format!("{ROW},1.0\n");
     assert_eq!(error(&extra), DataError::Fields { line: 1, found: 6 });
+    // Empty fields count too: a trailing or doubled comma is not ignored.
+    let trailing = format!("{ROW},");
+    assert_eq!(error(&trailing), DataError::Fields { line: 1, found: 6 });
+    let doubled = "5.1,3.5,,1.4,0.2,Iris-setosa";
+    assert_eq!(error(doubled), DataError::Fields { line: 1, found: 6 });
 }
 
 #[test]
@@ -58,10 +63,12 @@ fn rejects_a_measurement_that_is_not_a_number() {
         text: "x".into(),
     };
     assert_eq!(error(&text), expected);
-    assert!(matches!(
-        error("5.1, 3.5,1.4,0.2,Iris-setosa"),
-        DataError::Number { field: 2, .. }
-    ));
+    let spaced = DataError::Number {
+        line: 1,
+        field: 2,
+        text: " 3.5".into(),
+    };
+    assert_eq!(error("5.1, 3.5,1.4,0.2,Iris-setosa"), spaced);
 }
 
 #[test]
@@ -80,16 +87,32 @@ fn rejects_an_unknown_species() {
         name: "setosa".into(),
     };
     assert_eq!(error(text), expected);
+    // Names match exactly: no case folding, no trimming.
+    let spaced = DataError::Species {
+        line: 1,
+        name: "Iris-setosa ".into(),
+    };
+    assert_eq!(error("5.1,3.5,1.4,0.2,Iris-setosa "), spaced);
+    assert!(matches!(
+        error("5.1,3.5,1.4,0.2,iris-setosa"),
+        DataError::Species { .. }
+    ));
 }
 
 #[test]
 fn rejects_a_header_a_blank_line_between_rows_and_empty_text() {
     let header = format!("sepal_length,sepal_width,petal_length,petal_width,species\n{ROW}");
-    assert!(matches!(error(&header), DataError::Number { line: 1, .. }));
+    let expected = DataError::Number {
+        line: 1,
+        field: 1,
+        text: "sepal_length".into(),
+    };
+    assert_eq!(error(&header), expected);
     assert_eq!(
         error(&format!("{ROW}\n\n{ROW}")),
         DataError::BlankLine { line: 2 }
     );
+    assert_eq!(error(&format!("\n{ROW}")), DataError::BlankLine { line: 1 });
     assert_eq!(error(""), DataError::Empty);
     assert_eq!(error("\n\n"), DataError::Empty);
 }

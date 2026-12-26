@@ -40,7 +40,7 @@ Build a graph while computing, walk it backward, and obtain for every variable a
 crates/deriva-tensor/
 ├── src/autograd.rs                ← step 1
 ├── src/backward.rs                ← step 2
-├── src/lib.rs                     ← milestone 1 (replaced)
+├── src/lib.rs                     ← milestone 1 (new version; final)
 ├── tests/autograd.rs              ← step 4
 ├── tests/gradient_check.rs        ← step 5
 └── examples/tensor_autograd.rs    ← step 6
