@@ -341,6 +341,31 @@ mod tests {
 
 :::
 
+### Milestone 1: run the operation tests {#milestone-operation-tests}
+
+The rest of the engine only uses `Op` through `forward` and `local_derivatives`, so the crate already compiles with the new variants. Run the unit tests of `op.rs`; all nine pass (the `test` lines may appear in a different order, and the timing may differ):
+
+::: code-group
+
+```text [Output of (milestone 1): cargo test -p deriva-autograd --lib op::tests]
+
+running 9 tests
+test op::tests::every_operation_has_one_local_derivative_per_input ... ok
+test op::tests::a_nan_input_is_never_hidden_by_the_value ... ok
+test op::tests::forward_computes_each_operation ... ok
+test op::tests::leaving_the_domain_gives_f64_special_values ... ok
+test op::tests::relu_and_pow_have_a_nan_derivative_at_nan ... ok
+test op::tests::local_derivatives_match_hand_calculations ... ok
+test op::tests::the_zero_power_is_constant_even_at_zero ... ok
+test op::tests::relu_uses_zero_at_its_corner ... ok
+test op::tests::wrong_number_of_inputs_panics - should panic ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+```
+
+:::
+
 ## Step 2 — All the operators
 
 **Why.** Subtraction and division are not symmetric, so `1.0 - &a` needs its own implementation.
@@ -610,6 +635,50 @@ mod tests {
         assert_eq!(a.relu().op(), Op::Relu);
     }
 }
+```
+
+:::
+
+### Milestone 2: use the new operators {#milestone-new-operators}
+
+Save this short program as `crates/deriva-autograd/examples/graph_snapshot.rs` (the `(milestone 2)` in the tab title only marks it as a first version). It builds one expression from the new operators, with a number on the left of `/`, and runs the backward pass; step 6 replaces the whole file with the snapshot exporter.
+
+::: code-group
+
+```rust [crates/deriva-autograd/examples/graph_snapshot.rs (milestone 2)]
+//! # Example: the new operations (first version)
+//!
+//! **Demonstrates:** subtraction, division, powers, relu and numbers on
+//! either side of an operator, with gradients from one backward pass.
+//!
+//! **Run:** `cargo run --example graph_snapshot`
+//!
+//! The complete example later in the lesson replaces this file.
+
+use deriva_autograd::Value;
+
+fn main() {
+    let a = Value::new(4.0).with_name("a");
+    let b = Value::new(2.0).with_name("b");
+    // e = (a - b) / b + a² - relu(-a) + 1 / a
+    let e = (&a - &b) / &b + a.pow(2.0) - (-&a).relu() + 1.0 / &a;
+    e.backward();
+    println!("e      = {}", e.data());
+    println!("de/da  = {}", a.grad());
+    println!("de/db  = {}", b.grad());
+}
+```
+
+:::
+
+With $a = 4$ and $b = 2$: $e = 1 + 16 - 0 + 0.25$; $\partial e/\partial a = 1/b + 2a - 0 - 1/a^2 = 8.4375$ (relu contributes 0 because $-a < 0$); $\partial e/\partial b = -a/b^2 = -1$. Every number is exact in binary, so you should see exactly:
+
+::: code-group
+
+```text [Output of (milestone 2): cargo run --quiet --example graph_snapshot]
+e      = 17.25
+de/da  = 8.4375
+de/db  = -1
 ```
 
 :::

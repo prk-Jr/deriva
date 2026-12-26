@@ -18,7 +18,7 @@ import { spawnSync } from 'node:child_process'
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
-import { ROMAN, docsRoot, isSafeProjectPath, lessonsInOrder, outputBlock, titledBlocks } from './lesson-files.mjs'
+import { ROMAN, docsRoot, finalFiles, lessonPlan, lessonsInOrder } from './lesson-files.mjs'
 
 const env = { ...process.env }
 if (process.env.VERIFY_TARGET_DIR) env.CARGO_TARGET_DIR = resolve(process.env.VERIFY_TARGET_DIR)
@@ -37,18 +37,10 @@ function practicePages() {
     )
 }
 
-/** Splits a page's titled blocks into files and recorded outputs. */
+/** Splits a page's titled blocks into files and recorded outputs. Milestones are for implementation lessons only. */
 function blocksOf(path) {
-  const files = new Map()
-  const outputs = []
-  for (const block of titledBlocks(readFileSync(path, 'utf8'))) {
-    const output = outputBlock(block.title)
-    if (output) outputs.push({ ...output, expected: block.body })
-    else {
-      if (!isSafeProjectPath(block.title)) throw new Error(`${path}: unsafe file path ${block.title}`)
-      files.set(block.title, block.body)
-    }
-  }
+  const { milestones, files, outputs } = lessonPlan(readFileSync(path, 'utf8'))
+  if (milestones.length > 0) throw new Error(`${path}: milestone blocks belong in implementation lessons, not practice pages`)
   return { files, outputs }
 }
 
@@ -85,7 +77,7 @@ for (const page of practicePages()) {
     const through = ROMAN.slice(0, ROMAN.indexOf(page.part) + 1)
     const lessonFiles = new Map()
     for (const { path } of lessonsInOrder(through)) {
-      for (const [file, content] of blocksOf(path).files) lessonFiles.set(file, content)
+      for (const [file, content] of finalFiles(readFileSync(path, 'utf8'))) lessonFiles.set(file, content)
     }
     writeFiles(project, lessonFiles)
     writeFiles(project, files)

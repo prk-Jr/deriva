@@ -20,5 +20,6 @@ Each significant technical decision gets a numbered record: its context, the dec
 | [0014](0014-systems-execution.md) | Separate forward execution and CPU training dispatch | Accepted |
 | [0015](0015-research-kernel-experiments.md) | Keep kernel experiments separate from default execution | Accepted |
 | [0016](0016-reference-engine.md) | Ship a generated reference engine alongside the course | Accepted |
+| [0018](0018-lesson-milestones.md) | Runnable milestones inside long implementation lessons | Accepted |
 
 The documentation site includes these files on its [Decision records](../../docs/architecture/decisions.md) page.

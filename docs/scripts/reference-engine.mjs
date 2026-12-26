@@ -5,7 +5,9 @@
  * The lessons are the single source of truth. Every complete file they print
  * is applied in course order (later lessons replace earlier versions of a
  * file), exactly as verify-lesson-code.mjs does, and the final state is the
- * reference engine in `reference-engine/` at the repository root.
+ * reference engine in `reference-engine/` at the repository root. Milestone
+ * versions of files ("<path> (milestone N)") are intermediate steps inside a
+ * lesson and never reach it.
  *
  * Usage (from docs/):
  *   npm run reference:check     fail if reference-engine/ differs from the lessons
@@ -21,7 +23,7 @@
  */
 import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
-import { ROMAN, docsRoot, isSafeProjectPath, lessonsInOrder, outputBlock, titledBlocks } from './lesson-files.mjs'
+import { ROMAN, docsRoot, finalFiles, lessonsInOrder } from './lesson-files.mjs'
 
 // REFERENCE_ENGINE_DIR lets the tests point check/write at a scratch copy.
 const REFERENCE = resolve(process.env.REFERENCE_ENGINE_DIR ?? join(docsRoot, '..', 'reference-engine'))
@@ -35,11 +37,13 @@ const OS_FILES = new Set(['.DS_Store', 'Thumbs.db'])
 function extract(partsFilter) {
   const files = new Map()
   for (const { path } of lessonsInOrder(partsFilter)) {
-    for (const block of titledBlocks(readFileSync(path, 'utf8'))) {
-      if (outputBlock(block.title)) continue
-      if (!isSafeProjectPath(block.title)) throw new Error(`${path}: unsafe file path ${block.title}`)
-      files.set(block.title, block.body)
+    let lessonFiles
+    try {
+      lessonFiles = finalFiles(readFileSync(path, 'utf8'))
+    } catch (error) {
+      throw new Error(`${path}: ${error instanceof Error ? error.message : String(error)}`)
     }
+    for (const [file, content] of lessonFiles) files.set(file, content)
   }
   return files
 }

@@ -21,6 +21,14 @@
  *      platform; elsewhere the command must still succeed, and the skip is
  *      reported.
  *
+ * Milestones (see lessonPlan in lesson-files.mjs): before step 2, for each
+ * milestone N of a lesson, the script writes every file block of the page up
+ * to the last block tagged N, in page order (including blocks titled
+ * "<path> (milestone N)"), runs the same checks, and compares the blocks
+ * titled "Output of (milestone N): <command>". For a `cargo test` command,
+ * the order of "test … ok" lines and the timing are ignored. Steps 2 to 4
+ * then run exactly as above on the final, untagged blocks.
+ *
  * Usage (from docs/):
  *   npm run verify:code                     every part, cumulatively
  *   npm run verify:code -- --parts I,III    only these parts (in order)
@@ -36,7 +44,7 @@ import { spawnSync } from 'node:child_process'
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
-import { isSafeProjectPath, lessonsInOrder, outputBlock, titledBlocks } from './lesson-files.mjs'
+import { lessonPlan, lessonsInOrder, normaliseTestOutput } from './lesson-files.mjs'
 
 const args = process.argv.slice(2)
 let partsFilter = null
@@ -58,6 +66,9 @@ function run(command, cwd) {
 let failures = 0
 /** Platform-specific outputs that ran but were not compared on this platform. */
 const skipped = []
+let milestonesChecked = 0
+let outputsMatched = 0
+let milestoneOutputsMatched = 0
 function fail(message) {
   failures += 1
   console.error(`FAIL: ${message}`)
@@ -66,38 +77,20 @@ function fail(message) {
 const project = mkdtempSync(join(tmpdir(), 'deriva-lesson-'))
 console.log(`Project: ${project}`)
 
-for (const { part, path } of lessons) {
-  console.log(`\n### Part ${part} · ${basename(path)}`)
-  const files = new Map()
-  const outputs = []
-  for (const block of titledBlocks(readFileSync(path, 'utf8'))) {
-    const output = outputBlock(block.title)
-    if (output) {
-      outputs.push({ ...output, expected: block.body })
-    } else {
-      files.set(block.title, block.body)
-    }
-  }
-  if (files.size === 0 && outputs.length === 0) {
-    console.log('No file or output blocks; skipping.')
-    continue
-  }
-
-  for (const [file, content] of files) {
-    if (!isSafeProjectPath(file)) {
-      fail(`${basename(path)}: refusing to write outside the project: ${file}`)
-      continue
-    }
+function writeFiles(entries) {
+  for (const [file, content] of entries) {
     const target = join(project, file)
     mkdirSync(dirname(target), { recursive: true })
     writeFileSync(target, content)
     if (file.endsWith('.sh')) chmodSync(target, 0o755)
   }
-  console.log(`Wrote ${files.size} file(s): ${[...files.keys()].sort().join(', ')}`)
+}
 
+/** Runs the project's checks, then compares each recorded output. Returns the number matched. */
+function checkProject(label, outputs, { normaliseTests = false } = {}) {
   if (!existsSync(join(project, 'Cargo.toml'))) {
     console.log('No Cargo.toml yet; skipping checks.')
-    continue
+    return 0
   }
   const checks = existsSync(join(project, 'scripts', 'check.sh'))
     ? ['scripts/check.sh']
@@ -111,29 +104,63 @@ for (const { part, path } of lessons) {
     if (result.status !== 0) {
       process.stdout.write(result.stdout.slice(-4000))
       process.stderr.write(result.stderr.slice(-4000))
-      fail(`${basename(path)}: ${command} exited with ${result.status}`)
+      fail(`${label}: ${command} exited with ${result.status}`)
     } else {
       console.log('ok')
     }
   }
 
+  let matched = 0
   for (const { command, expected, platform, platformName } of outputs) {
     const result = run(command, project)
+    const comparable = (text) => (normaliseTests && /^cargo test\b/.test(command) ? normaliseTestOutput(text) : text)
     if (result.status !== 0) {
       process.stderr.write(result.stderr.slice(-4000))
-      fail(`${basename(path)}: ${command} exited with ${result.status}`)
+      fail(`${label}: ${command} exited with ${result.status}`)
     } else if (platform && platform !== process.platform) {
       // Recorded on another platform (for example last digits from its maths
       // library): the command ran successfully, but its exact output is checked there.
-      skipped.push(`${basename(path)}: ${command} (recorded on ${platformName})`)
+      skipped.push(`${label}: ${command} (recorded on ${platformName})`)
       console.log(`Ran successfully; exact output is compared only on ${platformName}.`)
-    } else if (result.stdout !== expected) {
-      fail(`${basename(path)}: output of "${command}" differs from the lesson`)
+    } else if (comparable(result.stdout) !== comparable(expected)) {
+      fail(`${label}: output of "${command}" differs from the lesson`)
       console.error('--- lesson\n' + expected + '--- actual\n' + result.stdout)
     } else {
+      matched += 1
       console.log(`Output matches the lesson (${expected.split('\n').length - 1} lines).`)
     }
   }
+  return matched
+}
+
+for (const { part, path } of lessons) {
+  const name = basename(path)
+  console.log(`\n### Part ${part} · ${name}`)
+  let plan
+  try {
+    plan = lessonPlan(readFileSync(path, 'utf8'))
+  } catch (error) {
+    fail(`${name}: ${error instanceof Error ? error.message : String(error)}`)
+    continue
+  }
+  const { milestones, files, outputs } = plan
+  if (files.size === 0 && outputs.length === 0) {
+    console.log('No file or output blocks; skipping.')
+    continue
+  }
+
+  for (const { number, writes, outputs: milestoneOutputs } of milestones) {
+    console.log(`\n#### Milestone ${number}`)
+    writeFiles(writes.map(({ path: file, body }) => [file, body]))
+    console.log(`Wrote ${writes.length} block(s): ${writes.map((w) => w.path).join(', ') || '(none)'}`)
+    milestoneOutputsMatched += checkProject(`${name} milestone ${number}`, milestoneOutputs, { normaliseTests: true })
+    milestonesChecked += 1
+  }
+
+  if (milestones.length > 0) console.log('\n#### Final files')
+  writeFiles(files)
+  console.log(`Wrote ${files.size} file(s): ${[...files.keys()].sort().join(', ')}`)
+  outputsMatched += checkProject(name, outputs)
 }
 
 if (!process.env.VERIFY_KEEP) rmSync(project, { recursive: true, force: true })
@@ -144,4 +171,7 @@ if (failures > 0) {
 if (skipped.length > 0) {
   console.log(`\nNot compared on ${process.platform} (${skipped.length}):\n  ${skipped.join('\n  ')}`)
 }
-console.log(`\nAll lesson code verified (${lessons.length} lesson file(s)).`)
+console.log(
+  `\nAll lesson code verified (${lessons.length} lesson file(s); ${outputsMatched} final output(s) matched; ` +
+    `${milestonesChecked} milestone(s) checked, ${milestoneOutputsMatched} milestone output(s) matched).`,
+)

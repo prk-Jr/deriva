@@ -40,7 +40,7 @@ Build a graph while computing, walk it backward, and obtain for every variable a
 crates/deriva-tensor/
 ├── src/autograd.rs                ← step 1
 ├── src/backward.rs                ← step 2
-├── src/lib.rs                     ← step 3 (replaced)
+├── src/lib.rs                     ← milestone 1 (replaced)
 ├── tests/autograd.rs              ← step 4
 ├── tests/gradient_check.rs        ← step 5
 └── examples/tensor_autograd.rs    ← step 6
@@ -55,6 +55,319 @@ v.negate()  v.add_scalar(c)  v.mul_scalar(c)  v.exp()  v.ln()  v.tanh()  v.relu(
 v.sum()  v.mean()?  v.sum_axis(axis, keep)?  v.reshape(&[..])?  v.transpose(a, b)?
 loss.backward()?   v.zero_grad()   v.set_value(tensor)?
 ```
+
+## Milestone 1 — A first graph you can run {#milestone-first-graph}
+
+The complete `autograd.rs` and `backward.rs` are long and each needs the other to compile. Start with short versions that support only `try_add`, `try_mul` and `sum`, so you can see a backward pass work before reading every rule. Save each block under the path in its title, without the `(milestone 1)` suffix; steps 1, 2 and 6 replace these three files entirely.
+
+::: code-group
+
+```rust [crates/deriva-tensor/src/autograd.rs (milestone 1)]
+//! Tensor variables that remember how they were computed (first version).
+//!
+//! Three operations are enough to build a graph and walk it backward. The
+//! complete file later in the lesson replaces this one.
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+use crate::backward::{Op, backward};
+use crate::{Tensor, TensorError};
+
+/// One value in the computation graph.
+pub(crate) struct Node {
+    pub(crate) value: RefCell<Tensor>,
+    pub(crate) grad: RefCell<Option<Tensor>>,
+    pub(crate) op: Op,
+    pub(crate) parents: Vec<Var>,
+    pub(crate) requires_grad: bool,
+}
+
+/// A tensor in a computation graph.
+///
+/// Cloning a `Var` gives a second handle to the *same* node.
+#[derive(Clone)]
+pub struct Var {
+    pub(crate) node: Rc<Node>,
+}
+
+impl Var {
+    fn from_parts(value: Tensor, op: Op, parents: Vec<Var>, requires_grad: bool) -> Self {
+        Self {
+            node: Rc::new(Node {
+                value: RefCell::new(value),
+                grad: RefCell::new(None),
+                op,
+                parents,
+                requires_grad,
+            }),
+        }
+    }
+
+    /// A leaf whose gradient is wanted: a parameter or an input to study.
+    pub fn new(value: Tensor) -> Self {
+        Self::from_parts(value, Op::Leaf, Vec::new(), true)
+    }
+
+    /// A leaf whose gradient is not wanted: data or a fixed number.
+    pub fn constant(value: Tensor) -> Self {
+        Self::from_parts(value, Op::Leaf, Vec::new(), false)
+    }
+
+    /// The result of an operation. It needs a gradient if any parent does.
+    fn computed(value: Tensor, op: Op, parents: Vec<Var>) -> Self {
+        let requires_grad = parents.iter().any(Var::requires_grad);
+        if requires_grad {
+            Self::from_parts(value, op, parents, true)
+        } else {
+            Self::constant(value)
+        }
+    }
+
+    /// The current value.
+    pub fn value(&self) -> Tensor {
+        self.node.value.borrow().clone()
+    }
+
+    /// The shape of the value.
+    pub fn shape(&self) -> Vec<usize> {
+        self.node.value.borrow().shape().to_vec()
+    }
+
+    /// The gradient accumulated by [`Var::backward`], or `None` before it.
+    pub fn grad(&self) -> Option<Tensor> {
+        self.node.grad.borrow().clone()
+    }
+
+    /// Whether `backward` computes a gradient for this variable.
+    pub fn requires_grad(&self) -> bool {
+        self.node.requires_grad
+    }
+
+    /// Computes the gradient of this one-element value with respect to every
+    /// variable it depends on, and adds each to that variable's gradient.
+    ///
+    /// # Errors
+    ///
+    /// [`TensorError::NonScalarBackward`] if the value does not have exactly
+    /// one element.
+    pub fn backward(&self) -> Result<(), TensorError> {
+        backward(self)
+    }
+
+    /// Element-wise sum, with broadcasting.
+    ///
+    /// # Errors
+    ///
+    /// As [`Tensor::try_add`].
+    pub fn try_add(&self, other: &Var) -> Result<Var, TensorError> {
+        let value = self.value().try_add(&other.value())?;
+        Ok(Self::computed(value, Op::Add, self.and(other)))
+    }
+
+    /// Element-wise product, with broadcasting.
+    ///
+    /// # Errors
+    ///
+    /// As [`Tensor::try_mul`].
+    pub fn try_mul(&self, other: &Var) -> Result<Var, TensorError> {
+        let (a, b) = (self.value(), other.value());
+        let value = a.try_mul(&b)?;
+        Ok(Self::computed(value, Op::Mul(a, b), self.and(other)))
+    }
+
+    /// The sum of all elements, as a scalar.
+    pub fn sum(&self) -> Var {
+        let value = Tensor::scalar(self.value().sum());
+        Self::computed(value, Op::Sum, vec![self.clone()])
+    }
+
+    /// The parent list of a two-input operation.
+    fn and(&self, other: &Var) -> Vec<Var> {
+        vec![self.clone(), other.clone()]
+    }
+}
+```
+
+:::
+
+The backward pass, with one rule per operation above. Steps 1 and 2 explain the design; here, only notice that each rule receives the gradient `g` of the result and returns one gradient per parent.
+
+::: code-group
+
+```rust [crates/deriva-tensor/src/backward.rs (milestone 1)]
+//! Reverse-mode differentiation over the graph built by [`Var`] operations
+//! (first version: three rules).
+
+use std::collections::{HashMap, HashSet};
+use std::rc::Rc;
+
+use crate::autograd::Node;
+use crate::{Tensor, TensorError, Var};
+
+/// How a node was computed, with the tensors its gradient rule needs.
+pub(crate) enum Op {
+    Leaf,
+    Add,
+    Mul(Tensor, Tensor),
+    Sum,
+}
+
+/// The gradient each parent receives, given the gradient `g` of the result.
+fn parent_gradients(node: &Node, g: &Tensor) -> Result<Vec<Tensor>, TensorError> {
+    Ok(match &node.op {
+        Op::Leaf => vec![],
+        Op::Add => vec![g.clone(), g.clone()],
+        Op::Mul(a, b) => vec![g.try_mul(b)?, g.try_mul(a)?],
+        Op::Sum => vec![g.broadcast_to(&node.parents[0].shape())?],
+    })
+}
+
+/// Every node that needs a gradient, each after all of its parents.
+fn topological_order(root: &Var) -> Vec<Var> {
+    let mut order = Vec::new();
+    let mut visited = HashSet::new();
+    let mut stack = vec![(root.clone(), false)];
+    while let Some((var, parents_done)) = stack.pop() {
+        if parents_done {
+            order.push(var);
+        } else if var.requires_grad() && visited.insert(Rc::as_ptr(&var.node)) {
+            stack.push((var.clone(), true));
+            for parent in &var.node.parents {
+                stack.push((parent.clone(), false));
+            }
+        }
+    }
+    order
+}
+
+/// Adds `extra` to whatever is already there.
+fn accumulate(existing: Option<Tensor>, extra: Tensor) -> Result<Tensor, TensorError> {
+    match existing {
+        Some(sum) => sum.try_add(&extra),
+        None => Ok(extra),
+    }
+}
+
+/// See [`Var::backward`].
+pub(crate) fn backward(root: &Var) -> Result<(), TensorError> {
+    let shape = root.shape();
+    if root.value().len() != 1 {
+        return Err(TensorError::NonScalarBackward { shape });
+    }
+    let order = topological_order(root);
+    let mut pass: HashMap<*const Node, Tensor> = HashMap::new();
+    pass.insert(Rc::as_ptr(&root.node), Tensor::ones(&shape)?);
+
+    for var in order.iter().rev() {
+        let Some(g) = pass.remove(&Rc::as_ptr(&var.node)) else {
+            continue;
+        };
+        for (parent, extra) in var
+            .node
+            .parents
+            .iter()
+            .zip(parent_gradients(&var.node, &g)?)
+        {
+            if parent.requires_grad() {
+                let extra = extra.sum_to_shape(&parent.shape())?;
+                let key = Rc::as_ptr(&parent.node);
+                let sum = accumulate(pass.remove(&key), extra)?;
+                pass.insert(key, sum);
+            }
+        }
+        let total = accumulate(var.grad(), g)?;
+        var.node.grad.replace(Some(total.to_contiguous()));
+    }
+    Ok(())
+}
+```
+
+:::
+
+The crate root exposes `Var`; step 3 explains it. This is the final version of the file, so you paste it only once.
+
+::: code-group
+
+```rust [crates/deriva-tensor/src/lib.rs]
+//! # deriva-tensor
+//!
+//! N-dimensional `f64` tensors with automatic differentiation, built from
+//! first principles.
+//!
+//! ```
+//! use deriva_tensor::{Tensor, Var};
+//!
+//! // L = sum(x * x), so the gradient of L with respect to x is 2x.
+//! let x = Var::new(Tensor::vector(&[1.0, -2.0, 3.0]));
+//! x.try_mul(&x)?.sum().backward()?;
+//! assert_eq!(x.grad().unwrap().to_vec(), [2.0, -4.0, 6.0]);
+//! # Ok::<(), deriva_tensor::TensorError>(())
+//! ```
+
+pub mod autograd;
+mod backward;
+pub mod broadcast;
+pub mod elementwise;
+pub mod error;
+pub mod indexing;
+pub mod matmul;
+pub mod ops;
+pub mod reduce;
+pub mod shape;
+pub mod summation;
+pub mod tensor;
+
+pub use autograd::Var;
+pub use broadcast::broadcast_shapes;
+pub use error::TensorError;
+pub use indexing::Iter;
+pub use tensor::Tensor;
+```
+
+:::
+
+A first version of the example, $L = \sum (a \odot b + a)$, whose gradients you can check by hand: $\partial L / \partial a = b + 1$ and $\partial L / \partial b = a$.
+
+::: code-group
+
+```rust [crates/deriva-tensor/examples/tensor_autograd.rs (milestone 1)]
+//! A first backward pass over tensors (first version of this example).
+//!
+//! Run with: `cargo run --example tensor_autograd`
+
+use deriva_tensor::{Tensor, TensorError, Var};
+
+fn main() -> Result<(), TensorError> {
+    // L = sum(a * b + a), element by element: dL/da = b + 1 and dL/db = a.
+    let a = Var::new(Tensor::vector(&[2.0, 1.0, -0.5]));
+    let b = Var::new(Tensor::vector(&[3.0, -1.0, 4.0]));
+    let loss = a.try_mul(&b)?.try_add(&a)?.sum();
+    loss.backward()?;
+    println!("L = {}", loss.value());
+    if let (Some(grad_a), Some(grad_b)) = (a.grad(), b.grad()) {
+        println!("dL/da = {grad_a}");
+        println!("dL/db = {grad_b}");
+    }
+    Ok(())
+}
+```
+
+:::
+
+Run it. You should see the value $L = 5.5$ and one gradient per element of each input:
+
+::: code-group
+
+```text [Output of (milestone 1): cargo run --quiet --example tensor_autograd]
+L = 5.5
+dL/da = [4, 0, 5]
+dL/db = [2, 1, -0.5]
+```
+
+:::
+
+If this works, the graph, the topological order and the accumulation are in place. The rest of the lesson adds operations and tests to the same structure.
 
 ## Step 1 — Variables
 
@@ -582,45 +895,27 @@ mod tests {
 
 *Alternative not chosen:* making `Op` public so that users can inspect graphs; add it when a tool needs it.
 
+You already saved this file at [milestone 1](#milestone-first-graph), and it does not change: the crate root only names modules, and the complete `autograd.rs` and `backward.rs` keep the same module names.
+
+### Milestone 2: run the backward unit tests {#milestone-backward-tests}
+
+With the complete `autograd.rs` and `backward.rs` in place, run the two unit tests at the bottom of `backward.rs`. Both should pass; the other unit tests of the crate are filtered out, and the timings may differ:
+
 ::: code-group
 
-```rust [crates/deriva-tensor/src/lib.rs]
-//! # deriva-tensor
-//!
-//! N-dimensional `f64` tensors with automatic differentiation, built from
-//! first principles.
-//!
-//! ```
-//! use deriva_tensor::{Tensor, Var};
-//!
-//! // L = sum(x * x), so the gradient of L with respect to x is 2x.
-//! let x = Var::new(Tensor::vector(&[1.0, -2.0, 3.0]));
-//! x.try_mul(&x)?.sum().backward()?;
-//! assert_eq!(x.grad().unwrap().to_vec(), [2.0, -4.0, 6.0]);
-//! # Ok::<(), deriva_tensor::TensorError>(())
-//! ```
+```text [Output of (milestone 2): cargo test -p deriva-tensor --lib backward::]
 
-pub mod autograd;
-mod backward;
-pub mod broadcast;
-pub mod elementwise;
-pub mod error;
-pub mod indexing;
-pub mod matmul;
-pub mod ops;
-pub mod reduce;
-pub mod shape;
-pub mod summation;
-pub mod tensor;
+running 2 tests
+test backward::tests::constants_are_left_out_of_the_order ... ok
+test backward::tests::order_lists_each_shared_node_once_after_its_parents ... ok
 
-pub use autograd::Var;
-pub use broadcast::broadcast_shapes;
-pub use error::TensorError;
-pub use indexing::Iter;
-pub use tensor::Tensor;
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 41 filtered out; finished in 0.00s
+
 ```
 
 :::
+
+The milestone 1 example still runs too (`cargo run --quiet --example tensor_autograd`), because the complete files only add operations.
 
 ## Step 4 — Behaviour tests
 
