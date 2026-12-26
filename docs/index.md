@@ -50,6 +50,20 @@ Every topic in Deriva follows the same eight steps, so you always know what come
 7. **Inspection.** Look at what the implementation actually computed.
 8. **Experimentation.** Change things, observe, and record results.
 
+## What you will build
+
+Deriva, a deep-learning engine in seven Rust crates. Each part of the course builds one; the finished product is in the repository's [`deriva/`](https://github.com/prk-Jr/deriva/tree/main/deriva) folder.
+
+| Crate | What it does | Part |
+| --- | --- | --- |
+| `deriva-core` | Finite differences, numerical gradients and gradient descent | [I](/course/implementation/01-numerical-derivatives) |
+| `deriva-autograd` | Scalar computational graphs and reverse-mode automatic differentiation | [II](/course/part-2/implementation/01-building-a-scalar-value) |
+| `deriva-tensor` | Tensors with strided views, broadcasting, reductions, matrix products and autograd | [III](/course/part-3/implementation/01-building-a-tensor-type) |
+| `deriva-nn` | Layers, activations, losses, optimizers, training and evaluation | [IV](/course/part-4/implementation/01-linear-layer) |
+| `deriva-cpu` | Sequential, scoped-thread and Rayon kernels with reproducible reductions | [V](/course/part-5/implementation/01-sequential-tensor-operations) |
+| `deriva-gpu` | Metal compute through wgpu: checked transfers and forward kernels | [VI](/course/part-6/implementation/01-gpu-device-initialization) |
+| `deriva-engine` | Forward graphs over CPU and GPU, fusion, memory release, model archives; the Iris capstone | [VII](/course/part-7/implementation/02-graph-execution)–[VIII](/course/part-8/implementation-experiments/iris-capstone) |
+
 ## What exists today
 
 All eight parts are available. Parts I–VII include theory, complete-file implementation lessons, practice and a checkpoint. Part VIII adds research foundations, advanced theory, implementation experiments and projects.
@@ -64,7 +78,7 @@ All eight parts are available. Parts I–VII include theory, complete-file imple
 - **Research and advanced topics:** [research foundations](/course/part-8/research-foundations/reading-research-papers), advanced theory, [kernel experiments](/course/part-8/implementation-experiments/automatic-kernel-selection), an [end-to-end capstone on the Iris dataset](/course/part-8/implementation-experiments/iris-capstone) and independent projects.
 - **Visual Laboratory:** [eight interactive instruments](/visual-lab/), from functions and derivatives to networks and execution models.
 
-The [Complete Roadmap](/course/roadmap) shows every part and links to its lessons, exercises and projects. The learner builds the Rust engine from the lessons; this repository holds the course.
+The [Complete Roadmap](/course/roadmap) shows every part and links to its lessons, exercises and projects. You build your own Deriva from the lessons; the repository holds the course and the finished product.
 
 </div>
 
