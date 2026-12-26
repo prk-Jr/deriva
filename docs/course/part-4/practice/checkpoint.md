@@ -138,6 +138,7 @@ fn invalid_weights_are_errors() {
     for weights in [
         [0.0, 0.0],           // zero total
         [1.0, -1.0],          // negative
+        [3.0, -1.0],          // negative, with a positive total
         [1.0, f64::NAN],      // NaN
         [1.0, f64::INFINITY], // infinite
         [f64::MAX, f64::MAX], // the total overflows

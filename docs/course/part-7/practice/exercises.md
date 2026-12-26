@@ -328,6 +328,19 @@ fn an_early_output_stays_live() {
 }
 
 #[test]
+fn an_output_read_by_the_next_node_stays_until_the_end() {
+    // Without its extra lease, node 1 would be released once node 2 reads it.
+    let nodes = vec![
+        Op::Input(0),
+        Op::Relu(0),
+        Op::Relu(1),
+        Op::Relu(2),
+        Op::Relu(3),
+    ];
+    check(nodes, 1, &[vector()], 3);
+}
+
+#[test]
 fn dead_results_are_counted_then_released() {
     let nodes = vec![Op::Input(0), Op::Relu(0), Op::Relu(0), Op::Relu(0)];
     check(nodes, 0, &[vector()], 2);
@@ -621,11 +634,12 @@ fn setup() -> (Var, Var, Momentum) {
 
 #[test]
 fn a_restored_state_continues_exactly() {
-    let (w, _, mut uninterrupted) = setup();
+    let (w, b, mut uninterrupted) = setup();
     square_step(&mut uninterrupted);
     let saved = uninterrupted.state();
     square_step(&mut uninterrupted);
     let expected = w.value();
+    let expected_bias = b.value();
 
     let (w2, b2, mut resumed) = setup();
     square_step(&mut resumed);
@@ -636,6 +650,8 @@ fn a_restored_state_continues_exactly() {
     fresh.restore(saved).unwrap();
     square_step(&mut fresh);
     assert_eq!(w3.value(), expected);
+    // Every velocity tensor is restored, not only the first.
+    assert_eq!(b3.value(), expected_bias);
 }
 
 #[test]
@@ -805,7 +821,9 @@ mod checkpoint;
 mod momentum_state;
 
 use checkpoint::TrainingCheckpoint;
-use deriva_nn::{Layer, Linear, NnError, Optimizer, mean_squared_error};
+use deriva_nn::{
+    Activation, Init, Layer, Linear, NnError, Optimizer, Random, Sequential, mean_squared_error,
+};
 use deriva_tensor::{Tensor, Var};
 use momentum_state::Momentum;
 
@@ -894,6 +912,70 @@ fn a_checkpoint_for_another_shape_changes_nothing() {
     ));
     assert_eq!(bits(&model), before);
     assert_eq!(optimizer.state(), velocity);
+}
+
+#[test]
+fn a_checkpoint_with_another_parameter_count_changes_nothing() {
+    let deep = Sequential::mlp(
+        &[2, 3, 1],
+        Activation::Tanh,
+        Init::Xavier,
+        &mut Random::new(1),
+    )
+    .unwrap();
+    let deep_optimizer = Momentum::new(deep.parameters(), 0.05, 0.9).unwrap();
+    let saved = TrainingCheckpoint::capture(&deep, &deep_optimizer);
+
+    let (model, mut optimizer) = start([0.3, -0.2], 0.1);
+    train_step(&model, &mut optimizer);
+    let (before, velocity) = (bits(&model), optimizer.state());
+    assert!(matches!(
+        saved.resume(&model, &mut optimizer),
+        Err(NnError::Shape {
+            op: "checkpoint parameter count",
+            ..
+        })
+    ));
+    assert_eq!(bits(&model), before);
+    assert_eq!(optimizer.state(), velocity);
+}
+
+/// Two parameters with chosen shapes: the first matches a 2-input model's
+/// weight, the second does not match its bias.
+struct Pair(Var, Var);
+
+impl Layer for Pair {
+    fn forward(&self, input: &Var) -> Result<Var, NnError> {
+        Ok(input.clone())
+    }
+
+    fn parameters(&self) -> Vec<Var> {
+        vec![self.0.clone(), self.1.clone()]
+    }
+
+    fn describe(&self) -> String {
+        "pair".to_string()
+    }
+}
+
+#[test]
+fn a_later_shape_mismatch_writes_nothing_before_it() {
+    let (model, optimizer) = start([0.3, -0.2], 0.1);
+    let saved = TrainingCheckpoint::capture(&model, &optimizer);
+    let pair = Pair(
+        Var::new(Tensor::zeros(&[2, 1]).unwrap()),
+        Var::new(Tensor::zeros(&[3]).unwrap()),
+    );
+    let mut pair_optimizer = Momentum::new(pair.parameters(), 0.05, 0.9).unwrap();
+    assert!(matches!(
+        saved.resume(&pair, &mut pair_optimizer),
+        Err(NnError::Shape {
+            op: "checkpoint parameter",
+            ..
+        })
+    ));
+    // The first parameter matched, but nothing may be written before every check passes.
+    assert_eq!(pair.0.value().to_vec(), [0.0, 0.0]);
 }
 ```
 
@@ -987,7 +1069,7 @@ Predict what happens for an output that nothing reads, and for an output that a 
 
 Every planned execution now releases its output: an unread output immediately after it is computed, a read output after its last consumer. The final `take` then finds an empty slot and panics with `the selected output has a lease`.
 
-On the reference run, all four non-ignored tests in `tests/memory.rs` failed with that panic: `chain_drops_previous_values_only_after_consumer_finishes`, `repeated_operands_and_old_output_are_kept`, `unused_results_are_dropped_and_unused_errors_are_kept` and `actual_handle_drops_match_slot_bookkeeping`. The fifth, `metal_last_use_preserves_public_gpu_result`, is ignored without `--ignored`. Every other test binary in the crate passed, because only `execute_planned` uses the lease. The bug is a panic rather than a wrong number because the slot is an `Option` and the code says what it expects with `expect`; a planner that indexed into a plain `Vec` of reused buffers could instead return a value that had already been overwritten.
+On the reference run, all four non-ignored tests in `tests/memory.rs` failed with that panic: `chain_drops_previous_values_only_after_consumer_finishes`, `repeated_operands_and_old_output_are_kept`, `unused_results_are_dropped_and_unused_errors_are_kept` and `actual_handle_drops_match_slot_bookkeeping`. The fifth, `metal_last_use_preserves_public_gpu_result`, is ignored without `--ignored`. Every other test binary in the crate passed (with your `tests/exercise_*` files moved aside; your peak predictor's acceptance tests also call `execute_planned` and would fail with the same panic), because only `execute_planned` uses the lease. The bug is a panic rather than a wrong number because the slot is an `Option` and the code says what it expects with `expect`; a planner that indexed into a plain `Vec` of reused buffers could instead return a value that had already been overwritten.
 
 :::
 

@@ -615,7 +615,7 @@ pub fn argmax(values: &[f64]) -> Option<usize> {
 
 :::
 
-Two details carry the tests. The chunk number from `enumerate` times `CHUNK` turns a local index into a global one; without it the final-chunk test reports `6`. And the winners are folded left to right, never by Rayon's `reduce`, whose tree may put a later chunk on the left. `better` is not symmetric (it keeps its first argument on a tie), so the order of its arguments is part of the result. `reduce` on an empty `Vec` returns `None`, which gives the empty case for free.
+Two details carry the tests. The chunk number from `enumerate` times `CHUNK` turns a local index into a global one; without it the final-chunk test reports `6`. And the winners are folded left to right, an explicit, easy-to-check order. `better` is not symmetric (it keeps its first argument on a tie), so the order of its arguments is part of the result. An order-preserving `reduce_with(better)` would also be correct: Rayon may regroup partial results but always passes the earlier one on the left, and `better` is associative. What would break the first-tie policy is a combine that is not associative or that ignores order. `reduce` on an empty `Vec` returns `None`, which gives the empty case for free.
 
 ::::
 
@@ -795,7 +795,7 @@ On the reference run, two tests failed:
 - `kernels::tests::larger_keeps_nan_from_either_side_and_the_first_of_equals`, the unit test that checks `larger(-0.0, 0.0)` keeps the negative zero;
 - `signed_zero_maximum_keeps_first_tie_across_chunks` in `tests/reductions.rs`, which puts `-0.0` at the end of the first chunk and `0.0` at the start of the second, and requires the bits of `-0.0` from `reductions::max` for 1, 2, 3 and 8 threads.
 
-The other 68 tests and the documentation test still passed. The parallel `max` tests that compare against `sequential::max` do not notice, because both sides now share the changed rule. A test that compares two implementations cannot catch a bug they have in common; only a test of the policy itself, with an input chosen to expose it, can.
+The other 68 tests and the documentation test still passed (counted with your `tests/exercise_*` files moved aside, so only the lesson tests run). The parallel `max` tests that compare against `sequential::max` do not notice, because both sides now share the changed rule. A test that compares two implementations cannot catch a bug they have in common; only a test of the policy itself, with an input chosen to expose it, can.
 
 :::
 
