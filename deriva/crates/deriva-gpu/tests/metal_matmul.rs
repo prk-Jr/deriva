@@ -1,10 +1,10 @@
-//! Check matrix values, tile tails, and degenerate shapes on Metal.
+//! Check matrix values, tile tails, and degenerate shapes on the GPU.
 
 use deriva_gpu::{ComputeError, Gpu, GpuError, MAX_ELEMENTS};
 use deriva_tensor::Tensor;
 
 #[test]
-#[ignore = "requires a physical Metal adapter"]
+#[ignore = "requires a GPU adapter (Metal, Vulkan or DX12)"]
 fn rectangular_tiles_match_the_cpu_reference() {
     let mut gpu = Gpu::new().unwrap();
     let a = Tensor::from_vec((0..153).map(|i| f64::from(i % 9 - 3)).collect(), &[17, 9])
@@ -53,7 +53,7 @@ fn rectangular_tiles_match_the_cpu_reference() {
 }
 
 #[test]
-#[ignore = "requires a physical Metal adapter"]
+#[ignore = "requires a GPU adapter (Metal, Vulkan or DX12)"]
 fn handles_both_kinds_of_empty_product() {
     let mut gpu = Gpu::new().unwrap();
     for (m, k, n) in [(0, 3, 5), (2, 3, 0), (2, 0, 3)] {
@@ -65,7 +65,7 @@ fn handles_both_kinds_of_empty_product() {
 }
 
 #[test]
-#[ignore = "requires a physical Metal adapter"]
+#[ignore = "requires a GPU adapter (Metal, Vulkan or DX12)"]
 fn validates_shapes_output_size_dispatch_and_range() {
     let mut gpu = Gpu::new().unwrap();
     let a = gpu.upload(&Tensor::ones(&[1, 2]).unwrap()).unwrap();

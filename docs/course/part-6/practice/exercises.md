@@ -74,7 +74,7 @@ The next sections ask you to write code, in two progressions: host-side planning
 
 Each task gives a complete acceptance-test file under `crates/deriva-gpu/tests/`. The test file loads your solution from `crates/deriva-gpu/tests/exercises/` with a `#[path]` attribute; Cargo does not treat that folder as a test of its own. Paste the acceptance file, write the solution, then run both commands shown.
 
-Tests that need a Metal adapter are marked `#[ignore]`, like the lessons' hardware tests. The first command runs everything else, on any machine; each task has at least one such test that checks your own code against known values. The second command, with `-- --ignored`, runs the hardware tests on a Mac.
+Tests that need a GPU adapter are marked `#[ignore]`, like the lessons' hardware tests. The first command runs everything else, on any machine; each task has at least one such test that checks your own code against known values. The second command, with `-- --ignored`, runs the hardware tests on a machine with a GPU adapter (Metal on macOS, Vulkan on Linux, Vulkan or DX12 on Windows); the reference results come from an Apple M3.
 
 Only the public API is available from a test crate: `Gpu::upload`, `download`, `add`, `mul`, `relu`, `tanh`, `sum`, `matmul`, `GpuTensor::shape`, `len`, `magnitude_bound`, and the error types. There is no subtraction, broadcasting or scalar multiply on the device.
 
@@ -109,7 +109,7 @@ fn counts_for_the_course_width() {
 }
 
 #[test]
-#[ignore = "requires a physical Metal adapter"]
+#[ignore = "requires a GPU adapter (Metal, Vulkan or DX12)"]
 fn the_final_partial_group_writes_only_valid_indices() {
     let mut gpu = Gpu::new().unwrap();
     let left: Vec<f64> = (0..130).map(f64::from).collect();
@@ -181,7 +181,7 @@ fn other_widths() {
 }
 
 #[test]
-#[ignore = "requires a physical Metal adapter"]
+#[ignore = "requires a GPU adapter (Metal, Vulkan or DX12)"]
 fn a_three_pass_sum_returns_one_exact_scalar() {
     let mut gpu = Gpu::new().unwrap();
     let ones = gpu.upload(&Tensor::ones(&[4097]).unwrap()).unwrap();
@@ -284,7 +284,7 @@ fn the_exercise_5_chain_is_predicted_on_the_host() {
 }
 
 #[test]
-#[ignore = "requires a physical Metal adapter"]
+#[ignore = "requires a GPU adapter (Metal, Vulkan or DX12)"]
 fn predictions_match_the_device_crate_bit_for_bit() {
     let mut gpu = Gpu::new().unwrap();
     let host_a = Tensor::vector(&[0.1, -3.0, 2.5]);
@@ -314,7 +314,7 @@ fn predictions_match_the_device_crate_bit_for_bit() {
 }
 
 #[test]
-#[ignore = "requires a physical Metal adapter"]
+#[ignore = "requires a GPU adapter (Metal, Vulkan or DX12)"]
 fn a_refused_operand_reports_the_predicted_bound() {
     let mut gpu = Gpu::new().unwrap();
     let edge = gpu.upload(&Tensor::scalar(P49)).unwrap();
@@ -437,7 +437,7 @@ fn host_reference_values() {
 }
 
 #[test]
-#[ignore = "requires a physical Metal adapter"]
+#[ignore = "requires a GPU adapter (Metal, Vulkan or DX12)"]
 fn device_matches_host_on_exact_values() {
     let mut gpu = Gpu::new().unwrap();
     let left: Vec<f64> = (0..100).map(|i| f64::from(i % 7) - 3.0).collect();
@@ -458,7 +458,7 @@ cargo test -p deriva-gpu --test exercise_gpu_dot
 cargo test -p deriva-gpu --test exercise_gpu_dot -- --ignored
 ```
 
-The host check is the part that runs in CI on Linux, where `Gpu::new` cannot open a Metal device. It never calls `Gpu::new`. The hardware test uses small integers, so both sides are exact and equality is the right comparison; with fractional inputs the device would round to `f32` first and the test would need a tolerance.
+The host check is the part that runs in the lesson-code CI on Linux, which has no GPU driver, so `Gpu::new` cannot open a device there. It never calls `Gpu::new`. The hardware test uses small integers, so both sides are exact and equality is the right comparison; with fractional inputs the device would round to `f32` first and the test would need a tolerance.
 
 ## 10. Faded: a dense layer with ReLU {#faded-dense-relu}
 
@@ -536,7 +536,7 @@ fn host_layer_refuses_a_broadcast_bias() {
 }
 
 #[test]
-#[ignore = "requires a physical Metal adapter"]
+#[ignore = "requires a GPU adapter (Metal, Vulkan or DX12)"]
 fn device_layer_matches_the_host() {
     let mut gpu = Gpu::new().unwrap();
     let (x, w, bias) = fixture();
@@ -553,7 +553,7 @@ fn device_layer_matches_the_host() {
 }
 
 #[test]
-#[ignore = "requires a physical Metal adapter"]
+#[ignore = "requires a GPU adapter (Metal, Vulkan or DX12)"]
 fn device_layer_refuses_a_row_bias_and_keeps_empty_batches() {
     let mut gpu = Gpu::new().unwrap();
     let (x, w, _) = fixture();
@@ -661,7 +661,7 @@ fn host_reference_values() {
 }
 
 #[test]
-#[ignore = "requires a physical Metal adapter"]
+#[ignore = "requires a GPU adapter (Metal, Vulkan or DX12)"]
 fn device_matches_host_including_the_tail() {
     let mut gpu = Gpu::new().unwrap();
     let mut prediction = vec![2.0; 64];
@@ -684,7 +684,7 @@ fn device_matches_host_including_the_tail() {
 }
 
 #[test]
-#[ignore = "requires a physical Metal adapter"]
+#[ignore = "requires a GPU adapter (Metal, Vulkan or DX12)"]
 fn device_refuses_mismatched_shapes_and_large_values() {
     let mut gpu = Gpu::new().unwrap();
     let column = gpu.upload(&Tensor::zeros(&[2, 1]).unwrap()).unwrap();
@@ -769,7 +769,7 @@ In a scratch copy of the Part VI project, change one expression in `groups_for` 
 let groups = u32::try_from(items / width).map_err(|_| ComputeError::DispatchLimit)?;
 ```
 
-Integer division rounds down, so 130 values get 2 groups instead of 3. Predict, for each kernel, what happens to an input whose length is not a multiple of the workgroup width, and to one shorter than a single group. Move your `tests/exercise_*` files aside first (one of them also sums a short input and would hang), then run the commands below and restore everything afterwards. Run the Metal test binaries one at a time: run together, Cargo stops at the first one that hangs.
+Integer division rounds down, so 130 values get 2 groups instead of 3. Predict, for each kernel, what happens to an input whose length is not a multiple of the workgroup width, and to one shorter than a single group. Move your `tests/exercise_*` files aside first (one of them also sums a short input and would hang), then run the commands below and restore everything afterwards. Run the hardware test binaries one at a time: run together, Cargo stops at the first one that hangs.
 
 ```bash
 cargo test -p deriva-gpu --no-fail-fast
@@ -819,7 +819,7 @@ Answer from memory first. Each question joins an earlier part to the GPU.
 - [ ] Work out each global and local index in the tail cases.
 - [ ] Compare a known exact case before testing rounded inputs.
 - [ ] Explain the different roles of device-side arithmetic and host-side admission.
-- [ ] Pass the host tests of exercises 7, 8, 10 and 11 with your own code, and the hardware tests if you have a Mac.
+- [ ] Pass the host tests of exercises 7, 8, 10 and 11 with your own code, and the hardware tests if you have a GPU adapter.
 
 ## Next
 

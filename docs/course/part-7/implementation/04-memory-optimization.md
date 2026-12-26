@@ -249,7 +249,7 @@ fn unused_results_are_dropped_and_unused_errors_are_kept() {
 }
 
 #[test]
-#[ignore = "requires an Apple Metal adapter; run the documented hardware command"]
+#[ignore = "requires a GPU adapter (Metal, Vulkan or DX12); run the documented hardware command"]
 fn metal_last_use_preserves_public_gpu_result() {
     let g = Graph::new(
         vec![
@@ -267,7 +267,7 @@ fn metal_last_use_preserves_public_gpu_result() {
         Tensor::from_vec(vec![0.1, -0.5, 0.125, 0.875], &[2, 2]).unwrap(),
         Tensor::from_vec(vec![0.2, 0.75, -0.25, -0.375], &[2, 2]).unwrap(),
     ];
-    let mut gpu = Gpu::new().expect("a physical Metal adapter is required");
+    let mut gpu = Gpu::new().expect("a GPU adapter is required");
     let (got, stats) = g.execute_planned(&mut gpu, &inputs).unwrap();
     let cpu = g.execute(&mut CpuBackend::Reference, &inputs).unwrap();
     assert_eq!(stats.peak_live_values, 4);
@@ -440,7 +440,7 @@ planned: [0.0, 2.0]
 
 :::
 
-Run the hardware test directly on a Mac with a physical Metal adapter.
+Run the hardware test directly on a machine with a GPU adapter (Metal on macOS, Vulkan on Linux, Vulkan or DX12 on Windows; the course recorded its runs on Apple M3 with Metal).
 
 ```bash
 cargo test -p deriva-engine --test memory metal_last_use_preserves_public_gpu_result -- --ignored

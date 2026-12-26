@@ -9,7 +9,7 @@ Programmers who are comfortable reading code but whose mathematics is rusty or w
 :::
 
 ::: info Part VI platform and scope
-The GPU path requires macOS with a physical Metal adapter. It was tested on Apple M3 and runs forward operations on `f32` tensors. Autograd stays on the CPU. On other platforms the crate builds, hardware tests are ignored by default, and `Gpu::new()` returns `UnsupportedPlatform`. After [Part VI lesson 6](/course/part-6/implementation/06-cpu-gpu-backend-comparison), `cargo run --quiet -p deriva-gpu --example gpu_compare -- --cpu` runs the CPU-only example. Part VII’s Metal path uses the Part VI backend. If Cargo reports that a dependency requires Rust 1.87, run `rustup update`.
+The GPU path needs a GPU adapter: Metal on macOS, Vulkan on Linux, or Vulkan or DX12 on Windows. Its recorded results come from Metal on Apple M3, a CI job is set up to run its hardware tests on Linux through a software Vulkan driver, and DX12 has not been run. It runs forward operations on `f32` tensors. Autograd stays on the CPU. Without an adapter the crate builds, hardware tests are ignored by default, and `Gpu::new()` returns an error. After [Part VI lesson 6](/course/part-6/implementation/06-cpu-gpu-backend-comparison), `cargo run --quiet -p deriva-gpu --example gpu_compare -- --cpu` runs the CPU-only example. Part VII’s GPU path uses the Part VI backend. If Cargo reports that a dependency requires Rust 1.87, run `rustup update`.
 :::
 
 ## What to do first

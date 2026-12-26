@@ -1,0 +1,88 @@
+name: GPU tests (software Vulkan)
+
+# Runs the opt-in hardware tests (#[ignore]) of deriva-gpu and deriva-engine
+# on Linux, through wgpu's Vulkan backend on Mesa's lavapipe, a Vulkan driver
+# that executes on the CPU. It checks that the GPU code selects and opens a
+# Vulkan adapter and that every kernel test passes there. It says nothing
+# about speed, and lavapipe's floating-point results are not those of a
+# physical GPU: the float probe's printed rows are a lavapipe observation.
+# Metal results stay a manual check on a Mac (the lessons record Apple M3).
+#
+# Not a required check: leave it out of the branch protection rules.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'deriva/**'
+      - '.github/workflows/gpu.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'deriva/**'
+      - '.github/workflows/gpu.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gpu-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lavapipe:
+    name: GPU tests on lavapipe (Vulkan on the CPU)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: deriva
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the Vulkan loader, Mesa's Vulkan drivers and vulkaninfo
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends libvulkan1 mesa-vulkan-drivers vulkan-tools
+      - name: Use only the lavapipe driver
+        # Mesa ships several Vulkan drivers; only lavapipe works without a GPU.
+        # VK_DRIVER_FILES (and the older VK_ICD_FILENAMES) make the loader
+        # load just that one.
+        run: |
+          icd=""
+          for f in /usr/share/vulkan/icd.d/lvp_icd*.json; do
+            if [ -f "$f" ]; then icd="$f"; break; fi
+          done
+          if [ -z "$icd" ]; then
+            echo "No lavapipe ICD found in /usr/share/vulkan/icd.d:" >&2
+            ls -l /usr/share/vulkan/icd.d >&2 || true
+            exit 1
+          fi
+          echo "Using $icd"
+          echo "VK_DRIVER_FILES=$icd" >> "$GITHUB_ENV"
+          echo "VK_ICD_FILENAMES=$icd" >> "$GITHUB_ENV"
+      - name: Show the Vulkan device (wgpu hides drivers whose conformance version is 0)
+        run: vulkaninfo --summary
+      - name: Install stable Rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustc --version
+          cargo --version
+      - name: Cache Cargo downloads and build output
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            deriva/target
+          key: gpu-${{ runner.os }}-${{ hashFiles('deriva/Cargo.lock', 'deriva/**/*.rs', 'deriva/**/Cargo.toml') }}
+          restore-keys: gpu-${{ runner.os }}-
+      - name: Open the device and print the selected adapter
+        run: cargo run --locked --quiet -p deriva-gpu --example gpu_device
+      - name: Run the opt-in GPU tests (deriva-gpu, deriva-engine)
+        # --nocapture prints the float probe's rows for this driver.
+        run: cargo test --locked -p deriva-gpu -p deriva-engine -- --ignored --nocapture

@@ -210,7 +210,7 @@ Creating a new matrix connection type would require reuploading buffers or inven
 ::: code-group
 
 ```rust [crates/deriva-gpu/src/lib.rs]
-//! Compute kernels for the Part VI Metal lessons.
+//! Compute kernels for the Part VI GPU lessons.
 
 mod compute;
 mod device;
@@ -246,8 +246,8 @@ mod probe;
 | `usize::MAX` | Use an empty input with a huge axis because the output can overflow during size calculation without allocating huge input buffers. |
 | `MAX_ELEMENTS` | Construct a separate cap violation so it is checked independently of arithmetic overflow. |
 | `matches!` | Require the expected shape, length, dispatch, arithmetic or ownership error. |
-| `#[ignore]` | Require explicit opt-in because these value and validation checks run on Metal. [Kinds of tests](/course/theory/08-rust-building-blocks#_8-three-kinds-of-tests) |
-| `Gpu::new()` | Use actual Metal device selection so the tests exercise the learner's hardware path. |
+| `#[ignore]` | Require explicit opt-in because these value and validation checks run on a real adapter. [Kinds of tests](/course/theory/08-rust-building-blocks#_8-three-kinds-of-tests) |
+| `Gpu::new()` | Use the actual backend and adapter selection so the tests exercise the learner's hardware path. |
 | `unwrap()` | Fail an explicitly requested hardware test at the first expected-success call that fails. |
 
 Square or symmetric matrices could let a row/column swap or incorrect right-hand stride pass. A single 8-wide strip cannot exercise reuse of the same workgroup storage in a later strip. Inspecting only a result's shape would miss both classes of shader error.
@@ -255,13 +255,13 @@ Square or symmetric matrices could let a row/column swap or incorrect right-hand
 ::: code-group
 
 ```rust [crates/deriva-gpu/tests/metal_matmul.rs]
-//! Check matrix values, tile tails, and degenerate shapes on Metal.
+//! Check matrix values, tile tails, and degenerate shapes on the GPU.
 
 use deriva_gpu::{ComputeError, Gpu, GpuError, MAX_ELEMENTS};
 use deriva_tensor::Tensor;
 
 #[test]
-#[ignore = "requires a physical Metal adapter"]
+#[ignore = "requires a GPU adapter (Metal, Vulkan or DX12)"]
 fn rectangular_tiles_match_the_cpu_reference() {
     let mut gpu = Gpu::new().unwrap();
     let a = Tensor::from_vec((0..153).map(|i| f64::from(i % 9 - 3)).collect(), &[17, 9])
@@ -310,7 +310,7 @@ fn rectangular_tiles_match_the_cpu_reference() {
 }
 
 #[test]
-#[ignore = "requires a physical Metal adapter"]
+#[ignore = "requires a GPU adapter (Metal, Vulkan or DX12)"]
 fn handles_both_kinds_of_empty_product() {
     let mut gpu = Gpu::new().unwrap();
     for (m, k, n) in [(0, 3, 5), (2, 3, 0), (2, 0, 3)] {
@@ -322,7 +322,7 @@ fn handles_both_kinds_of_empty_product() {
 }
 
 #[test]
-#[ignore = "requires a physical Metal adapter"]
+#[ignore = "requires a GPU adapter (Metal, Vulkan or DX12)"]
 fn validates_shapes_output_size_dispatch_and_range() {
     let mut gpu = Gpu::new().unwrap();
     let a = gpu.upload(&Tensor::ones(&[1, 2]).unwrap()).unwrap();
@@ -424,7 +424,7 @@ For an input pair of shapes `[9, 17]` and `[17, 11]`, trace invocation `(x = 10,
 
 - [ ] Calculate the grid and describe all three kinds of partial tile.
 - [ ] Explain each of the two barriers and why both are outside the edge guards.
-- [ ] Run the explicit Metal test and verify the zero-inner behavior.
+- [ ] Run the explicit hardware test and verify the zero-inner behavior.
 
 ## Next
 
