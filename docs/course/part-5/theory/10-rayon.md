@@ -44,6 +44,23 @@ This guarantee is about the result collection, not side effects. Printing inside
 
 `ThreadPoolBuilder::new()` creates a configuration builder. `.num_threads(p)` sets an upper bound on the number of threads the pool starts when `p > 0`. Zero lets Rayon choose. `.build()` returns a `Result<ThreadPool, ThreadPoolBuildError>` because pool creation can fail. `pool.install(|| computation())` executes the closure within that pool’s context so nested parallel iterator operations use it. An ordinary caller outside Rayon waits for the installed job to return. A Rayon worker calling into another pool can service work in its own pool while waiting. Neither case pins jobs to particular cores. In `small_tensors_stay_on_the_calling_thread`, the below-threshold wrapper calls the sequential map on the external test thread, while the at-threshold wrapper invokes Rayon and its pool workers call the closure. [ThreadPool::install](https://docs.rs/rayon/1.12.0/rayon/struct.ThreadPool.html#method.install) · [ThreadPoolBuilder](https://docs.rs/rayon/1.12.0/rayon/struct.ThreadPoolBuilder.html)
 
+Each snippet is a complete program. Rayon snippets need a package that depends on `rayon = "1.12.0"`, as `deriva-cpu` does from [the parallel lesson](../implementation/02-parallel-tensor-operations); save one as `examples/try_it.rs` there and run `cargo run -p deriva-cpu --example try_it`.
+
+```rust
+use rayon::ThreadPoolBuilder;
+use rayon::prelude::*;
+
+fn main() -> Result<(), rayon::ThreadPoolBuildError> {
+    let pool = ThreadPoolBuilder::new().num_threads(2).build()?;
+    // Parallel iterators inside `install` run on this pool, not the global one.
+    let sum: f64 = pool.install(|| (1..=100).into_par_iter().map(f64::from).sum());
+    println!("{} threads, sum {sum}", pool.current_num_threads());
+    Ok(())
+}
+```
+
+It prints `2 threads, sum 5050`. The sum is exact in any grouping because every partial is an integer below $2^{53}$; with arbitrary floats, the grouping would matter.
+
 Build a custom pool once outside a timed steady-state loop when measuring reusable-pool kernel work. Include its construction only in a separately labelled end-to-end question that requires it. The global pool is convenient for ordinary calls but is initialized once; repeatedly calling `build_global` is not a way to change worker count between measurements. Separate local pools make worker-count experiments explicit.
 
 **Oversubscription** occurs when more runnable workers compete for resources than the workload can effectively use. Multiple custom pools, concurrent benchmarks or a threaded BLAS called from Rayon can create it. More threads can increase scheduling and contention costs rather than throughput. This milestone does not run multiple heavy benchmark processes concurrently.
@@ -53,6 +70,28 @@ Build a custom pool once outside a timed steady-state loop when measuring reusab
 `map_init(init, operation)` initializes mutable state for groups of iterator work, then passes `&mut state` to operations. `for_each_init` does the same for side effects. Axis reductions use this to reuse a `Vec<f64>` lane buffer; packed matmul uses it for an A-panel buffer. `Vec::clear()` removes elements while retaining capacity; resizing or extending can reuse that storage. Reuse avoids allocating a fresh vector for every lane or block.
 
 The state is per job's work grouping, not a stable thread-local object. Rayon may invoke initialization multiple times; do not expect exactly one buffer per worker or assign persistent worker IDs through it. `with_min_len(n)` on an indexed iterator prevents further splits that would produce chunks shorter than `n` *iterator items*. The original iterator can already be shorter than `n`. On a lane-index iterator those items are lanes; on chunk iterators they are chunks. This influences granularity without promising a particular schedule. [ParallelIterator's initialization adapters](https://docs.rs/rayon/1.12.0/rayon/iter/trait.ParallelIterator.html#method.map_init) describe the state model.
+
+The snippet below finds each row's median with one reusable scratch vector per piece of work instead of one allocation per row:
+
+```rust
+use rayon::prelude::*;
+
+fn main() {
+    let rows = vec![vec![3.0, 1.0, 2.0], vec![9.0, 7.0, 8.0]];
+    let medians: Vec<f64> = rows
+        .par_iter()
+        .map_init(Vec::new, |scratch: &mut Vec<f64>, row| {
+            scratch.clear(); // keeps the capacity from earlier rows
+            scratch.extend_from_slice(row);
+            scratch.sort_by(f64::total_cmp);
+            scratch[scratch.len() / 2]
+        })
+        .collect();
+    println!("{medians:?}");
+}
+```
+
+It prints `[2.0, 8.0]`. How many times `Vec::new` runs depends on how Rayon splits the work, which is why the closure clears the buffer before every row.
 
 ## 5. Observe workers and panics in tests {#parallel-test-primitives}
 

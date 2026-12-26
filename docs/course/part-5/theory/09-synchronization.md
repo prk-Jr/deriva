@@ -32,6 +32,30 @@ Imagine a shared total initially 0. Two workers both read 0, compute 0+1, then s
 
 `Mutex<T>` is a mutual-exclusion wrapper. `lock()` returns a `LockResult<MutexGuard<T>>`. The guard provides access to the protected value, and dropping the guard releases the lock. In `let mut total = mutex.lock().unwrap(); *total += x;`, the local binding is a guard, not an owned copy of the floating-point number. Keep its lifetime as short as the protected operation requires.
 
+The guard's lifetime is the lock's lifetime. Each worker below sums its part first and locks only to add one partial, so the lock is held for one addition. Each snippet on this page is a complete program; save it as `examples/try_it.rs` in any package and run `cargo run --example try_it`.
+
+```rust
+use std::sync::Mutex;
+use std::thread;
+
+fn main() {
+    let total = Mutex::new(0.0_f64);
+    thread::scope(|scope| {
+        for part in [[1.0, 2.0], [3.0, 4.0]] {
+            let total = &total;
+            scope.spawn(move || {
+                let partial: f64 = part.iter().sum(); // computed without the lock
+                let mut guard = total.lock().unwrap(); // the lock is held from here
+                *guard += partial;
+            }); // until `guard` is dropped at the end of the closure
+        }
+    });
+    println!("{}", total.into_inner().unwrap());
+}
+```
+
+It prints `10`. Locking before the `sum` would hold the lock for the whole loop and serialize the workers.
+
 A panic while holding the lock normally marks it **poisoned**; subsequent locks return an error so callers can decide whether protected invariants need repair. `unwrap()` deliberately propagates that error as a panic in our demonstration rather than claiming recovery. Rust documents poisoning as an advisory mechanism, not a substitute for safety guarantees. [Mutex documentation](https://doc.rust-lang.org/std/sync/struct.Mutex.html) explains guard ownership and poison handling.
 
 `Arc<Mutex<f64>>` allows owned sharing of a protected total across ordinary spawned threads. Scoped workers may borrow a `Mutex<f64>` without Arc when its lifetime already covers them. The simpler alternative, disjoint outputs or private partial sums, avoids contended shared mutation. `RefCell` checks borrows only within its single-threaded use model; it is not a replacement for a mutex across threads.
@@ -43,6 +67,29 @@ A lock per added element serializes updates and can cause waiting and cache-line
 An **atomic operation** appears indivisible with respect to the relevant concurrent accesses. Rust provides atomic integer and boolean types on supporting targets. `AtomicUsize::fetch_add(1, ordering)` can count events without a mutex. It does not provide a portable `f64` `fetch_add` counterpart in this milestone; converting a float to integer bits and adding those bits is not floating-point addition.
 
 An atomic's **memory ordering** controls its relationship to other memory accesses. `Relaxed` preserves atomicity of that operation without publishing unrelated writes. `Release` and a corresponding `Acquire` can establish visibility of preceding writes when the acquire observes the publication; `AcqRel` combines roles for read-modify-write. `SeqCst` additionally constrains participating operations with a single sequentially consistent ordering. These choices are semantic requirements, not a ranking of numerical accuracy. [Rust's Ordering variants](https://doc.rust-lang.org/std/sync/atomic/enum.Ordering.html) define their guarantees.
+
+Four workers count 1,000 events each with relaxed increments:
+
+```rust
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::thread;
+
+fn main() {
+    let calls = AtomicUsize::new(0);
+    thread::scope(|scope| {
+        for _ in 0..4 {
+            scope.spawn(|| {
+                for _ in 0..1000 {
+                    calls.fetch_add(1, Ordering::Relaxed);
+                }
+            });
+        }
+    }); // joining the workers makes every increment visible here
+    println!("{}", calls.load(Ordering::Relaxed));
+}
+```
+
+It prints `4000`. Every run gives 4000, because each `fetch_add` is indivisible; a plain `usize` behind `&mut` would not even compile here.
 
 For an event counter whose final value is inspected after all workers join, relaxed increments can suffice: the counter is not being used to publish a separate data buffer, and joining provides the completion boundary. Changing an output-ready flag to relaxed because it seems faster can break a publication protocol. Use library synchronization rather than inventing one here. An `Arc`'s internal atomic reference count likewise does not make arbitrary updates to its contents synchronized.
 
