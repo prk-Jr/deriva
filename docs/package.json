@@ -12,6 +12,7 @@
     "test": "node --test \".vitepress/theme/lib/*.test.ts\" \"scripts/*.test.mjs\"",
     "verify:code": "node scripts/verify-lesson-code.mjs",
     "check:links": "node scripts/check-links.mjs",
+    "check:external": "node scripts/check-external-links.mjs",
     "test:e2e": "playwright test",
     "reference:check": "node scripts/reference-engine.mjs check",
     "reference:write": "node scripts/reference-engine.mjs write",
