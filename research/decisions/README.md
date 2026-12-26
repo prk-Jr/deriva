@@ -25,5 +25,6 @@ Each significant technical decision gets a numbered record: its context, the dec
 | [0019](0019-the-product.md) | Present the engine as the product the course builds | Accepted |
 | [0020](0020-gpu-portability.md) | Portable backend selection for the Part VI GPU code | Accepted |
 | [0021](0021-attention-from-existing-ops.md) | Attention and transformers from existing operations (Part X) | Accepted |
+| [0022](0022-convolution-from-selection-matrices.md) | Build convolution from constant selection matrices, without new autograd operations (Part IX) | Accepted |
 
 The documentation site includes these files on its [Decision records](../../docs/architecture/decisions.md) page.

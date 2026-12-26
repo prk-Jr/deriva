@@ -256,6 +256,15 @@ next:
 - **Related.** [Loss](/glossary/g-m#loss), [hyperparameter](/glossary/g-m#hyperparameter).
 - **Introduced in.** [Partial Derivatives](/course/theory/04-partial-derivatives#computing).
 
+### Parameter sharing
+
+- **Definition.** Using one parameter in many places of the same computation.
+- **Intuition.** One detector, reused at every position.
+- **Mathematics.** The shared parameter's gradient is the sum of its contributions from every use.
+- **Programming.** Every position of every image uses `Conv2d`'s one weight matrix.
+- **Related.** [Filter](/glossary/d-f#filter), [translation equivariance](/glossary/s-z#translation-equivariance).
+- **Introduced in.** [Channels, Filters and Parameter Sharing](/course/part-9/theory/03-channels-filters-and-sharing#sharing).
+
 ### Partial derivative
 
 - **Definition.** The derivative with respect to one input, with the others held fixed.
@@ -315,6 +324,14 @@ next:
 - **Related.** [Cross-entropy](/glossary/a-c#cross-entropy).
 - **Introduced in.** [Training Language Models](/course/part-10/theory/07-training-language-models#perplexity).
 
+### Pixel
+
+- **Definition.** One sample of an image at one position (picture element).
+- **Intuition.** One square of the grid.
+- **Programming.** In Deriva, one number per channel, at $c\,HW + yW + x$ in an image row.
+- **Related.** [Image channel](/glossary/g-m#image-channel).
+- **Introduced in.** [Images as Tensors](/course/part-9/theory/01-images-as-tensors#pixels).
+
 ### Poisoning
 
 - **Definition.** An advisory indication that a panic occurred while a mutex was held.
@@ -323,6 +340,14 @@ next:
 - **Programming.** `lock` returns an error; the caller chooses recovery or propagation.
 - **Related.** [Mutex](/glossary/g-m#mutex).
 - **Introduced in.** [Part V](/course/part-5/theory/09-synchronization#mutex).
+
+### Pooling
+
+- **Definition.** Summarising each window of each channel by one number, with no parameters.
+- **Intuition.** Shrink the map and keep its gist.
+- **Programming.** `AvgPool2d`; max pooling in the checkpoint.
+- **Related.** [Average pooling](/glossary/a-c#average-pooling), [max pooling](/glossary/g-m#max-pooling).
+- **Introduced in.** [Pooling and CNN Architecture](/course/part-9/theory/06-pooling-and-cnn-architecture#pooling).
 
 ### Position-wise feedforward network
 
@@ -489,6 +514,15 @@ next:
 - **Programming.** `f64` approximates real numbers but can represent only finitely many of them.
 - **Related.** [Floating-point number](/glossary/d-f#floating-point-number).
 - **Introduced in.** [Understanding Functions §2](/course/theory/01-functions#_2-reading-the-notation).
+
+### Receptive field
+
+- **Definition.** The region of the input that can influence one output.
+- **Intuition.** How far one unit can see.
+- **Mathematics.** $r \leftarrow r + (k-1)j$, $j \leftarrow js$ layer by layer, from $r = j = 1$.
+- **Programming.** The capstone's second convolution sees $8 \times 8$.
+- **Related.** [Convolution stride](/glossary/a-c#convolution-stride).
+- **Introduced in.** [Convolution and Cross-Correlation](/course/part-9/theory/02-convolution#receptive-field).
 
 ### Reduction
 

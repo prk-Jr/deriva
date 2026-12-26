@@ -412,6 +412,14 @@ next:
 - **Related.** [Input](/glossary/g-m#input).
 - **Introduced in.** [Part IV theory](/course/part-4/theory/01-what-is-a-neuron#weighted-sum).
 
+### Feature map
+
+- **Definition.** The grid of one filter's responses at every position of an image.
+- **Intuition.** A map of where the filter's pattern appears.
+- **Programming.** One output channel of `Conv2d`.
+- **Related.** [Filter](#filter), [feature](/glossary/d-f#feature).
+- **Introduced in.** [Convolution and Cross-Correlation](/course/part-9/theory/02-convolution#sliding).
+
 ### Feedforward network
 
 - **Definition.** A network whose forward computation moves from inputs toward outputs without feedback loops in that computation.
@@ -420,6 +428,15 @@ next:
 - **Programming.** Sequential evaluates its ordered layers.
 - **Related.** [Multilayer perceptron](/glossary/g-m#multilayer-perceptron).
 - **Introduced in.** [Part IV theory](/course/part-4/theory/04-layers-and-networks#architecture).
+
+### Filter
+
+- **Definition.** A small grid of weights, one $k \times k$ grid per input channel, slid over an image by a convolutional layer.
+- **Intuition.** A pattern detector applied everywhere.
+- **Mathematics.** $C k^2$ weights and one bias; a layer of $F$ filters has $(C k^2 + 1)F$ parameters.
+- **Programming.** One column of `Conv2d`'s `[C·k·k, F]` weight. Often called a kernel elsewhere; the course reserves [kernel](/glossary/g-m#kernel) for compute routines.
+- **Related.** [Feature map](#feature-map), [parameter sharing](/glossary/n-r#parameter-sharing).
+- **Introduced in.** [Convolution and Cross-Correlation](/course/part-9/theory/02-convolution#sliding).
 
 ### Finite difference
 

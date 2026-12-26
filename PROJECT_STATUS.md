@@ -24,7 +24,7 @@ Also published:
 - **Visual Laboratory:** all eight planned instruments (Function, Derivative and Gradient explorers; Computational Graph Inspector; Backpropagation Animator; Tensor Explorer; Neural Network Playground; CPU/GPU Execution Inspector).
 - **Learning Journey:** start, how-to-use, roadmap and progress pages, with opt-in, browser-local completion tracking and no percentages.
 - **Engineering Workshop:** every planned page, including Benchmarking, is published.
-- **Reference Library:** glossary of 461 terms, notation, Rust concepts, algorithms, technology decisions, bibliography.
+- **Reference Library:** glossary of 486 terms, notation, Rust concepts, algorithms, technology decisions, bibliography.
 - **Research Journal:** questions, experiments, findings, future investigations.
 - **Decision records:** 0001–0018.
 
@@ -264,7 +264,11 @@ Part VIII gains four implementation experiments, each linked from its theory pag
 
 ## Part X: Attention and Transformers (2026-12-26)
 
-Part X adds 7 theory lessons, 5 implementation lessons and practice pages (exercises, 9 experiments, a checkpoint with six debugging bugs) for a new crate, `deriva-attention`, built only from existing `Var` operations (decision 0021): one-hot embeddings, sinusoidal positions, a masked stable softmax, multi-head attention, layer norm with the square root composed from `exp` and `ln`, a pre-norm transformer block, a k-back task and a character language model trained on a public-domain excerpt of the Declaration of Independence. No earlier crate or lesson changed and no dependency was added. Verified on Apple M3: `verify:code` for Parts I–VIII and X (49 lessons, 47 outputs, 17 milestones), `verify:practice` (13 pages), the Part X checkpoint bugs, and 36 of 36 mutants killed. Training outputs are `Output of (macOS)` (platform maths); Linux runs them without comparing. Part IX (Convolutional Networks) is listed as Upcoming until its pages are published. 43 glossary terms were added.
+Part X adds 7 theory lessons, 5 implementation lessons and practice pages (exercises, 9 experiments, a checkpoint with six debugging bugs) for a new crate, `deriva-attention`, built only from existing `Var` operations (decision 0021): one-hot embeddings, sinusoidal positions, a masked stable softmax, multi-head attention, layer norm with the square root composed from `exp` and `ln`, a pre-norm transformer block, a k-back task and a character language model trained on a public-domain excerpt of the Declaration of Independence. No earlier crate or lesson changed and no dependency was added. Verified on Apple M3: `verify:code` for Parts I–VIII and X (49 lessons, 47 outputs, 17 milestones), `verify:practice` (13 pages), the Part X checkpoint bugs, and 36 of 36 mutants killed. Training outputs are `Output of (macOS)` (platform maths); Linux runs them without comparing. 43 glossary terms were added.
+
+## Part IX: Convolutional Networks (2026-12-26)
+
+Part IX adds 6 theory lessons, 5 implementation lessons and practice pages (exercises, experiments, and a checkpoint that builds max pooling from existing operations, with five debugging bugs) for a new crate, `deriva-vision`, built from existing `Var` operations (decision 0022): patch extraction as a `matmul` with a constant 0/1 selection matrix, a `Conv2d` layer, average pooling as a constant matrix, and seeded synthetic 8×8 shape images. In the capstone, with settings fixed before the first run, a CNN with global average pooling (1,316 parameters) classified shapes at unseen positions with accuracy 0.835 against 0.225 for an MLP (1,315 parameters) and 0.270 for a CNN with a flattened head; over model seeds 1–10 the CNN scored 0.820–0.935 and the other two 0.200–0.365 (chance 0.25). No earlier crate or lesson changed and no dependency was added. Verified on Apple M3: `verify:code` for Parts I–IX (49 lessons, 46 outputs, 13 milestones), `verify:practice`, the Part IX checkpoint bugs, and 40 of 41 mutants killed (the survivor is caught by recorded outputs). Trained outputs are `Output of (macOS)`. 25 glossary terms were added.
 
 ## Known limitations and open decisions
 

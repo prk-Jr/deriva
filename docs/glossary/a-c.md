@@ -249,6 +249,15 @@ next:
 - **Related.** [Greedy decoding](/glossary/g-m#greedy-decoding), [temperature](/glossary/s-z#temperature), [context window](#context-window).
 - **Introduced in.** [Training Language Models](/course/part-10/theory/07-training-language-models#generation).
 
+### Average pooling
+
+- **Definition.** Pooling that replaces each window of each channel by the mean of its values.
+- **Intuition.** A blur followed by keeping every $s$-th value.
+- **Mathematics.** $Y[o_y,o_x] = \frac{1}{k^2}\sum_{d_y,d_x} X[o_y s + d_y, o_x s + d_x]$; linear, so a product with a constant matrix; each pixel receives $1/k^2$ of each covering window's gradient.
+- **Programming.** `AvgPool2d`, a product with `averaging_matrix`.
+- **Related.** [Pooling](/glossary/n-r#pooling), [global average pooling](/glossary/g-m#global-average-pooling).
+- **Introduced in.** [Pooling and CNN Architecture](/course/part-9/theory/06-pooling-and-cnn-architecture#pooling).
+
 ### Axis
 
 - **Definition.** One direction of a tensor, numbered from 0.
@@ -549,6 +558,15 @@ next:
 - **Related.** [Callback](#callback), [synchronization](/glossary/s-z#synchronization).
 - **Introduced in.** [GPU Synchronization](/course/part-6/theory/09-gpu-synchronization#rust-concurrency).
 
+### Channels-first order
+
+- **Definition.** Storing an image's numbers channel by channel, each channel row by row: axes $(C, H, W)$ in row-major order.
+- **Intuition.** All of the red picture, then all of the green, then all of the blue.
+- **Mathematics.** Pixel $(y, x)$ of channel $c$ is at $c\,HW + yW + x$.
+- **Programming.** Deriva's image rows; a reshape to `[B·C, H·W]` puts one channel per row without copying. The alternative is channels-last, $(H, W, C)$.
+- **Related.** [Row-major order](/glossary/n-r#row-major-order), [image channel](/glossary/g-m#image-channel).
+- **Introduced in.** [Images as Tensors](/course/part-9/theory/01-images-as-tensors#layout).
+
 ### Checked arithmetic
 
 - **Definition.** Arithmetic that reports overflow instead of wrapping.
@@ -598,6 +616,15 @@ next:
 - **Programming.** Like a declared return type.
 - **Related.** [Domain](/glossary/d-f#domain), [range](/glossary/n-r#range).
 - **Introduced in.** [Understanding Functions §3](/course/theory/01-functions#_3-domain-codomain-and-range).
+
+### col2im
+
+- **Definition.** The reverse of im2col: adding each value of a patch matrix back to the image position it was copied from.
+- **Intuition.** Scatter with addition; pixels in several windows collect several values.
+- **Mathematics.** Multiplication by the transposed selection matrix, $g S^\top$.
+- **Programming.** Not a separate function in Deriva: `Var::matmul`'s backward rule computes it.
+- **Related.** [im2col](/glossary/g-m#im2col), [transposed selection](/glossary/s-z#transposed-selection).
+- **Introduced in.** [Backpropagation Through Convolution](/course/part-9/theory/05-backpropagation-through-convolution#transposed-selection).
 
 ### Collective
 
@@ -746,6 +773,32 @@ next:
 - **Related.** [Divergence](/glossary/d-f#divergence), [gradient descent](/glossary/g-m#gradient-descent).
 - **Introduced in.** [Gradients](/course/theory/05-gradients#stopping).
 
+### Convolution
+
+- **Definition.** In mathematics and signal processing, sliding a flipped filter over a signal and summing products; in deep learning, the name used for cross-correlation.
+- **Intuition.** A weighted average that moves along the signal.
+- **Mathematics.** $(X * K)[i,j] = \sum_{m,n} X[i-m, j-n]\,K[m,n]$; commutative and associative.
+- **Programming.** `Conv2d` computes cross-correlation, as deep-learning libraries do.
+- **Related.** [Cross-correlation](#cross-correlation), [filter](/glossary/d-f#filter).
+- **Introduced in.** [Convolution and Cross-Correlation](/course/part-9/theory/02-convolution#flip).
+
+### Convolution stride
+
+- **Definition.** The distance, in pixels, between neighbouring positions of a sliding window.
+- **Intuition.** How far the filter jumps each time.
+- **Mathematics.** $s$ in $O = \lfloor (N + 2p - k)/s \rfloor + 1$.
+- **Programming.** Called `step` in Deriva's `Window`, to keep it apart from a tensor's memory [stride](/glossary/s-z#stride).
+- **Related.** [Zero padding](/glossary/s-z#zero-padding), [receptive field](/glossary/n-r#receptive-field).
+- **Introduced in.** [Convolution and Cross-Correlation](/course/part-9/theory/02-convolution#conv-stride).
+
+### Convolutional neural network
+
+- **Definition.** A network whose early layers are convolutions, usually with pooling, followed by a classifier. Abbreviated CNN.
+- **Intuition.** Local detectors shared across the image, combined into larger patterns layer by layer.
+- **Programming.** The capstone's CNN: two `Conv2d` layers, `AvgPool2d`, global averaging and a `Linear` head.
+- **Related.** [Parameter sharing](/glossary/n-r#parameter-sharing), [multilayer perceptron](/glossary/g-m#multilayer-perceptron).
+- **Introduced in.** [Pooling and CNN Architecture](/course/part-9/theory/06-pooling-and-cnn-architecture#history).
+
 ### Core
 
 - **Definition.** A processor execution resource capable of running an instruction stream.
@@ -794,6 +847,15 @@ next:
 - **Mathematics.** $\nabla f(\mathbf{x}) = \mathbf{0}$.
 - **Related.** [Saddle point](/glossary/s-z#saddle-point), [gradient](/glossary/g-m#gradient).
 - **Introduced in.** [Gradients](/course/theory/05-gradients#_5-why-training-needs-the-gradient).
+
+### Cross-correlation
+
+- **Definition.** Sliding a filter over a signal without flipping it, and summing the products at each position.
+- **Intuition.** "How much does this window look like the filter?"
+- **Mathematics.** $Y[o_y,o_x] = b + \sum_{d_y,d_x} K[d_y,d_x]\,X[o_y s + d_y - p,\, o_x s + d_x - p]$.
+- **Programming.** What `Conv2d` computes; a single bright pixel comes out as the filter rotated by 180°.
+- **Related.** [Convolution](#convolution).
+- **Introduced in.** [Convolution and Cross-Correlation](/course/part-9/theory/02-convolution#formula).
 
 ### Cross-entropy
 

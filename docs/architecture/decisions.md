@@ -43,3 +43,5 @@ Every significant technology or design decision is written down with its context
 <!--@include: ../../research/decisions/0020-gpu-portability.md-->
 
 <!--@include: ../../research/decisions/0021-attention-from-existing-ops.md-->
+
+<!--@include: ../../research/decisions/0022-convolution-from-selection-matrices.md-->

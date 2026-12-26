@@ -109,6 +109,15 @@ next: false
 - **Related.** [Tangent](#tangent), [Adjoint](/glossary/a-c#adjoint).
 - **Introduced in.** [Forward-Mode Differentiation](/course/part-2/theory/04-forward-mode-differentiation).
 
+### Selection matrix
+
+- **Definition.** A constant 0/1 matrix that copies chosen entries of a row into new positions when the row is multiplied by it.
+- **Intuition.** A matrix that only moves numbers.
+- **Mathematics.** For patches: one row per pixel, one column per window entry per position, a single 1 per column or none for padding.
+- **Programming.** `selection_matrix`; stored by `Conv2d` as a `Var::constant`. Grows with the square of the pixel count.
+- **Related.** [im2col](/glossary/g-m#im2col), [transposed selection](#transposed-selection).
+- **Introduced in.** [Convolution as Matrix Multiplication](/course/part-9/theory/04-convolution-as-matrix-multiplication#selection).
+
 ### Self-attention
 
 - **Definition.** Attention in which queries, keys and values all come from the same sequence.
@@ -691,6 +700,24 @@ next: false
 - **Programming.** `TransformerBlock`.
 - **Introduced in.** [The Transformer Block](/course/part-10/theory/06-the-transformer-block#block).
 
+### Translation equivariance
+
+- **Definition.** Shifting the input shifts the output correspondingly: $f(TX) = T'f(X)$.
+- **Intuition.** The pattern moves, the response moves with it.
+- **Mathematics.** Holds exactly for a step-1 convolution away from the border; steps above 1 and pooling with a step break it.
+- **Programming.** `tests/translation.rs`, `shifting_the_image_shifts_every_feature_map`.
+- **Related.** [Translation invariance](#translation-invariance), [parameter sharing](/glossary/n-r#parameter-sharing).
+- **Introduced in.** [Channels, Filters and Parameter Sharing](/course/part-9/theory/03-channels-filters-and-sharing#equivariance).
+
+### Translation invariance
+
+- **Definition.** Shifting the input leaves the output unchanged: $f(TX) = f(X)$.
+- **Intuition.** The answer does not depend on where the object is.
+- **Mathematics.** The mean over all positions of an equivariant map is invariant, away from the border.
+- **Programming.** Global average pooling; `global_averaging_forgets_the_position`.
+- **Related.** [Global average pooling](/glossary/g-m#global-average-pooling).
+- **Introduced in.** [Channels, Filters and Parameter Sharing](/course/part-9/theory/03-channels-filters-and-sharing#invariance).
+
 ### Transpose
 
 - **Definition.** A tensor with two axes exchanged.
@@ -699,6 +726,24 @@ next: false
 - **Programming.** `Tensor::transpose`, a view.
 - **Related.** [Permutation](/glossary/n-r#permutation), [view](#view).
 - **Introduced in.** [Matrix Multiplication](/course/part-3/theory/08-matrix-multiplication#laws).
+
+### Transposed convolution
+
+- **Definition.** The operation that maps a convolution's output gradient back to its input: a full convolution with the filter, with zeros inserted between outputs when the step is above 1.
+- **Intuition.** Running the convolution's wiring backwards.
+- **Mathematics.** Equals multiplication by the transposed selection after multiplying by the transposed filter matrix.
+- **Programming.** Not implemented as an operation; it appears in `Conv2d`'s backward pass.
+- **Related.** [Transposed selection](#transposed-selection).
+- **Introduced in.** [Backpropagation Through Convolution](/course/part-9/theory/05-backpropagation-through-convolution#full-convolution).
+
+### Transposed selection
+
+- **Definition.** The transpose $S^\top$ of a selection matrix: it adds each copied value back to the position it was copied from.
+- **Intuition.** A scatter with addition.
+- **Mathematics.** $(gS^\top)_i = \sum_{j \text{ selecting } i} g_j$.
+- **Programming.** Computed by `Var::matmul`'s backward rule; tested by `the_transpose_adds_patches_back_onto_their_pixels`.
+- **Related.** [col2im](/glossary/a-c#col2im), [selection matrix](#selection-matrix).
+- **Introduced in.** [Backpropagation Through Convolution](/course/part-9/theory/05-backpropagation-through-convolution#transposed-selection).
 
 ### Truncation error
 
@@ -1004,6 +1049,15 @@ next: false
 - **Programming.** `value.zero_grad()`.
 - **Related.** [Gradient accumulation](/glossary/g-m#gradient-accumulation).
 - **Introduced in.** [Gradient Accumulation](/course/part-2/theory/09-gradient-accumulation#zero-grad).
+
+### Zero padding
+
+- **Definition.** Rows and columns of zeros added around an image before a window slides over it.
+- **Intuition.** A dark frame that lets the window reach the border.
+- **Mathematics.** $p$ in $O = \lfloor (N + 2p - k)/s \rfloor + 1$; $p = (k-1)/2$ keeps the size for odd $k$ and step 1.
+- **Programming.** `Window`'s `padding`; a zero column of the selection matrix. Different from layout [padding](/glossary/n-r#padding).
+- **Related.** [Convolution stride](/glossary/a-c#convolution-stride).
+- **Introduced in.** [Convolution and Cross-Correlation](/course/part-9/theory/02-convolution#padding).
 
 ### Zero point
 

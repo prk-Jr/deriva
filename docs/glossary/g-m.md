@@ -55,6 +55,15 @@ next:
 - **Related.** [Trait bound](/glossary/s-z#trait-bound), [monomorphization](#monomorphization), [trait object](/glossary/s-z#trait-object).
 - **Introduced in.** [Rust Building Blocks §4](/course/theory/08-rust-building-blocks#_4-traits-and-generics).
 
+### Global average pooling
+
+- **Definition.** Average pooling with one window covering the whole feature map: one number per channel.
+- **Intuition.** "How much of this feature is there, anywhere?"
+- **Mathematics.** Invariant to shifts of the map's content that stay away from the border.
+- **Programming.** `AvgPool2d::global`.
+- **Related.** [Translation invariance](/glossary/s-z#translation-invariance), [average pooling](/glossary/a-c#average-pooling).
+- **Introduced in.** [Pooling and CNN Architecture](/course/part-9/theory/06-pooling-and-cnn-architecture#global-pooling).
+
 ### GPU
 
 - **Definition.** Graphics processing unit, a processor organized to run many similar computations concurrently.
@@ -272,6 +281,23 @@ next:
 - **Related.** [Floating-point number](/glossary/d-f#floating-point-number), [correctly rounded](/glossary/a-c#correctly-rounded).
 - **Introduced in.** [Numbers Inside a Computer §1](/course/theory/06-numbers-inside-a-computer#_1-a-computer-cannot-store-every-number).
 
+### im2col
+
+- **Definition.** Laying out every window of an image as a row or column of a matrix, so that one matrix product applies the filters.
+- **Intuition.** Copy the patches out, then multiply once.
+- **Mathematics.** A linear map; in Deriva, the product with a constant 0/1 selection matrix.
+- **Programming.** `selection_matrix` and `extract_patches`.
+- **Related.** [Selection matrix](/glossary/s-z#selection-matrix), [col2im](/glossary/a-c#col2im).
+- **Introduced in.** [Convolution as Matrix Multiplication](/course/part-9/theory/04-convolution-as-matrix-multiplication#linear).
+
+### Image channel
+
+- **Definition.** One layer of numbers of an image, one number per pixel: brightness for grayscale, or red, green or blue.
+- **Intuition.** A colour picture is three grayscale pictures stacked.
+- **Programming.** Convolutional layers read $C$ channels and write one per filter. Unrelated to the message-passing [channel](/glossary/a-c#channel) of Part VI.
+- **Related.** [Pixel](/glossary/n-r#pixel), [channels-first order](/glossary/a-c#channels-first-order).
+- **Introduced in.** [Images as Tensors](/course/part-9/theory/01-images-as-tensors#pixels).
+
 ### Indexed parallel iterator
 
 - **Definition.** A parallel iterator with exact length and exact-position splitting.
@@ -280,6 +306,14 @@ next:
 - **Programming.** Ranges and slice iterators support positional adapters.
 - **Related.** [Iterator](#iterator).
 - **Introduced in.** [Part V](/course/part-5/theory/10-rayon#indexed-order).
+
+### Inductive bias
+
+- **Definition.** An assumption built into a model that makes some functions easier to learn than others before any data is seen.
+- **Intuition.** What the model expects the world to be like.
+- **Programming.** Convolutional layers assume locality and that position does not change meaning.
+- **Related.** [Parameter sharing](/glossary/n-r#parameter-sharing), [translation equivariance](/glossary/s-z#translation-equivariance).
+- **Introduced in.** [Images as Tensors](/course/part-9/theory/01-images-as-tensors#locality).
 
 ### Initialization
 
@@ -530,6 +564,15 @@ next:
 - **Related.** [Derivative](/glossary/d-f#derivative).
 - **Introduced in.** [Understanding Derivatives §3](/course/theory/02-derivatives#_3-shrinking-the-step-the-tangent-line).
 
+### Linear map
+
+- **Definition.** A function $f$ with $f(a + b) = f(a) + f(b)$ and $f(\alpha a) = \alpha f(a)$.
+- **Intuition.** Doubling the input doubles the output; adding inputs adds outputs.
+- **Mathematics.** Between finite rows of numbers, every linear map is multiplication by a matrix. A nonzero bias makes a map affine, not linear.
+- **Programming.** Patch extraction and average pooling are linear, so they are products with constant matrices.
+- **Related.** [im2col](#im2col).
+- **Introduced in.** [Convolution as Matrix Multiplication](/course/part-9/theory/04-convolution-as-matrix-multiplication#linear).
+
 ### Load balance
 
 - **Definition.** How evenly useful work is distributed over execution resources.
@@ -654,6 +697,15 @@ next:
 - **Programming.** `Tensor::matmul`.
 - **Related.** [Dot product](/glossary/d-f#dot-product), [Hadamard product](#hadamard-product).
 - **Introduced in.** [Matrix Multiplication](/course/part-3/theory/08-matrix-multiplication#definition).
+
+### Max pooling
+
+- **Definition.** Pooling that replaces each window by its largest value.
+- **Intuition.** "Is the feature present anywhere in this window?"
+- **Mathematics.** The gradient goes to the window's argmax; ties need a convention.
+- **Programming.** No `Var` operation; buildable as $a + \operatorname{relu}(b-a)$ or with a constant argmax mask (the Part IX checkpoint).
+- **Related.** [Argmax](/glossary/a-c#argmax), [average pooling](/glossary/a-c#average-pooling).
+- **Introduced in.** [Pooling and CNN Architecture](/course/part-9/theory/06-pooling-and-cnn-architecture#max-pooling).
 
 ### Mean squared error
 

@@ -1,0 +1,18 @@
+[package]
+name = "deriva-vision"
+description = "Convolutional layers, pooling and synthetic images for Deriva."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+deriva-nn = { path = "../deriva-nn" }
+deriva-tensor = { path = "../deriva-tensor" }
+
+# Tests compare gradients with the finite differences from Part I.
+[dev-dependencies]
+deriva-core = { path = "../deriva-core" }
+
+[lints]
+workspace = true

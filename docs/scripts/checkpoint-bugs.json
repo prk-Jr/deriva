@@ -341,6 +341,79 @@
       }
     },
     {
+      "name": "Part IX (bugs A–E)",
+      "page": "course/part-9/practice/checkpoint.md",
+      "throughPart": "IX",
+      "cargoArgs": [
+        "-p",
+        "deriva-vision"
+      ],
+      "docTests": true,
+      "bugs": {
+        "A": {
+          "file": "crates/deriva-vision/src/window.rs",
+          "find": "Ok((padded - size) / step + 1)",
+          "replace": "Ok((padded - size) / step)",
+          "fails": [
+            "a_nan_pixel_spoils_its_own_image_but_not_the_others",
+            "a_new_layer_is_reproducible_and_describes_itself",
+            "a_one_pixel_shift_is_not_seen_through_a_step_of_two",
+            "a_single_bright_pixel_shows_the_filter_flipped",
+            "channels_are_pooled_separately",
+            "crates/deriva-vision/src/lib.rs - (line 6)",
+            "each_window_becomes_its_mean",
+            "every_position_shares_the_same_filter",
+            "global_averaging_forgets_the_position",
+            "global_pooling_leaves_one_mean_per_channel",
+            "nan_stays_in_its_own_image",
+            "ones_sent_back_count_the_windows_covering_each_pixel",
+            "padding_counts_as_zero_and_overlaps_add_up",
+            "patches::tests::a_patch_lists_its_pixels_row_by_row",
+            "shifting_the_image_shifts_every_feature_map",
+            "window::tests::output_sizes_follow_the_formula"
+          ]
+        },
+        "B": {
+          "file": "crates/deriva-vision/src/conv.rs",
+          "find": "            .reshape(&[batch, c, positions, area])?\n            .transpose(1, 2)?\n",
+          "replace": "            .reshape(&[batch, c, positions, area])?\n",
+          "fails": [
+            "outputs_match_a_direct_loop"
+          ]
+        },
+        "C": {
+          "file": "crates/deriva-vision/src/pool.rs",
+          "find": "let share = 1.0 / window.area() as f64;",
+          "replace": "let share = 1.0 / window.pixels() as f64;",
+          "fails": [
+            "each_window_becomes_its_mean",
+            "nan_stays_in_its_own_image"
+          ]
+        },
+        "D": {
+          "file": "crates/deriva-vision/src/window.rs",
+          "find": "(y < self.height && x < self.width)",
+          "replace": "(y < self.width && x < self.height)",
+          "fails": [
+            "autograd_sends_gradients_back_through_the_transpose",
+            "every_position_shares_the_same_filter",
+            "gradients_through_the_selection_match_finite_differences",
+            "multiplying_by_the_selection_takes_the_patches",
+            "outputs_match_a_direct_loop",
+            "the_transpose_adds_patches_back_onto_their_pixels"
+          ]
+        },
+        "E": {
+          "file": "crates/deriva-vision/src/conv.rs",
+          "find": "        [batch, actual] if actual == width => Ok(batch),",
+          "replace": "        [batch, _] => Ok(batch),",
+          "fails": [
+            "wrong_shapes_are_reported"
+          ]
+        }
+      }
+    },
+    {
       "name": "Part X (bugs A–F)",
       "page": "course/part-10/practice/checkpoint.md",
       "throughPart": "X",

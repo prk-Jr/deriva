@@ -14,6 +14,7 @@ This folder is the finished product. The [Deriva course](https://prk-jr.github.i
 | `deriva-nn` | Layers, activations, losses, optimizers, training loops and evaluation | Part IV |
 | `deriva-cpu` | Sequential, scoped-thread and Rayon CPU kernels with reproducible reductions and six matrix-product methods | Part V |
 | `deriva-gpu` | GPU compute through wgpu (Metal on macOS, Vulkan on Linux, Vulkan or DX12 on Windows): checked `f32` transfers and forward kernels | Part VI |
+| `deriva-vision` | Images as tensors, a `Conv2d` layer built from a constant patch-selection matrix, average pooling, seeded synthetic shape images and an MLP-versus-CNN capstone | Part IX |
 | `deriva-attention` | Token embeddings, scaled dot-product attention with masking, layer norm, a transformer block, a k-back task and a character language model | Part X |
 | `deriva-engine` | Forward graphs over CPU and GPU backends, loop fusion, last-use memory release, model archives and training dispatch; the Iris capstone | Parts VII–VIII |
 
