@@ -274,6 +274,15 @@ next:
 - **Related.** [Early stopping](/glossary/d-f#early-stopping).
 - **Introduced in.** [Part IV theory](/course/part-4/theory/08-overfitting-and-regularization#early-stopping).
 
+### Per-channel quantization
+
+- **Definition.** Quantization with one scale (and zero point) per output channel of a weight tensor instead of one per tensor.
+- **Intuition.** A channel of small weights gets a fine grid of its own instead of sharing the grid of the largest channel.
+- **Mathematics.** For $y_j = \sum_i x_i w_{ij}$, a scale $s_j$ per output $j$ is constant along the reduction and factors out: $y_j \approx s_j \sum_i x_i q_{ij}$.
+- **Programming.** `Granularity::PerColumn` (columns of Deriva's `[inputs, outputs]` weights).
+- **Related.** [Quantization scale](/glossary/n-r#quantization-scale).
+- **Introduced in.** [Int8 Quantization of the Iris Model](/course/part-8/implementation-experiments/iris-int8-quantization#int8-support).
+
 ### Permutation
 
 - **Definition.** A reordering of axes.
