@@ -536,6 +536,15 @@ next:
 - **Related.** [Gradient descent](#gradient-descent), [parameter](/glossary/n-r#parameter).
 - **Introduced in.** [Gradients](/course/theory/05-gradients#_5-why-training-needs-the-gradient).
 
+### Loss scaling
+
+- **Definition.** Multiplying the loss (and so every gradient) by a scale factor before gradients are stored in a narrow format, and dividing by it in wider arithmetic before the update.
+- **Intuition.** Shift small gradients up into the range the narrow format can represent.
+- **Mathematics.** Store $\operatorname{round}(S g)$, update with $\operatorname{round}(S g)/S$.
+- **Programming.** `Policy::loss_scale` in the reduced-precision experiment.
+- **Related.** [Mixed precision](/glossary/g-m#mixed-precision), [Subnormal](/glossary/s-z#subnormal).
+- **Introduced in.** [Mixed Precision](/course/part-7/theory/07-mixed-precision#training-precision-policy).
+
 ### Lowering
 
 - **Definition.** Translating higher-level operations into forms supported at a lower abstraction level.

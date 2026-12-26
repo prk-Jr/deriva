@@ -83,4 +83,6 @@ The final offset gives the exclusive end of the last row. CSR uses $12(10)+4(5)=
 
 [Quantization](./quantization) changes how values are encoded rather than which positions carry explicit storage.
 
+Experiment: [Sparse Matrix Products](/course/part-8/implementation-experiments/sparse-matrix-products) builds CSR storage and compares its product with the dense one, bit for bit.
+
 New terms from this lesson: [Sparsity](/glossary/s-z#sparsity), [Compressed sparse row](/glossary/a-c#compressed-sparse-row).

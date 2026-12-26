@@ -289,6 +289,15 @@ next:
 - **Related.** [Throughput](/glossary/s-z#throughput).
 - **Introduced in.** [Part V](/workshop/benchmarking#question).
 
+### Bfloat16
+
+- **Definition.** A 16-bit floating-point format with 1 sign bit, 8 exponent bits and 7 stored fraction bits (8 significant bits).
+- **Intuition.** Binary32's range with far fewer digits.
+- **Mathematics.** Spacing near 1 is $2^{-7}$; smallest positive normal $2^{-126}$.
+- **Programming.** Simulated by `BF16` and `BF16_TRUNCATED` in `examples/support/precision.rs`.
+- **Related.** [Mixed precision](/glossary/g-m#mixed-precision), [Spacing](/glossary/s-z#spacing).
+- **Introduced in.** [Mixed Precision](/course/part-7/theory/07-mixed-precision#precision-and-range).
+
 ### Bias
 
 - **Definition.** The constant a neuron adds to its weighted sum.
@@ -305,6 +314,15 @@ next:
 - **Programming.** Adam tracks beta powers and corrects both gradient moments.
 - **Related.** [Moving average](/glossary/g-m#moving-average).
 - **Introduced in.** [Part IV theory](/course/part-4/theory/06-optimizers#adam).
+
+### Binary16
+
+- **Definition.** The IEEE 754 16-bit format: 1 sign bit, 5 exponent bits, 10 stored fraction bits (11 significant bits); also called half precision.
+- **Intuition.** More digits than bfloat16, much less range.
+- **Mathematics.** Largest finite 65504; smallest normal $2^{-14}$; smallest subnormal $2^{-24}$.
+- **Programming.** Simulated by `F16` in `examples/support/precision.rs` (Rust's `f16` type is unstable).
+- **Related.** [Subnormal](/glossary/s-z#subnormal), [IEEE 754](/glossary/g-m#ieee-754).
+- **Introduced in.** [Mixed Precision](/course/part-7/theory/07-mixed-precision#precision-and-range).
 
 ### Bind group
 
@@ -412,6 +430,14 @@ next:
 - **Programming.** A miss is a performance event, not a correctness failure.
 - **Related.** [Cache hit](#cache-hit).
 - **Introduced in.** [Part V](/course/part-5/theory/03-cache-hierarchy#hierarchy).
+
+### Calibration
+
+- **Definition.** Choosing quantization parameters, such as the range of an activation, from representative data.
+- **Intuition.** Look at typical values before fixing the grid.
+- **Programming.** The int8 experiment calibrates the input scale on the 120 training rows only, so the validation rows stay held out.
+- **Related.** [Data leakage](/glossary/d-f#data-leakage), [Held-out data](/glossary/g-m#held-out-data).
+- **Introduced in.** [Quantization](/course/part-8/advanced-theory/quantization#quantization-evidence).
 
 ### Callback
 
