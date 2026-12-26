@@ -25,7 +25,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 export const docsRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-export const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII']
+export const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X']
 /** Platforms a recorded output can be tied to, mapped to `process.platform`. */
 const PLATFORMS = { macOS: 'darwin', Linux: 'linux', Windows: 'win32' }
 
@@ -80,7 +80,7 @@ const OPEN = /^```([\w-]*)\s+\[([^\]]+)\]\s*$/
 /** Implementation lesson directories in course order, with their part. */
 function lessonDirs() {
   const dirs = [{ part: 'I', dir: join(docsRoot, 'course', 'implementation') }]
-  for (let n = 2; n <= 8; n += 1) {
+  for (let n = 2; n <= ROMAN.length; n += 1) {
     const base = join(docsRoot, 'course', `part-${n}`)
     dirs.push({ part: ROMAN[n - 1], dir: join(base, 'implementation') })
     if (n === 8) dirs.push({ part: 'VIII', dir: join(base, 'implementation-experiments') })
