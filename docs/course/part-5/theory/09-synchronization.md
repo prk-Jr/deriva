@@ -32,7 +32,7 @@ Imagine a shared total initially 0. Two workers both read 0, compute 0+1, then s
 
 `Mutex<T>` is a mutual-exclusion wrapper. `lock()` returns a `LockResult<MutexGuard<T>>`. The guard provides access to the protected value, and dropping the guard releases the lock. In `let mut total = mutex.lock().unwrap(); *total += x;`, the local binding is a guard, not an owned copy of the floating-point number. Keep its lifetime as short as the protected operation requires.
 
-The guard's lifetime is the lock's lifetime. Each worker below sums its part first and locks only to add one partial, so the lock is held for one addition. Each snippet on this page is a complete program; save it as `examples/try_it.rs` in any package and run `cargo run --example try_it`.
+The guard's lifetime is the lock's lifetime. Each worker below sums its part first and locks only to add one partial, so the lock is held for one addition. Each snippet on this page is a complete program; save it as `examples/try_it.rs` in any package and run `cargo run --example try_it`. In the course workspace, Cargo also warns `missing documentation for the crate`, because the workspace enables the `missing_docs` lint; a first line such as `//! Trying out a primitive.` silences it.
 
 ```rust
 use std::sync::Mutex;

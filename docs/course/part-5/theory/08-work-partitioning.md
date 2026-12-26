@@ -38,7 +38,7 @@ Moving one chunk reference into each scoped closure gives each worker its own `&
 
 In Rayon's `par_chunks_mut(c)`, the iterator provides the same disjoint-region contract while its scheduler decides how chunks become jobs. For paired input/output chunks, validate full lengths first; even indexed `zip` is correspondence, not necessarily a full-length assertion. `chunks_exact_mut` excludes a remainder; use it only when divisibility is proven or process the remainder separately.
 
-`zip` pairs output chunk $k$ with input chunk $k$, so each task writes one disjoint region of the output. Each snippet is a complete program. Rayon snippets need a package that depends on `rayon = "1.12.0"`, as `deriva-cpu` does from [the parallel lesson](../implementation/02-parallel-tensor-operations); save one as `examples/try_it.rs` there and run `cargo run -p deriva-cpu --example try_it`.
+`zip` pairs output chunk $k$ with input chunk $k$, so each task writes one disjoint region of the output. Each snippet is a complete program. Rayon snippets need a package that depends on `rayon = "1.12.0"`, as `deriva-cpu` does from [the parallel lesson](../implementation/02-parallel-tensor-operations); save one as `examples/try_it.rs` there and run `cargo run -p deriva-cpu --example try_it`. In the course workspace, Cargo also warns `missing documentation for the crate`, because the workspace enables the `missing_docs` lint; a first line such as `//! Trying out a primitive.` silences it.
 
 ```rust
 use rayon::prelude::*;
