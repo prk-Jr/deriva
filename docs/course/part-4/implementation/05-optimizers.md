@@ -53,9 +53,9 @@ Expose the optimizer interface and both update rules from the crate root.
 
 | Primitive or library | Why here | Theory |
 | --- | --- | --- |
-| `pub mod` | Keep the shared interface, SGD and Adam in their own modules so each rule can be read and imported independently. | [Visibility and modules](/course/theory/08-rust-building-blocks) |
-| `pub use` | Expose `Optimizer`, `Adam`, `Sgd` and their settings together so callers can construct an optimizer and use its trait methods from one import path. | [Visibility and modules](/course/theory/08-rust-building-blocks) |
-| `//!` and the Rust documentation test | Check from the documented import path that a batch of four rows entering a two-input layer returns shape `[4, 3]`. | [Documentation tests](/course/theory/08-rust-building-blocks) |
+| `pub mod` | Keep the shared interface, SGD and Adam in their own modules so each rule can be read and imported independently. | [Visibility and modules](/course/theory/08-rust-building-blocks#_7-visibility-and-documentation) |
+| `pub use` | Expose `Optimizer`, `Adam`, `Sgd` and their settings together so callers can construct an optimizer and use its trait methods from one import path. | [Visibility and modules](/course/theory/08-rust-building-blocks#_7-visibility-and-documentation) |
+| `//!` and the Rust documentation test | Check from the documented import path that a batch of four rows entering a two-input layer returns shape `[4, 3]`. | [Documentation tests](/course/theory/08-rust-building-blocks#_8-three-kinds-of-tests) |
 
 **Alternatives.** Placing both algorithms in `optimizer.rs` would mix shared validation with the details of velocity and moment updates. Leaving the types in their modules alone would make callers import the shared trait and each algorithm from different paths.
 

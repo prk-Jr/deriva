@@ -63,9 +63,9 @@ Start the crate by exposing the modules for errors, initialization, layers and r
 
 | Primitive or library | Why here | Theory |
 | --- | --- | --- |
-| `pub mod` | Declare the modules so callers can reach their public items through the module paths. | [Visibility and modules](/course/theory/08-rust-building-blocks) |
-| `pub use` | Expose `Linear`, its `Layer` trait, `Init`, `Random` and `NnError` directly at the crate root. | [Visibility and modules](/course/theory/08-rust-building-blocks) |
-| `//!` and the Rust documentation test | Check from the documented import path that a batch of four rows entering a two-input layer returns shape `[4, 3]`. | [Documentation tests](/course/theory/08-rust-building-blocks) |
+| `pub mod` | Declare the modules so callers can reach their public items through the module paths. | [Visibility and modules](/course/theory/08-rust-building-blocks#_7-visibility-and-documentation) |
+| `pub use` | Expose `Linear`, its `Layer` trait, `Init`, `Random` and `NnError` directly at the crate root. | [Visibility and modules](/course/theory/08-rust-building-blocks#_7-visibility-and-documentation) |
+| `//!` and the Rust documentation test | Check from the documented import path that a batch of four rows entering a two-input layer returns shape `[4, 3]`. | [Documentation tests](/course/theory/08-rust-building-blocks#_8-three-kinds-of-tests) |
 
 **Alternatives.** A single source file would avoid module declarations but would put sampling, error formatting and layer arithmetic together. Module-qualified imports alone would require callers to know which files define the layer and its trait.
 
@@ -96,8 +96,8 @@ A separate neural-network crate keeps model composition independent from tensor 
 | Primitive or library | Why here | Theory |
 | --- | --- | --- |
 | `[dependencies]` with `path` | Reuse deriva-tensor from the same learner workspace rather than duplicating its operations. | [Explanation](/course/part-4/theory/04-layers-and-networks#ownership) |
-| `[dev-dependencies]` | Use deriva-core finite differences only in tests; the library does not need this dependency. | [Explanation](/course/theory/08-rust-building-blocks) |
-| `version.workspace`, `edition.workspace`, `rust-version.workspace`, `[lints]` | Use the workspace’s package version, Rust edition, minimum compiler version and lint policy from a single source. | [Explanation](/course/theory/08-rust-building-blocks) |
+| `[dev-dependencies]` | Use deriva-core finite differences only in tests; the library does not need this dependency. | [`[dev-dependencies]`](/course/part-2/implementation/05-implementing-backward-propagation) |
+| `version.workspace`, `edition.workspace`, `rust-version.workspace`, `[lints]` | Use the workspace’s package version, Rust edition, minimum compiler version and lint policy from a single source. | [Explanation](/course/theory/08-rust-building-blocks#_1-how-cargo-organises-code) |
 
 **Alternatives and limits.** A second tensor library would require adapting its tensors to the `Var` graph built in Part III. Listing `deriva-core` under ordinary dependencies would bring the finite-difference tools into normal library builds even though only tests call them. Duplicating workspace policy in each manifest would let the edition, compiler floor or lints drift between crates.
 
@@ -133,8 +133,8 @@ One error type lets callers use the question-mark operator across tensor operati
 
 | Primitive or library | Why here | Theory |
 | --- | --- | --- |
-| `enum` with named fields | Distinguish a shape error, bad setting, missing gradient and tensor error while retaining useful context. | [Explanation](/course/theory/08-rust-building-blocks) |
-| `Result` and `?` | Return recoverable errors and forward failures to the caller. | [Explanation](/course/theory/08-rust-building-blocks) |
+| `enum` with named fields | Distinguish a shape error, bad setting, missing gradient and tensor error while retaining useful context. | [Explanation](/course/theory/08-rust-building-blocks#_5-handling-failure-result-enum-and) |
+| `Result` and `?` | Return recoverable errors and forward failures to the caller. | [Explanation](/course/theory/08-rust-building-blocks#_5-handling-failure-result-enum-and) |
 | `From<TensorError>` | Let `?` wrap existing tensor errors without manually mapping every operation. | [Conversion traits](/course/part-2/theory/03-computational-graphs#operators) |
 | `Display` and `fmt::Formatter` | Format readable error messages independently of structured variants. | [Formatting and errors](/course/theory/08-rust-building-blocks#rust-error-formatting) |
 | `std::error::Error::source` | Preserve the underlying tensor failure for callers that inspect error chains. | [Formatting and errors](/course/theory/08-rust-building-blocks#rust-error-formatting) |
@@ -791,8 +791,8 @@ Build independent finite-difference estimates for every element of each selected
 
 | Primitive or library | Why here | Theory |
 | --- | --- | --- |
-| `central_difference` from deriva-core | Check autograd against the finite-difference implementation from Part I. | [Explanation](/course/theory/08-rust-building-blocks) |
-| `Fn` closure and shared `Var` handles | Rebuild the forward graph after each deliberate parameter perturbation. | [Explanation](/course/theory/08-rust-building-blocks) |
+| `central_difference` from deriva-core | Check autograd against the finite-difference implementation from Part I. | [Numerical Derivatives](/course/implementation/01-numerical-derivatives) |
+| `Fn` closure and shared `Var` handles | Rebuild the forward graph after each deliberate parameter perturbation. | [Explanation](/course/theory/08-rust-building-blocks#_3-fn-fnmut-fnonce-what-a-closure-may-do) |
 | Explicit step and tolerance | Use step 1e-5 and mixed tolerance 1e-7 for these moderate values; no universal accuracy promise. | [Explanation](/course/part-4/theory/09-weight-initialization#checks) |
 
 **Alternatives and limits.** An expected value computed with the same backward formula could repeat the bug under investigation. Central differences estimate each derivative from forward values around the original entry. An unweighted sum is unchanged by a permutation of output elements. Giving the positions distinct weights makes such a permutation visible without computing an entire output-by-input derivative matrix.
@@ -862,7 +862,7 @@ pub fn mixed(shape: &[usize]) -> Tensor {
 
 :::
 
-Run `cargo test -p deriva-nn` now to check this file in context; Step 10 gives the example and its exact output.
+Nothing compiles this file yet: a file under `tests/support/` is not a test of its own, and no test declares `mod support;` until `tests/linear.rs` in Step 9. Run `cargo test -p deriva-nn` after that step.
 
 ## Step 9 — tests/linear.rs
 

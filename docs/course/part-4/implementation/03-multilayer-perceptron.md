@@ -51,9 +51,9 @@ Add the sequential module to the crate root so callers can compose the earlier l
 
 | Primitive or library | Why here | Theory |
 | --- | --- | --- |
-| `pub mod` | Expose `sequential` as a module for network composition. | [Visibility and modules](/course/theory/08-rust-building-blocks) |
-| `pub use` | Let callers import `Sequential`, `Linear`, `Activation` and `Layer` from one namespace. | [Visibility and modules](/course/theory/08-rust-building-blocks) |
-| `//!` and the Rust documentation test | Check from the documented import path that a batch of four rows entering a two-input layer returns shape `[4, 3]`. | [Documentation tests](/course/theory/08-rust-building-blocks) |
+| `pub mod` | Expose `sequential` as a module for network composition. | [Visibility and modules](/course/theory/08-rust-building-blocks#_7-visibility-and-documentation) |
+| `pub use` | Let callers import `Sequential`, `Linear`, `Activation` and `Layer` from one namespace. | [Visibility and modules](/course/theory/08-rust-building-blocks#_7-visibility-and-documentation) |
+| `//!` and the Rust documentation test | Check from the documented import path that a batch of four rows entering a two-input layer returns shape `[4, 3]`. | [Documentation tests](/course/theory/08-rust-building-blocks#_8-three-kinds-of-tests) |
 
 **Alternatives.** Defining `Sequential` in the trait module would mix the shared layer interface with one implementation that owns other layers. Using only module-qualified imports would require callers to look up separate module paths when composing a network.
 
