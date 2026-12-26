@@ -171,7 +171,9 @@
 }
 
 /* Brand buttons (the home page's main link): the default uses brand-3, which
-   is below 4.5:1 against white text in light mode and in dark mode. */
+   is below 4.5:1 against white text in light mode and in dark mode. In dark
+   mode the dark text needs the lightest brand colour: brand-1 gives 7.4:1 and
+   brand-2 (hover) 5.8:1, while brand-3 gave only 4.2:1. */
 :root {
   --vp-button-brand-bg: var(--vp-c-brand-1);
   --vp-button-brand-hover-bg: var(--vp-c-brand-2);
@@ -181,7 +183,7 @@
   --vp-button-brand-text: #0b2a2e;
   --vp-button-brand-hover-text: #0b2a2e;
   --vp-button-brand-active-text: #0b2a2e;
-  --vp-button-brand-bg: var(--vp-c-brand-3);
+  --vp-button-brand-bg: var(--vp-c-brand-1);
   --vp-button-brand-hover-bg: var(--vp-c-brand-2);
   --vp-button-brand-active-bg: var(--vp-c-brand-2);
 }
