@@ -222,7 +222,7 @@ pub fn sum_passes(len: usize, width: usize) -> Vec<usize> {
 
 :::
 
-A loop condition of `current > 1` looks natural but is wrong twice: it skips the single pass that a 1-element or 64-element input still needs, and it would make the planner agree with an implementation that downloads an unreduced input. The device sum of 4097 ones is exact because every partial is an integer far below $2^{24}$, where `f32` stops representing every integer.
+A loop condition of `current > 1` looks natural but is wrong twice: it skips the single pass that a 1-element input still needs, and it would make the planner agree with an implementation that downloads an unreduced input. The device sum of 4097 ones is exact because every partial is an integer far below $2^{24}$, where `f32` stops representing every integer.
 
 ::::
 
@@ -268,6 +268,10 @@ fn the_exercise_5_chain_is_predicted_on_the_host() {
     assert_eq!(product, 2.0_f64.powi(99));
     assert!(!admitted(product), "add must refuse the product");
     assert!(admitted(P49));
+    assert!(
+        !admitted(P49 * (1.0 + f64::EPSILON)),
+        "just above the limit"
+    );
     assert!(!admitted(relu_bound(product)), "ReLU keeps the bound");
     assert!(admitted(tanh_bound()), "tanh resets it");
     assert_eq!(sum_bound(0, 5.0), 0.0);
@@ -751,9 +755,9 @@ pub fn gpu_squared_error(
 
 :::
 
-The early shape check matters: without it, `Tensor::full` and `upload` would allocate a buffer for the target's shape before `Gpu::add` noticed the mismatch. `Tensor::full` can only fail with a size overflow, which the target's existing shape rules out; `map_err(GpuError::Tensor)` still keeps the error typed instead of calling `unwrap`.
+The early shape check is good practice rather than something the tests can see: `Gpu::add` would report the same `ComputeError::Shape`, but only after `Tensor::full` and `upload` had allocated a buffer for the target's shape. `Tensor::full` can only fail with a size overflow, which the target's existing shape rules out; `map_err(GpuError::Tensor)` still keeps the error typed instead of calling `unwrap`.
 
-For $p = 2^{24}$ and $t = 0$, the uploaded bounds are $2^{24}$ for the prediction, 0 for the target and 1 for the tensor of $-1$. The negation's bound is $2 \cdot 0 \cdot 1 + \mu = \mu$. The difference's bound is $2(2^{24} + \mu) + \mu$, which rounds to $2^{25}$. Both operands of the square are admitted, and its bound is $2 \cdot 2^{25} \cdot 2^{25} = 2^{51}$. So the four element-wise calls succeed, and `sum` refuses its operand: $2^{51} > 2^{49}$. The real square, $2^{48}$, would fit comfortably; the bound is conservative by design. With $p = 2^{20}$ every check passes and the result is exactly $2^{40}$. On the reference Apple M3 both hardware tests passed.
+For $p = 2^{24}$ and $t = 0$, the uploaded bounds are $2^{24}$ for the prediction, 0 for the target and 1 for the tensor of $-1$. The negation's bound is $2 \cdot 0 \cdot 1 + \mu = \mu$. The difference's bound is $2(2^{24} + \mu) + \mu$, which rounds to $2^{25}$. Both operands of the square are admitted, and its bound is $2 \cdot 2^{25} \cdot 2^{25} = 2^{51}$. So the upload and the three element-wise calls succeed, and `sum` refuses its operand: $2^{51} > 2^{49}$. The real square, $2^{48}$, would fit comfortably; the bound is conservative by design. With $p = 2^{20}$ every check passes and the result is exactly $2^{40}$. On the reference Apple M3 both hardware tests passed.
 
 ::::
 
@@ -765,11 +769,15 @@ In a scratch copy of the Part VI project, change one expression in `groups_for` 
 let groups = u32::try_from(items / width).map_err(|_| ComputeError::DispatchLimit)?;
 ```
 
-Integer division rounds down, so 130 values get 2 groups instead of 3. Predict, for each kernel, what happens to an input whose length is not a multiple of the workgroup width, and to one shorter than a single group. Then run both commands with `--no-fail-fast` so Cargo does not stop at the first failing test binary, and restore the line afterwards.
+Integer division rounds down, so 130 values get 2 groups instead of 3. Predict, for each kernel, what happens to an input whose length is not a multiple of the workgroup width, and to one shorter than a single group. Move your `tests/exercise_*` files aside first (one of them also sums a short input and would hang), then run the commands below and restore everything afterwards. Run the Metal test binaries one at a time: run together, Cargo stops at the first one that hangs.
 
 ```bash
 cargo test -p deriva-gpu --no-fail-fast
-cargo test -p deriva-gpu --no-fail-fast -- --ignored
+cargo test -p deriva-gpu --test metal_elementwise -- --ignored
+cargo test -p deriva-gpu --test metal_matmul -- --ignored
+cargo test -p deriva-gpu --test metal_reduction -- --ignored   # interrupt it with Ctrl-C
+cargo test -p deriva-gpu --test metal_device -- --ignored
+cargo test -p deriva-gpu --test metal_transfers -- --ignored
 ```
 
 ::: details Observed result
@@ -778,12 +786,12 @@ Without a GPU, one test fails: the unit test `compute::tests::rounds_up_and_chec
 
 With `--ignored` on the reference Apple M3:
 
-- `metal_elementwise`: three of four tests fail (`round_up_and_chain_device_operations`, `stable_tanh_saturates_and_matches_cpu_near_zero`, `validates_shape_range_and_ownership`). The tail values are never written, so they read back as whatever the new buffer held, not the expected results.
+- `metal_elementwise`: three of four tests fail (`round_up_and_chain_device_operations`, `stable_tanh_saturates_and_matches_cpu_near_zero`, `validates_shape_range_and_ownership`). The tail values are never written; wgpu zero-initialises new buffers, so they read back as 0 instead of the expected results.
 - `metal_matmul`: two of three fail (`rectangular_tiles_match_the_cpu_reference`, `validates_shapes_output_size_dispatch_and_range`). The rows and columns of the final partial tile are missing.
 - `metal_reduction` never finishes. `bounded_reductions_can_chain_and_reject_large_operands` was still running after 30 seconds and was stopped. A pass over fewer than 64 values now launches 0 groups and writes an empty partial buffer; the loop in `Gpu::sum` only stops at a pass of exactly 1 group, so it repeats forever.
 - `metal_device`, `metal_transfers` and the unit tests that use no dispatch still pass.
 
-The same one-character change produces wrong values in one kernel and a hang in another. Your `sum_passes` planner from exercise 7 shows why: with `/` instead of `div_ceil`, its loop would never record a 1 either.
+The same one-line change produces wrong values in one kernel and a hang in another. Your `sum_passes` planner from exercise 7 shows when: with `/` instead of `div_ceil`, a pass over fewer than 64 values plans 0 groups (3 values give `[0]`, 130 give `[2, 0]`), so the loop never records a 1; inputs that never reach such a pass, such as 64 or 100 values, still finish.
 
 :::
 
@@ -799,8 +807,8 @@ Answer from memory first. Each question joins an earlier part to the GPU.
 ::: details Answers
 
 1. Values are rounded to `f32` on upload, whose spacing near 1 is about $1.2 \times 10^{-7}$. The difference $f(x+h) - f(x-h)$ is about $2 \times 10^{-5}$ times the slope, so it keeps only two or three significant digits, and dividing by $2h$ magnifies the rounding. Part I's step-size trade-off assumed f64.
-2. Broadcasting: dimensions are aligned from the right, and a size-1 or missing dimension is repeated. On this device the caller must call `broadcast_to` and `to_contiguous` on the host and upload the expanded tensor, as the dense layer's bias did.
-3. Division by the element count (a scalar multiply by $1/n$). Download the resident scalar and divide on the host; it is one value, so the transfer is tiny. Uploading a scalar of $1/n$ would not help, because `Gpu::mul` needs equal shapes and $1/n$ is generally not exact in `f32`.
+2. Broadcasting: dimensions are aligned from the right, and a size-1 or missing dimension is repeated. On this device the caller must call `broadcast_to` on the host and upload the expanded tensor; upload reads the view in logical order, so no `to_contiguous` is needed. That is why the dense layer's bias in exercise 10 is built at the full output shape.
+3. Division by the element count (a scalar multiply by $1/n$). `Gpu::sum` returns shape `[]`, so multiplying it by an uploaded `Tensor::scalar(1/n)` works with no new kernel. Dividing on the host after downloading the one value is still often preferable: $1/n$ is generally not exact in `f32`, and the device multiply adds another rounding.
 4. Yes: the workgroup width and the pass structure (`sum_passes`) fix which values are combined in which order, independently of scheduling. No: the tree differs from the CPU's pairwise chunks, and the device adds in `f32` after rounding the inputs, so the results agree only when every value and partial sum is exact, as in the integer tests.
 
 :::

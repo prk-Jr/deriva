@@ -446,6 +446,13 @@ fn unusable_input_gives_none() {
             "point {point:?}, direction {direction:?}, h {h}"
         );
     }
+    // A function that ignores the NaN coordinate would still give a number,
+    // so the point itself must be checked.
+    let first = |p: &[f64]| p[0];
+    assert_eq!(
+        directional_derivative(first, &[1.0, f64::NAN], &[1.0, 0.0], H),
+        None
+    );
 }
 
 #[test]

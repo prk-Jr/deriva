@@ -137,7 +137,7 @@ Try each change to the reference in a scratch copy, run `cargo test -p deriva-gp
 
 ::: details Observed diagnosis
 
-Summing before squaring returns 0 for `[3.0, -3.0]`, where `squared_norm_checks_signs_tails_and_empty_identity` requires 18. The large scalar takes a different route through the bounds because the final multiplication no longer supplies an operand to the checked sum.
+Summing before squaring returns 0 for `[3.0, -3.0]`, where `squared_norm_checks_signs_tails_and_empty_identity` requires 18. `squared_norm_propagates_admission_error` fails too: the sum of $2^{30}$ has bound $2^{31}$, which is admitted, so the large scalar returns `Ok` instead of the expected refusal. Both tests fail.
 
 Applying ReLU before squaring returns 9 for the same input, so the same test fails. A negative element contributes a positive square to the norm. Restoring multiplication before reduction and removing the activation makes the checks pass.
 
