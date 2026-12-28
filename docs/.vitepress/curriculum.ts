@@ -394,6 +394,7 @@ export const visualLab: Section = {
     { title: 'Tensor Explorer', link: '/visual-lab/tensor-explorer' },
     { title: 'Neural Network Playground', link: '/visual-lab/neural-network-playground' },
     { title: 'CPU/GPU Execution Inspector', link: '/visual-lab/cpu-gpu-execution-inspector' },
+    { title: 'Convolution Explorer', link: '/visual-lab/convolution-explorer' },
   ],
 }
 

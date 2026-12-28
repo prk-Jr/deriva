@@ -124,3 +124,50 @@ test('Neural Network Playground does not restart training on unedited Enter or b
   await typeValue(page, 'Learning rate', '0.2')
   await expect(status).toContainText('Step 0:')
 })
+
+test.describe('Convolution Explorer', () => {
+  test('grids are one tab stop; arrows select outputs; pixels toggle on Enter only', async ({ page, consoleProblems }) => {
+    void consoleProblems
+    await open(page, '/visual-lab/convolution-explorer')
+    const map = page.getByRole('group', { name: /^Feature map/ })
+    const input = page.getByRole('group', { name: /^Input pixel/ })
+    expect(await map.locator('button[tabindex="0"]').count()).toBe(1)
+    expect(await input.locator('button[tabindex="0"]').count()).toBe(1)
+    // The lesson's edge: output (0, 2) is 3, and Next steps along the row.
+    await map.getByRole('button', { name: 'Feature map row 0, column 1: 0' }).focus()
+    await page.keyboard.press('ArrowRight')
+    await expect(map.getByRole('button', { name: 'Feature map row 0, column 2: 3' })).toBeFocused()
+    await expect(page.locator('.lab-panel').first()).toContainText('sum = 3')
+    await page.getByRole('button', { name: 'Next' }).click()
+    await expect(map.getByRole('button', { name: /row 0, column 3: 3/ })).toHaveAttribute('aria-current', 'true')
+    // Focusing a pixel changes nothing; Enter switches it and the sum follows.
+    const pixel = input.getByRole('button', { name: 'Input pixel row 0, column 5: 1' })
+    await pixel.focus()
+    await expect(pixel).toHaveAttribute('aria-pressed', 'true')
+    await page.keyboard.press('Enter')
+    await expect(input.getByRole('button', { name: 'Input pixel row 0, column 5: 0' })).toHaveAttribute('aria-pressed', 'false')
+    await expect(page.locator('.lab-panel').first()).toContainText('sum = 2')
+    await expect(page.getByRole('combobox', { name: /^Image/ })).toHaveValue('Edited by hand')
+  })
+
+  test('a typed weight is used; invalid or huge weights are rejected', async ({ page, consoleProblems }) => {
+    void consoleProblems
+    await open(page, '/visual-lab/convolution-explorer')
+    await page.getByRole('button', { name: 'Feature map row 0, column 2: 3' }).click()
+    const box = page.getByLabel('Filter weight row 0, column 2')
+    await box.fill('2')
+    await box.press('Enter')
+    await expect(page.locator('.lab-panel').first()).toContainText('sum = 4')
+    await box.fill('two')
+    await box.press('Enter')
+    await expect(page.getByRole('alert')).toContainText('enter a number')
+    await expect(box).toHaveAttribute('aria-invalid', 'true')
+    // 1e308 would overflow a sum to Infinity: it is refused and the old weight stays.
+    await box.fill('1e308')
+    await box.press('Enter')
+    await expect(page.getByRole('alert')).toContainText('between -1e6 and 1e6')
+    await expect(page.locator('.lab-panel').first()).toContainText('sum = 4')
+    // The map's values stay finite (the error message itself mentions Infinity).
+    await expect(page.getByRole('group', { name: /^Feature map/ })).not.toContainText('Infinity')
+  })
+})
