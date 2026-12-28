@@ -72,6 +72,55 @@ Two properties matter here. The output size depends only on the number of channe
 
 The first layer can learn strokes and corners, the second combinations of them over the whole shape, and global averaging removes position before the classifier. Two other models are trained with the same settings:
 
+<figure style="margin: 1.5rem 0">
+  <svg data-course-diagram="cnn-pipeline" viewBox="0 0 340 382" role="img" aria-labelledby="cnn-pipeline-title cnn-pipeline-desc" style="display: block; width: 100%; max-width: 340px; height: auto; margin: 0 auto" font-family="system-ui, sans-serif">
+    <title id="cnn-pipeline-title">The capstone CNN: shapes and parameters from input to logits</title>
+    <desc id="cnn-pipeline-desc">The capstone CNN from input to logits, with channels by rows by columns. Input 1 by 8 by 8, no parameters. Convolution 3 by 3 with 8 filters, padding 1, then relu: 8 by 8 by 8, 80 parameters. Average pooling 2 by 2 with step 2: 8 by 4 by 4, no parameters. Convolution 3 by 3 with 16 filters, padding 1, then relu: 16 by 4 by 4, 1168 parameters. Global average: 16 numbers, no parameters. Linear 16 to 4: 4 logits, 68 parameters. Total 1316. The squares at the left shrink with the spatial size: 8, 4, then 1.</desc>
+    <rect x="70" y="4" width="266" height="46" rx="8" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="80" y="23" font-size="13" font-weight="600" fill="currentColor">Input</text>
+    <text x="80" y="41" font-size="13" fill="currentColor">1 × 8 × 8 · no parameters</text>
+    <rect x="14" y="9" width="36" height="36" fill="var(--vp-c-brand-soft)" stroke="currentColor" stroke-width="1" />
+    <path d="M203 50L203 63" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M199.5 58.8L203 63L206.5 58.8" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <rect x="70" y="64" width="266" height="46" rx="8" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="80" y="83" font-size="13" font-weight="600" fill="currentColor">Conv 3×3, 8 filters, padding 1, relu</text>
+    <text x="80" y="101" font-size="13" fill="currentColor">8 × 8 × 8 · 80 parameters</text>
+    <rect x="22" y="61" width="36" height="36" fill="var(--vp-c-brand-soft)" stroke="currentColor" stroke-width="1" />
+    <rect x="18" y="65" width="36" height="36" fill="var(--vp-c-brand-soft)" stroke="currentColor" stroke-width="1" />
+    <rect x="14" y="69" width="36" height="36" fill="var(--vp-c-brand-soft)" stroke="currentColor" stroke-width="1" />
+    <path d="M203 110L203 123" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M199.5 118.8L203 123L206.5 118.8" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <rect x="70" y="124" width="266" height="46" rx="8" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="80" y="143" font-size="13" font-weight="600" fill="currentColor">Average 2×2, step 2</text>
+    <text x="80" y="161" font-size="13" fill="currentColor">8 × 4 × 4 · no parameters</text>
+    <rect x="31" y="130" width="18" height="18" fill="var(--vp-c-brand-soft)" stroke="currentColor" stroke-width="1" />
+    <rect x="27" y="134" width="18" height="18" fill="var(--vp-c-brand-soft)" stroke="currentColor" stroke-width="1" />
+    <rect x="23" y="138" width="18" height="18" fill="var(--vp-c-brand-soft)" stroke="currentColor" stroke-width="1" />
+    <path d="M203 170L203 183" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M199.5 178.8L203 183L206.5 178.8" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <rect x="70" y="184" width="266" height="46" rx="8" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="80" y="203" font-size="13" font-weight="600" fill="currentColor">Conv 3×3, 16 filters, padding 1, relu</text>
+    <text x="80" y="221" font-size="13" fill="currentColor">16 × 4 × 4 · 1168 parameters</text>
+    <rect x="31" y="190" width="18" height="18" fill="var(--vp-c-brand-soft)" stroke="currentColor" stroke-width="1" />
+    <rect x="27" y="194" width="18" height="18" fill="var(--vp-c-brand-soft)" stroke="currentColor" stroke-width="1" />
+    <rect x="23" y="198" width="18" height="18" fill="var(--vp-c-brand-soft)" stroke="currentColor" stroke-width="1" />
+    <path d="M203 230L203 243" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M199.5 238.8L203 243L206.5 238.8" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <rect x="70" y="244" width="266" height="46" rx="8" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="80" y="263" font-size="13" font-weight="600" fill="currentColor">Global average</text>
+    <text x="80" y="281" font-size="13" fill="currentColor">16 · no parameters</text>
+    <rect x="37.8" y="256.8" width="4.5" height="4.5" fill="var(--vp-c-brand-soft)" stroke="currentColor" stroke-width="1" />
+    <rect x="33.8" y="260.8" width="4.5" height="4.5" fill="var(--vp-c-brand-soft)" stroke="currentColor" stroke-width="1" />
+    <rect x="29.8" y="264.8" width="4.5" height="4.5" fill="var(--vp-c-brand-soft)" stroke="currentColor" stroke-width="1" />
+    <path d="M203 290L203 303" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M199.5 298.8L203 303L206.5 298.8" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <rect x="70" y="304" width="266" height="46" rx="8" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="80" y="323" font-size="13" font-weight="600" fill="currentColor">Linear 16 → 4</text>
+    <text x="80" y="341" font-size="13" fill="currentColor">4 logits · 68 parameters</text>
+    <circle cx="18" cy="327" r="3.5" fill="var(--vp-c-brand-soft)" stroke="currentColor" stroke-width="1" />
+    <circle cx="28" cy="327" r="3.5" fill="var(--vp-c-brand-soft)" stroke="currentColor" stroke-width="1" />
+    <circle cx="38" cy="327" r="3.5" fill="var(--vp-c-brand-soft)" stroke="currentColor" stroke-width="1" />
+    <circle cx="48" cy="327" r="3.5" fill="var(--vp-c-brand-soft)" stroke="currentColor" stroke-width="1" />
+    <text x="203" y="372" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">80 + 1168 + 68 = 1316 parameters</text>
+  </svg>
+  <figcaption>The squares at the left are drawn to scale for the spatial size, 8, 4 and then 1; three stacked sheets stand for 8 or 16 channels. Global averaging leaves 16 numbers whatever the image size or the shape's position.</figcaption>
+</figure>
+
 - **MLP** $[64, 19, 4]$ with relu: 1315 parameters, a similar budget.
 - **Flattened-head CNN**: the first convolution and pooling as above, then `Linear` from the $8 \times 4 \times 4 = 128$ flattened numbers to 4 logits: 596 parameters. It has equivariant features but a position-specific head, and isolates the effect of global averaging.
 
@@ -107,6 +156,65 @@ With four balanced classes, guessing gives 0.25. What the numbers show:
 - **The MLP memorises.** Its training loss is the lowest of the three, yet it classifies only 51.5 to 70 % of fresh images at the positions it trained on. With 600 noisy images, 1315 parameters, and every position learned separately, it fits the training images rather than the shapes. On unseen positions it is at chance.
 - **The CNN learns and transfers.** It is right on 90 to 95 % of fresh seen-position images and 82 to 93.5 % of unseen-position ones. In 8 of the 10 seeds the unseen accuracy is below the seen accuracy; in seeds 3 and 10 it is higher (0.935 against 0.900, and 0.930 against 0.925). The sets are different images, so a few points either way is within what a different sample would give: one image is half a point.
 - **Equivariance alone does not transfer.** The flattened-head CNN learns the seen positions (78 to 82.5 %) but is near chance on unseen ones (21.5 to 36.5 %): its features move with the shape, and its head was never trained on them at the new positions.
+
+<figure style="margin: 1.5rem 0">
+  <svg data-course-diagram="cnn-accuracy" viewBox="0 0 340 304" role="img" aria-labelledby="cnn-accuracy-title cnn-accuracy-desc" style="display: block; width: 100%; max-width: 340px; height: auto; margin: 0 auto" font-family="system-ui, sans-serif">
+    <title id="cnn-accuracy-title">Seen and unseen accuracy of the MLP and the two CNNs</title>
+    <desc id="cnn-accuracy-desc">Test accuracy of three models, each on 200 seen-position and 200 unseen-position images. Bars show the reported run with model seed 7; a line marks the lowest and highest accuracy over model seeds 1 to 10. MLP, 1315 parameters: seen 0.580 (range 0.515 to 0.700), unseen 0.225 (0.200 to 0.265). CNN with global average, 1316 parameters: seen 0.900 (0.900 to 0.950), unseen 0.835 (0.820 to 0.935). CNN with flattened head, 596 parameters: seen 0.825 (0.780 to 0.825), unseen 0.270 (0.215 to 0.365). A dashed vertical line marks guessing at 0.25.</desc>
+    <text x="121" y="14" text-anchor="middle" font-size="12" fill="currentColor">guessing 0.25</text>
+    <text x="8" y="38" font-size="13" font-weight="600" fill="currentColor">MLP · 1315 parameters</text>
+    <path d="M121 44L121 96" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 3" />
+    <text x="60" y="61" text-anchor="end" font-size="12" fill="currentColor">seen</text>
+    <rect x="66" y="48" width="127.6" height="18" fill="var(--vp-c-brand-soft)" stroke="currentColor" stroke-width="1.2" />
+    <path d="M179.3 57L220 57" fill="none" stroke="currentColor" stroke-width="2" />
+    <path d="M179.3 51L179.3 63" fill="none" stroke="currentColor" stroke-width="2" />
+    <path d="M220 51L220 63" fill="none" stroke="currentColor" stroke-width="2" />
+    <text x="334" y="61" text-anchor="end" font-size="12" font-weight="600" fill="currentColor">0.580</text>
+    <text x="60" y="87" text-anchor="end" font-size="12" fill="currentColor">unseen</text>
+    <rect x="66" y="74" width="49.5" height="18" fill="var(--vp-c-bg-soft)" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 2" />
+    <path d="M110 83L124.3 83" fill="none" stroke="currentColor" stroke-width="2" />
+    <path d="M110 77L110 89" fill="none" stroke="currentColor" stroke-width="2" />
+    <path d="M124.3 77L124.3 89" fill="none" stroke="currentColor" stroke-width="2" />
+    <text x="334" y="87" text-anchor="end" font-size="12" font-weight="600" fill="currentColor">0.225</text>
+    <text x="8" y="114" font-size="13" font-weight="600" fill="currentColor">CNN, global average · 1316 parameters</text>
+    <path d="M121 120L121 172" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 3" />
+    <text x="60" y="137" text-anchor="end" font-size="12" fill="currentColor">seen</text>
+    <rect x="66" y="124" width="198" height="18" fill="var(--vp-c-brand-soft)" stroke="currentColor" stroke-width="1.2" />
+    <path d="M264 133L275 133" fill="none" stroke="currentColor" stroke-width="2" />
+    <path d="M264 127L264 139" fill="none" stroke="currentColor" stroke-width="2" />
+    <path d="M275 127L275 139" fill="none" stroke="currentColor" stroke-width="2" />
+    <text x="334" y="137" text-anchor="end" font-size="12" font-weight="600" fill="currentColor">0.900</text>
+    <text x="60" y="163" text-anchor="end" font-size="12" fill="currentColor">unseen</text>
+    <rect x="66" y="150" width="183.7" height="18" fill="var(--vp-c-bg-soft)" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 2" />
+    <path d="M246.4 159L271.7 159" fill="none" stroke="currentColor" stroke-width="2" />
+    <path d="M246.4 153L246.4 165" fill="none" stroke="currentColor" stroke-width="2" />
+    <path d="M271.7 153L271.7 165" fill="none" stroke="currentColor" stroke-width="2" />
+    <text x="334" y="163" text-anchor="end" font-size="12" font-weight="600" fill="currentColor">0.835</text>
+    <text x="8" y="190" font-size="13" font-weight="600" fill="currentColor">CNN, flattened head · 596 parameters</text>
+    <path d="M121 196L121 248" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 3" />
+    <text x="60" y="213" text-anchor="end" font-size="12" fill="currentColor">seen</text>
+    <rect x="66" y="200" width="181.5" height="18" fill="var(--vp-c-brand-soft)" stroke="currentColor" stroke-width="1.2" />
+    <path d="M237.6 209L247.5 209" fill="none" stroke="currentColor" stroke-width="2" />
+    <path d="M237.6 203L237.6 215" fill="none" stroke="currentColor" stroke-width="2" />
+    <path d="M247.5 203L247.5 215" fill="none" stroke="currentColor" stroke-width="2" />
+    <text x="334" y="213" text-anchor="end" font-size="12" font-weight="600" fill="currentColor">0.825</text>
+    <text x="60" y="239" text-anchor="end" font-size="12" fill="currentColor">unseen</text>
+    <rect x="66" y="226" width="59.4" height="18" fill="var(--vp-c-bg-soft)" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 2" />
+    <path d="M113.3 235L146.3 235" fill="none" stroke="currentColor" stroke-width="2" />
+    <path d="M113.3 229L113.3 241" fill="none" stroke="currentColor" stroke-width="2" />
+    <path d="M146.3 229L146.3 241" fill="none" stroke="currentColor" stroke-width="2" />
+    <text x="334" y="239" text-anchor="end" font-size="12" font-weight="600" fill="currentColor">0.270</text>
+    <path d="M66 254L286 254" fill="none" stroke="currentColor" stroke-width="1.2" />
+    <path d="M66 254L66 259" fill="none" stroke="currentColor" stroke-width="1.2" />
+    <text x="66" y="273" text-anchor="middle" font-size="12" fill="currentColor">0</text>
+    <path d="M176 254L176 259" fill="none" stroke="currentColor" stroke-width="1.2" />
+    <text x="176" y="273" text-anchor="middle" font-size="12" fill="currentColor">0.5</text>
+    <path d="M286 254L286 259" fill="none" stroke="currentColor" stroke-width="1.2" />
+    <text x="286" y="273" text-anchor="middle" font-size="12" fill="currentColor">1</text>
+    <text x="170" y="294" text-anchor="middle" font-size="12" fill="currentColor">bar: model seed 7 · line: lowest to highest, seeds 1 to 10</text>
+  </svg>
+  <figcaption>From the two tables above, measured on Apple Silicon (M-series). Only the CNN with global averaging stays well above guessing at unseen positions; one image is half a point.</figcaption>
+</figure>
 
 The limits matter as much as the numbers. This is one synthetic task with four $3 \times 3$ shapes, one noise level and one training-set size; the 10 runs vary only the model seed, not the data; the test sets have 200 images each. The results support "global averaging after shared filters transferred these shapes to unseen columns, and these MLPs did not", not a general ranking of architectures. [Experiments](../practice/experiments) varies the noise, the data and the positions.
 

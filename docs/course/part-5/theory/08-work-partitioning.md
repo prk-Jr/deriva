@@ -28,6 +28,82 @@ Let $N$ be the element count and $P>0$ the requested workers. A balanced partiti
 
 Another valid strategy chooses chunk size $c=\max(1,\lceil N/P\rceil)$, where the ceiling rounds up. Consecutive chunks then have at most $c$ elements: 10 elements with 4 requested workers give lengths 3,3,3,1. The scoped Rust lesson uses this simpler slice-chunk strategy. The visual lab uses balanced lengths. Both cover positions 0 through 9 once; they are different partition algorithms, so do not use the diagram as a trace of that function.
 
+<figure style="margin: 1.5rem 0">
+  <svg data-course-diagram="partitions" viewBox="0 0 340 236" role="img" aria-labelledby="partitions-title partitions-desc" style="display: block; width: 100%; max-width: 340px; height: auto; margin: 0 auto" font-family="system-ui, sans-serif">
+    <title id="partitions-title">Ten elements over four workers: balanced lengths versus ceiling chunks</title>
+    <desc id="partitions-desc">Ten positions, 0 to 9, over four workers. Balanced partition with quotient 2 and remainder 2: worker 0 gets [0,3), worker 1 [3,6), worker 2 [6,8), worker 3 [8,10): lengths 3, 3, 2, 2. Ceiling chunks of size 3: [0,3), [3,6), [6,9), [9,10): lengths 3, 3, 3, 1. Thick lines mark chunk boundaries; both cover every position exactly once.</desc>
+    <text x="15" y="20" font-size="13" font-weight="600" fill="currentColor">balanced: q = 2, r = 2 (the visual lab)</text>
+    <rect x="15" y="30" width="31" height="30" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="30.5" y="50" text-anchor="middle" font-size="13" fill="currentColor">0</text>
+    <rect x="46" y="30" width="31" height="30" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="61.5" y="50" text-anchor="middle" font-size="13" fill="currentColor">1</text>
+    <rect x="77" y="30" width="31" height="30" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="92.5" y="50" text-anchor="middle" font-size="13" fill="currentColor">2</text>
+    <path d="M15 26L15 64" fill="none" stroke="currentColor" stroke-width="2.5" />
+    <text x="61.5" y="78" text-anchor="middle" font-size="12" fill="currentColor">[0,3)</text>
+    <text x="61.5" y="94" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">w0</text>
+    <rect x="108" y="30" width="31" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="123.5" y="50" text-anchor="middle" font-size="13" fill="currentColor">3</text>
+    <rect x="139" y="30" width="31" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="154.5" y="50" text-anchor="middle" font-size="13" fill="currentColor">4</text>
+    <rect x="170" y="30" width="31" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="185.5" y="50" text-anchor="middle" font-size="13" fill="currentColor">5</text>
+    <path d="M108 26L108 64" fill="none" stroke="currentColor" stroke-width="2.5" />
+    <text x="154.5" y="78" text-anchor="middle" font-size="12" fill="currentColor">[3,6)</text>
+    <text x="154.5" y="94" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">w1</text>
+    <rect x="201" y="30" width="31" height="30" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="216.5" y="50" text-anchor="middle" font-size="13" fill="currentColor">6</text>
+    <rect x="232" y="30" width="31" height="30" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="247.5" y="50" text-anchor="middle" font-size="13" fill="currentColor">7</text>
+    <path d="M201 26L201 64" fill="none" stroke="currentColor" stroke-width="2.5" />
+    <text x="232" y="78" text-anchor="middle" font-size="12" fill="currentColor">[6,8)</text>
+    <text x="232" y="94" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">w2</text>
+    <rect x="263" y="30" width="31" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="278.5" y="50" text-anchor="middle" font-size="13" fill="currentColor">8</text>
+    <rect x="294" y="30" width="31" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="309.5" y="50" text-anchor="middle" font-size="13" fill="currentColor">9</text>
+    <path d="M263 26L263 64" fill="none" stroke="currentColor" stroke-width="2.5" />
+    <text x="294" y="78" text-anchor="middle" font-size="12" fill="currentColor">[8,10)</text>
+    <text x="294" y="94" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">w3</text>
+    <path d="M325 26L325 64" fill="none" stroke="currentColor" stroke-width="2.5" />
+    <text x="15" y="140" font-size="13" font-weight="600" fill="currentColor">ceiling chunks: c = 3 (the scoped Rust lesson)</text>
+    <rect x="15" y="150" width="31" height="30" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="30.5" y="170" text-anchor="middle" font-size="13" fill="currentColor">0</text>
+    <rect x="46" y="150" width="31" height="30" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="61.5" y="170" text-anchor="middle" font-size="13" fill="currentColor">1</text>
+    <rect x="77" y="150" width="31" height="30" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="92.5" y="170" text-anchor="middle" font-size="13" fill="currentColor">2</text>
+    <path d="M15 146L15 184" fill="none" stroke="currentColor" stroke-width="2.5" />
+    <text x="61.5" y="198" text-anchor="middle" font-size="12" fill="currentColor">[0,3)</text>
+    <text x="61.5" y="214" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">w0</text>
+    <rect x="108" y="150" width="31" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="123.5" y="170" text-anchor="middle" font-size="13" fill="currentColor">3</text>
+    <rect x="139" y="150" width="31" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="154.5" y="170" text-anchor="middle" font-size="13" fill="currentColor">4</text>
+    <rect x="170" y="150" width="31" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="185.5" y="170" text-anchor="middle" font-size="13" fill="currentColor">5</text>
+    <path d="M108 146L108 184" fill="none" stroke="currentColor" stroke-width="2.5" />
+    <text x="154.5" y="198" text-anchor="middle" font-size="12" fill="currentColor">[3,6)</text>
+    <text x="154.5" y="214" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">w1</text>
+    <rect x="201" y="150" width="31" height="30" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="216.5" y="170" text-anchor="middle" font-size="13" fill="currentColor">6</text>
+    <rect x="232" y="150" width="31" height="30" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="247.5" y="170" text-anchor="middle" font-size="13" fill="currentColor">7</text>
+    <rect x="263" y="150" width="31" height="30" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="278.5" y="170" text-anchor="middle" font-size="13" fill="currentColor">8</text>
+    <path d="M201 146L201 184" fill="none" stroke="currentColor" stroke-width="2.5" />
+    <text x="247.5" y="198" text-anchor="middle" font-size="12" fill="currentColor">[6,9)</text>
+    <text x="247.5" y="214" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">w2</text>
+    <rect x="294" y="150" width="31" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="309.5" y="170" text-anchor="middle" font-size="13" fill="currentColor">9</text>
+    <path d="M294 146L294 184" fill="none" stroke="currentColor" stroke-width="2.5" />
+    <text x="309.5" y="198" text-anchor="middle" font-size="12" fill="currentColor">[9,10)</text>
+    <text x="309.5" y="214" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">w3</text>
+    <path d="M325 146L325 184" fill="none" stroke="currentColor" stroke-width="2.5" />
+  </svg>
+  <figcaption>Two valid partitions of the same ten positions. Thick lines mark chunk boundaries and <code>w0</code> to <code>w3</code> name the chunks; which thread runs a chunk, and when, is not part of either.</figcaption>
+</figure>
+
 For $N=0$ there are no nonempty chunks. The `.max(1)` prevents a zero chunk argument because slice chunk iterators reject size zero; it does not invent an output element. With fewer elements than workers, launching only nonempty chunks avoids workers with nothing to do.
 
 ## 2. Borrow disjoint outputs {#disjoint-slices}

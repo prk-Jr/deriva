@@ -36,6 +36,57 @@ A **wire format** is the interpretation of bytes shared by the writer and reader
 
 Let $m$ and $n$ be adjacent input and output widths. The layer stores $mn$ weights and $n$ biases, for $mn+n$ parameter words. A two-input, three-output layer therefore needs nine words or 72 bytes for its parameters. The allowed format fixes the overall field order and derives parameter counts from widths, so the reader does not need to trust another user-controlled tensor length.
 
+<figure style="margin: 1.5rem 0">
+  <svg data-course-diagram="model-archive" viewBox="0 0 340 334" role="img" aria-labelledby="model-archive-title model-archive-desc" style="display: block; width: 100%; max-width: 340px; height: auto; margin: 0 auto" font-family="system-ui, sans-serif">
+    <title id="model-archive-title">Byte layout of a version-one model file for widths 2, 3, 2</title>
+    <desc id="model-archive-desc">The version-one file of a model with widths 2, 3, 2 and tanh hidden activation, byte by byte. Bytes 0 to 7: the magic DRVAMDL followed by a zero byte. Byte 8: version 1. Byte 9: activation code 2, tanh. Byte 10: width count 3. Bytes 11 to 22: the widths 2, 3, 2 as little-endian u32 words, 02 00 00 00, 03 00 00 00, 02 00 00 00. The header is 23 bytes. Then little-endian f64 parameters: bytes 23 to 70, layer 1 weights, shape 2 by 3, 6 values; bytes 71 to 94, layer 1 biases, 3 values; bytes 95 to 142, layer 2 weights, shape 3 by 2, 6 values; bytes 143 to 158, layer 2 biases, 2 values. 17 parameters of 8 bytes, 136 bytes. Total 159 bytes.</desc>
+    <text x="50" y="18" text-anchor="end" font-size="12" font-weight="600" fill="currentColor">bytes</text>
+    <text x="66" y="18" font-size="12" font-weight="600" fill="currentColor">field</text>
+    <rect x="58" y="30" width="236" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="50" y="50" text-anchor="end" font-size="12" fill="currentColor">0–7</text>
+    <text x="66" y="50" font-size="13" font-weight="600" fill="currentColor">magic</text>
+    <text x="286" y="50" text-anchor="end" font-size="13" fill="currentColor">DRVAMDL\0</text>
+    <rect x="58" y="60" width="236" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="50" y="80" text-anchor="end" font-size="12" fill="currentColor">8</text>
+    <text x="66" y="80" font-size="13" font-weight="600" fill="currentColor">version</text>
+    <text x="286" y="80" text-anchor="end" font-size="13" fill="currentColor">1</text>
+    <rect x="58" y="90" width="236" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="50" y="110" text-anchor="end" font-size="12" fill="currentColor">9</text>
+    <text x="66" y="110" font-size="13" font-weight="600" fill="currentColor">activation</text>
+    <text x="286" y="110" text-anchor="end" font-size="13" fill="currentColor">2 = tanh</text>
+    <rect x="58" y="120" width="236" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="50" y="140" text-anchor="end" font-size="12" fill="currentColor">10</text>
+    <text x="66" y="140" font-size="13" font-weight="600" fill="currentColor">width count</text>
+    <text x="286" y="140" text-anchor="end" font-size="13" fill="currentColor">3</text>
+    <rect x="58" y="150" width="236" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="50" y="170" text-anchor="end" font-size="12" fill="currentColor">11–22</text>
+    <text x="66" y="170" font-size="13" font-weight="600" fill="currentColor">widths, u32 LE</text>
+    <text x="286" y="170" text-anchor="end" font-size="13" fill="currentColor">2, 3, 2</text>
+    <rect x="58" y="180" width="236" height="30" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="50" y="200" text-anchor="end" font-size="12" fill="currentColor">23–70</text>
+    <text x="66" y="200" font-size="13" font-weight="600" fill="currentColor">layer 1 weights</text>
+    <text x="286" y="200" text-anchor="end" font-size="13" fill="currentColor">[2, 3]: 6 f64</text>
+    <rect x="58" y="210" width="236" height="30" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="50" y="230" text-anchor="end" font-size="12" fill="currentColor">71–94</text>
+    <text x="66" y="230" font-size="13" font-weight="600" fill="currentColor">layer 1 biases</text>
+    <text x="286" y="230" text-anchor="end" font-size="13" fill="currentColor">[3]: 3 f64</text>
+    <rect x="58" y="240" width="236" height="30" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="50" y="260" text-anchor="end" font-size="12" fill="currentColor">95–142</text>
+    <text x="66" y="260" font-size="13" font-weight="600" fill="currentColor">layer 2 weights</text>
+    <text x="286" y="260" text-anchor="end" font-size="13" fill="currentColor">[3, 2]: 6 f64</text>
+    <rect x="58" y="270" width="236" height="30" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="50" y="290" text-anchor="end" font-size="12" fill="currentColor">143–158</text>
+    <text x="66" y="290" font-size="13" font-weight="600" fill="currentColor">layer 2 biases</text>
+    <text x="286" y="290" text-anchor="end" font-size="13" fill="currentColor">[2]: 2 f64</text>
+    <path d="M302 32L308 32L308 178L302 178" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <path d="M302 182L308 182L308 298L302 298" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <text x="324" y="105" text-anchor="middle" font-size="12" fill="currentColor" transform="rotate(-90 324 105)">header, 23</text>
+    <text x="324" y="240" text-anchor="middle" font-size="12" fill="currentColor" transform="rotate(-90 324 240)">parameters, 17 × 8</text>
+    <text x="170" y="324" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">total 159 bytes</text>
+  </svg>
+  <figcaption>The test fixture of the <a href="../implementation/05-model-serialization">serialization lesson</a>, widths <code>[2, 3, 2]</code> with tanh. Every length after the header follows from the widths, so the reader can check the file's exact size before allocating.</figcaption>
+</figure>
+
 ## 3. Verify declarations before construction {#format-validation}
 
 Check the signature and version before interpreting type-specific data. Reject unknown activation codes. Check that the declared count and widths are in the supported domain. After reading the bounded list of widths, use checked arithmetic to count parameters. Verify the expected payload length before allocating parameter buffers or constructing tensors. An attacker or malformed file may declare very large widths and carry only a short payload. A valid version-one encoding has exactly its expected length, which exposes truncated and trailing data.

@@ -26,6 +26,65 @@ An executor may hold every intermediate until an invocation ends. Many of those 
 
 A value is **live** when a later operation or the caller still needs it. Consider a graph with $p=ab$, $q=p+c$, and $r=\operatorname{ReLU}(q)$, with $r$ selected. Each pending edge count starts at the number of uses in the entire execution list. Read both operands of a consumer, create its result, and then subtract one occurrence for each operand consumed. After computing $q$, the engine can release its ownership of $p$ if its remaining count has reached zero. The last use of $q$ occurs in the ReLU step.
 
+<figure style="margin: 1.5rem 0">
+  <svg data-course-diagram="last-use" viewBox="0 0 340 300" role="img" aria-labelledby="last-use-title last-use-desc" style="display: block; width: 100%; max-width: 340px; height: auto; margin: 0 auto" font-family="system-ui, sans-serif">
+    <title id="last-use-title">Live values while running p = ab, q = p + c, r = ReLU(q)</title>
+    <desc id="last-use-desc">The plan lists nodes in order: 0 a, 1 b, 2 c (inputs), 3 p = a times b, 4 q = p plus c, 5 r = ReLU of q, the selected output. Each bar spans the steps during which a value is held, ending at the step that reads it for the last time. a is held from step 0 to step 3, b from 1 to 3, c from 2 to 4, p from 3 to 4, q from 4 to 5, and r from step 5 on, kept for the caller. Values held after inserting each step's result, before releasing: 1, 2, 3, 4, 3, 2. Values held after the releases: 1, 2, 3, 2, 1, 1. The largest peak is 4; retaining every value would hold 6.</desc>
+    <text x="8" y="16" font-size="12" font-weight="600" fill="currentColor">step</text>
+    <text x="8" y="34" font-size="12" font-weight="600" fill="currentColor">computes</text>
+    <text x="92" y="16" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">0</text>
+    <text x="92" y="34" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">a</text>
+    <text x="136" y="16" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">1</text>
+    <text x="136" y="34" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">b</text>
+    <text x="180" y="16" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">2</text>
+    <text x="180" y="34" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">c</text>
+    <text x="224" y="16" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">3</text>
+    <text x="224" y="34" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">p</text>
+    <text x="268" y="16" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">4</text>
+    <text x="268" y="34" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">q</text>
+    <text x="312" y="16" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">5</text>
+    <text x="312" y="34" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">r</text>
+    <text x="8" y="71" font-size="13" font-weight="600" fill="currentColor">a</text>
+    <path d="M70 80L334 80" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="73" y="57" width="170" height="18" rx="4" fill="var(--vp-c-bg-soft)" stroke="currentColor" stroke-width="1.2" />
+    <text x="8" y="99" font-size="13" font-weight="600" fill="currentColor">b</text>
+    <path d="M70 108L334 108" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="117" y="85" width="126" height="18" rx="4" fill="var(--vp-c-bg-soft)" stroke="currentColor" stroke-width="1.2" />
+    <text x="8" y="127" font-size="13" font-weight="600" fill="currentColor">c</text>
+    <path d="M70 136L334 136" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="161" y="113" width="126" height="18" rx="4" fill="var(--vp-c-bg-soft)" stroke="currentColor" stroke-width="1.2" />
+    <text x="8" y="155" font-size="13" font-weight="600" fill="currentColor">p</text>
+    <path d="M70 164L334 164" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="205" y="141" width="82" height="18" rx="4" fill="var(--vp-c-bg-soft)" stroke="currentColor" stroke-width="1.2" />
+    <text x="246" y="154" text-anchor="middle" font-size="12" fill="currentColor">a·b</text>
+    <text x="8" y="183" font-size="13" font-weight="600" fill="currentColor">q</text>
+    <path d="M70 192L334 192" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="249" y="169" width="82" height="18" rx="4" fill="var(--vp-c-bg-soft)" stroke="currentColor" stroke-width="1.2" />
+    <text x="290" y="182" text-anchor="middle" font-size="12" fill="currentColor">p + c</text>
+    <text x="8" y="211" font-size="13" font-weight="600" fill="currentColor">r · out</text>
+    <path d="M70 220L334 220" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="293" y="197" width="38" height="18" rx="4" fill="var(--vp-c-brand-soft)" stroke="currentColor" stroke-width="1.2" />
+    <text x="287" y="210" text-anchor="end" font-size="12" fill="currentColor">ReLU(q)</text>
+    <path d="M70 52L70 220" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <text x="8" y="242" font-size="12" font-weight="600" fill="currentColor">peak</text>
+    <text x="8" y="262" font-size="12" font-weight="600" fill="currentColor">after</text>
+    <text x="92" y="242" text-anchor="middle" font-size="13" fill="currentColor">1</text>
+    <text x="92" y="262" text-anchor="middle" font-size="13" fill="currentColor">1</text>
+    <text x="136" y="242" text-anchor="middle" font-size="13" fill="currentColor">2</text>
+    <text x="136" y="262" text-anchor="middle" font-size="13" fill="currentColor">2</text>
+    <text x="180" y="242" text-anchor="middle" font-size="13" fill="currentColor">3</text>
+    <text x="180" y="262" text-anchor="middle" font-size="13" fill="currentColor">3</text>
+    <text x="224" y="242" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">4</text>
+    <text x="224" y="262" text-anchor="middle" font-size="13" fill="currentColor">2</text>
+    <text x="268" y="242" text-anchor="middle" font-size="13" fill="currentColor">3</text>
+    <text x="268" y="262" text-anchor="middle" font-size="13" fill="currentColor">1</text>
+    <text x="312" y="242" text-anchor="middle" font-size="13" fill="currentColor">2</text>
+    <text x="312" y="262" text-anchor="middle" font-size="13" fill="currentColor">1</text>
+    <text x="170" y="290" text-anchor="middle" font-size="13" fill="currentColor">largest peak 4; keeping every value: 6</text>
+  </svg>
+  <figcaption>Each bar ends at the step that reads the value for the last time, and the value is released once that step's result exists; r, the selected output, is kept for the caller. The peak row counts held values after inserting each result and before releasing, as <code>execute_planned</code> does; the after row counts them once the releases are done. The inputs come first in this order; another valid order can change the peak.</figcaption>
+</figure>
+
 Store the selected output separately as a protected ID, or count its later return as a synthetic use. Otherwise the planner sees zero consumers and can drop it immediately after computing it. Nodes with zero consumers still execute under the plan contract. A *successfully computed* unselected value with no remaining uses can release its slot as soon as nothing needs to read it.
 
 ## 2. Account for both operand edges {#edge-accounting}

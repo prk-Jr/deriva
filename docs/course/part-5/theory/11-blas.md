@@ -46,6 +46,59 @@ Blocking selects subranges of depth and columns or rows, completing those before
 
 For one depth value, a packed A strip stores the four row values together; a packed B strip stores eight column values together. Repeating these groups in increasing depth order supplies the kernel without jumping through the original matrix strides. A depth-two A strip with two real rows, values `[[1,2],[3,4]]`, becomes `[1,3,0,0,2,4,0,0]` under the four-row format. Missing rows are padding.
 
+<figure style="margin: 1.5rem 0">
+  <svg data-course-diagram="packing" viewBox="0 0 340 286" role="img" aria-labelledby="packing-title packing-desc" style="display: block; width: 100%; max-width: 340px; height: auto; margin: 0 auto" font-family="system-ui, sans-serif">
+    <title id="packing-title">Packing a two-row strip of A into the four-row format</title>
+    <desc id="packing-desc">A strip of A with two real rows, values 1, 2 and 3, 4, and depth 2, in the four-row format. Rows 2 and 3 are padding filled with zero. Packing writes column p = 0 first, the four row values 1, 3, 0, 0, then column p = 1, the values 2, 4, 0, 0: the packed strip is 1, 3, 0, 0, 2, 4, 0, 0. Padding cells have dashed outlines.</desc>
+    <text x="170" y="16" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">A strip: 2 real rows, depth 2, MR = 4</text>
+    <text x="170" y="40" text-anchor="middle" font-size="12" fill="currentColor">p = 0</text>
+    <text x="210" y="40" text-anchor="middle" font-size="12" fill="currentColor">p = 1</text>
+    <text x="142" y="64" text-anchor="end" font-size="12" fill="currentColor">row 0</text>
+    <rect x="150" y="44" width="40" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="170" y="64" text-anchor="middle" font-size="14" fill="currentColor">1</text>
+    <rect x="190" y="44" width="40" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="210" y="64" text-anchor="middle" font-size="14" fill="currentColor">2</text>
+    <text x="142" y="94" text-anchor="end" font-size="12" fill="currentColor">row 1</text>
+    <rect x="150" y="74" width="40" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="170" y="94" text-anchor="middle" font-size="14" fill="currentColor">3</text>
+    <rect x="190" y="74" width="40" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="210" y="94" text-anchor="middle" font-size="14" fill="currentColor">4</text>
+    <text x="142" y="124" text-anchor="end" font-size="12" fill="currentColor">row 2 · padding</text>
+    <rect x="150" y="104" width="40" height="30" fill="none" stroke="var(--vp-c-divider)" stroke-width="1.5" stroke-dasharray="4 3" />
+    <text x="170" y="124" text-anchor="middle" font-size="14" fill="currentColor">0</text>
+    <rect x="190" y="104" width="40" height="30" fill="none" stroke="var(--vp-c-divider)" stroke-width="1.5" stroke-dasharray="4 3" />
+    <text x="210" y="124" text-anchor="middle" font-size="14" fill="currentColor">0</text>
+    <text x="142" y="154" text-anchor="end" font-size="12" fill="currentColor">row 3 · padding</text>
+    <rect x="150" y="134" width="40" height="30" fill="none" stroke="var(--vp-c-divider)" stroke-width="1.5" stroke-dasharray="4 3" />
+    <text x="170" y="154" text-anchor="middle" font-size="14" fill="currentColor">0</text>
+    <rect x="190" y="134" width="40" height="30" fill="none" stroke="var(--vp-c-divider)" stroke-width="1.5" stroke-dasharray="4 3" />
+    <text x="210" y="154" text-anchor="middle" font-size="14" fill="currentColor">0</text>
+    <path d="M170 168L98 214" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M99.6 208.8L98 214L103.5 214.7" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <path d="M210 168L242 214" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M236.7 212.6L242 214L242.5 208.5" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <rect x="26" y="220" width="36" height="30" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="44" y="240" text-anchor="middle" font-size="14" fill="currentColor">1</text>
+    <rect x="62" y="220" width="36" height="30" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="80" y="240" text-anchor="middle" font-size="14" fill="currentColor">3</text>
+    <rect x="98" y="220" width="36" height="30" fill="none" stroke="var(--vp-c-divider)" stroke-width="1.5" stroke-dasharray="4 3" />
+    <text x="116" y="240" text-anchor="middle" font-size="14" fill="currentColor">0</text>
+    <rect x="134" y="220" width="36" height="30" fill="none" stroke="var(--vp-c-divider)" stroke-width="1.5" stroke-dasharray="4 3" />
+    <text x="152" y="240" text-anchor="middle" font-size="14" fill="currentColor">0</text>
+    <rect x="170" y="220" width="36" height="30" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="188" y="240" text-anchor="middle" font-size="14" fill="currentColor">2</text>
+    <rect x="206" y="220" width="36" height="30" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="224" y="240" text-anchor="middle" font-size="14" fill="currentColor">4</text>
+    <rect x="242" y="220" width="36" height="30" fill="none" stroke="var(--vp-c-divider)" stroke-width="1.5" stroke-dasharray="4 3" />
+    <text x="260" y="240" text-anchor="middle" font-size="14" fill="currentColor">0</text>
+    <rect x="278" y="220" width="36" height="30" fill="none" stroke="var(--vp-c-divider)" stroke-width="1.5" stroke-dasharray="4 3" />
+    <text x="296" y="240" text-anchor="middle" font-size="14" fill="currentColor">0</text>
+    <path d="M28 258L168 258" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <text x="98" y="276" text-anchor="middle" font-size="12" fill="currentColor">depth 0: rows 0 to 3</text>
+    <path d="M172 258L312 258" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <text x="242" y="276" text-anchor="middle" font-size="12" fill="currentColor">depth 1: rows 0 to 3</text>
+  </svg>
+  <figcaption>Packing stores each depth's four row values together, so the microkernel reads them in order. Dashed cells are padding: they let one kernel handle partial tiles, and the output rows they produce are never copied back.</figcaption>
+</figure>
+
 **Padding** fills unused slots of a partial tile with zero so the same kernel handles full-sized local arrays. Only valid output rows and columns are copied back. For a 5 by 9 output, four-by-eight tiles need two row strips and two column strips; the final strips have only one real row or column. Do not silently drop remainders, write padded outputs into the real tensor or assume dimensions divide tile widths.
 
 Padding also deserves nonfinite tests. A padded multiplication `0 * infinity` can become NaN in an unused slot. Correct packing and writeback keep such unused slots separate from valid accumulators; zero padding is not a universal mathematical neutralizer of every floating-point operation. Validate buffer extents and checked padded sizes, even when public tensor shapes were valid.

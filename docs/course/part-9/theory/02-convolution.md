@@ -46,6 +46,110 @@ $$
 
 The filter responds where brightness increases from left to right, and gives 0 in the uniform region. [Convolution Layer](../implementation/02-convolution-layer) prints exactly this map.
 
+<figure style="margin: 1.5rem 0">
+  <svg data-course-diagram="sliding-filter" viewBox="0 0 340 230" role="img" aria-labelledby="sliding-filter-title sliding-filter-desc" style="display: block; width: 100%; max-width: 340px; height: auto; margin: 0 auto" font-family="system-ui, sans-serif">
+    <title id="sliding-filter-title">Sliding a 3 by 3 filter over a 5 by 5 image</title>
+    <desc id="sliding-filter-desc">The 5 by 5 image X has columns 0 and 1 equal to 0 and columns 2 to 4 equal to 1 in every row. The 3 by 3 filter K has rows −1, 0, 1. The dashed window covers rows 0 to 2 and columns 0 to 2 of X; multiplying it entry by entry with K and adding gives 3, the top-left entry of the feature map. Sliding the window gives the 3 by 3 feature map with every row 3, 3, 0.</desc>
+    <text x="68" y="18" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">image X, 5 × 5</text>
+    <text x="194" y="18" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">filter K</text>
+    <text x="298" y="18" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">feature map</text>
+    <rect x="8" y="34" width="24" height="24" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="20" y="51" text-anchor="middle" font-size="13" fill="currentColor">0</text>
+    <rect x="32" y="34" width="24" height="24" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="44" y="51" text-anchor="middle" font-size="13" fill="currentColor">0</text>
+    <rect x="56" y="34" width="24" height="24" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="68" y="51" text-anchor="middle" font-size="13" fill="currentColor">1</text>
+    <rect x="80" y="34" width="24" height="24" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="92" y="51" text-anchor="middle" font-size="13" fill="currentColor">1</text>
+    <rect x="104" y="34" width="24" height="24" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="116" y="51" text-anchor="middle" font-size="13" fill="currentColor">1</text>
+    <rect x="8" y="58" width="24" height="24" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="20" y="75" text-anchor="middle" font-size="13" fill="currentColor">0</text>
+    <rect x="32" y="58" width="24" height="24" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="44" y="75" text-anchor="middle" font-size="13" fill="currentColor">0</text>
+    <rect x="56" y="58" width="24" height="24" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="68" y="75" text-anchor="middle" font-size="13" fill="currentColor">1</text>
+    <rect x="80" y="58" width="24" height="24" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="92" y="75" text-anchor="middle" font-size="13" fill="currentColor">1</text>
+    <rect x="104" y="58" width="24" height="24" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="116" y="75" text-anchor="middle" font-size="13" fill="currentColor">1</text>
+    <rect x="8" y="82" width="24" height="24" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="20" y="99" text-anchor="middle" font-size="13" fill="currentColor">0</text>
+    <rect x="32" y="82" width="24" height="24" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="44" y="99" text-anchor="middle" font-size="13" fill="currentColor">0</text>
+    <rect x="56" y="82" width="24" height="24" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="68" y="99" text-anchor="middle" font-size="13" fill="currentColor">1</text>
+    <rect x="80" y="82" width="24" height="24" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="92" y="99" text-anchor="middle" font-size="13" fill="currentColor">1</text>
+    <rect x="104" y="82" width="24" height="24" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="116" y="99" text-anchor="middle" font-size="13" fill="currentColor">1</text>
+    <rect x="8" y="106" width="24" height="24" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="20" y="123" text-anchor="middle" font-size="13" fill="currentColor">0</text>
+    <rect x="32" y="106" width="24" height="24" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="44" y="123" text-anchor="middle" font-size="13" fill="currentColor">0</text>
+    <rect x="56" y="106" width="24" height="24" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="68" y="123" text-anchor="middle" font-size="13" fill="currentColor">1</text>
+    <rect x="80" y="106" width="24" height="24" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="92" y="123" text-anchor="middle" font-size="13" fill="currentColor">1</text>
+    <rect x="104" y="106" width="24" height="24" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="116" y="123" text-anchor="middle" font-size="13" fill="currentColor">1</text>
+    <rect x="8" y="130" width="24" height="24" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="20" y="147" text-anchor="middle" font-size="13" fill="currentColor">0</text>
+    <rect x="32" y="130" width="24" height="24" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="44" y="147" text-anchor="middle" font-size="13" fill="currentColor">0</text>
+    <rect x="56" y="130" width="24" height="24" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="68" y="147" text-anchor="middle" font-size="13" fill="currentColor">1</text>
+    <rect x="80" y="130" width="24" height="24" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="92" y="147" text-anchor="middle" font-size="13" fill="currentColor">1</text>
+    <rect x="104" y="130" width="24" height="24" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="116" y="147" text-anchor="middle" font-size="13" fill="currentColor">1</text>
+    <rect x="10" y="36" width="68" height="68" fill="none" stroke="var(--vp-c-brand-1)" stroke-width="2.5" stroke-dasharray="5 3" />
+    <rect x="158" y="58" width="24" height="24" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="170" y="75" text-anchor="middle" font-size="13" fill="currentColor">−1</text>
+    <rect x="262" y="58" width="24" height="24" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="274" y="75" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">3</text>
+    <rect x="182" y="58" width="24" height="24" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="194" y="75" text-anchor="middle" font-size="13" fill="currentColor">0</text>
+    <rect x="286" y="58" width="24" height="24" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="298" y="75" text-anchor="middle" font-size="13" fill="currentColor">3</text>
+    <rect x="206" y="58" width="24" height="24" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="218" y="75" text-anchor="middle" font-size="13" fill="currentColor">1</text>
+    <rect x="310" y="58" width="24" height="24" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="322" y="75" text-anchor="middle" font-size="13" fill="currentColor">0</text>
+    <rect x="158" y="82" width="24" height="24" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="170" y="99" text-anchor="middle" font-size="13" fill="currentColor">−1</text>
+    <rect x="262" y="82" width="24" height="24" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="274" y="99" text-anchor="middle" font-size="13" fill="currentColor">3</text>
+    <rect x="182" y="82" width="24" height="24" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="194" y="99" text-anchor="middle" font-size="13" fill="currentColor">0</text>
+    <rect x="286" y="82" width="24" height="24" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="298" y="99" text-anchor="middle" font-size="13" fill="currentColor">3</text>
+    <rect x="206" y="82" width="24" height="24" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="218" y="99" text-anchor="middle" font-size="13" fill="currentColor">1</text>
+    <rect x="310" y="82" width="24" height="24" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="322" y="99" text-anchor="middle" font-size="13" fill="currentColor">0</text>
+    <rect x="158" y="106" width="24" height="24" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="170" y="123" text-anchor="middle" font-size="13" fill="currentColor">−1</text>
+    <rect x="262" y="106" width="24" height="24" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="274" y="123" text-anchor="middle" font-size="13" fill="currentColor">3</text>
+    <rect x="182" y="106" width="24" height="24" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="194" y="123" text-anchor="middle" font-size="13" fill="currentColor">0</text>
+    <rect x="286" y="106" width="24" height="24" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="298" y="123" text-anchor="middle" font-size="13" fill="currentColor">3</text>
+    <rect x="206" y="106" width="24" height="24" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="218" y="123" text-anchor="middle" font-size="13" fill="currentColor">1</text>
+    <rect x="310" y="106" width="24" height="24" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="322" y="123" text-anchor="middle" font-size="13" fill="currentColor">0</text>
+    <rect x="264" y="60" width="20" height="20" fill="none" stroke="var(--vp-c-brand-1)" stroke-width="2.5" stroke-dasharray="5 3" />
+    <text x="143" y="101" text-anchor="middle" font-size="24" font-weight="600" fill="currentColor">⋆</text>
+    <text x="246" y="99" text-anchor="middle" font-size="15" font-weight="600" fill="currentColor">=</text>
+    <text x="10" y="180" font-size="13" fill="currentColor">dashed window × K, summed: each row gives</text>
+    <text x="10" y="198" font-size="13" fill="currentColor">−1·0 + 0·0 + 1·1 = 1, so 3 rows give 3</text>
+    <text x="10" y="220" font-size="13" fill="currentColor">slide right one pixel per output column</text>
+  </svg>
+  <figcaption>The highlighted window produces the highlighted output. Each step right moves the window one column; the uniform bright region gives 0.</figcaption>
+</figure>
+
 ## 2. The formula {#formula}
 
 Write $X[y, x]$ for the pixel in row $y$ and column $x$, $K[d_y, d_x]$ for the filter weight in row $d_y$ and column $d_x$ of a $k \times k$ filter, and $b$ for the bias. The output at position $(o_y, o_x)$ is

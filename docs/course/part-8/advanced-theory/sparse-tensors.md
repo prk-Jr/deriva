@@ -38,6 +38,82 @@ $$
 
 The arrays are `values = [2, 3, 4]`, `columns = [1, 0, 2]` and `offsets = [0, 1, 1, 3]`. For row $i$, visit entries with stored indexes from `offsets[i]` up to but excluding `offsets[i+1]`. Row 0 owns the stored index 0. Row 1 has equal boundaries and contributes no terms. Row 2 owns stored indexes 1 and 2. With vector $x=(1,2,3,4)$, those rows yield $2(2)=4$, $0$ and $3(1)+4(3)=15$.
 
+<figure style="margin: 1.5rem 0">
+  <svg data-course-diagram="csr-arrays" viewBox="0 0 340 384" role="img" aria-labelledby="csr-arrays-title csr-arrays-desc" style="display: block; width: 100%; max-width: 340px; height: auto; margin: 0 auto" font-family="system-ui, sans-serif">
+    <title id="csr-arrays-title">A 3 by 4 matrix and its compressed sparse row arrays</title>
+    <desc id="csr-arrays-desc">The 3 by 4 matrix with rows 0, 2, 0, 0; 0, 0, 0, 0; and 3, 0, 4, 0. Its three nonzero entries are stored in row order: values 2, 3, 4 at stored indexes 0, 1, 2, with columns 1, 0, 2. The offsets are 0, 1, 1, 3: row 0 owns stored index 0, row 1 starts and ends at 1 so it is empty, and row 2 owns stored indexes 1 and 2. With eight-byte values and four-byte indexes and offsets, dense storage takes 96 bytes and the CSR arrays 52.</desc>
+    <text x="136" y="18" text-anchor="middle" font-size="12" fill="currentColor">0</text>
+    <text x="168" y="18" text-anchor="middle" font-size="12" fill="currentColor">1</text>
+    <text x="200" y="18" text-anchor="middle" font-size="12" fill="currentColor">2</text>
+    <text x="232" y="18" text-anchor="middle" font-size="12" fill="currentColor">3</text>
+    <text x="112" y="18" text-anchor="end" font-size="12" fill="currentColor">column</text>
+    <text x="112" y="47" text-anchor="end" font-size="12" font-weight="600" fill="currentColor">row 0</text>
+    <rect x="120" y="26" width="32" height="32" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="136" y="47" text-anchor="middle" font-size="14" fill="currentColor">0</text>
+    <rect x="152" y="26" width="32" height="32" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="168" y="47" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">2</text>
+    <rect x="184" y="26" width="32" height="32" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="200" y="47" text-anchor="middle" font-size="14" fill="currentColor">0</text>
+    <rect x="216" y="26" width="32" height="32" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="232" y="47" text-anchor="middle" font-size="14" fill="currentColor">0</text>
+    <text x="112" y="79" text-anchor="end" font-size="12" font-weight="600" fill="currentColor">row 1</text>
+    <rect x="120" y="58" width="32" height="32" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="136" y="79" text-anchor="middle" font-size="14" fill="currentColor">0</text>
+    <rect x="152" y="58" width="32" height="32" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="168" y="79" text-anchor="middle" font-size="14" fill="currentColor">0</text>
+    <rect x="184" y="58" width="32" height="32" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="200" y="79" text-anchor="middle" font-size="14" fill="currentColor">0</text>
+    <rect x="216" y="58" width="32" height="32" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="232" y="79" text-anchor="middle" font-size="14" fill="currentColor">0</text>
+    <text x="112" y="111" text-anchor="end" font-size="12" font-weight="600" fill="currentColor">row 2</text>
+    <rect x="120" y="90" width="32" height="32" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="136" y="111" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">3</text>
+    <rect x="152" y="90" width="32" height="32" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="168" y="111" text-anchor="middle" font-size="14" fill="currentColor">0</text>
+    <rect x="184" y="90" width="32" height="32" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="200" y="111" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">4</text>
+    <rect x="216" y="90" width="32" height="32" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="232" y="111" text-anchor="middle" font-size="14" fill="currentColor">0</text>
+    <text x="102" y="142" text-anchor="end" font-size="12" fill="currentColor">stored index</text>
+    <text x="142" y="142" text-anchor="middle" font-size="12" fill="currentColor">0</text>
+    <text x="206" y="142" text-anchor="middle" font-size="12" fill="currentColor">1</text>
+    <text x="270" y="142" text-anchor="middle" font-size="12" fill="currentColor">2</text>
+    <text x="102" y="171" text-anchor="end" font-size="13" font-weight="600" fill="currentColor">values</text>
+    <rect x="110" y="150" width="64" height="32" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="142" y="171" text-anchor="middle" font-size="14" fill="currentColor">2</text>
+    <rect x="174" y="150" width="64" height="32" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="206" y="171" text-anchor="middle" font-size="14" fill="currentColor">3</text>
+    <rect x="238" y="150" width="64" height="32" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="270" y="171" text-anchor="middle" font-size="14" fill="currentColor">4</text>
+    <text x="102" y="203" text-anchor="end" font-size="13" font-weight="600" fill="currentColor">columns</text>
+    <rect x="110" y="182" width="64" height="32" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="142" y="203" text-anchor="middle" font-size="14" fill="currentColor">1</text>
+    <rect x="174" y="182" width="64" height="32" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="206" y="203" text-anchor="middle" font-size="14" fill="currentColor">0</text>
+    <rect x="238" y="182" width="64" height="32" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="270" y="203" text-anchor="middle" font-size="14" fill="currentColor">2</text>
+    <path d="M113 222L171 222" fill="none" stroke="currentColor" stroke-width="2" />
+    <text x="142" y="238" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">row 0</text>
+    <path d="M177 222L299 222" fill="none" stroke="currentColor" stroke-width="2" />
+    <text x="238" y="238" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">row 2</text>
+    <path d="M174 216L174 244" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2" />
+    <text x="174" y="258" text-anchor="middle" font-size="12" fill="currentColor">row 1: empty, starts and ends here</text>
+    <text x="102" y="295" text-anchor="end" font-size="13" font-weight="600" fill="currentColor">offsets</text>
+    <rect x="110" y="274" width="48" height="32" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="134" y="295" text-anchor="middle" font-size="14" fill="currentColor">0</text>
+    <rect x="158" y="274" width="48" height="32" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="182" y="295" text-anchor="middle" font-size="14" fill="currentColor">1</text>
+    <rect x="206" y="274" width="48" height="32" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="230" y="295" text-anchor="middle" font-size="14" fill="currentColor">1</text>
+    <rect x="254" y="274" width="48" height="32" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="278" y="295" text-anchor="middle" font-size="14" fill="currentColor">3</text>
+    <text x="170" y="332" text-anchor="middle" font-size="13" fill="currentColor">row i owns stored indexes offsets[i] up to,</text>
+    <text x="170" y="350" text-anchor="middle" font-size="13" fill="currentColor">but not including, offsets[i + 1]</text>
+    <text x="170" y="374" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">dense 96 bytes; these CSR arrays 52 bytes</text>
+  </svg>
+  <figcaption>The matrix from the text in compressed sparse row form. Shaded cells are the stored entries; the equal offsets 1, 1 are how CSR records an empty row.</figcaption>
+</figure>
+
 Let $m$ be the row count, $n$ the column count, and $k$ the count of stored values. With eight-byte values, four-byte indexes and four-byte offsets, dense storage uses $8mn$ bytes and CSR uses $12k+4(m+1)$ bytes for the three arrays. Here that gives 96 bytes versus 52 bytes. This comparison excludes shapes, allocation overhead and padding. A format restricted to four-byte offsets must also validate that its sizes and offsets fit.
 
 ## 3. Understand when sparse execution helps {#sparse-tradeoffs}

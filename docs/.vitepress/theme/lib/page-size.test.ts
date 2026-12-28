@@ -34,6 +34,11 @@ describe('pageSize', () => {
     assert.equal(pageSize(md).words, 5)
   })
 
+  it('does not count the text inside a figure\'s SVG drawing', () => {
+    const md = 'Three prose words.\n\n<figure>\n<svg viewBox="0 0 10 10"><title>Many title words here</title><text>label one two</text></svg>\n<figcaption>Caption counts.</figcaption>\n</figure>\n'
+    assert.equal(pageSize(md).words, 5)
+  })
+
   it('handles longer fences and code containing a shorter fence', () => {
     const md = '````md [README.md]\n```rust\nfn x() {}\n```\n````\nafter'
     assert.deepEqual(pageSize(md), { words: 1, codeLines: 3, codeFiles: 1 })

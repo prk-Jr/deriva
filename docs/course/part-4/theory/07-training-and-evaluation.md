@@ -38,6 +38,50 @@ For each batch, the implementation does:
 6. Ask the optimizer to `step`.
 7. Keep scalar measurements, then let the temporary graph go out of scope.
 
+<figure style="margin: 1.5rem 0">
+  <svg data-course-diagram="training-loop" viewBox="0 0 340 368" role="img" aria-labelledby="training-loop-title training-loop-desc" style="display: block; width: 100%; max-width: 340px; height: auto; margin: 0 auto" font-family="system-ui, sans-serif">
+    <title id="training-loop-title">The order of one training update, repeated for every batch</title>
+    <desc id="training-loop-desc">Seven steps for each batch: 1, put the batch features in a constant Var while parameters stay trainable leaves. 2, forward pass to logits. 3, scalar loss from logits and labels, checked to be finite. 4, zero_grad clears the parameter gradients. 5, backward on the scalar loss. 6, the optimizer step updates the parameters. 7, keep scalar measurements and drop the temporary graph. An arrow returns from step 7 to step 1 for the next batch, which builds a fresh graph.</desc>
+    <rect x="1" y="1" width="262" height="42" rx="8" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="13" y="19" font-size="13" font-weight="600" fill="currentColor">1</text>
+    <text x="140" y="19" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">Batch features → constant Var</text>
+    <text x="140" y="36" text-anchor="middle" font-size="13" fill="currentColor">parameters stay trainable leaves</text>
+    <path d="M132 43L132 54" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M128.5 49.8L132 54L135.5 49.8" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <rect x="1" y="55" width="262" height="42" rx="8" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="13" y="73" font-size="13" font-weight="600" fill="currentColor">2</text>
+    <text x="140" y="73" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">Forward pass</text>
+    <text x="140" y="90" text-anchor="middle" font-size="13" fill="currentColor">the model computes logits</text>
+    <path d="M132 97L132 108" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M128.5 103.8L132 108L135.5 103.8" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <rect x="1" y="109" width="262" height="42" rx="8" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="13" y="127" font-size="13" font-weight="600" fill="currentColor">3</text>
+    <text x="140" y="127" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">Scalar loss</text>
+    <text x="140" y="144" text-anchor="middle" font-size="13" fill="currentColor">from logits and labels; check finite</text>
+    <path d="M132 151L132 162" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M128.5 157.8L132 162L135.5 157.8" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <rect x="1" y="163" width="262" height="42" rx="8" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="13" y="181" font-size="13" font-weight="600" fill="currentColor">4</text>
+    <text x="140" y="181" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">zero_grad</text>
+    <text x="140" y="198" text-anchor="middle" font-size="13" fill="currentColor">clear the parameter gradients</text>
+    <path d="M132 205L132 216" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M128.5 211.8L132 216L135.5 211.8" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <rect x="1" y="217" width="262" height="42" rx="8" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="13" y="235" font-size="13" font-weight="600" fill="currentColor">5</text>
+    <text x="140" y="235" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">backward</text>
+    <text x="140" y="252" text-anchor="middle" font-size="13" fill="currentColor">on the scalar loss</text>
+    <path d="M132 259L132 270" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M128.5 265.8L132 270L135.5 265.8" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <rect x="1" y="271" width="262" height="42" rx="8" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="13" y="289" font-size="13" font-weight="600" fill="currentColor">6</text>
+    <text x="140" y="289" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">Optimizer step</text>
+    <text x="140" y="306" text-anchor="middle" font-size="13" fill="currentColor">update the parameters</text>
+    <path d="M132 313L132 324" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M128.5 319.8L132 324L135.5 319.8" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <rect x="1" y="325" width="262" height="42" rx="8" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="13" y="343" font-size="13" font-weight="600" fill="currentColor">7</text>
+    <text x="140" y="343" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">Keep scalar measurements</text>
+    <text x="140" y="360" text-anchor="middle" font-size="13" fill="currentColor">then drop the temporary graph</text>
+    <path d="M263 346L299 346L299 22L264 22" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M268.2 18.5L264 22L268.2 25.5" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <text x="329" y="184" text-anchor="middle" font-size="13" fill="currentColor" transform="rotate(-90 329 184)">next batch: a fresh graph</text>
+  </svg>
+  <figcaption>Clearing (step 4) may also come before the forward pass, but never between backward and the step. With 10 examples and batches of 4, one epoch goes round this loop three times, for batches of 4, 4 and 2.</figcaption>
+</figure>
+
 Clearing can also happen before forward; it must happen before the backward call whose gradients should stand alone. It must not happen between that backward call and the update. The next batch needs a fresh forward graph because the parameters have changed.
 
 If a non-finite loss is discovered before backward, the current batch does not update parameters. Earlier batches in the same epoch may already have updated them; an epoch is not an all-or-nothing transaction. Likewise, an error is evidence to diagnose, not an instruction to replace NaN with zero.

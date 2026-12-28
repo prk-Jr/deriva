@@ -28,6 +28,58 @@ Let $a_i$, $b_i$, and $c_i$ be elements at the same index $i$ in equally shaped 
 
 For $N$ elements with 8-byte words, the unfused expression accounts for $6\times8N$ bytes of logical array traffic and the fused expression for $4\times8N$. The difference is $16N$ bytes, an accounting estimate. Caches and memory controllers determine how much traffic reaches any particular memory interface. Shape checks, work scheduling and allocation have costs too. The expression alone does not establish a speedup.
 
+<figure style="margin: 1.5rem 0">
+  <svg data-course-diagram="fusion-traffic" viewBox="0 0 340 314" role="img" aria-labelledby="fusion-traffic-title fusion-traffic-desc" style="display: block; width: 100%; max-width: 340px; height: auto; margin: 0 auto" font-family="system-ui, sans-serif">
+    <title id="fusion-traffic-title">Array traffic of q = a·b + c in two passes and in one fused pass</title>
+    <desc id="fusion-traffic-desc">Unfused, two passes: the first reads arrays a and b and writes array p; the second reads p and c and writes q. That is four reads and two writes, 6 times 8N bytes for N eight-byte elements. Fused, one pass: read a, b and c, keep the product p in a local scalar, add c and write q: three reads and one write, 4 times 8N bytes. The difference is 16N bytes of logical array traffic.</desc>
+    <text x="10" y="16" font-size="13" font-weight="600" fill="currentColor">two passes</text>
+    <rect x="10" y="28" width="40" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="30" y="48" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">a</text>
+    <rect x="60" y="28" width="40" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="80" y="48" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">b</text>
+    <circle cx="160" cy="43" r="14" fill="var(--vp-c-bg-soft)" stroke="currentColor" stroke-width="1.5" />
+    <text x="160" y="48" text-anchor="middle" font-size="15" font-weight="600" fill="currentColor">×</text>
+    <path d="M100 43L145 43" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M140.8 46.5L145 43L140.8 39.5" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <text x="122" y="37" text-anchor="middle" font-size="12" fill="currentColor">read</text>
+    <path d="M174 43L229 43" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M224.8 46.5L229 43L224.8 39.5" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <text x="202" y="37" text-anchor="middle" font-size="12" fill="currentColor">write</text>
+    <rect x="230" y="28" width="40" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="250" y="48" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">p</text>
+    <rect x="10" y="78" width="40" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="30" y="98" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">p</text>
+    <rect x="60" y="78" width="40" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="80" y="98" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">c</text>
+    <circle cx="160" cy="93" r="14" fill="var(--vp-c-bg-soft)" stroke="currentColor" stroke-width="1.5" />
+    <text x="160" y="98" text-anchor="middle" font-size="15" font-weight="600" fill="currentColor">+</text>
+    <path d="M100 93L145 93" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M140.8 96.5L145 93L140.8 89.5" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <text x="122" y="87" text-anchor="middle" font-size="12" fill="currentColor">read</text>
+    <path d="M174 93L229 93" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M224.8 96.5L229 93L224.8 89.5" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <text x="202" y="87" text-anchor="middle" font-size="12" fill="currentColor">write</text>
+    <rect x="230" y="78" width="40" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="250" y="98" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">q</text>
+    <text x="10" y="132" font-size="13" fill="currentColor">reads a, b, p, c; writes p, q</text>
+    <text x="10" y="150" font-size="13" font-weight="600" fill="currentColor">6 array accesses: 6 × 8N bytes</text>
+    <text x="10" y="184" font-size="13" font-weight="600" fill="currentColor">one pass</text>
+    <rect x="10" y="196" width="34" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="27" y="216" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">a</text>
+    <rect x="50" y="196" width="34" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="67" y="216" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">b</text>
+    <rect x="90" y="196" width="34" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="107" y="216" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">c</text>
+    <path d="M128 211L147 211" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M142.8 214.5L147 211L142.8 207.5" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <rect x="148" y="190" width="120" height="42" rx="6" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="208" y="206" text-anchor="middle" font-size="12" fill="currentColor">p = a·b (a local)</text>
+    <text x="208" y="223" text-anchor="middle" font-size="12" fill="currentColor">q = p + c</text>
+    <path d="M268 211L289 211" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M284.8 214.5L289 211L284.8 207.5" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <rect x="290" y="196" width="34" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="307" y="216" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">q</text>
+    <text x="10" y="260" font-size="13" fill="currentColor">reads a, b, c; writes q</text>
+    <text x="10" y="278" font-size="13" font-weight="600" fill="currentColor">4 array accesses: 4 × 8N bytes</text>
+    <text x="10" y="304" font-size="13" fill="currentColor">difference 16N bytes of logical traffic</text>
+  </svg>
+  <figcaption>The fused loop still rounds twice, product then sum; it only skips the intermediate array. The byte counts are an accounting model, not a measured speedup.</figcaption>
+</figure>
+
 ## 2. The single-consumer rule {#single-consumer}
 
 The teaching rule examines an adjacent CPU multiply and add. A consumer is an operation that reads another node's result. The multiply must occur immediately before the add, have exactly one operand use across the plan, and be different from the selected output. If a different node reads the product, skipping its tensor would hide that value. If the add uses the product twice, the two operand positions are already two uses.

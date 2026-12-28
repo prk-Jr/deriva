@@ -61,6 +61,41 @@ The capstone accepts the split seed as an argument, so you can measure this dire
 
 The mean over these 20 runs is 29.1 of 30 (0.970). The lesson's default seed, 1936, was chosen before any run and gives 27 of 30, at the low end of this range. A report of that one run alone would understate the model. A report of seed 1 alone would claim a perfect classifier. Neither is wrong about its own split; each says little about the next one.
 
+<figure style="margin: 1.5rem 0">
+  <svg data-course-diagram="heldout-splits" viewBox="0 0 340 412" role="img" aria-labelledby="heldout-splits-title heldout-splits-desc" style="display: block; width: 100%; max-width: 340px; height: auto; margin: 0 auto" font-family="system-ui, sans-serif">
+    <title id="heldout-splits-title">The held-out split and how the score varies over 20 split seeds</title>
+    <desc id="heldout-splits-desc">The 150 Iris rows are split into 120 training rows, which supply gradients, and 30 held-out rows; accuracy on 30 rows moves in steps of one thirtieth, about 0.033. Bar chart of the number correct out of 30 over split seeds 1 to 20: 27 correct for 2 seeds (11 and 15), 28 for 2 seeds (9 and 12), 29 for 8 seeds and 30 for 8 seeds. The default seed 1936 gives 27; seed 1 gives 30. The mean is 29.1 of 30, 0.970.</desc>
+    <text x="10" y="16" font-size="13" font-weight="600" fill="currentColor">150 rows</text>
+    <rect x="10" y="24" width="256" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="138" y="44" text-anchor="middle" font-size="13" fill="currentColor">120 training rows</text>
+    <rect x="266" y="24" width="64" height="30" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="298" y="44" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">30</text>
+    <text x="138" y="72" text-anchor="middle" font-size="12" fill="currentColor">supply gradients</text>
+    <text x="298" y="72" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">held out</text>
+    <text x="10" y="98" font-size="13" fill="currentColor">accuracy on 30 rows moves in steps of 1/30 ≈ 0.033</text>
+    <text x="10" y="128" font-size="13" font-weight="600" fill="currentColor">correct of 30, split seeds 1 to 20</text>
+    <rect x="40" y="270" width="64" height="36" fill="var(--vp-c-brand-soft)" stroke="currentColor" stroke-width="1.2" />
+    <text x="72" y="264" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">2 seeds</text>
+    <text x="72" y="324" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">27</text>
+    <rect x="114" y="270" width="64" height="36" fill="var(--vp-c-brand-soft)" stroke="currentColor" stroke-width="1.2" />
+    <text x="146" y="264" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">2 seeds</text>
+    <text x="146" y="324" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">28</text>
+    <rect x="188" y="162" width="64" height="144" fill="var(--vp-c-brand-soft)" stroke="currentColor" stroke-width="1.2" />
+    <text x="220" y="156" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">8 seeds</text>
+    <text x="220" y="324" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">29</text>
+    <rect x="262" y="162" width="64" height="144" fill="var(--vp-c-brand-soft)" stroke="currentColor" stroke-width="1.2" />
+    <text x="294" y="156" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">8 seeds</text>
+    <text x="294" y="324" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">30</text>
+    <path d="M34 306L332 306" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <text x="72" y="342" text-anchor="middle" font-size="12" fill="currentColor">↑ default seed</text>
+    <text x="72" y="358" text-anchor="middle" font-size="12" fill="currentColor">1936 gives 27</text>
+    <text x="10" y="402" font-size="12" fill="currentColor">(1936 is not one of seeds 1 to 20)</text>
+    <text x="294" y="342" text-anchor="middle" font-size="12" fill="currentColor">seed 1 gives 30</text>
+    <text x="10" y="384" font-size="13" fill="currentColor">mean 29.1 of 30 (0.970)</text>
+  </svg>
+  <figcaption>The same recipe on twenty different splits, from the table above (measured on Apple M3). Each split trains a different model and tests different rows, so one split's score says little about the next.</figcaption>
+</figure>
+
 These 20 runs are not independent measurements either. Their training sets overlap heavily, so their spread understates what fresh data would show. They tell you how sensitive this recipe is to the split, which is what a single split hides.
 
 ## 4. Class balance and stratification {#heldout-stratification}

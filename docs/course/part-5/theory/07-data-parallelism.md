@@ -36,6 +36,56 @@ A **reduction** combines a collection, such as $S=\sum_{i=0}^{N-1}x_i$. Each wor
 
 Consequently a fast parallel `sum` with an unspecified reduction tree need not match a sequential fold. This part defines fixed contiguous chunk boundaries, applies the existing pairwise summation routine inside each chunk, collects partials in chunk order, and applies that same pairwise routine to the partials. Both sequential and parallel implementations use this two-stage definition. Worker scheduling chooses who computes a node; it does not choose the tree.
 
+<figure style="margin: 1.5rem 0">
+  <svg data-course-diagram="reduction-tree" viewBox="0 0 340 368" role="img" aria-labelledby="reduction-tree-title reduction-tree-desc" style="display: block; width: 100%; max-width: 340px; height: auto; margin: 0 auto" font-family="system-ui, sans-serif">
+    <title id="reduction-tree-title">A left fold versus a fixed two-stage reduction tree on four floating-point values</title>
+    <desc id="reduction-tree-desc">Input 1e16, 1, minus 1e16, 1, whose exact sum is 2. A left fold keeps one running total: 1e16, then 1e16 again because adding 1 rounds away, then 0, then 1. Result 1. The fixed two-stage tree sums chunks of two: chunk 0 gives 1e16 and chunk 1 gives minus 1e16, each losing its 1; summing the partials in chunk order gives 0. Any worker may compute either chunk, but the grouping and the result are fixed.</desc>
+    <text x="170" y="16" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">x = [1e16, 1, −1e16, 1]; exact sum 2</text>
+    <text x="10" y="44" font-size="13" font-weight="600" fill="currentColor">left fold: one running total</text>
+    <rect x="10" y="54" width="70" height="42" rx="6" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="45" y="71" text-anchor="middle" font-size="13" fill="currentColor">+ 1e16</text>
+    <text x="45" y="89" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">1e16</text>
+    <path d="M80 75L92 75" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M87.8 78.5L92 75L87.8 71.5" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <rect x="93" y="54" width="70" height="42" rx="6" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="128" y="71" text-anchor="middle" font-size="13" fill="currentColor">+ 1</text>
+    <text x="128" y="89" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">1e16</text>
+    <path d="M163 75L175 75" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M170.8 78.5L175 75L170.8 71.5" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <rect x="176" y="54" width="70" height="42" rx="6" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="211" y="71" text-anchor="middle" font-size="13" fill="currentColor">+ (−1e16)</text>
+    <text x="211" y="89" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">0</text>
+    <path d="M246 75L258 75" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M253.8 78.5L258 75L253.8 71.5" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <rect x="259" y="54" width="70" height="42" rx="6" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="294" y="71" text-anchor="middle" font-size="13" fill="currentColor">+ 1</text>
+    <text x="294" y="89" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">1</text>
+    <text x="10" y="118" font-size="13" fill="currentColor">result 1: the first 1 is rounded away</text>
+    <text x="10" y="150" font-size="13" font-weight="600" fill="currentColor">fixed tree: chunks of 2, then the partials</text>
+    <rect x="10" y="160" width="70" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="45" y="180" text-anchor="middle" font-size="13" fill="currentColor">1e16</text>
+    <rect x="93" y="160" width="70" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="128" y="180" text-anchor="middle" font-size="13" fill="currentColor">1</text>
+    <rect x="176" y="160" width="70" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="211" y="180" text-anchor="middle" font-size="13" fill="currentColor">−1e16</text>
+    <rect x="259" y="160" width="70" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="294" y="180" text-anchor="middle" font-size="13" fill="currentColor">1</text>
+    <path d="M45 190L78.5 211" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M73.1 211.8L78.5 211L76.8 205.8" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <path d="M128 190L94.5 211" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M96.2 205.8L94.5 211L99.9 211.8" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <path d="M211 190L244.5 211" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M239.1 211.8L244.5 211L242.8 205.8" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <path d="M294 190L260.5 211" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M262.2 205.8L260.5 211L265.9 211.8" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <rect x="31.5" y="212" width="110" height="30" rx="6" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="86.5" y="232" text-anchor="middle" font-size="13" fill="currentColor">chunk 0: 1e16</text>
+    <rect x="197.5" y="212" width="110" height="30" rx="6" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="252.5" y="232" text-anchor="middle" font-size="13" fill="currentColor">chunk 1: −1e16</text>
+    <path d="M86.5 242L160 263" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M155 265.2L160 263L156.9 258.4" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <path d="M252.5 242L180 263" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M183.1 258.4L180 263L185 265.2" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <rect x="110" y="264" width="120" height="30" rx="6" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="170" y="284" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">partials: 0</text>
+    <text x="10" y="318" font-size="13" fill="currentColor">result 0: each chunk loses its 1</text>
+    <text x="10" y="340" font-size="13" fill="currentColor">Any worker may compute either chunk;</text>
+    <text x="10" y="358" font-size="13" fill="currentColor">the grouping, and so the result, is fixed.</text>
+  </svg>
+  <figcaption>A four-value variant of the example above: two groupings of the same <code>f64</code> values. The chunk length is shrunk to 2 for the picture; the implementation's <code>CHUNK</code> is 4096, and <code>pairwise_sum</code> folds blocks of up to 32 values from zero.</figcaption>
+</figure>
+
 **Deterministic reduction** here means a stable arithmetic grouping for a fixed input, build and platform. It does not mean exact real arithmetic, cross-platform transcendental reproducibility, or equality with Part III's differently grouped whole-array sum. Changing chunk length is a numerical-policy change as well as a performance setting. Small whole-number tests alone cannot expose all grouping defects; use mixed magnitudes and cancellation cases.
 
 ## 3. Identities, errors and nonfinite values {#reduction-policy}

@@ -72,6 +72,48 @@ $$\operatorname{Attention}(Q,K,V)=\operatorname{softmax}\!\left(\frac{QK^{\maths
 
 Computing softmax without overflow, and stopping a position from looking at later ones, are [Theory lesson 4](./04-softmax-stability-and-masking).
 
+<figure style="margin: 1.5rem 0">
+  <svg data-course-diagram="attention-head" viewBox="0 0 340 414" role="img" aria-labelledby="attention-head-title attention-head-desc" style="display: block; width: 100%; max-width: 340px; height: auto; margin: 0 auto" font-family="system-ui, sans-serif">
+    <title id="attention-head-title">One attention head: queries, keys and values to the weighted sum</title>
+    <desc id="attention-head-desc">One attention head. The input X has shape T by d. Three learned matrices W_Q, W_K and W_V, each d by d_k, give Q = X W_Q, K = X W_K and V = X W_V, each T by d_k. Q and K give the scores S = Q K transposed divided by the square root of d_k, T by T: row i holds query i against every key j. An optional mask, the causal mask of lesson 4, comes next. Softmax along each row gives the attention weights A, T by T, each row summing to 1. The output is A times V: T by T times T by d_k gives T by d_k. V goes straight to that last product.</desc>
+    <rect x="100" y="4" width="140" height="44" rx="8" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="170" y="23" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">X</text>
+    <text x="170" y="41" text-anchor="middle" font-size="12" fill="currentColor">[T, d]</text>
+    <rect x="8" y="80" width="100" height="44" rx="8" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="58" y="99" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">Q = X·W<tspan dy="3" font-size="0.75em">Q</tspan><tspan dy="-3"></tspan></text>
+    <text x="58" y="117" text-anchor="middle" font-size="12" fill="currentColor">[T, dₖ]</text>
+    <path d="M170 48L58 79" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M61.1 74.5L58 79L63 81.3" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <rect x="120" y="80" width="100" height="44" rx="8" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="170" y="99" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">K = X·W<tspan dy="3" font-size="0.75em">K</tspan><tspan dy="-3"></tspan></text>
+    <text x="170" y="117" text-anchor="middle" font-size="12" fill="currentColor">[T, dₖ]</text>
+    <path d="M170 48L170 79" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M166.5 74.8L170 79L173.5 74.8" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <rect x="232" y="80" width="100" height="44" rx="8" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="282" y="99" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">V = X·W<tspan dy="3" font-size="0.75em">V</tspan><tspan dy="-3"></tspan></text>
+    <text x="282" y="117" text-anchor="middle" font-size="12" fill="currentColor">[T, dₖ]</text>
+    <path d="M170 48L282 79" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M277 81.3L282 79L278.9 74.5" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <rect x="20" y="156" width="200" height="44" rx="8" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="120" y="175" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">S = QKᵀ / √dₖ</text>
+    <text x="120" y="193" text-anchor="middle" font-size="12" fill="currentColor">[T, T]: query i against key j</text>
+    <path d="M58 124L80 155" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M74.7 153.6L80 155L80.4 149.5" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <path d="M170 124L160 155" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M157.9 149.9L160 155L164.7 152.1" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <rect x="20" y="226" width="200" height="44" rx="8" fill="none" stroke="var(--vp-c-divider)" stroke-width="1.5" stroke-dasharray="5 3" />
+    <text x="120" y="245" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">mask (optional)</text>
+    <text x="120" y="263" text-anchor="middle" font-size="12" fill="currentColor">causal: lesson 4</text>
+    <path d="M120 200L120 225" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M116.5 220.8L120 225L123.5 220.8" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <rect x="20" y="296" width="200" height="44" rx="8" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="120" y="315" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">A = softmax of each row</text>
+    <text x="120" y="333" text-anchor="middle" font-size="12" fill="currentColor">[T, T]; each row sums to 1</text>
+    <path d="M120 270L120 295" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M116.5 290.8L120 295L123.5 290.8" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <rect x="20" y="366" width="300" height="44" rx="8" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="170" y="385" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">output = A V</text>
+    <text x="170" y="403" text-anchor="middle" font-size="12" fill="currentColor">[T, T] × [T, dₖ] = [T, dₖ]</text>
+    <path d="M120 340L120 365" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M116.5 360.8L120 365L123.5 360.8" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <path d="M282 124L282 365" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M278.5 360.8L282 365L285.5 360.8" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <text x="290" y="250" font-size="13" font-weight="600" fill="currentColor">V</text>
+  </svg>
+  <figcaption>Shapes through one head; each projection W is [d, dₖ]. Only the score matrix S and the weights A are T × T; every row of the output is a weighted average of the rows of V.</figcaption>
+</figure>
+
 **A case by hand.** Three positions, $d=d_k=2$, and identity projections, so $Q=K=V=X$:
 
 $$X=\begin{bmatrix}1&0\\0&1\\1&1\end{bmatrix},\qquad
