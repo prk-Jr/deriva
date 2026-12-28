@@ -113,6 +113,10 @@ $$
 
 For the capstone network, a $3 \times 3$ convolution ($r = 3$, $j = 1$), then a $2 \times 2$ average with step 2 ($r = 4$, $j = 2$), then another $3 \times 3$ convolution ($r = 4 + 2 \cdot 2 = 8$, $j = 2$). Each output of the second convolution can see an $8 \times 8$ region, the whole image if it is centrally placed; padding cuts the region short near the border. Two small layers see as far as one large one would, with fewer weights.
 
+Try sections 1 to 7 on an $8 \times 8$ image below. Select an output to see its window, its nine products and the input region it can see. With the vertical-edge image and filter, the map responds only where the window crosses the edge; with step 2 and no padding, check the output-size formula and find the row and column that no window covers. The [Convolution Explorer](/visual-lab/convolution-explorer) page adds the selection matrix and average pooling once later lessons have introduced them.
+
+<ConvolutionExplorer :matrix="false" :pooling="false" />
+
 ## 8. Rust used for windows {#rust-window}
 
 [Patches as a Matrix](../implementation/01-patches-as-a-matrix) writes a `Window` type that answers one question: which input pixel lies under filter entry $(d_y, d_x)$ at position $(o_y, o_x)$, if any?
