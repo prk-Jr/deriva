@@ -4,8 +4,6 @@
 - **Release:** Part IX
 - **Date:** 2026-12-26
 
-(Number to be assigned by the coordinator; 0020 is the next free number in `research/decisions/` at the time of writing.)
-
 ### Context
 
 Part IX adds convolutional networks. The tensor engine from Part III, reprinted in Part VII, differentiates `matmul`, `reshape`, `transpose`, element-wise operations, `sum_axis` and `relu`, each verified against finite differences. It has no convolution, gather, scatter or max operation. Libraries compute convolution with dedicated operations (im2col by copying with a col2im backward, direct loops, FFTs, Winograd's algorithms), each with its own backward rule. The course rule is that lessons never change earlier crates without a milestone that justifies it, and that every gradient a learner relies on is verified.

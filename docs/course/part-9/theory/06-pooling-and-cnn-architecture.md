@@ -131,7 +131,7 @@ The capstone builds three models from one loop. `type Build = fn(&mut Random) ->
 - **Pooling is what makes a CNN translation invariant.** Small pooling windows with a step are only approximately so, and not for every shift; global averaging is what removed position here.
 - **Max pooling cannot be built without a new operation.** It can, from existing ones; a dedicated operation is faster and stores less.
 - **A lower training loss means a better model.** The MLP had the lowest training loss and the worst test accuracy.
-- **The CNN's unseen accuracy must be below its seen accuracy.** Different test images give different scores; in one seed it was higher.
+- **The CNN's unseen accuracy must be below its seen accuracy.** Different test images give different scores; in two of the ten seeds (3 and 10) it was higher.
 
 ## Knowledge check
 

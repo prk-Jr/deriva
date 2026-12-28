@@ -18,7 +18,7 @@ companions:
 
 <LessonMeta />
 
-[Attention treats its input as a set](./03-attention#order-blind): shuffle the rows and the outputs shuffle with them. Yet "the token three places back" is a statement about order. This lesson shows how a transformer learns where each token is: by adding a position code to every embedding. It compares learned and fixed codes, derives why the sinusoidal codes make "$k$ places apart" easy to express, and measures how much order information the causal mask leaks on its own.
+[Attention treats its input as a set](./03-attention#order-blind): shuffle the rows and the outputs shuffle with them. Yet "the token three places back" is a statement about order. This lesson shows how a transformer learns where each token is: by adding a position code to every embedding. It compares learned and fixed codes, derives why the sinusoidal codes make "$k$ places apart" easy to express, and tests whether the causal mask alone gives our model usable order information.
 
 ## Learning objectives
 
@@ -83,7 +83,9 @@ Attention compares $q_i=x_iW_Q$ with $k_j=x_jW_K$, not the raw codes, and layer 
 
 Without any codes, is a causal transformer completely order-blind? No. Position $t$ attends over $t+1$ keys, so, for example, a head whose scores are all equal returns the *average* of the first $t+1$ values, a quantity that changes with $t$. After one block, rows already differ by position, and a second block can exploit that. Haviv et al. (2022) report that causal transformer language models trained without positional encodings still learn positional information.
 
-The k-back task of [Implementation lesson 4](../implementation/04-transformer-and-k-back-task) measures this on our model: predict the token 3 places back among 8 equally likely tokens, so guessing gives loss $\ln 8\approx2.0794$ and accuracy $1/8$. With sinusoidal codes the one-block model reaches test loss 0.0012 and 1400/1400 correct; the same model without codes stops at test loss 1.4810 and 523/1400 correct (measured on macOS; see the lesson). The mask alone gives some order, far less than the codes. The no-code attention pattern in that lesson is a spread-out average rather than a sharp diagonal.
+The k-back task of [Implementation lesson 4](../implementation/04-transformer-and-k-back-task) tests this on our model: predict the token 3 places back among 8 equally likely tokens, so guessing gives loss $\ln 8\approx2.0794$ and accuracy $1/8$. With sinusoidal codes the one-block model reaches test loss 0.0012 and 1400/1400 correct; the same model without codes stops at test loss 1.4810 and 523/1400 correct (measured on macOS; see the lesson).
+
+The 523 is **not** evidence that the model used order. The mask separates the past from the future, so at position $t$ the answer is one of the visible tokens $0,\dots,t-1$; a rule that ignores order entirely, "guess the most frequent token among positions $0,\dots,t-1$" (ties to the smallest token), scores 519/1400 on the same test set, and its expected accuracy over all sequences is 37.05%. The best loss any order-blind predictor can reach, by giving each visible token a probability proportional to its count, is 1.3450 on average (1.3392 on this test set). The no-code model, at 1.4810 and 523/1400, is at that order-blind level, not beyond it. So the run shows that the mask lets the model narrow the answer to the visible tokens; it does not show that the model learned which of them came three places back. The no-code attention pattern in that lesson is a spread-out average rather than a sharp diagonal, which is what an order-blind count needs.
 
 There is also an exact statement at the scale of one block: without codes, swapping two earlier tokens leaves the *last* position's output unchanged up to rounding, since the last position sees the same set of rows. With codes it changes. The test `without_position_codes_one_block_cannot_tell_the_order_apart` checks both.
 
@@ -119,13 +121,14 @@ The costs: the model must learn to use a fixed code instead of shaping its own, 
 - Learned position embeddings are a $[T_{\max},d]$ table: flexible, but limited to $T_{\max}$ and learned separately per position.
 - Sinusoidal codes put column pair $i$ on a circle turning at $\omega_i=10000^{-2i/d}$ radians per position.
 - Moving $k$ positions is the same rotation at every position, and $\mathrm{PE}(p)\cdot\mathrm{PE}(p+k)=\sum_i\cos(\omega_ik)$ depends only on $k$.
-- A causal mask alone leaks some order. On the k-back task the model without codes reached 523/1400 against 1400/1400 with them.
+- A causal mask makes positions distinguishable in principle, but on the k-back task the model without codes (523/1400) only matched an order-blind "most frequent visible token" rule (519/1400); with codes it reached 1400/1400.
 
 ## Common misconceptions
 
 - **"Position codes are learned."** Sinusoidal codes are fixed; only learned position embeddings are trained.
 - **"Adding positions corrupts the token information."** In $d$ dimensions the projections can separate the two; the k-back model learns both.
-- **"Without codes a causal model knows nothing about order."** The mask leaks some; it is weak, as measured.
+- **"Without codes a causal model knows nothing about order."** The mask can leak some, and Haviv et al. (2022) observed it in language models. Our k-back run did not show it: the no-code model scored no better than a rule that ignores order.
+- **"Better than guessing means the model used order."** The mask already restricts the answer to the visible tokens; an order-blind count of them gets 37% on k-back. Compare with that baseline, not with $1/8$.
 - **"The model reads the code tables directly."** It reads them after layer normalization and learned projections; the exact identities show the information is there, not how it is used.
 
 ## Knowledge check
@@ -148,7 +151,7 @@ A learned table has rows only for positions $0,\dots,T_{\max}-1$; sinusoidal cod
 - [ ] I can explain why position must be added and why it is added rather than concatenated.
 - [ ] I can compute sinusoidal codes for small $p$ and $d$.
 - [ ] I can derive the offset rotation and the dot-product identity.
-- [ ] I can explain the causal leak and quote what was measured.
+- [ ] I can explain how the causal mask can leak order, and why the no-code k-back result (523/1400 against an order-blind 519/1400) is not evidence of it.
 
 ## Next
 

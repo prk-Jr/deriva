@@ -80,12 +80,12 @@ Attempt each exercise before opening its answer. They cover the seven Part X the
 
 21. *Run.* Predict what `cargo run --quiet --example attn_weights` prints for the stability row `[0.0, 1e300, 1.0, 2.0]` if you add it to the loop. Then run it.
 22. *Run.* Predict the number of tests that fail in `tests/attention.rs` if `causal_mask` returns all ones. Run it, then restore.
-23. *Explain.* The no-positions k-back model reached 523 of 1,400. Name two ways a causal model can know something about position without codes.
+23. *Explain.* The no-positions k-back model reached 523 of 1,400, far above the 175 that guessing gives. Does that show it used the order of the tokens? Compare it with the rule "guess the most frequent token among positions $0,\dots,t-1$".
 24. *Explain.* Why does the language model example hold out the *last* tenth of the text instead of random windows?
 
 ::: details Answers
 21. `[1.0000, 0.0000, 0.2689, 0.7311]`: the masked score is multiplied by zero before `exp`.
 22. In the reference run four of the ten tests failed: `rows_sum_to_one_and_masked_weights_are_exactly_zero`, `huge_scores_do_not_overflow_and_shifts_change_nothing` (the score of 1000 "in the future" is now allowed and takes all the weight), `softmax_gradients_match_finite_differences_and_skip_masked_scores` (the "masked" gradients are no longer zero) and `a_causal_head_never_looks_ahead`. The NaN test still passes: with no mask, a NaN still makes its row NaN.
-23. Position $t$ sees $t+1$ keys, so averages and the weight the head can put on itself change with $t$; after one block, rows differ by position and a later layer can use that ([Theory 5 §5](/course/part-10/theory/05-positional-information#causal-leak)).
+23. No. That order-blind rule scores 519 of 1,400 on the same test set (37.05% expected over all sequences), and the best order-blind loss is about 1.345, below the model's 1.4810. The mask separates past from future, so the answer is among the visible tokens; counting them needs no order. A causal model *can* learn something about position without codes (position $t$ sees $t+1$ keys, so averages change with $t$), but this run does not show it ([Theory 5 §5](/course/part-10/theory/05-positional-information#causal-leak)).
 24. Random validation windows overlap training windows, so the model would be scored on characters it trained on. A contiguous tail cannot overlap.
 :::

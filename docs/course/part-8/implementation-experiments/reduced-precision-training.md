@@ -54,7 +54,7 @@ The last two need a word. A loss multiplied by $2^{-16}$ has gradients $2^{16}$ 
 - *f32 parameters.* The spacing of binary32 near 1 is $2^{-23} \approx 1.2\times10^{-7}$, far below the changes. Prediction: the same losses as `f64` to four decimals, final parameters within about $10^{-6}$.
 - *bf16 parameters.* The spacing near 1 is $2^{-7} \approx 0.0078$, so a change smaller than half of it, about 0.004, rounds back to the old value ([spacing](/glossary/s-z#spacing)). Prediction: a large share of updates lost, slower training, a visibly higher final loss.
 - *Truncated bf16.* Truncation always moves toward zero, so a small change that *grows* a weight's magnitude is lost, while a small change that *shrinks* it drops a whole step. Prediction: weights biased toward zero, and a worse loss than rounding to nearest.
-- *Master copy.* Small changes accumulate in `f64` until they cross a bfloat16 grid point. Prediction: close to `f64`, even though most individual updates leave the stored bfloat16 value unchanged ([master weights](/glossary/g-m#master-weights)).
+- *Master copy.* Small changes accumulate in `f64` until they cross a bfloat16 grid point. Prediction: close to `f64`, even though many individual updates leave the stored bfloat16 value unchanged ([master weights](/glossary/g-m#master-weights)).
 - *f16 gradients.* Binary16 can represent magnitudes down to $2^{-24} \approx 6\times10^{-8}$ (with reduced precision below $2^{-14}$, the subnormal range). If Iris gradients stay above that, nothing flushes. Prediction: no visible change at scale 1; many flushed gradients at loss × $2^{-16}$; few again with loss scaling.
 
 ## Method {#lowp-method}

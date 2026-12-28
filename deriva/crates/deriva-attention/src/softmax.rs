@@ -43,8 +43,10 @@ fn allowed_maxima(scores: &Tensor, mask: &Tensor, columns: usize) -> Result<Tens
 ///
 /// Each row is shifted by its largest allowed score, held as a constant, so
 /// no exponential exceeds 1. The shift is multiplied by the mask *before*
-/// the exponential, so a large masked score cannot overflow. A NaN or
-/// infinite score anywhere in a row, masked or not, makes the row NaN.
+/// the exponential, so a large masked score cannot overflow. A NaN or `+inf`
+/// score anywhere in a row, or a masked infinity, makes the row NaN. An
+/// allowed `-inf` gets weight 0, unless every allowed score of its row is
+/// `-inf`.
 ///
 /// # Errors
 ///

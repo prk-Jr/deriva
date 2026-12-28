@@ -110,7 +110,7 @@ The [shapes module](../implementation/04-synthetic-shape-images) uses a few prim
 
 - **An MLP cannot classify images.** It can, at seen positions, given enough data. What it lacks is any reason to transfer what it learned at one position to another.
 - **Channels-first and channels-last are different images.** They are two orders for the same numbers; a layer must know which one it receives.
-- **More parameters always help.** A model with more parameters but the wrong assumptions can fit the training images and still fail on the test sets. The capstone's MLP does exactly that.
+- **Parameters are what matter.** Two models with a similar parameter budget can behave very differently: one with the wrong assumptions can fit the training images and still fail on the test sets. The capstone's MLP, with almost exactly the CNN's parameter count, does exactly that.
 - **A rank-4 tensor is required for images.** It is convenient in other libraries, but the course keeps the one-row-per-example contract so that existing layers compose with the new ones.
 
 ## Knowledge check

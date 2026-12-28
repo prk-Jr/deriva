@@ -111,7 +111,7 @@ $$
 r \leftarrow r + (k - 1)\, j, \qquad j \leftarrow j \cdot s .
 $$
 
-For the capstone network, a $3 \times 3$ convolution ($r = 3$, $j = 1$), then a $2 \times 2$ average with step 2 ($r = 4$, $j = 2$), then another $3 \times 3$ convolution ($r = 4 + 2 \cdot 2 = 8$, $j = 2$). Each output of the second convolution can see an $8 \times 8$ region, the whole image if it is centrally placed; padding cuts the region short near the border. Two small layers see as far as one large one would, with fewer weights.
+For the capstone network, a $3 \times 3$ convolution ($r = 3$, $j = 1$), then a $2 \times 2$ average with step 2 ($r = 4$, $j = 2$), then another $3 \times 3$ convolution ($r = 4 + 2 \cdot 2 = 8$, $j = 2$). Each output of the second convolution has a nominal $8 \times 8$ field, but on an $8 \times 8$ image no single output covers the whole image: along each axis, output $o$ reaches input pixels $2o-3$ to $2o+4$, so the four outputs see pixels 0–4, 0–6, 1–7 and 3–7, and the rest of each field is padding. No output sees more than $7 \times 7$ real pixels. The global average that follows combines all of them. Two small layers see as far as one large one would, with fewer weights.
 
 Try sections 1 to 7 on an $8 \times 8$ image below. Select an output to see its window, its nine products and the input region it can see. With the vertical-edge image and filter, the map responds only where the window crosses the edge; with step 2 and no padding, check the output-size formula and find the row and column that no window covers. The [Convolution Explorer](/visual-lab/convolution-explorer) page adds the selection matrix and average pooling once later lessons have introduced them.
 
