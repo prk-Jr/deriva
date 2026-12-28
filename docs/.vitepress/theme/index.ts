@@ -25,6 +25,7 @@ export default {
     app.component('GradientExplorer', defineAsyncComponent(() => import('./components/GradientExplorer.vue')))
     app.component('NeuralNetworkPlayground', defineAsyncComponent(() => import('./components/NeuralNetworkPlayground.vue')))
     app.component('ConvolutionExplorer', defineAsyncComponent(() => import('./components/ConvolutionExplorer.vue')))
+    app.component('AttentionExplorer', defineAsyncComponent(() => import('./components/AttentionExplorer.vue')))
     app.component('TensorExplorer', defineAsyncComponent(() => import('./components/TensorExplorer.vue')))
     app.component('LessonMeta', LessonMeta)
   },

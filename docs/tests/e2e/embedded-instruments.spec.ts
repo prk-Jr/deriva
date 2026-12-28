@@ -12,6 +12,7 @@ const EMBEDS: [route: string, figureText: RegExp][] = [
   ['/course/part-5/theory/01-how-a-cpu-works', /elements/i],
   ['/course/part-6/theory/03-threads-and-thread-blocks', /Device/],
   ['/course/part-9/theory/02-convolution', /Feature map/],
+  ['/course/part-10/theory/04-softmax-stability-and-masking', /Attention, step by step/],
 ]
 
 for (const [route, text] of EMBEDS) {
@@ -51,4 +52,13 @@ test('the convolution lesson leaves the selection matrix and pooling for later',
   await expect(figure).toContainText('Feature map')
   await expect(figure).not.toContainText('selection-matrix')
   await expect(figure).not.toContainText('Average pooling')
+})
+
+test('the masking lesson shows attention without the sampling temperature', async ({ page, consoleProblems }) => {
+  void consoleProblems
+  await open(page, '/course/part-10/theory/04-softmax-stability-and-masking')
+  const figure = page.locator('.vp-doc figure.lab').filter({ hasText: /Attention, step by step/ }).first()
+  await figure.getByRole('button', { name: 'Show all steps' }).click()
+  await expect(figure).toContainText('Attention weights A')
+  await expect(figure).not.toContainText('Temperature')
 })

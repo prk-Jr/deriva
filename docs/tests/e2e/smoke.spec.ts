@@ -26,6 +26,7 @@ const INSTRUMENTS = [
   'neural-network-playground',
   'cpu-gpu-execution-inspector',
   'convolution-explorer',
+  'attention-explorer',
 ]
 
 for (const route of PAGES) {

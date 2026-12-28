@@ -15,6 +15,7 @@ In Deriva, visualizations are part of how concepts are taught, not decoration. E
 | [Neural Network Playground](/visual-lab/neural-network-playground) | Training, decision boundaries, loss curves | Part IV, Neural Networks |
 | [CPU/GPU Execution Inspector](/visual-lab/cpu-gpu-execution-inspector) | Work partitioning, transfers, parallel reduction (a model, not a measurement) | Part V, CPU Computing; Part VI, GPU Computing |
 | [Convolution Explorer](/visual-lab/convolution-explorer) | Filters, stride, padding, output size, receptive field, the selection matrix, average pooling | [Convolution and Cross-Correlation](/course/part-9/theory/02-convolution) |
+| [Attention Explorer](/visual-lab/attention-explorer) | Queries, keys and values, scaled scores, the row-maximum shift, softmax weights, causal masking | [Attention](/course/part-10/theory/03-attention), [Softmax Stability and Masking](/course/part-10/theory/04-softmax-stability-and-masking) |
 
 Some instruments belong to later parts. You can open them at any time, but their concepts are explained in the part named in the table.
 

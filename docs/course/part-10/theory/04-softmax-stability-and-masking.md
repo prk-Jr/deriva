@@ -88,6 +88,10 @@ Multiplying the shifted score by $M_{ij}$ *before* the exponential turns every m
 | $[0, 10^{12}]$ | $[1, 0]$ | wrong: masked entry dominates | NaN | $[1, 0]$ |
 | no allowed entry | NaN | uniform over masked entries | NaN | error |
 
+Watch it happen in the Attention Explorer below. Step through scores, scaled scores, the row-maximum shift and the weights: the shift leaves the weights as they were, every allowed exponential stays at most 1, and with the causal mask on each masked entry becomes $e^0\cdot 0 = 0$. The *Large scores* example shows what the shift saves you from, and typing `NaN` into $Q$ shows a whole row turn NaN, as the next section explains. The instrument has its [own page](/visual-lab/attention-explorer).
+
+<AttentionExplorer :temperature="false" />
+
 ## 6. NaN and infinity stay visible {#nan}
 
 The course rule is that a NaN in the input must give NaN in the values and the gradients, never a plausible number ([Activation Functions](/course/part-4/theory/03-activation-functions#non-finite)). The maximum over allowed entries propagates NaN, so an allowed NaN makes $s-m$ NaN for the whole row. A *masked* NaN is multiplied by 0 before the exponential, and $\text{NaN}\cdot0$ is NaN, so it reaches the row sum and the whole row becomes NaN too. That is deliberate. A NaN score means something upstream is broken, and hiding it behind a mask would let the model train on garbage elsewhere.

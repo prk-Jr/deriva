@@ -33,6 +33,7 @@ const INSTRUMENTS = [
   'neural-network-playground',
   'cpu-gpu-execution-inspector',
   'convolution-explorer',
+  'attention-explorer',
 ]
 
 async function violations(page: Page): Promise<string[]> {
