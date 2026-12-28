@@ -1,6 +1,6 @@
 # Deriva — handoff for the next session
 
-**Checkpoint:** 2026-12-26, after the course-tooling pull requests #5–#20 (CI, generated reference engine, practice and checkpoint verification, runnable milestones, Iris capstone). All eight parts and the Visual Laboratory are available at [prk-jr.github.io/deriva](https://prk-jr.github.io/deriva/). The remaining P3 estimates are in §6.
+**Checkpoint:** 2026-12-28, after Parts IX (Convolutional Networks) and X (Attention and Transformers), four Part VIII experiments, GPU backends beyond Metal, the Convolution and Attention Explorers, and independent content reviews and learner walkthroughs of all of them (#45–#51 and this update). All ten parts and the Visual Laboratory's ten instruments are available at [prk-jr.github.io/deriva](https://prk-jr.github.io/deriva/).
 
 This file lets a new Claude Code thread, or OpenAI Codex, continue without the previous conversation. It adds no rules of its own. The guardrails below are collected from `AGENTS.md`, `PRD.md`, `authoring/SPEC.md` and decisions the owner made during the work, with their source given.
 
@@ -14,15 +14,15 @@ Figures measured on `main` after #38 (2026-12-26). Earlier records remain in `PR
 
 | Check | Result |
 | --- | --- |
-| `cd docs && npm test` | 135 passed, 0 failed |
-| Pages build and link check with `DOCS_BASE=/deriva/` | 178 HTML pages, 39,462 checked links, zero problems |
-| `npm run test:e2e` (Playwright) | 492 tests listed in 6 files: every built page once in the light theme (status, console, TeX, overflow and axe WCAG 2.2 AA), plus key pages and instruments in both themes |
+| `cd docs && npm test` | 175 passed, 0 failed |
+| Pages build and link check with `DOCS_BASE=/deriva/` | 213 HTML pages, 54,900 checked links, zero problems |
+| `npm run test:e2e` (Playwright) | 582 tests listed in 6 files: every built page once in the light theme (status, console, TeX, overflow and axe WCAG 2.2 AA), plus key pages and instruments in both themes |
 | `npm run check:external` (weekly CI) | 158 external URLs: 140 ok, 0 broken, 18 refused by publishers (not counted as failures) |
-| Learner walkthroughs | Every implementation lesson of Parts I–VIII followed literally from an empty folder or a per-part snapshot, including the Metal tests on Apple M3; every command, recorded output and test count matched (fixes in #38 and #39) |
-| Cumulative I–VIII replay (`verify:code`, Linux CI) | 44 lesson files, 40 final outputs matched, 12 milestones checked; one macOS-only output run but not compared |
-| `verify:practice` (Linux CI) | 11 practice pages with code verified |
+| Learner walkthroughs | Every implementation lesson of Parts I–X, and every practice page, followed literally from an empty folder or a per-part snapshot, including the Metal tests on Apple M3; every command, recorded output and test count matched (fixes in #38 and #39) |
+| Cumulative I–X replay (`verify:code`, macOS, 2026-12-28) | 58 lesson files, 56 final outputs and 18 of 18 milestone outputs matched; Linux CI runs the same replay and compares every output not marked `Output of (macOS)` |
+| `verify:practice` | 14 practice pages with code verified |
 | Apple M3 Metal (2026-12-02 record) | 422 workspace tests passed with ignored tests enabled, including the Part VI–VIII hardware cases |
-| Curriculum | 140 of 140 items available |
+| Curriculum | 173 of 173 items available, in ten parts |
 
 Environment: macOS on Apple Silicon, Rust 1.99.1 and Node 24 locally; Ubuntu runners and Node 22 in GitHub Actions.
 
@@ -39,6 +39,7 @@ Changes reach `main` only through pull requests with signed commits; the owner m
 | `lessons.yml` | Verify checkpoint bugs (Parts I–III) | pull requests, pushes to `main`, weekly and manual runs | `checkpoints:check` |
 | `lessons.yml` | Verify lesson code on macOS (weekly) | schedule or manual dispatch | `verify:code`, comparing the `Output of (macOS):` blocks too |
 | `docs.yml` | build and deploy | pushes to `main` | `npm test`, `product:check`, build, link check, GitHub Pages deployment |
+| `gpu.yml` | GPU tests on lavapipe (Vulkan on the CPU) | pull requests and pushes that touch `deriva/` | the opt-in GPU tests of `deriva-gpu` and `deriva-engine` on Mesa's software Vulkan driver (not a required check) |
 | `links.yml` | Check external links | weekly (Mondays) and manual dispatch | `check:external`; refused, down or unreachable sites are listed but do not fail the run |
 
 `main` requires the Site, Browser tests, Engine and Verify lesson code (all parts) checks, with the branch up to date before merging; force pushes and deletion are blocked. `lessons.yml` cancels an older run on the same ref, so a manual dispatch on `main` cancels a push run that is still going. GitHub's macOS runners sometimes fail with "job was not acquired"; re-run the job.
@@ -56,7 +57,7 @@ What exists:
 - `docs/scripts/check-external-links.mjs` (`check:external`): every external URL and `#anchor` in the Markdown, weekly in `links.yml`.
 - `docs/tests/e2e/`: Playwright smoke, lab-control, progress, accessibility (axe), embedded-instrument and every-page tests. `E2E_PORT` (default 4173) lets two runs share a machine.
 - `docs/glossary/`: five section pages (`a-c` … `s-z`); the index redirects old `/glossary/#term` links.
-- `research/decisions/0001–0018`: decision records.
+- `research/decisions/0001–0022`: decision records.
 - Part IV evidence: `authoring/work/additions/part-4/{COMPLETION,REPORT,REVIEW,implementation-evidence,mutation-evidence,coordinator-evidence}.md` plus raw captures (git-ignored). Preserve these for the final review.
 - Part V evidence: `authoring/work/additions/part-5/` includes completion/review, runtime/mutation logs, benchmark raw/derived data and explicit source/binary provenance limitations (git-ignored). Preserve it.
 - Part VI evidence is retained locally in the ignored authoring scratch directory. The public findings page records the tested Metal stack and measured results.
@@ -211,6 +212,8 @@ cd docs && node -e "import('./.vitepress/curriculum.ts')" && npm run build && np
 - VitePress shows a code-block title only inside `::: code-group`; the verifier relies on those titles.
 - Long tab titles and wide inline maths are now contained by `docs/.vitepress/theme/style.css`. Do not shorten verifier titles to avoid overflow.
 - API usage limits can stop agents mid-task. Their work up to that point is kept on disk, so check it before restarting.
+- Keep agent worktrees under `.claude/worktrees/` in the repository (excluded in `.git/info/exclude`) and have agents make local checkpoint commits as they go. A cleanup of the session's temporary folder once deleted two finished, uncommitted instruments, and the Part IX and X reference hand-offs had to be rebuilt from the published pages. Squash or re-sign checkpoint commits before pushing.
+- Integrate branches with `main` by merge commits, not rebases (owner's preference).
 - Give every snapshot, worktree and `verify:code` run its own Cargo target directory. Sharing one across different snapshots served a stale crate and produced "method not found" errors.
 - A rebase drops commit signatures. Re-sign with `git commit --amend --no-edit -S` (or `git rebase --exec 'git commit --amend --no-edit -S'`) before pushing. Local `git log --show-signature` reports an unknown signer unless `gpg.ssh.allowedSignersFile` is set; GitHub still verifies it.
 - When the same path appears twice in one lesson (milestones, or a later lesson replacing a file), the last block wins. Never write blocks to disk keyed by path alone when editing pages with scripts, or one version overwrites the other.

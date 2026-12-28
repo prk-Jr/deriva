@@ -140,6 +140,75 @@ Every symbol used in the available lessons, how to read it aloud, what it means,
 | $NT_d$, $C+NT_c$ | Totals after $N$ direct and prepared calls, including one-time preparation $C$ only on the second path | [Graph Compilation](/course/part-8/advanced-theory/graph-compilation#specialization) |
 | $n_r$, $g_r$, $\sum_r n_r g_r/\sum_r n_r$ | Rank $r$'s example count and mean gradient, and their sample-weighted global mean | [Distributed Training](/course/part-8/advanced-theory/distributed-training#weighted-gradients) |
 
+## Part IX notation
+
+Part X reuses several of these letters with other meanings. Each row says which meaning applies. Part IX writes "filter" rather than "kernel", because the course already uses kernel for a compute routine.
+
+| Symbol | Read as | Meaning | Introduced in |
+| --- | --- | --- | --- |
+| $H$, $W$, $C$ | "H, W, C" | Image height (rows), width (columns) and number of channels; an image holds $C \cdot H \cdot W$ numbers | [Images as Tensors §1](/course/part-9/theory/01-images-as-tensors#pixels) |
+| $(y, x)$ | "y, x" | The pixel in row $y$ and column $x$, both counted from 0 at the top left | [Images as Tensors §1](/course/part-9/theory/01-images-as-tensors#pixels) |
+| $B$ | "B" | Number of images in a batch, stored as a `[B, C·H·W]` matrix, one image per row | [Images as Tensors §2](/course/part-9/theory/01-images-as-tensors#layout) |
+| $c \cdot HW + y \cdot W + x$ | "c times H W plus y times W plus x" | Position of pixel $(y, x)$ of channel $c$ within a row, in channels-first order | [Images as Tensors §2](/course/part-9/theory/01-images-as-tensors#layout) |
+| $X[y, x]$, $K[d_y, d_x]$, $b$ | "X at y, x", "K at d-y, d-x", "b" | A pixel; the weight in row $d_y$ and column $d_x$ of a $k \times k$ filter; the bias | [Convolution §2](/course/part-9/theory/02-convolution#formula) |
+| $k$ | "k" | Side of the square filter (window) | [Convolution §2](/course/part-9/theory/02-convolution#formula) |
+| $(o_y, o_x)$, $Y[o_y, o_x]$ | "o-y, o-x", "Y at o-y, o-x" | An output position and the feature-map value computed there | [Convolution §2](/course/part-9/theory/02-convolution#formula) |
+| $s$ | "s" | Convolution stride: the step between neighbouring window positions. Deriva's code calls it `step`; it is not Part III's tensor stride | [Convolution §6](/course/part-9/theory/02-convolution#conv-stride) |
+| $p$ | "p" | Zero padding: rows and columns of zeros added on each side before sliding | [Convolution §5](/course/part-9/theory/02-convolution#padding) |
+| $X * K$ | "X convolved with K" | Convolution of signal processing, which flips the filter; deep-learning libraries compute cross-correlation instead | [Convolution §3](/course/part-9/theory/02-convolution#flip) |
+| $O = \left\lfloor \frac{N + 2p - k}{s} \right\rfloor + 1$ | "O equals the floor of N plus 2p minus k, over s, plus one" | Number of window positions along an axis of $N$ pixels, provided $k \le N + 2p$ | [Convolution §4](/course/part-9/theory/02-convolution#output-size) |
+| $r$, $j$ | "r", "j" | Receptive-field side and the input distance between neighbouring outputs; a layer updates them by $r \leftarrow r + (k - 1)j$, $j \leftarrow js$ | [Convolution §7](/course/part-9/theory/02-convolution#receptive-field) |
+| $K[c, d_y, d_x]$ | "K at c, d-y, d-x" | Filter weight for input channel $c$ at window entry $(d_y, d_x)$ | [Channels §1](/course/part-9/theory/03-channels-filters-and-sharing#channels-in) |
+| $F$ | "F" | Number of filters, and so of output channels; the weights form a $[C k^2, F]$ matrix | [Channels §2](/course/part-9/theory/03-channels-filters-and-sharing#filters-out) |
+| $(C k^2 + 1) F$ | "C k squared plus one, times F" | Parameters of a convolution layer, independent of the image size | [Channels §3](/course/part-9/theory/03-channels-filters-and-sharing#parameter-count) |
+| $T$ (Part IX), $f(TX) = T'f(X)$ | "T", "f of T X equals T prime f of X" | $T$ shifts an image by $(a, b)$; the equation is translation equivariance | [Channels §5](/course/part-9/theory/03-channels-filters-and-sharing#equivariance) |
+| $f(TX) = f(X)$ | "f of T X equals f of X" | Translation invariance: shifting the input leaves the output unchanged | [Channels §6](/course/part-9/theory/03-channels-filters-and-sharing#invariance) |
+| $S$ (Part IX) | "S" | Selection matrix, `[HW, P k²]`: one row per pixel, one column per window entry per position, a single 1 in each column, or none for padding | [Convolution as Matrix Multiplication §2](/course/part-9/theory/04-convolution-as-matrix-multiplication#selection) |
+| $P$ (Part IX), $O_W$, $q$ | "P", "O W", "q" | Number of window positions (the output size), output width, and position index $q = o_y O_W + o_x$ | [Convolution as Matrix Multiplication §2](/course/part-9/theory/04-convolution-as-matrix-multiplication#selection) |
+| $A$ (Part IX) | "A" | Average-pooling matrix, `[HW, P]`, with $A_{iq} = 1/k^2$ when pixel $i$ lies in window $q$ | [Convolution as Matrix Multiplication §5](/course/part-9/theory/04-convolution-as-matrix-multiplication#pool-matrix) |
+| $P = XS$, $R$, $G$ | "P equals X S", "R", "G" | The patches, the regrouped patches (one patch across all channels per row), and $\partial L / \partial Y$, the gradient arriving at the output | [Backpropagation Through Convolution §1](/course/part-9/theory/05-backpropagation-through-convolution#three-rules) |
+| $\operatorname{regroup}$, $\operatorname{regroup}^{-1}$ | "regroup", "regroup inverse" | The reshape–transpose–reshape that turns patches into rows, and its reverse in the backward pass | [Backpropagation Through Convolution §1](/course/part-9/theory/05-backpropagation-through-convolution#three-rules) |
+| $\mathbf{1} b$ | "one b" | The bias added to every row | [Backpropagation Through Convolution §1](/course/part-9/theory/05-backpropagation-through-convolution#three-rules) |
+| $S^\top$ | "S transpose" | Sends each patch-entry gradient back to its pixel and adds them: a scatter with addition | [Backpropagation Through Convolution §3](/course/part-9/theory/05-backpropagation-through-convolution#transposed-selection) |
+
+## Part X notation
+
+| Symbol | Read as | Meaning | Introduced in |
+| --- | --- | --- | --- |
+| $x_0, \dots, x_{T-1}$, $T$, $t$ | "x zero to x T minus one", "T", "t" | A sequence, its length, and a position in it (counted from 0) | [Sequences and Tokens §1](/course/part-10/theory/01-sequences-and-tokens#sequence) |
+| $V$ (vocabulary) | "V" | Vocabulary size; token ids run from $0$ to $V - 1$ | [Sequences and Tokens §2](/course/part-10/theory/01-sequences-and-tokens#tokens) |
+| $P(x_{t+1} \mid x_0, \dots, x_t)$ | "the probability of x t plus one given x zero to x t" | What a language model computes at position $t$; the bar means "given" | [Sequences and Tokens §4](/course/part-10/theory/01-sequences-and-tokens#next-token) |
+| $E$, $E_i$, $d$ | "E", "E i", "d" | Embedding table of shape $[V, d]$, its row for token $i$, and the embedding (model) width | [Embeddings §1](/course/part-10/theory/02-embeddings#from-names) |
+| $e_i$, $X$ (chooser) | "e i", "X" | One-hot row for token $i$; the $[T, V]$ matrix of one-hot rows, so that $XE$ is the $[T, d]$ matrix of embeddings | [Embeddings §2](/course/part-10/theory/02-embeddings#one-hot-product) |
+| $X^{\mathsf T} G$ | "X transpose G" | Gradient of the embedding table: row $i$ sums the incoming gradient rows at the positions holding token $i$ | [Embeddings §3](/course/part-10/theory/02-embeddings#gradient) |
+| $Q$, $K$, $V$ (Part X) | "Q, K, V" | Queries, keys and values, each $[T, d_k]$ | [Attention §2](/course/part-10/theory/03-attention#qkv) |
+| $W_Q$, $W_K$, $W_V$, $d_k$ | "W Q, W K, W V", "d k" | The three learned $[d, d_k]$ projections, and the head width | [Attention §2](/course/part-10/theory/03-attention#qkv) |
+| $S = QK^{\mathsf T} / \sqrt{d_k}$ (Part X) | "S equals Q K transpose over root d k" | The $[T, T]$ score matrix; row $i$ holds query $i$'s scores against every key | [Attention §2](/course/part-10/theory/03-attention#qkv) |
+| $\sqrt{d_k}$ | "root d k" | Standard deviation of a dot product of $d_k$ independent unit-variance terms; dividing by it brings the variance of the scores back to 1 | [Attention §3](/course/part-10/theory/03-attention#scaling) |
+| $A$ (Part X), $\operatorname{softmax}$ | "A", "soft-max" | Attention weights $A_{ij} = e^{S_{ij}} / \sum_m e^{S_{im}}$: rows positive and summing to 1 | [Attention §4](/course/part-10/theory/03-attention#formula) |
+| $\operatorname{Attention}(Q, K, V)$ | "attention of Q, K, V" | $\operatorname{softmax}(QK^{\mathsf T} / \sqrt{d_k})\,V$, scaled dot-product attention | [Attention §4](/course/part-10/theory/03-attention#formula) |
+| $h$, $H^{(m)}$, $W_O$, $W_O^{(m)}$ | "h", "H m", "W O", "W O m" | Number of heads, the output of head $m$, the output projection, and its block of $d/h$ rows for head $m$ | [Attention §5](/course/part-10/theory/03-attention#multi-head) |
+| $c$, $m_i$ | "c", "m i" | A shift added to every score of a row; the maximum of row $i$ over allowed entries, used as a constant shift | [Softmax Stability and Masking §1](/course/part-10/theory/04-softmax-stability-and-masking#shift), [§5](/course/part-10/theory/04-softmax-stability-and-masking#masking-methods) |
+| $\delta_{ij}$ | "delta i j" | 1 if $i = j$, 0 otherwise | [Softmax Stability and Masking §3](/course/part-10/theory/04-softmax-stability-and-masking#softmax-gradient) |
+| $M$, $M_{ij}$ | "M", "M i j" | A $[T, T]$ mask of zeros and ones; $M_{ij} = 1$ means position $i$ may look at position $j$. The causal mask allows $j \le i$ | [Softmax Stability and Masking §4](/course/part-10/theory/04-softmax-stability-and-masking#causal-mask) |
+| $P$ (Part X) | "P" | The $[T, d]$ position code (positional encoding) added to the embeddings | [Positional Information §1](/course/part-10/theory/05-positional-information#where) |
+| $T_{\max}$ | "T max" | The longest position a learned position table has a row for | [Positional Information §2](/course/part-10/theory/05-positional-information#learned) |
+| $\mathrm{PE}(p)_{2i}$, $\mathrm{PE}(p)_{2i+1}$, $\omega_i$ | "P E of p, entry 2i", "omega i" | Sinusoidal code of position $p$: $\sin(\omega_i p)$ and $\cos(\omega_i p)$, with frequency $\omega_i = 10000^{-2i/d}$ | [Positional Information §3](/course/part-10/theory/05-positional-information#sinusoidal) |
+| $\mathrm{PE}(p) \cdot \mathrm{PE}(p + k) = \sum_i \cos(\omega_i k)$ | "P E of p dot P E of p plus k" | The similarity of two codes depends only on the offset $k$ | [Positional Information §4](/course/part-10/theory/05-positional-information#offsets) |
+| $\operatorname{LN}$, $\operatorname{MultiHead}$ | "L N", "multi-head" | Layer normalization and multi-head attention, the parts of the block $H = X + \operatorname{MultiHead}(\operatorname{LN}_1(X))$, $Y = H + \operatorname{MLP}(\operatorname{LN}_2(H))$ | [The Transformer Block §1](/course/part-10/theory/06-the-transformer-block#block) |
+| $y = x + f(x)$ | "y equals x plus f of x" | A residual connection around a sub-layer $f$ | [The Transformer Block §2](/course/part-10/theory/06-the-transformer-block#residual) |
+| $\mu$, $\sigma^2$, $\varepsilon$ | "mu", "sigma squared", "epsilon" | A row's mean, its variance (dividing by $d$), and a small positive constant ($10^{-5}$ here) | [The Transformer Block §3](/course/part-10/theory/06-the-transformer-block#layer-norm) |
+| $\gamma$, $\beta$ | "gamma", "beta" | Layer normalization's learned per-column gain and shift, both $[d]$ | [The Transformer Block §3](/course/part-10/theory/06-the-transformer-block#layer-norm) |
+| $\exp(-\tfrac12 \ln(v + \varepsilon))$ | "exp of minus a half log of v plus epsilon" | $1 / \sqrt{v + \varepsilon}$, built from operations `Var` already has | [The Transformer Block §4](/course/part-10/theory/06-the-transformer-block#sqrt) |
+| $\text{hidden}$, $n$ | "hidden", "n" | Width of the position-wise MLP, $\operatorname{relu}(ZW_1 + b_1)W_2 + b_2$; the cost table writes it $n$ | [The Transformer Block §5](/course/part-10/theory/06-the-transformer-block#mlp) |
+| $Z$, $y_t$, $p_t$ | "Z", "y t", "p t" | The $[T, V]$ logits, the target at position $t$, and $\operatorname{softmax}(Z_t)$ | [Training Language Models §1](/course/part-10/theory/07-training-language-models#loss) |
+| $L = -\frac1T \sum_t \ln p_t(y_t)$ | "L equals minus one over T times the sum of log p t of y t" | Cross-entropy of one window, averaged over positions | [Training Language Models §1](/course/part-10/theory/07-training-language-models#loss) |
+| $k$ (k-back) | "k" | In the k-back task, the target at position $t$ is the token $k$ places back | [Training Language Models §1](/course/part-10/theory/07-training-language-models#loss) |
+| $\operatorname{PPL} = e^{L}$ | "perplexity equals e to the L" | Perplexity: an effective number of equally likely choices; uniform guessing over $V$ tokens gives exactly $V$ | [Training Language Models §3](/course/part-10/theory/07-training-language-models#perplexity) |
+| $\alpha$ | "alpha" | Number added to every count of a smoothed counting baseline (add-one uses 1) | [Training Language Models §3](/course/part-10/theory/07-training-language-models#perplexity) |
+| $C$ (Part X) | "C" | Context window: the number of last tokens fed to the model during generation (32 here) | [Training Language Models §5](/course/part-10/theory/07-training-language-models#generation) |
+| $\tau$, $\operatorname{softmax}(z / \tau)$ | "tau", "soft-max of z over tau" | Sampling temperature: below 1 sharpens the distribution towards greedy, above 1 flattens it towards uniform | [Training Language Models §5](/course/part-10/theory/07-training-language-models#generation) |
+
 ## Reading tips
 
 - Mathematicians use single letters for brevity. Programmers would write `step` where maths writes $h$. Translating each symbol into words is the fastest way to read a formula.

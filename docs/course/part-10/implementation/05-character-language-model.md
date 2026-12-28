@@ -759,7 +759,7 @@ This is one seed and one split. The experiments vary them.
 1. **Stop earlier.** Set `STEPS` to 400. Predict the last validation line before running ([Theory 7 knowledge check](/course/part-10/theory/07-training-language-models#knowledge-check)), then compare the greedy text.
 2. **Temperature.** Generate with temperatures 0.5, 1.0 and 1.5 (same seed). Describe how the text changes, and relate it to how temperature reshapes the probabilities.
 3. **Context.** Set `CONTEXT` to 8 and then 64. Which validation loss is best? Does the training time change as [Theory 7 §6](/course/part-10/theory/07-training-language-models#cost) predicts?
-4. **Width.** Try `dim: 16` and `dim: 64` (heads 2, hidden twice the width). Record the best validation loss and the step at which it occurs.
+4. **Width.** Try `dim: 16` and `dim: 64` (heads 2, hidden twice the width). The `model:` line is fixed text, so it still says width 32; the parameter count shows the real size. Record the best validation loss and the step at which it occurs.
 5. **Without positions.** Set `positions: false`. How close does the best validation loss come to the run above?
 
 ## Common mistakes and debugging

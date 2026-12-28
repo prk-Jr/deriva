@@ -84,3 +84,34 @@ A quick reference to the Rust features used in the course, with links to their e
 ## Research experiments
 
 Part VIII applies the existing CPU and GPU interfaces in research experiments. See the [complete roadmap](/course/roadmap).
+
+## Part IX
+
+Primitives that Part IX explains. Some appeared in earlier code; the last column gives where Part IX uses them.
+
+| Concept | In one line | Explained in | Used in |
+| --- | --- | --- | --- |
+| `checked_sub`, `?` on an `Option`, `bool::then_some` | Return `None` for a pixel in the top-left padding (a subtraction below 0) or the bottom-right padding (an index past the end) | [Convolution §8](/course/part-9/theory/02-convolution#rust-window) | [Patches as a Matrix, step 3](/course/part-9/implementation/01-patches-as-a-matrix#patches-step-window) |
+| Private fields with getters, a `Copy` type | `Window::new` checks every size once, so no `Window` can have an output size that disagrees with its other sizes | [Convolution §8](/course/part-9/theory/02-convolution#rust-window) | [Patches as a Matrix, step 3](/course/part-9/implementation/01-patches-as-a-matrix#patches-step-window) |
+| `[&'static str; 3]`, `str::bytes`, byte literals (`b'#'`) | A fixed-length array of text written into the executable; walk an ASCII pattern byte by byte | [Images as Tensors §6](/course/part-9/theory/01-images-as-tensors#rust-images) | [Synthetic Shape Images, step 1](/course/part-9/implementation/04-synthetic-shape-images#shapes-step-module) |
+| `RangeInclusive<usize>`, `start()`, `end()` | `0..=2` passes "a left column from this set" as one argument | [Images as Tensors §6](/course/part-9/theory/01-images-as-tensors#rust-images) | [Synthetic Shape Images, step 1](/course/part-9/implementation/04-synthetic-shape-images#shapes-step-module) |
+| `match` with guards | Arms such as `v if v > 0.5 => '#'`; NaN fails every comparison and falls through to the last arm | [Images as Tensors §6](/course/part-9/theory/01-images-as-tensors#rust-images) | [Synthetic Shape Images, step 1](/course/part-9/implementation/04-synthetic-shape-images#shapes-step-module) |
+| `impl Layer for Conv2d` | Convolution, activation, pooling and `Linear` share one `Sequential`; the constant selection matrix is not returned by `parameters` | [Channels §7](/course/part-9/theory/03-channels-filters-and-sharing#rust-conv-layer) | [Convolution Layer, step 1](/course/part-9/implementation/02-convolution-layer#conv-step-layer), [Pooling, step 1](/course/part-9/implementation/03-pooling#pool-step-layer) |
+| `Instant`, `black_box` revisited | A monotonic clock and an optimization barrier, with the median of five timings | [Convolution as Matrix Multiplication §8](/course/part-9/theory/04-convolution-as-matrix-multiplication#rust-measure) | [Pooling, step 6](/course/part-9/implementation/03-pooling#step-cost) |
+| Function-pointer type alias, `Box<dyn Error>` revisited | `type Build = fn(&mut Random) -> ..` lets one array hold three model builders; one `?` in `main` for several error types | [Pooling and CNN Architecture §8](/course/part-9/theory/06-pooling-and-cnn-architecture#rust-capstone) | [Capstone, step 2](/course/part-9/implementation/05-mlp-versus-cnn#capstone-example) |
+
+## Part X
+
+Primitives that Part X explains. Some appeared in earlier code; the last column gives where Part X uses them.
+
+| Concept | In one line | Explained in | Used in |
+| --- | --- | --- | --- |
+| `char`, `str::chars`, `sort_unstable` then `dedup` | Walk a UTF-8 string by character, sort, and keep each distinct character once | [Sequences and Tokens §6](/course/part-10/theory/01-sequences-and-tokens#rust-vocabulary) | [Tokens, Embeddings and Positions, step 3](/course/part-10/implementation/01-tokens-and-embeddings#step-vocab) |
+| `binary_search(..).ok()` | Find a character's id in a sorted vector in $O(\log V)$ steps; `Err` becomes `None` | [Sequences and Tokens §6](/course/part-10/theory/01-sequences-and-tokens#rust-vocabulary) | [Tokens, Embeddings and Positions, step 3](/course/part-10/implementation/01-tokens-and-embeddings#step-vocab) |
+| Collecting into `Result<Vec<_>, E>` | `collect` stops at the first error and returns it, otherwise the vector of successes | [Sequences and Tokens §6](/course/part-10/theory/01-sequences-and-tokens#rust-vocabulary) | [Tokens, Embeddings and Positions, step 3](/course/part-10/implementation/01-tokens-and-embeddings#step-vocab) |
+| `f64::powf`, `sin`, `cos`, `Vec::with_capacity` | Platform maths functions agree to the last bit or two, not exactly; one allocation for the codes | [Positional Information §8](/course/part-10/theory/05-positional-information#rust-positions) | [Tokens, Embeddings and Positions, step 4](/course/part-10/implementation/01-tokens-and-embeddings#step-embedding) |
+| `chunks_exact` rows and a NaN-propagating maximum | Walk score and mask rows together; keep a score that is NaN or larger, since `f64::max` would hide NaN | [Softmax Stability and Masking §7](/course/part-10/theory/04-softmax-stability-and-masking#rust-softmax) | [Scaled Dot-Product Attention, step 1](/course/part-10/implementation/02-scaled-dot-product-attention#step-softmax) |
+| Exact float comparison with `==` | Exact for mask entries, which are produced as exactly 0.0 or 1.0; anything else is rejected | [Softmax Stability and Masking §7](/course/part-10/theory/04-softmax-stability-and-masking#rust-softmax) | [Scaled Dot-Product Attention, step 1](/course/part-10/implementation/02-scaled-dot-product-attention#step-softmax) |
+| `Var::transpose(0, 1)` as a view | Swapped strides, no copy; `Tensor::matmul` copies non-contiguous inputs into rows | [Attention §8](/course/part-10/theory/03-attention#rust-attention) | [Scaled Dot-Product Attention, step 3](/course/part-10/implementation/02-scaled-dot-product-attention#step-attention) |
+| `Option<Var>` accumulator, `ok_or` | Sum the heads without building a zero matrix first; a total still `None` becomes an error | [Attention §8](/course/part-10/theory/03-attention#rust-attention) | [Scaled Dot-Product Attention, step 3](/course/part-10/implementation/02-scaled-dot-product-attention#step-attention) |
+| `impl Layer for MultiHeadAttention` | The block calls attention and `Linear` through the same interface; the model is not a `Layer`, because its input is token ids | [Attention §8](/course/part-10/theory/03-attention#rust-attention) | [Scaled Dot-Product Attention, step 3](/course/part-10/implementation/02-scaled-dot-product-attention#step-attention), [The Transformer Block, step 4](/course/part-10/implementation/03-transformer-block#step-block) |

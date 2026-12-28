@@ -99,7 +99,7 @@ Accuracy over model seeds 1 to 10 (data fixed), measured on Apple Silicon (M-ser
 | Model | Seen: min, mean, max | Unseen: min, mean, max |
 | --- | --- | --- |
 | MLP | 0.515, 0.590, 0.700 | 0.200, 0.231, 0.265 |
-| CNN, global average | 0.900, 0.922, 0.950 | 0.820, 0.885, 0.935 |
+| CNN, global average | 0.900, 0.922, 0.950 | 0.820, 0.886, 0.935 |
 | CNN, flattened head | 0.780, 0.799, 0.825 | 0.215, 0.281, 0.365 |
 
 With four balanced classes, guessing gives 0.25. What the numbers show:

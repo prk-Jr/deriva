@@ -182,7 +182,7 @@ For `len = 4, window = 2` the rows are `[1,0,0,0]`, `[1,1,0,0]`, `[0,1,1,0]` and
 
 ## 3. Debug failures that were actually observed
 
-Work on a scratch copy of your project. Make one change at a time, predict which tests fail, run `cargo test -p deriva-attention --no-fail-fast`, compare, then restore the original file. The failing sets below were observed and are rechecked in continuous integration (`npm run checkpoints:check`).
+Work on a scratch copy of your project. The failing sets below count the lessons' tests only: move your section 2 files (`tests/checkpoint_local_mask.rs` and `tests/local_mask/`) aside first, or expect a few extra failures in them. Make one change at a time, predict which tests fail, run `cargo test -p deriva-attention --no-fail-fast`, compare, then restore the original file. The failing sets below were observed and are rechecked in continuous integration (`npm run checkpoints:check`).
 
 ### A. The maximum over every entry
 

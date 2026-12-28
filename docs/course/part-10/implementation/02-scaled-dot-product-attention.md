@@ -829,6 +829,8 @@ scores [0.0, 1000.0, 1.0, 2.0] -> weights [1.0000, 0.0000, 0.2689, 0.7311]
 
 ## Experiments
 
+Run the tests with `cargo test -p deriva-attention --no-fail-fast`, so a failing unit test does not hide the integration tests that also fail.
+
 1. **Remove the scaling.** Change `1.0 / head_dim.sqrt()` to `1.0` in `Head::weights` and rerun. Predict whether the weights become more or less even. Then run the tests: which one fails, and why?
 2. **Scale the queries.** Use `identity.mul_scalar(2.0)` as the query projection in the example. Predict row 0 of the unmasked weights ([Theory 3 knowledge check](/course/part-10/theory/03-attention#knowledge-check)).
 3. **Break the mask method.** Take the maximum over *all* entries instead of allowed ones in `allowed_maxima` (drop the `k == 1.0 &&`). Predict which test fails and what the weights of the row `[0.0, 1000.0, 1.0, 2.0]` become.

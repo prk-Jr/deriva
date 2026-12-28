@@ -59,7 +59,7 @@ Attempt each exercise before opening its answer. They cover the seven Part X the
 13. $[\sin 2,\cos 2]\approx[0.9093,-0.4161]$. $\mathrm{PE}(1)\cdot\mathrm{PE}(4)=\cos(3)\approx-0.9900$, depending only on the offset 3.
 14. $\mu=1.5$, $\sigma^2=2.25$, normalized $[-1,-1,1,1]$; with gain and shift $[-1,-1,2,3]$.
 15. Block: $4\cdot32+4\cdot32^2+2\cdot32\cdot64+64+32=128+4096+4096+96=8{,}416$. Model: embeddings $60\cdot32=1{,}920$, block $8{,}416$, final norm 64, output $32\cdot60+60=1{,}980$, total $12{,}380$, as the example prints.
-16. Without it, `h` is the attention output alone, which is not $X$ when the branches are zero. Causality still holds: every remaining operation is row-wise or masked.
+16. Without it, `h` is the attention output alone, which is not $X$ when the branches are zero (`the_mlp_is_not_a_linear_map` fails too). Causality still holds: every remaining operation is row-wise or masked.
 :::
 
 ## E. Training and generation
