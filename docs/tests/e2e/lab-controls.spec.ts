@@ -167,6 +167,7 @@ test.describe('Convolution Explorer', () => {
     await box.press('Enter')
     await expect(page.getByRole('alert')).toContainText('between -1e6 and 1e6')
     await expect(page.locator('.lab-panel').first()).toContainText('sum = 4')
-    await expect(page.locator('figure.lab')).not.toContainText('Infinity')
+    // The map's values stay finite (the error message itself mentions Infinity).
+    await expect(page.getByRole('group', { name: /^Feature map/ })).not.toContainText('Infinity')
   })
 })
