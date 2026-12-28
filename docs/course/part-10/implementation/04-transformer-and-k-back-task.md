@@ -815,7 +815,7 @@ This is one seed and one run. Other seeds will take a different number of steps;
 
 1. **Other seeds.** Change the weight seed (`Random::new(1)`) to 2, 3 and 4. Record the step at which the test loss first falls below 0.1, and the final accuracy.
 2. **Larger offset.** Set `K` to 6 and keep everything else. Predict the attention pattern, then run. Does 300 steps still suffice?
-3. **No attention.** Zero the attention output projections after construction (the block's parameters at index 5 for one head: norm gain and shift, then query, key, value, output) and freeze them by leaving them out of the optimizer's list. Predict the final loss from [the task section](#kback-task).
+3. **No attention.** Zero the attention output projection after construction (`model.parameters()[6]` for one head: the embedding table, then the block's norm gain and shift, query, key, value, output) and freeze them by leaving them out of the optimizer's list. Predict the final loss from [the task section](#kback-task).
 4. **Two heads.** Set `heads: 2` and print both heads' weights. Do both learn the diagonal, or does one do the work?
 
 ## Common mistakes and debugging

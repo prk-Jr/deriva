@@ -561,6 +561,8 @@ What the tests pin down:
 - **NaN.** A NaN in a chosen row reaches the output and its gradient.
 - **Codes.** Every code has squared length $d/2$, and $\mathrm{PE}(p)\cdot\mathrm{PE}(p+k)$ does not depend on $p$, for $k=1$ and $3$ ([Theory 5 §4](/course/part-10/theory/05-positional-information#offsets)).
 
+`std::slice::from_ref(&matrix)` makes a one-element slice that borrows `matrix` without cloning it, which is what `check_gradients` takes ([References and lifetimes](/course/theory/08-rust-building-blocks#references-and-lifetimes)).
+
 ::: code-group
 
 ```rust [crates/deriva-attention/tests/embedding.rs]

@@ -635,7 +635,7 @@ The [cost section of the theory](/course/part-9/theory/04-convolution-as-matrix-
 
 ## Experiments {#pool-experiments}
 
-1. **Overlapping windows.** Pool the example's channel 0 with `Window::new(4, 4, 2, 1, 0)`. Predict the $3 \times 3$ output and the gradient of each pixel (corner pixels are in one window, central ones in four).
+1. **Overlapping windows.** Pool the example's channel 0 with `Window::new(4, 4, 2, 1, 0)`. The output is now $3 \times 3$ per channel, so also change the example's two printing calls to `narrow(1, 0, 9)?.reshape(&[3, 3])` and `narrow(1, 9, 9)?.reshape(&[3, 3])`; otherwise it prints the first four of nine values with no error. Predict the $3 \times 3$ output and the gradient of each pixel (corner pixels are in one window, central ones in four).
 2. **Break invariance.** In `global_averaging_forgets_the_position`, replace the global pooling by `AvgPool2d::new(Window::new(8, 8, 2, 2, 0).unwrap(), 4).unwrap()` followed by nothing else (the test returns `()`, so `?` is not available; `Window` is already imported). Predict whether the two interior positions still give the same numbers, then run the test.
 3. **Debug versus release.** Run `vision_cost` without `--release` and compare with your release run. Which column changes most?
 

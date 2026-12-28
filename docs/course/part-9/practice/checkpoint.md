@@ -286,7 +286,7 @@ For the prediction: the output is 0.9, and the gradient is $[0, 2, 0, 0]$: the f
 
 ## 3. Debug failures that were actually observed {#debug}
 
-Work on a scratch copy of your learner project. Make one change at a time, run the test command, predict which tests fail before reading the answer, and restore the original file before the next change. The test command for every bug is:
+Work on a scratch copy of your learner project. The failing sets below count the lessons' tests only: move your section 2 files (`tests/checkpoint_max_pool.rs` and `tests/max_pool/`) aside first, or expect a few extra failures in them. Make one change at a time, run the test command, predict which tests fail before reading the answer, and restore the original file before the next change. The test command for every bug is:
 
 ```bash
 cargo test -p deriva-vision --no-fail-fast
@@ -329,7 +329,7 @@ Six tests failed: `multiplying_by_the_selection_takes_the_patches`, `the_transpo
 In `crates/deriva-vision/src/conv.rs`, in `check_rows`, replace `[batch, actual] if actual == width => Ok(batch),` with `[batch, _] => Ok(batch),`.
 
 ::: details Observed failure and repair
-Only `wrong_shapes_are_reported` failed. With two one-channel $4 \times 4$ images given to a two-channel layer, the error became `Tensor(ReshapeMismatch { from: [2, 16], to: [4, 16] })` instead of `Shape { op: "conv2d input", expected: [2, 32], actual: [2, 16] }`. The bad input was still refused, because the batch size comes from the first axis and the reshape's element count then cannot match; what was lost is an error that names the layer and the width it needs. Restore the check. Had the batch size been computed from the total number of elements, this bug would have let pairs of one-channel images through as two-channel images without any error.
+Only the two tests named `wrong_shapes_are_reported` failed, one in `tests/conv.rs` and one in `tests/pool.rs` (where the error became `ReshapeMismatch { from: [2, 16], to: [6, 16] }`). In `tests/conv.rs`, with two one-channel $4 \times 4$ images given to a two-channel layer, the error became `Tensor(ReshapeMismatch { from: [2, 16], to: [4, 16] })` instead of `Shape { op: "conv2d input", expected: [2, 32], actual: [2, 16] }`. The bad input was still refused, because the batch size comes from the first axis and the reshape's element count then cannot match; what was lost is an error that names the layer and the width it needs. Restore the check. Had the batch size been computed from the total number of elements, this bug would have let pairs of one-channel images through as two-channel images without any error.
 :::
 
 ## 4. Justify the architecture {#justify}

@@ -260,7 +260,7 @@ Measured on Apple Silicon (M-series), Rust 1.99.1, accuracies on the seen and un
 | 9 | 0.650 / 0.255 | 0.910 / 0.890 | 0.815 / 0.215 |
 | 10 | 0.645 / 0.265 | 0.925 / 0.930 | 0.780 / 0.245 |
 
-Over these ten seeds the CNN's unseen-position accuracy ranged from 0.820 to 0.935 (mean 0.885), while the MLP's ranged from 0.200 to 0.265 and the flattened-head CNN's from 0.215 to 0.365. In every seed the global-average CNN is far above both other models on unseen positions; the flattened-head CNN and the MLP are close there, and in seeds 9 and 10 the flattened-head CNN is below the MLP. The [theory page](/course/part-9/theory/06-pooling-and-cnn-architecture#results) summarises these numbers and states their limits: one synthetic task, one training-set size, and seeds that vary only the model.
+Over these ten seeds the CNN's unseen-position accuracy ranged from 0.820 to 0.935 (mean 0.886), while the MLP's ranged from 0.200 to 0.265 and the flattened-head CNN's from 0.215 to 0.365. In every seed the global-average CNN is far above both other models on unseen positions; the flattened-head CNN and the MLP are close there, and in seeds 9 and 10 the flattened-head CNN is below the MLP. The [theory page](/course/part-9/theory/06-pooling-and-cnn-architecture#results) summarises these numbers and states their limits: one synthetic task, one training-set size, and seeds that vary only the model.
 
 ## Experiments {#capstone-experiments}
 

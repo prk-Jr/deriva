@@ -146,7 +146,7 @@ The original transformer placed layer normalization *after* each residual additi
 
 ::: details Answers
 
-Layer normalization uses only the numbers in one row, which all belong to one position. Normalizing a column over positions would mix later positions into earlier rows. $[2,4]$: $\mu=3$, $\sigma^2=1$, normalized $[-1,1]$; with gain and shift $[8,23]$. Each residual is a `try_add` of the block input (or `h`) to the sub-layer output. Without the first, `h` would be the attention output alone, and the block would no longer be the identity when its branches are zero (the identity test fails). With $\varepsilon=1$: divide $[-1.5,-0.5,0.5,1.5]$ by $\sqrt{2.25}=1.5$, giving $[-1,-\tfrac13,\tfrac13,1]$, variance $1.25/2.25\approx0.5556$.
+Layer normalization uses only the numbers in one row, which all belong to one position. Normalizing a column over positions would mix later positions into earlier rows. $[2,4]$: $\mu=3$, $\sigma^2=1$, normalized $[-1,1]$; with gain and shift $[8,23]$. Each residual is a `try_add` of the block input (or `h`) to the sub-layer output. Without the first, `h` would be the attention output alone, and the block would no longer be the identity when its branches are zero (the identity test fails, and so does `the_mlp_is_not_a_linear_map`). With $\varepsilon=1$: divide $[-1.5,-0.5,0.5,1.5]$ by $\sqrt{2.25}=1.5$, giving $[-1,-\tfrac13,\tfrac13,1]$, variance $1.25/2.25\approx0.5556$.
 :::
 
 ## Completion criteria

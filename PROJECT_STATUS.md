@@ -1,6 +1,6 @@
 # Project Status
 
-**Last updated:** 2026-12-26 (whole-site checks and learner walkthroughs)
+**Last updated:** 2026-12-28 (instruments, content reviews and walkthroughs of the new material)
 **Continue from:** [`authoring/HANDOFF.md`](authoring/HANDOFF.md)
 
 ## Scope of this repository
@@ -269,6 +269,13 @@ Part X adds 7 theory lessons, 5 implementation lessons and practice pages (exerc
 ## Part IX: Convolutional Networks (2026-12-26)
 
 Part IX adds 6 theory lessons, 5 implementation lessons and practice pages (exercises, experiments, and a checkpoint that builds max pooling from existing operations, with five debugging bugs) for a new crate, `deriva-vision`, built from existing `Var` operations (decision 0022): patch extraction as a `matmul` with a constant 0/1 selection matrix, a `Conv2d` layer, average pooling as a constant matrix, and seeded synthetic 8×8 shape images. In the capstone, with settings fixed before the first run, a CNN with global average pooling (1,316 parameters) classified shapes at unseen positions with accuracy 0.835 against 0.225 for an MLP (1,315 parameters) and 0.270 for a CNN with a flattened head; over model seeds 1–10 the CNN scored 0.820–0.935 and the other two 0.200–0.365 (chance 0.25). No earlier crate or lesson changed and no dependency was added. Verified on Apple M3: `verify:code` for Parts I–IX (49 lessons, 46 outputs, 13 milestones), `verify:practice`, the Part IX checkpoint bugs, and 40 of 41 mutants killed (the survivor is caught by recorded outputs). Trained outputs are `Output of (macOS)`. 25 glossary terms were added.
+
+## Visual Lab instruments, content reviews and walkthroughs of the new material (2026-12-28)
+
+- **Instruments (#49, #50).** The Convolution Explorer (Part IX: filter, stride, padding, receptive field, selection-matrix columns, average pooling) and the Attention Explorer (Part X: scaled scores, the row-maximum shift, masked softmax, outputs, ties and NaN rows named) are embedded in Part IX theory 2 and Part X theory 4. Each has a tested maths library with fixtures from the course's own Rust output and was independently reviewed; the Lab has ten instruments.
+- **Content reviews (#51).** Independent reviewers reproduced every recorded output, test count and capstone seed of Parts IX and X and the four Part VIII experiments, and confirmed 25 problems in the prose, all fixed. The most important: the Part X k-back result without position codes matches an order-blind rule (519 of 1,400), so it shows the mask restricts answers to visible tokens, not that order leaks through it.
+- **Learner walkthroughs.** Agents followed the Part IX and X implementation lessons and practice pages literally from per-part snapshots; every command, output and count matched. Ten followability fixes were made, among them the overlapping-pooling experiment's printing calls, the attention output projection's parameter index (6), `--no-fail-fast` for lesson 2's experiments, and checkpoint counts that exclude the learner's own checkpoint files.
+- **Reference pages.** Notation, Rust Concepts, Algorithms and Technology Decisions gained Part IX and Part X sections (about 120 rows), rebuilt from the published pages after the authors' hand-off files were lost with a temporary folder.
 
 ## Known limitations and open decisions
 
