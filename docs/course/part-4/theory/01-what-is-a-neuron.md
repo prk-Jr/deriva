@@ -72,6 +72,64 @@ Only after checking the forward values, introduce a target $t=1$ and the loss $L
 3. ReLU's slope at $z=3$ is 1, so $\partial L/\partial z=4$.
 4. The three branches give $\partial L/\partial w_1=4x_1=8$, $\partial L/\partial w_2=4x_2=-4$ and $\partial L/\partial b=4$.
 
+<figure style="margin: 1.5rem 0">
+  <svg data-course-diagram="neuron-graph" viewBox="0 0 340 522" role="img" aria-labelledby="neuron-graph-title neuron-graph-desc" style="display: block; width: 100%; max-width: 340px; height: auto; margin: 0 auto" font-family="system-ui, sans-serif">
+    <title id="neuron-graph-title">One neuron as a graph, with forward values and gradients</title>
+    <desc id="neuron-graph-desc">Leaves: x1 = 2 and x2 = −1 are data; w1 = 3 (gradient 8), w2 = 4 (gradient −4) and b = 1 (gradient 4) are parameters. p1 = w1 x1 = 6 and p2 = w2 x2 = −4, each with gradient 4. s = p1 + p2 = 2, gradient 4. z = s + b = 3, gradient 4. a = ReLU(z) = 3, gradient 4. L = (a − t) squared with target t = 1 is 4, with seed gradient 1. Arrows point from inputs to results; gradients flow back against them.</desc>
+    <rect x="6" y="8" width="76" height="46" rx="8" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="44" y="27" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">x₁ = 2</text>
+    <text x="44" y="45" text-anchor="middle" font-size="12" fill="currentColor">data</text>
+    <rect x="90" y="8" width="76" height="46" rx="8" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="128" y="27" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">w₁ = 3</text>
+    <text x="128" y="45" text-anchor="middle" font-size="12" font-weight="600" fill="var(--vp-c-brand-1)">grad 8</text>
+    <rect x="174" y="8" width="76" height="46" rx="8" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="212" y="27" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">x₂ = −1</text>
+    <text x="212" y="45" text-anchor="middle" font-size="12" fill="currentColor">data</text>
+    <rect x="258" y="8" width="76" height="46" rx="8" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="296" y="27" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">w₂ = 4</text>
+    <text x="296" y="45" text-anchor="middle" font-size="12" font-weight="600" fill="var(--vp-c-brand-1)">grad −4</text>
+    <rect x="8" y="84" width="150" height="62" rx="8" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="83" y="103" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">p₁ = w₁x₁ · mul</text>
+    <text x="83" y="122" text-anchor="middle" font-size="13" fill="currentColor">value 6</text>
+    <text x="83" y="140" text-anchor="middle" font-size="13" font-weight="600" fill="var(--vp-c-brand-1)">grad 4</text>
+    <rect x="182" y="84" width="150" height="62" rx="8" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="257" y="103" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">p₂ = w₂x₂ · mul</text>
+    <text x="257" y="122" text-anchor="middle" font-size="13" fill="currentColor">value −4</text>
+    <text x="257" y="140" text-anchor="middle" font-size="13" font-weight="600" fill="var(--vp-c-brand-1)">grad 4</text>
+    <rect x="8" y="176" width="150" height="62" rx="8" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="83" y="195" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">s = p₁ + p₂ · add</text>
+    <text x="83" y="214" text-anchor="middle" font-size="13" fill="currentColor">value 2</text>
+    <text x="83" y="232" text-anchor="middle" font-size="13" font-weight="600" fill="var(--vp-c-brand-1)">grad 4</text>
+    <rect x="182" y="176" width="150" height="62" rx="8" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="257" y="195" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">b · parameter</text>
+    <text x="257" y="214" text-anchor="middle" font-size="13" fill="currentColor">value 1</text>
+    <text x="257" y="232" text-anchor="middle" font-size="13" font-weight="600" fill="var(--vp-c-brand-1)">grad 4</text>
+    <rect x="95" y="268" width="150" height="62" rx="8" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="170" y="287" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">z = s + b · add</text>
+    <text x="170" y="306" text-anchor="middle" font-size="13" fill="currentColor">value 3</text>
+    <text x="170" y="324" text-anchor="middle" font-size="13" font-weight="600" fill="var(--vp-c-brand-1)">grad 4</text>
+    <rect x="95" y="360" width="150" height="62" rx="8" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="170" y="379" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">a = ReLU(z)</text>
+    <text x="170" y="398" text-anchor="middle" font-size="13" fill="currentColor">value 3</text>
+    <text x="170" y="416" text-anchor="middle" font-size="13" font-weight="600" fill="var(--vp-c-brand-1)">grad 4</text>
+    <rect x="95" y="452" width="150" height="62" rx="8" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="170" y="471" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">L = (a − t)², t = 1</text>
+    <text x="170" y="490" text-anchor="middle" font-size="13" fill="currentColor">value 4</text>
+    <text x="170" y="508" text-anchor="middle" font-size="13" font-weight="600" fill="var(--vp-c-brand-1)">grad 1 (the seed)</text>
+    <path d="M44 54L70 83" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M64.6 82.2L70 83L69.8 77.5" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <path d="M128 54L100 83" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M100.4 77.5L100 83L105.5 82.4" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <path d="M212 54L240 83" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M234.5 82.4L240 83L239.6 77.5" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <path d="M296 54L268 83" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M268.4 77.5L268 83L273.5 82.4" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <path d="M83 146L83 175" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M79.5 170.8L83 175L86.5 170.8" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <path d="M257 146L140 175" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M143.2 170.6L140 175L144.9 177.4" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <path d="M83 238L140 267" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M134.6 268.2L140 267L137.8 261.9" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <path d="M257 238L205 267" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M207 261.9L205 267L210.4 268" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <path d="M170 330L170 359" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M166.5 354.8L170 359L173.5 354.8" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <path d="M170 422L170 451" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M166.5 446.8L170 451L173.5 446.8" fill="none" stroke="currentColor" stroke-width="1.5" />
+  </svg>
+  <figcaption>Each operation is its own node: forward values first, then the gradients from the backward steps above. The data leaves x₁ and x₂ get no gradient, and each weight's gradient is 4 times its input.</figcaption>
+</figure>
+
 The signs say how increasing each parameter would initially change the loss. Learning takes a small step in the opposite direction. Inputs could also have gradients, but ordinary supervised training holds the supplied measurements fixed.
 
 ## 4. From one neuron to a layer {#layer-preview}

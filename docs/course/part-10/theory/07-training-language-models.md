@@ -77,6 +77,102 @@ The [three data roles](/course/part-4/theory/07-training-and-evaluation#data-spl
 
 **Overfitting** is easy to see with 5,338 training characters and 12,380 parameters. In the recorded run the validation loss falls to 2.3927 at step 400, then rises to 2.4545 by step 800, while the batch loss, noisy from batch to batch (1.8988, 1.9045, 1.9132, 1.6972, 1.6379 at steps 400 to 800), ends lower ([Overfitting and Regularization](/course/part-4/theory/08-overfitting-and-regularization#generalization)). The model is learning sentences of the training text by heart. Stopping at the best validation step is [early stopping](/course/part-4/theory/08-overfitting-and-regularization#early-stopping); choosing that step *by looking at validation* makes the validation number optimistic, so a third, untouched split would be needed to report it. The course reports the run as it is.
 
+<figure style="margin: 1.5rem 0">
+  <svg data-course-diagram="lm-loss" viewBox="0 0 340 430" role="img" aria-labelledby="lm-loss-title lm-loss-desc" style="display: block; width: 100%; max-width: 340px; height: auto; margin: 0 auto" font-family="system-ui, sans-serif">
+    <title id="lm-loss-title">Validation and batch loss of the character language model over 800 steps</title>
+    <desc id="lm-loss-desc">Line chart of the character language model's recorded run, loss against training step from 100 to 800, y axis from 1.5 to 2.7. step 100: batch 2.4026, validation 2.5962; step 200: batch 2.2212, validation 2.4867; step 300: batch 2.1643, validation 2.4017; step 400: batch 1.8988, validation 2.3927; step 500: batch 1.9045, validation 2.399; step 600: batch 1.9132, validation 2.4365; step 700: batch 1.6972, validation 2.4611; step 800: batch 1.6379, validation 2.4545. A dotted horizontal line marks the bigram baseline at 2.6357. The validation loss is below the baseline from the first measurement at step 100, is lowest at step 400, 2.3927, then rises to 2.4545 at step 800, while the batch loss, noisy from batch to batch, ends lower at 1.6379.</desc>
+    <path d="M52 236L326 236" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <text x="42" y="240" text-anchor="end" font-size="12" fill="currentColor">1.5</text>
+    <path d="M52 186L326 186" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <text x="42" y="190" text-anchor="end" font-size="12" fill="currentColor">1.8</text>
+    <path d="M52 136L326 136" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <text x="42" y="140" text-anchor="end" font-size="12" fill="currentColor">2.1</text>
+    <path d="M52 86L326 86" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <text x="42" y="90" text-anchor="end" font-size="12" fill="currentColor">2.4</text>
+    <path d="M52 36L326 36" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <text x="42" y="40" text-anchor="end" font-size="12" fill="currentColor">2.7</text>
+    <path d="M52 236L52 241" fill="none" stroke="currentColor" stroke-width="1.2" />
+    <text x="52" y="255" text-anchor="middle" font-size="12" fill="currentColor">100</text>
+    <path d="M91.1 236L91.1 241" fill="none" stroke="currentColor" stroke-width="1.2" />
+    <text x="91.1" y="255" text-anchor="middle" font-size="12" fill="currentColor">200</text>
+    <path d="M130.3 236L130.3 241" fill="none" stroke="currentColor" stroke-width="1.2" />
+    <text x="130.3" y="255" text-anchor="middle" font-size="12" fill="currentColor">300</text>
+    <path d="M169.4 236L169.4 241" fill="none" stroke="currentColor" stroke-width="1.2" />
+    <text x="169.4" y="255" text-anchor="middle" font-size="12" fill="currentColor">400</text>
+    <path d="M208.6 236L208.6 241" fill="none" stroke="currentColor" stroke-width="1.2" />
+    <text x="208.6" y="255" text-anchor="middle" font-size="12" fill="currentColor">500</text>
+    <path d="M247.7 236L247.7 241" fill="none" stroke="currentColor" stroke-width="1.2" />
+    <text x="247.7" y="255" text-anchor="middle" font-size="12" fill="currentColor">600</text>
+    <path d="M286.9 236L286.9 241" fill="none" stroke="currentColor" stroke-width="1.2" />
+    <text x="286.9" y="255" text-anchor="middle" font-size="12" fill="currentColor">700</text>
+    <path d="M326 236L326 241" fill="none" stroke="currentColor" stroke-width="1.2" />
+    <text x="326" y="255" text-anchor="middle" font-size="12" fill="currentColor">800</text>
+    <path d="M52 236L326 236" fill="none" stroke="currentColor" stroke-width="1.2" />
+    <path d="M52 30L52 236" fill="none" stroke="currentColor" stroke-width="1.2" />
+    <text x="187" y="274" text-anchor="middle" font-size="12" fill="currentColor">training step</text>
+    <text x="12" y="18" font-size="12" fill="currentColor">loss (nats per character; axis starts at 1.5)</text>
+    <path d="M52 46.7L326 46.7" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 3" />
+    <text x="326" y="41.7" text-anchor="end" font-size="12" fill="currentColor">bigram baseline 2.6357</text>
+    <path d="M52 53.3L91.1 71.6L130.3 85.7L169.4 87.2L208.6 86.2L247.7 79.9L286.9 75.8L326 76.9" fill="none" stroke="var(--vp-c-brand-1)" stroke-width="2.5" />
+    <path d="M52 85.6L91.1 115.8L130.3 125.3L169.4 169.5L208.6 168.6L247.7 167.1L286.9 203.1L326 213" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 3" />
+    <circle cx="52" cy="53.3" r="4" fill="var(--vp-c-brand-1)" stroke="var(--vp-c-brand-1)" stroke-width="1.5" />
+    <rect x="48.5" y="82.1" width="7" height="7" fill="var(--vp-c-bg)" stroke="currentColor" stroke-width="1.5" />
+    <circle cx="91.1" cy="71.6" r="4" fill="var(--vp-c-brand-1)" stroke="var(--vp-c-brand-1)" stroke-width="1.5" />
+    <rect x="87.6" y="112.3" width="7" height="7" fill="var(--vp-c-bg)" stroke="currentColor" stroke-width="1.5" />
+    <circle cx="130.3" cy="85.7" r="4" fill="var(--vp-c-brand-1)" stroke="var(--vp-c-brand-1)" stroke-width="1.5" />
+    <rect x="126.8" y="121.8" width="7" height="7" fill="var(--vp-c-bg)" stroke="currentColor" stroke-width="1.5" />
+    <circle cx="169.4" cy="87.2" r="4" fill="var(--vp-c-brand-1)" stroke="var(--vp-c-brand-1)" stroke-width="1.5" />
+    <rect x="165.9" y="166" width="7" height="7" fill="var(--vp-c-bg)" stroke="currentColor" stroke-width="1.5" />
+    <circle cx="208.6" cy="86.2" r="4" fill="var(--vp-c-brand-1)" stroke="var(--vp-c-brand-1)" stroke-width="1.5" />
+    <rect x="205.1" y="165.1" width="7" height="7" fill="var(--vp-c-bg)" stroke="currentColor" stroke-width="1.5" />
+    <circle cx="247.7" cy="79.9" r="4" fill="var(--vp-c-brand-1)" stroke="var(--vp-c-brand-1)" stroke-width="1.5" />
+    <rect x="244.2" y="163.6" width="7" height="7" fill="var(--vp-c-bg)" stroke="currentColor" stroke-width="1.5" />
+    <circle cx="286.9" cy="75.8" r="4" fill="var(--vp-c-brand-1)" stroke="var(--vp-c-brand-1)" stroke-width="1.5" />
+    <rect x="283.4" y="199.6" width="7" height="7" fill="var(--vp-c-bg)" stroke="currentColor" stroke-width="1.5" />
+    <circle cx="326" cy="76.9" r="4" fill="var(--vp-c-brand-1)" stroke="var(--vp-c-brand-1)" stroke-width="1.5" />
+    <rect x="322.5" y="209.5" width="7" height="7" fill="var(--vp-c-bg)" stroke="currentColor" stroke-width="1.5" />
+    <text x="169.4" y="105.2" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">lowest 2.3927</text>
+    <text x="326" y="231" text-anchor="end" font-size="12" fill="currentColor">1.6379</text>
+    <path d="M12 294L36 294" fill="none" stroke="var(--vp-c-brand-1)" stroke-width="2.5" />
+    <circle cx="24" cy="294" r="4" fill="var(--vp-c-brand-1)" stroke="var(--vp-c-brand-1)" stroke-width="1.5" />
+    <text x="42" y="298" font-size="12" fill="currentColor">validation loss</text>
+    <path d="M160 294L184 294" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 3" />
+    <rect x="168.5" y="290.5" width="7" height="7" fill="var(--vp-c-bg)" stroke="currentColor" stroke-width="1.5" />
+    <text x="190" y="298" font-size="12" fill="currentColor">batch loss (one batch)</text>
+    <text x="12" y="324" font-size="12" font-weight="600" fill="currentColor">step</text>
+    <text x="12" y="342" font-size="12" fill="currentColor">validation</text>
+    <text x="12" y="360" font-size="12" fill="currentColor">batch</text>
+    <text x="128" y="324" text-anchor="end" font-size="12" font-weight="600" fill="currentColor">100</text>
+    <text x="128" y="342" text-anchor="end" font-size="12" fill="currentColor">2.5962</text>
+    <text x="128" y="360" text-anchor="end" font-size="12" fill="currentColor">2.4026</text>
+    <text x="186" y="324" text-anchor="end" font-size="12" font-weight="600" fill="currentColor">200</text>
+    <text x="186" y="342" text-anchor="end" font-size="12" fill="currentColor">2.4867</text>
+    <text x="186" y="360" text-anchor="end" font-size="12" fill="currentColor">2.2212</text>
+    <text x="244" y="324" text-anchor="end" font-size="12" font-weight="600" fill="currentColor">300</text>
+    <text x="244" y="342" text-anchor="end" font-size="12" fill="currentColor">2.4017</text>
+    <text x="244" y="360" text-anchor="end" font-size="12" fill="currentColor">2.1643</text>
+    <text x="302" y="324" text-anchor="end" font-size="12" font-weight="600" fill="currentColor">400</text>
+    <text x="302" y="342" text-anchor="end" font-size="12" font-weight="600" fill="currentColor">2.3927</text>
+    <text x="302" y="360" text-anchor="end" font-size="12" fill="currentColor">1.8988</text>
+    <text x="12" y="386" font-size="12" font-weight="600" fill="currentColor">step</text>
+    <text x="12" y="404" font-size="12" fill="currentColor">validation</text>
+    <text x="12" y="422" font-size="12" fill="currentColor">batch</text>
+    <text x="128" y="386" text-anchor="end" font-size="12" font-weight="600" fill="currentColor">500</text>
+    <text x="128" y="404" text-anchor="end" font-size="12" fill="currentColor">2.3990</text>
+    <text x="128" y="422" text-anchor="end" font-size="12" fill="currentColor">1.9045</text>
+    <text x="186" y="386" text-anchor="end" font-size="12" font-weight="600" fill="currentColor">600</text>
+    <text x="186" y="404" text-anchor="end" font-size="12" fill="currentColor">2.4365</text>
+    <text x="186" y="422" text-anchor="end" font-size="12" fill="currentColor">1.9132</text>
+    <text x="244" y="386" text-anchor="end" font-size="12" font-weight="600" fill="currentColor">700</text>
+    <text x="244" y="404" text-anchor="end" font-size="12" fill="currentColor">2.4611</text>
+    <text x="244" y="422" text-anchor="end" font-size="12" fill="currentColor">1.6972</text>
+    <text x="302" y="386" text-anchor="end" font-size="12" font-weight="600" fill="currentColor">800</text>
+    <text x="302" y="404" text-anchor="end" font-size="12" fill="currentColor">2.4545</text>
+    <text x="302" y="422" text-anchor="end" font-size="12" fill="currentColor">1.6379</text>
+  </svg>
+  <figcaption>The run recorded in <a href="../implementation/05-character-language-model#lm-run">Implementation lesson 5</a> on Apple M3. The batch loss is measured on one training batch, so it is noisy. After step 400 the validation loss rises while the batch loss ends lower: the overfitting described above.</figcaption>
+</figure>
+
 ## 5. Generating text {#generation}
 
 A trained model gives $P(x_{t+1}\mid x_0,\dots,x_t)$. **Autoregressive generation** turns that into text: start from a **prompt**, compute the logits of the last position, choose a token, append it, repeat. Only the last $C$ tokens are fed in, the **context window**, because the model was trained on windows of $C=32$; position codes beyond 31 were never seen in training.

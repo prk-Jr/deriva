@@ -44,6 +44,55 @@ X [T,d] ──┬─────────────────────
 
 Every arrow carries a $[T,d]$ matrix except inside the MLP, where it widens to $[T,\text{hidden}]$. Input and output have the same shape, so blocks stack: the output of one is the input of the next. Attention is the only step that mixes rows. Layer normalization, the MLP and the additions all work on each row separately, which is why the causal guarantee of [Theory lesson 4](./04-softmax-stability-and-masking#causal-mask) survives the whole block.
 
+<figure style="margin: 1.5rem 0">
+  <svg data-course-diagram="transformer-block" viewBox="0 0 340 582" role="img" aria-labelledby="transformer-block-title transformer-block-desc" style="display: block; width: 100%; max-width: 340px; height: auto; margin: 0 auto" font-family="system-ui, sans-serif">
+    <title id="transformer-block-title">The pre-norm transformer block with its two residual paths</title>
+    <desc id="transformer-block-desc">Deriva's pre-norm transformer block, top to bottom. The input X, T by d, goes two ways: straight down a residual path, and through layer norm LN1 and multi-head attention; the two are added to give H, T by d. H again goes two ways: straight down a second residual path, and through LN2, a linear layer from d to hidden width (T by hidden), relu, and a linear layer back to d; the two are added to give Y, T by d. Neither residual path passes through a layer norm.</desc>
+    <rect x="10" y="4" width="100" height="44" rx="8" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="60" y="23" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">X</text>
+    <text x="60" y="41" text-anchor="middle" font-size="12" fill="currentColor">[T, d]</text>
+    <path d="M60 48L60 176" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <path d="M60 60L235 60L235 75" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M231.5 70.8L235 75L238.5 70.8" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <rect x="140" y="76" width="190" height="34" rx="8" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="235" y="98" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">LN₁</text>
+    <path d="M235 110L235 123" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M231.5 118.8L235 123L238.5 118.8" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <rect x="140" y="124" width="190" height="34" rx="8" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="235" y="146" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">multi-head attention</text>
+    <path d="M235 158L235 188L72 188" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M76.2 184.5L72 188L76.2 191.5" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <circle cx="60" cy="188" r="12" fill="var(--vp-c-bg)" stroke="currentColor" stroke-width="1.5" />
+    <text x="60" y="193" text-anchor="middle" font-size="16" font-weight="600" fill="currentColor">+</text>
+    <path d="M60 200L60 215" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M56.5 210.8L60 215L63.5 210.8" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <rect x="10" y="216" width="100" height="44" rx="8" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="60" y="235" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">H</text>
+    <text x="60" y="253" text-anchor="middle" font-size="12" fill="currentColor">[T, d]</text>
+    <path d="M60 260L60 494" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <path d="M60 272L235 272L235 287" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M231.5 282.8L235 287L238.5 282.8" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <rect x="140" y="288" width="190" height="34" rx="8" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="235" y="310" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">LN₂</text>
+    <path d="M235 322L235 335" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M231.5 330.8L235 335L238.5 330.8" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <rect x="140" y="336" width="190" height="44" rx="8" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="235" y="355" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">Linear d → hidden</text>
+    <text x="235" y="373" text-anchor="middle" font-size="12" fill="currentColor">[T, hidden]</text>
+    <path d="M235 380L235 393" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M231.5 388.8L235 393L238.5 388.8" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <rect x="140" y="394" width="190" height="34" rx="8" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="235" y="416" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">relu</text>
+    <path d="M235 428L235 441" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M231.5 436.8L235 441L238.5 436.8" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <rect x="140" y="442" width="190" height="44" rx="8" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="235" y="461" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">Linear hidden → d</text>
+    <text x="235" y="479" text-anchor="middle" font-size="12" fill="currentColor">[T, d]</text>
+    <path d="M235 486L235 506L72 506" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M76.2 502.5L72 506L76.2 509.5" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <circle cx="60" cy="506" r="12" fill="var(--vp-c-bg)" stroke="currentColor" stroke-width="1.5" />
+    <text x="60" y="511" text-anchor="middle" font-size="16" font-weight="600" fill="currentColor">+</text>
+    <path d="M60 518L60 533" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M56.5 528.8L60 533L63.5 528.8" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <rect x="10" y="534" width="100" height="44" rx="8" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="60" y="553" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">Y</text>
+    <text x="60" y="571" text-anchor="middle" font-size="12" fill="currentColor">[T, d]</text>
+    <text x="52" y="120" text-anchor="middle" font-size="12" fill="currentColor" transform="rotate(-90 52 120)">residual</text>
+    <text x="52" y="390" text-anchor="middle" font-size="12" fill="currentColor" transform="rotate(-90 52 390)">residual</text>
+  </svg>
+  <figcaption>The same block as the text diagram, drawn top to bottom. Each residual path carries X or H to its addition unchanged; the layer norms sit only on the branches, which is what pre-norm means (§7).</figcaption>
+</figure>
+
 ## 2. Residual connections {#residual}
 
 A **residual connection** adds a sub-layer's input to its output: $y=x+f(x)$. The sub-layer only has to learn the *change* $f(x)$ to make, the residual, rather than rebuild everything it passes on.

@@ -39,6 +39,100 @@ The **working set** is the data actively reused during a phase. Let $r$ and $c$ 
 
 For a hypothetical cache line of $L=64$ bytes, an aligned consecutive row of eight `f64` values occupies one line. Selecting eight values 64 bytes apart touches eight lines, despite using the same 64 bytes of useful values. The chosen $L$ is a teaching assumption, not a measured property of your computer. Wider strides can reduce useful work per fetched line.
 
+<figure style="margin: 1.5rem 0">
+  <svg data-course-diagram="cache-lines" viewBox="0 0 340 332" role="img" aria-labelledby="cache-lines-title cache-lines-desc" style="display: block; width: 100%; max-width: 340px; height: auto; margin: 0 auto" font-family="system-ui, sans-serif">
+    <title id="cache-lines-title">Cache lines touched by a row walk and by a column walk</title>
+    <desc id="cache-lines-desc">An 8 by 8 matrix of f64 values stored row-major. Each row is 8 values of 8 bytes, 64 bytes, so with an assumed aligned 64-byte cache line each row is one line, labelled line 0 to line 7. Row 2 is outlined: its 8 values touch 1 line. Column 5 is outlined with a dashed line: its 8 values are 64 bytes apart and touch 8 lines, for the same 64 bytes of useful values.</desc>
+    <text x="170" y="16" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">8 × 8 f64 matrix, row-major; lines of L = 64 bytes</text>
+    <rect x="20" y="34" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <rect x="48" y="34" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <rect x="76" y="34" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <rect x="104" y="34" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <rect x="132" y="34" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <rect x="160" y="34" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="174" y="53" text-anchor="middle" font-size="15" font-weight="600" fill="currentColor">•</text>
+    <rect x="188" y="34" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <rect x="216" y="34" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="252" y="53" font-size="12" fill="currentColor">line 0</text>
+    <rect x="20" y="62" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <rect x="48" y="62" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <rect x="76" y="62" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <rect x="104" y="62" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <rect x="132" y="62" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <rect x="160" y="62" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="174" y="81" text-anchor="middle" font-size="15" font-weight="600" fill="currentColor">•</text>
+    <rect x="188" y="62" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <rect x="216" y="62" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="252" y="81" font-size="12" fill="currentColor">line 1</text>
+    <rect x="20" y="90" width="28" height="28" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <rect x="48" y="90" width="28" height="28" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <rect x="76" y="90" width="28" height="28" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <rect x="104" y="90" width="28" height="28" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <rect x="132" y="90" width="28" height="28" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <rect x="160" y="90" width="28" height="28" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="174" y="109" text-anchor="middle" font-size="15" font-weight="600" fill="currentColor">•</text>
+    <rect x="188" y="90" width="28" height="28" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <rect x="216" y="90" width="28" height="28" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="252" y="109" font-size="12" fill="currentColor">line 2</text>
+    <rect x="20" y="118" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <rect x="48" y="118" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <rect x="76" y="118" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <rect x="104" y="118" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <rect x="132" y="118" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <rect x="160" y="118" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="174" y="137" text-anchor="middle" font-size="15" font-weight="600" fill="currentColor">•</text>
+    <rect x="188" y="118" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <rect x="216" y="118" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="252" y="137" font-size="12" fill="currentColor">line 3</text>
+    <rect x="20" y="146" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <rect x="48" y="146" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <rect x="76" y="146" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <rect x="104" y="146" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <rect x="132" y="146" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <rect x="160" y="146" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="174" y="165" text-anchor="middle" font-size="15" font-weight="600" fill="currentColor">•</text>
+    <rect x="188" y="146" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <rect x="216" y="146" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="252" y="165" font-size="12" fill="currentColor">line 4</text>
+    <rect x="20" y="174" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <rect x="48" y="174" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <rect x="76" y="174" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <rect x="104" y="174" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <rect x="132" y="174" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <rect x="160" y="174" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="174" y="193" text-anchor="middle" font-size="15" font-weight="600" fill="currentColor">•</text>
+    <rect x="188" y="174" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <rect x="216" y="174" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="252" y="193" font-size="12" fill="currentColor">line 5</text>
+    <rect x="20" y="202" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <rect x="48" y="202" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <rect x="76" y="202" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <rect x="104" y="202" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <rect x="132" y="202" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <rect x="160" y="202" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="174" y="221" text-anchor="middle" font-size="15" font-weight="600" fill="currentColor">•</text>
+    <rect x="188" y="202" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <rect x="216" y="202" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="252" y="221" font-size="12" fill="currentColor">line 6</text>
+    <rect x="20" y="230" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <rect x="48" y="230" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <rect x="76" y="230" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <rect x="104" y="230" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <rect x="132" y="230" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <rect x="160" y="230" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="174" y="249" text-anchor="middle" font-size="15" font-weight="600" fill="currentColor">•</text>
+    <rect x="188" y="230" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <rect x="216" y="230" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="252" y="249" font-size="12" fill="currentColor">line 7</text>
+    <rect x="22" y="92" width="220" height="24" fill="none" stroke="var(--vp-c-brand-1)" stroke-width="2.5" />
+    <rect x="163" y="37" width="22" height="218" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 3" />
+    <text x="10" y="284" font-size="13" fill="currentColor">solid outline, row 2: 8 values, 64 bytes, 1 line</text>
+    <text x="10" y="304" font-size="13" fill="currentColor">dashed outline, column 5: 8 values 64 bytes</text>
+    <text x="10" y="322" font-size="13" fill="currentColor">apart, 8 lines for the same 64 bytes</text>
+  </svg>
+  <figcaption>The 64-byte line is the text's teaching assumption, not your processor's: the Apple M3 reports 128 bytes. Walking a row uses every fetched byte; walking a column fetches a whole line for each value.</figcaption>
+</figure>
+
 A block containing 256 by 64 `f64` values occupies $256\cdot64\cdot8=131072$ bytes, or 128 KiB, where one KiB is 1024 bytes. This is a payload-size calculation. It does not prove the block fits a particular cache, remains resident, or is the best block size.
 
 ## 3. Reuse changes loop design {#reuse}

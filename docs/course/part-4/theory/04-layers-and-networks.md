@@ -73,6 +73,71 @@ For an MLP described by widths $[2,8,2]$, a batch of $B$ examples passes through
 
 There are $(2\cdot8+8)+(8\cdot2+2)=42$ adjustable numbers. The final layer has no tanh or sigmoid because the classification loss accepts unrestricted logits. For regression, the final width and loss would be chosen for the target instead.
 
+<figure style="margin: 1.5rem 0">
+  <svg data-course-diagram="mlp-shapes" viewBox="0 0 340 344" role="img" aria-labelledby="mlp-shapes-title mlp-shapes-desc" style="display: block; width: 100%; max-width: 340px; height: auto; margin: 0 auto" font-family="system-ui, sans-serif">
+    <title id="mlp-shapes-title">The MLP with widths 2, 8, 2: layers, shapes and parameter counts</title>
+    <desc id="mlp-shapes-desc">An MLP with widths 2, 8, 2. Two input units connect to all eight hidden units through weights of shape 2 by 8 and a bias of shape 8: 24 numbers. The hidden units apply tanh. All eight connect to two output units through weights 8 by 2 and bias 2: 18 numbers. A batch of B examples has shape B by 2, then B by 8, then B by 2 logits, with no activation after the last layer. Total 42 parameters.</desc>
+    <path d="M60 121L160 56" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity="0.4" />
+    <path d="M60 121L160 82" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity="0.4" />
+    <path d="M60 121L160 108" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity="0.4" />
+    <path d="M60 121L160 134" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity="0.4" />
+    <path d="M60 121L160 160" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity="0.4" />
+    <path d="M60 121L160 186" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity="0.4" />
+    <path d="M60 121L160 212" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity="0.4" />
+    <path d="M60 121L160 238" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity="0.4" />
+    <path d="M60 173L160 56" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity="0.4" />
+    <path d="M60 173L160 82" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity="0.4" />
+    <path d="M60 173L160 108" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity="0.4" />
+    <path d="M60 173L160 134" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity="0.4" />
+    <path d="M60 173L160 160" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity="0.4" />
+    <path d="M60 173L160 186" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity="0.4" />
+    <path d="M60 173L160 212" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity="0.4" />
+    <path d="M60 173L160 238" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity="0.4" />
+    <path d="M180 56L280 121" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity="0.4" />
+    <path d="M180 56L280 173" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity="0.4" />
+    <path d="M180 82L280 121" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity="0.4" />
+    <path d="M180 82L280 173" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity="0.4" />
+    <path d="M180 108L280 121" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity="0.4" />
+    <path d="M180 108L280 173" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity="0.4" />
+    <path d="M180 134L280 121" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity="0.4" />
+    <path d="M180 134L280 173" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity="0.4" />
+    <path d="M180 160L280 121" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity="0.4" />
+    <path d="M180 160L280 173" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity="0.4" />
+    <path d="M180 186L280 121" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity="0.4" />
+    <path d="M180 186L280 173" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity="0.4" />
+    <path d="M180 212L280 121" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity="0.4" />
+    <path d="M180 212L280 173" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity="0.4" />
+    <path d="M180 238L280 121" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity="0.4" />
+    <path d="M180 238L280 173" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity="0.4" />
+    <circle cx="50" cy="121" r="10" fill="var(--vp-c-bg-soft)" stroke="currentColor" stroke-width="1.5" />
+    <circle cx="50" cy="173" r="10" fill="var(--vp-c-bg-soft)" stroke="currentColor" stroke-width="1.5" />
+    <circle cx="170" cy="56" r="10" fill="var(--vp-c-brand-soft)" stroke="currentColor" stroke-width="1.5" />
+    <circle cx="170" cy="82" r="10" fill="var(--vp-c-brand-soft)" stroke="currentColor" stroke-width="1.5" />
+    <circle cx="170" cy="108" r="10" fill="var(--vp-c-brand-soft)" stroke="currentColor" stroke-width="1.5" />
+    <circle cx="170" cy="134" r="10" fill="var(--vp-c-brand-soft)" stroke="currentColor" stroke-width="1.5" />
+    <circle cx="170" cy="160" r="10" fill="var(--vp-c-brand-soft)" stroke="currentColor" stroke-width="1.5" />
+    <circle cx="170" cy="186" r="10" fill="var(--vp-c-brand-soft)" stroke="currentColor" stroke-width="1.5" />
+    <circle cx="170" cy="212" r="10" fill="var(--vp-c-brand-soft)" stroke="currentColor" stroke-width="1.5" />
+    <circle cx="170" cy="238" r="10" fill="var(--vp-c-brand-soft)" stroke="currentColor" stroke-width="1.5" />
+    <circle cx="290" cy="121" r="10" fill="var(--vp-c-bg-soft)" stroke="currentColor" stroke-width="1.5" />
+    <circle cx="290" cy="173" r="10" fill="var(--vp-c-bg-soft)" stroke="currentColor" stroke-width="1.5" />
+    <text x="110" y="18" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">W₁ [2, 8], b₁ [8]</text>
+    <text x="110" y="36" text-anchor="middle" font-size="12" fill="currentColor">24 numbers</text>
+    <text x="230" y="18" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">W₂ [8, 2], b₂ [2]</text>
+    <text x="230" y="36" text-anchor="middle" font-size="12" fill="currentColor">18 numbers</text>
+    <text x="50" y="270" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">input</text>
+    <text x="50" y="288" text-anchor="middle" font-size="13" fill="currentColor">[B, 2]</text>
+    <text x="170" y="270" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">hidden</text>
+    <text x="170" y="288" text-anchor="middle" font-size="13" fill="currentColor">[B, 8]</text>
+    <text x="170" y="306" text-anchor="middle" font-size="12" fill="currentColor">tanh</text>
+    <text x="290" y="270" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">logits</text>
+    <text x="290" y="288" text-anchor="middle" font-size="13" fill="currentColor">[B, 2]</text>
+    <text x="290" y="306" text-anchor="middle" font-size="12" fill="currentColor">no activation</text>
+    <text x="170" y="334" text-anchor="middle" font-size="13" fill="currentColor">(2·8 + 8) + (8·2 + 2) = 42 parameters</text>
+  </svg>
+  <figcaption>Every line is one weight. A batch moves through the shapes below each column; the last layer leaves its logits unrestricted for the loss.</figcaption>
+</figure>
+
 `Sequential::mlp` inserts the configured activation between affine maps, never after the last one. `forward_all` preserves a handle to every intermediate result for inspection; ordinary `forward` only returns the last result. Keeping intermediate handles keeps their associated graphs alive, so inspection also has a storage cost.
 
 ## 5. Rust: one interface, different layer types {#rust-layers}

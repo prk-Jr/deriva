@@ -18,7 +18,11 @@ const FILE_TITLE = /^\S*\s*\[([^\]]+)\]\s*$/
 const WORD = /[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu
 
 export function pageSize(markdown: string): PageSize {
-  const text = markdown.replace(/^---\n[\s\S]*?\n---\n/, '').replace(/\$\$[\s\S]*?\$\$/g, ' ')
+  // Front matter, display maths and the text inside figures' SVG drawings are not prose.
+  const text = markdown
+    .replace(/^---\n[\s\S]*?\n---\n/, '')
+    .replace(/\$\$[\s\S]*?\$\$/g, ' ')
+    .replace(/<svg[\s\S]*?<\/svg>/g, ' ')
   let words = 0
   let codeLines = 0
   let codeFiles = 0

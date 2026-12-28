@@ -41,6 +41,59 @@ Choose $s=0.25$ and $z=-3$ for signed eight-bit codes. For $x=0$, the code is $-
 
 For $x=40$, the rounded code before saturation is $157$. Saturation yields $127$, which reconstructs $0.25(127+3)=32.5$. Without saturation, ideal nearest rounding gives error at most $s/2$. With saturation, values can exceed that error by an arbitrary amount. A wide scale extends the representable range and makes the steps coarser. A narrow scale gives more resolution around zero and clips more outliers.
 
+<figure style="margin: 1.5rem 0">
+  <svg data-course-diagram="quantization-grid" viewBox="0 0 340 314" role="img" aria-labelledby="quantization-grid-title quantization-grid-desc" style="display: block; width: 100%; max-width: 340px; height: auto; margin: 0 auto" font-family="system-ui, sans-serif">
+    <title id="quantization-grid-title">The quantization grid: rounding inside the range and saturation outside it</title>
+    <desc id="quantization-grid-desc">Affine quantizer with scale 0.25 and zero point −3, signed eight-bit codes from −128 to 127. A number line around zero shows reconstructed values −0.5, −0.25, 0, 0.25, 0.5, 0.75, 1 with codes −5, −4, −3, −2, −1, 0, 1. The input 0.375 lies halfway between 0.25 and 0.5: 0.375 divided by 0.25 is 1.5, a tie that rounds to the even integer 2, so the code is −1 and the reconstruction 0.5, an error of 0.125. Below, the whole representable range runs from −31.25 (code −128) to 32.5 (code 127), with 0 at code −3. The input 40 lies beyond it: its code 157 saturates to 127, which reconstructs 32.5, an error of 7.5.</desc>
+    <text x="170" y="16" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">s = 0.25, z = −3, codes −128 to 127</text>
+    <path d="M10 70L330 70" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <text x="10" y="40" font-size="12" font-weight="600" fill="currentColor">value</text>
+    <text x="10" y="104" font-size="12" font-weight="600" fill="currentColor">code</text>
+    <path d="M50 63L50 77" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <text x="50" y="56" text-anchor="middle" font-size="12" fill="currentColor">−0.5</text>
+    <text x="50" y="92" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">−5</text>
+    <path d="M94 63L94 77" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <text x="94" y="56" text-anchor="middle" font-size="12" fill="currentColor">−0.25</text>
+    <text x="94" y="92" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">−4</text>
+    <path d="M138 63L138 77" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <text x="138" y="56" text-anchor="middle" font-size="12" fill="currentColor">0</text>
+    <text x="138" y="92" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">−3</text>
+    <path d="M182 63L182 77" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <text x="182" y="56" text-anchor="middle" font-size="12" fill="currentColor">0.25</text>
+    <text x="182" y="92" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">−2</text>
+    <path d="M226 63L226 77" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <text x="226" y="56" text-anchor="middle" font-size="12" fill="currentColor">0.5</text>
+    <text x="226" y="92" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">−1</text>
+    <path d="M270 63L270 77" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <text x="270" y="56" text-anchor="middle" font-size="12" fill="currentColor">0.75</text>
+    <text x="270" y="92" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">0</text>
+    <path d="M314 63L314 77" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <text x="314" y="56" text-anchor="middle" font-size="12" fill="currentColor">1</text>
+    <text x="314" y="92" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">1</text>
+    <circle cx="204" cy="70" r="4" fill="currentColor" stroke="currentColor" stroke-width="1.5" />
+    <path d="M204 76L204 112L226 112L226 100" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M229.5 104.2L226 100L222.5 104.2" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <text x="10" y="136" font-size="13" fill="currentColor">x = 0.375: 0.375 / 0.25 = 1.5, a tie, rounds to 2</text>
+    <text x="10" y="154" font-size="13" fill="currentColor">(even); code 2 − 3 = −1 → 0.5, error 0.125</text>
+    <text x="10" y="184" font-size="13" font-weight="600" fill="currentColor">the whole range, and x = 40</text>
+    <rect x="20" y="216" width="250.5" height="16" fill="var(--vp-c-brand-soft)" stroke="currentColor" stroke-width="1.2" />
+    <path d="M20 212L20 236" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <text x="14" y="208" font-size="12" fill="currentColor">−31.25</text>
+    <text x="14" y="250" font-size="12" font-weight="600" fill="currentColor">−128</text>
+    <path d="M142.8 212L142.8 236" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <text x="142.8" y="208" text-anchor="middle" font-size="12" fill="currentColor">0</text>
+    <text x="142.8" y="250" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">−3</text>
+    <path d="M270.5 212L270.5 236" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <text x="270.5" y="208" text-anchor="middle" font-size="12" fill="currentColor">32.5</text>
+    <text x="270.5" y="250" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">127</text>
+    <circle cx="300" cy="224" r="4" fill="currentColor" stroke="currentColor" stroke-width="1.5" />
+    <text x="300" y="208" text-anchor="middle" font-size="12" fill="currentColor">40</text>
+    <path d="M300 230L300 264L270.5 264L270.5 254" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M274.1 258.2L270.5 254L267 258.2" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <text x="10" y="286" font-size="13" fill="currentColor">x = 40: code 157 is out of range; saturation</text>
+    <text x="10" y="304" font-size="13" fill="currentColor">gives 127 → 32.5, error 7.5</text>
+  </svg>
+  <figcaption>Inside the range the error is at most half a step, 0.125; outside it saturation clips to the nearest end, and the error can be any size. Codes are signed eight-bit integers.</figcaption>
+</figure>
+
 ## 3. Match granularity and arithmetic to the workload {#quantized-arithmetic}
 
 One pair of scale and zero point per tensor shares a grid across all entries. Per-channel encoding can give each group a grid that fits its own magnitudes. For weights with some very large channels and some small ones, sharing one scale can squeeze the small values into a few codes. Per-channel encoding adds metadata and requires the kernel to apply each pair to the right group.

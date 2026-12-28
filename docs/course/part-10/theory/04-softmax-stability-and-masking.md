@@ -62,6 +62,99 @@ $$M=\begin{bmatrix}1&0&0\\1&1&0\\1&1&1\end{bmatrix}.$$
 
 It is lower triangular. With it, row $i$ of $AV$ is a weighted average of $v_0,\dots,v_i$ only, and each $v_j$ depends only on input row $j$. So output row $i$ depends on input rows $0,\dots,i$ and on nothing later. Every later layer works row by row (layer norm, MLP) or with the same mask, so the model's prediction at position $t$ is a function of $x_0,\dots,x_t$, as next-token prediction requires ([Theory lesson 1](./01-sequences-and-tokens#next-token)). Without the mask, position 2 could read the token at position 3, which is its answer, and training loss would collapse while the model learned nothing usable for generation.
 
+<figure style="margin: 1.5rem 0">
+  <svg data-course-diagram="causal-mask" viewBox="0 0 340 330" role="img" aria-labelledby="causal-mask-title causal-mask-desc" style="display: block; width: 100%; max-width: 340px; height: auto; margin: 0 auto" font-family="system-ui, sans-serif">
+    <title id="causal-mask-title">The causal mask applied to the hand example's scores</title>
+    <desc id="causal-mask-desc">The causal mask for three positions is lower triangular: row 0 is 1, 0, 0; row 1 is 1, 1, 0; row 2 is 1, 1, 1. Masked entries are crossed out. The scores of the hand example are 0.7071, 0, 0.7071; 0, 0.7071, 0.7071; 0.7071, 0.7071, 1.4142. Without a mask the weights are 0.4011, 0.1978, 0.4011; 0.1978, 0.4011, 0.4011; 0.2483, 0.2483, 0.5035. With the causal mask they are 1, 0, 0; 0.3302, 0.6698, 0; 0.2483, 0.2483, 0.5035. Row 0 sees only itself, row 1 is the softmax of 0 and 0.7071, and row 2 sees every key, so it is unchanged.</desc>
+    <text x="10" y="20" font-size="13" font-weight="600" fill="currentColor">mask M</text>
+    <rect x="10" y="28" width="30" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="25" y="48" text-anchor="middle" font-size="12" fill="currentColor">1</text>
+    <rect x="40" y="28" width="30" height="30" fill="none" stroke="var(--vp-c-divider)" stroke-width="1.5" stroke-dasharray="4 3" />
+    <path d="M44 54L66 32" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.5" />
+    <text x="55" y="48" text-anchor="middle" font-size="12" fill="currentColor">0</text>
+    <rect x="70" y="28" width="30" height="30" fill="none" stroke="var(--vp-c-divider)" stroke-width="1.5" stroke-dasharray="4 3" />
+    <path d="M74 54L96 32" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.5" />
+    <text x="85" y="48" text-anchor="middle" font-size="12" fill="currentColor">0</text>
+    <rect x="10" y="58" width="30" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="25" y="78" text-anchor="middle" font-size="12" fill="currentColor">1</text>
+    <rect x="40" y="58" width="30" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="55" y="78" text-anchor="middle" font-size="12" fill="currentColor">1</text>
+    <rect x="70" y="58" width="30" height="30" fill="none" stroke="var(--vp-c-divider)" stroke-width="1.5" stroke-dasharray="4 3" />
+    <path d="M74 84L96 62" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.5" />
+    <text x="85" y="78" text-anchor="middle" font-size="12" fill="currentColor">0</text>
+    <rect x="10" y="88" width="30" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="25" y="108" text-anchor="middle" font-size="12" fill="currentColor">1</text>
+    <rect x="40" y="88" width="30" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="55" y="108" text-anchor="middle" font-size="12" fill="currentColor">1</text>
+    <rect x="70" y="88" width="30" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="85" y="108" text-anchor="middle" font-size="12" fill="currentColor">1</text>
+    <text x="140" y="20" font-size="13" font-weight="600" fill="currentColor">scores S</text>
+    <rect x="140" y="28" width="62" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="171" y="48" text-anchor="middle" font-size="12" fill="currentColor">0.7071</text>
+    <rect x="202" y="28" width="62" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="233" y="48" text-anchor="middle" font-size="12" fill="currentColor">0.0000</text>
+    <rect x="264" y="28" width="62" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="295" y="48" text-anchor="middle" font-size="12" fill="currentColor">0.7071</text>
+    <rect x="140" y="58" width="62" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="171" y="78" text-anchor="middle" font-size="12" fill="currentColor">0.0000</text>
+    <rect x="202" y="58" width="62" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="233" y="78" text-anchor="middle" font-size="12" fill="currentColor">0.7071</text>
+    <rect x="264" y="58" width="62" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="295" y="78" text-anchor="middle" font-size="12" fill="currentColor">0.7071</text>
+    <rect x="140" y="88" width="62" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="171" y="108" text-anchor="middle" font-size="12" fill="currentColor">0.7071</text>
+    <rect x="202" y="88" width="62" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="233" y="108" text-anchor="middle" font-size="12" fill="currentColor">0.7071</text>
+    <rect x="264" y="88" width="62" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="295" y="108" text-anchor="middle" font-size="12" fill="currentColor">1.4142</text>
+    <text x="8" y="158" font-size="13" font-weight="600" fill="currentColor">weights, no mask</text>
+    <rect x="8" y="166" width="52" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="34" y="186" text-anchor="middle" font-size="12" fill="currentColor">0.4011</text>
+    <rect x="60" y="166" width="52" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="86" y="186" text-anchor="middle" font-size="12" fill="currentColor">0.1978</text>
+    <rect x="112" y="166" width="52" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="138" y="186" text-anchor="middle" font-size="12" fill="currentColor">0.4011</text>
+    <rect x="8" y="196" width="52" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="34" y="216" text-anchor="middle" font-size="12" fill="currentColor">0.1978</text>
+    <rect x="60" y="196" width="52" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="86" y="216" text-anchor="middle" font-size="12" fill="currentColor">0.4011</text>
+    <rect x="112" y="196" width="52" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="138" y="216" text-anchor="middle" font-size="12" fill="currentColor">0.4011</text>
+    <rect x="8" y="226" width="52" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="34" y="246" text-anchor="middle" font-size="12" fill="currentColor">0.2483</text>
+    <rect x="60" y="226" width="52" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="86" y="246" text-anchor="middle" font-size="12" fill="currentColor">0.2483</text>
+    <rect x="112" y="226" width="52" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="138" y="246" text-anchor="middle" font-size="12" fill="currentColor">0.5035</text>
+    <text x="176" y="158" font-size="13" font-weight="600" fill="currentColor">weights, causal</text>
+    <rect x="176" y="166" width="52" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="202" y="186" text-anchor="middle" font-size="12" fill="currentColor">1.0000</text>
+    <rect x="228" y="166" width="52" height="30" fill="none" stroke="var(--vp-c-divider)" stroke-width="1.5" stroke-dasharray="4 3" />
+    <path d="M232 192L276 170" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.5" />
+    <text x="254" y="186" text-anchor="middle" font-size="12" fill="currentColor">0.0000</text>
+    <rect x="280" y="166" width="52" height="30" fill="none" stroke="var(--vp-c-divider)" stroke-width="1.5" stroke-dasharray="4 3" />
+    <path d="M284 192L328 170" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.5" />
+    <text x="306" y="186" text-anchor="middle" font-size="12" fill="currentColor">0.0000</text>
+    <rect x="176" y="196" width="52" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="202" y="216" text-anchor="middle" font-size="12" fill="currentColor">0.3302</text>
+    <rect x="228" y="196" width="52" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="254" y="216" text-anchor="middle" font-size="12" fill="currentColor">0.6698</text>
+    <rect x="280" y="196" width="52" height="30" fill="none" stroke="var(--vp-c-divider)" stroke-width="1.5" stroke-dasharray="4 3" />
+    <path d="M284 222L328 200" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.5" />
+    <text x="306" y="216" text-anchor="middle" font-size="12" fill="currentColor">0.0000</text>
+    <rect x="176" y="226" width="52" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="202" y="246" text-anchor="middle" font-size="12" fill="currentColor">0.2483</text>
+    <rect x="228" y="226" width="52" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="254" y="246" text-anchor="middle" font-size="12" fill="currentColor">0.2483</text>
+    <rect x="280" y="226" width="52" height="30" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="306" y="246" text-anchor="middle" font-size="12" fill="currentColor">0.5035</text>
+    <text x="10" y="284" font-size="13" fill="currentColor">row 0 sees only itself: weight 1</text>
+    <text x="10" y="302" font-size="13" fill="currentColor">row 1: softmax of [0, 0.7071] = [0.3302, 0.6698]</text>
+    <text x="10" y="320" font-size="13" fill="currentColor">row 2 sees every key: the same in both</text>
+  </svg>
+  <figcaption>The numbers printed by <code>attn_weights</code> in <a href="../implementation/02-scaled-dot-product-attention#step-run">Implementation lesson 2</a>. Crossed-out, dashed cells are masked: they get weight 0, and each row's remaining weights still sum to 1.</figcaption>
+</figure>
+
 The guarantee is exact, not approximate: changing a later token must leave every earlier output **bit-identical**. The tests check precisely that, with `assert_eq!` on the raw numbers.
 
 The mask also breaks [attention's blindness to order](./03-attention#order-blind): position $i$ sees $i+1$ keys, so positions are no longer interchangeable. [Theory lesson 5](./05-positional-information#causal-leak) tests whether our model uses that order information without codes.

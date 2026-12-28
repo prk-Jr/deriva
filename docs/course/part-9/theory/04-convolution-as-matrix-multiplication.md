@@ -58,6 +58,220 @@ For a $4 \times 4$ image, a $3 \times 3$ window and no padding, $S$ is $16 \time
 
 one row per position, as printed by [Patches as a Matrix](../implementation/01-patches-as-a-matrix). Padding needs no special case: a window entry on the padding is a column of zeros, and selects 0.
 
+<figure style="margin: 1.5rem 0">
+  <svg data-course-diagram="selection-matrix" viewBox="0 0 340 352" role="img" aria-labelledby="selection-matrix-title selection-matrix-desc" style="display: block; width: 100%; max-width: 340px; height: auto; margin: 0 auto" font-family="system-ui, sans-serif">
+    <title id="selection-matrix-title">The selection matrix S for a 3 by 3 image and a 2 by 2 window</title>
+    <desc id="selection-matrix-desc">A smaller example than the text's: a 3 by 3 image with pixels 1 to 9 and a 2 by 2 window, no padding, step 1, so 4 positions. The selection matrix S has 9 rows, one per pixel, and 16 columns, 4 window entries for each of positions q = 0 to 3; it holds 16 ones and every other entry is 0. Column q times 4 plus d_y times 2 plus d_x has its 1 in the row of the pixel under that window entry. Multiplying the pixel row by S and arranging the result in rows of four gives 1, 2, 4, 5; 2, 3, 5, 6; 4, 5, 7, 8; and 5, 6, 8, 9, one row per position. The window of position 0 is outlined on the image.</desc>
+    <text x="52" y="16" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">image, 3 × 3</text>
+    <rect x="10" y="26" width="28" height="28" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="24" y="45" text-anchor="middle" font-size="13" fill="currentColor">1</text>
+    <rect x="38" y="26" width="28" height="28" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="52" y="45" text-anchor="middle" font-size="13" fill="currentColor">2</text>
+    <rect x="66" y="26" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="80" y="45" text-anchor="middle" font-size="13" fill="currentColor">3</text>
+    <rect x="10" y="54" width="28" height="28" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="24" y="73" text-anchor="middle" font-size="13" fill="currentColor">4</text>
+    <rect x="38" y="54" width="28" height="28" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="52" y="73" text-anchor="middle" font-size="13" fill="currentColor">5</text>
+    <rect x="66" y="54" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="80" y="73" text-anchor="middle" font-size="13" fill="currentColor">6</text>
+    <rect x="10" y="82" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="24" y="101" text-anchor="middle" font-size="13" fill="currentColor">7</text>
+    <rect x="38" y="82" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="52" y="101" text-anchor="middle" font-size="13" fill="currentColor">8</text>
+    <rect x="66" y="82" width="28" height="28" fill="var(--vp-c-bg-soft)" stroke="var(--vp-c-divider)" stroke-width="1.5" />
+    <text x="80" y="101" text-anchor="middle" font-size="13" fill="currentColor">9</text>
+    <rect x="12" y="28" width="52" height="52" fill="none" stroke="var(--vp-c-brand-1)" stroke-width="2.5" stroke-dasharray="5 3" />
+    <text x="130" y="16" font-size="13" font-weight="600" fill="currentColor">x S, in rows of four</text>
+    <text x="130" y="40" font-size="13" font-weight="600" fill="currentColor">q = 0: 1, 2, 4, 5</text>
+    <text x="130" y="60" font-size="13" fill="currentColor">q = 1: 2, 3, 5, 6</text>
+    <text x="130" y="80" font-size="13" fill="currentColor">q = 2: 4, 5, 7, 8</text>
+    <text x="130" y="100" font-size="13" fill="currentColor">q = 3: 5, 6, 8, 9</text>
+    <text x="94" y="150" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">q = 0</text>
+    <text x="158" y="150" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">q = 1</text>
+    <text x="222" y="150" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">q = 2</text>
+    <text x="286" y="150" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">q = 3</text>
+    <text x="54" y="150" text-anchor="end" font-size="12" font-weight="600" fill="currentColor">pixel</text>
+    <text x="54" y="170" text-anchor="end" font-size="12" fill="currentColor">1</text>
+    <rect x="62" y="158" width="16" height="16" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <text x="70" y="170" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">1</text>
+    <rect x="78" y="158" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="94" y="158" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="110" y="158" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="126" y="158" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="142" y="158" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="158" y="158" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="174" y="158" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="190" y="158" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="206" y="158" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="222" y="158" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="238" y="158" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="254" y="158" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="270" y="158" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="286" y="158" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="302" y="158" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <text x="54" y="186" text-anchor="end" font-size="12" fill="currentColor">2</text>
+    <rect x="62" y="174" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="78" y="174" width="16" height="16" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <text x="86" y="186" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">1</text>
+    <rect x="94" y="174" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="110" y="174" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="126" y="174" width="16" height="16" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <text x="134" y="186" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">1</text>
+    <rect x="142" y="174" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="158" y="174" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="174" y="174" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="190" y="174" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="206" y="174" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="222" y="174" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="238" y="174" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="254" y="174" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="270" y="174" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="286" y="174" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="302" y="174" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <text x="54" y="202" text-anchor="end" font-size="12" fill="currentColor">3</text>
+    <rect x="62" y="190" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="78" y="190" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="94" y="190" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="110" y="190" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="126" y="190" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="142" y="190" width="16" height="16" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <text x="150" y="202" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">1</text>
+    <rect x="158" y="190" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="174" y="190" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="190" y="190" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="206" y="190" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="222" y="190" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="238" y="190" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="254" y="190" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="270" y="190" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="286" y="190" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="302" y="190" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <text x="54" y="218" text-anchor="end" font-size="12" fill="currentColor">4</text>
+    <rect x="62" y="206" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="78" y="206" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="94" y="206" width="16" height="16" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <text x="102" y="218" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">1</text>
+    <rect x="110" y="206" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="126" y="206" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="142" y="206" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="158" y="206" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="174" y="206" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="190" y="206" width="16" height="16" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <text x="198" y="218" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">1</text>
+    <rect x="206" y="206" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="222" y="206" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="238" y="206" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="254" y="206" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="270" y="206" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="286" y="206" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="302" y="206" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <text x="54" y="234" text-anchor="end" font-size="12" fill="currentColor">5</text>
+    <rect x="62" y="222" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="78" y="222" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="94" y="222" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="110" y="222" width="16" height="16" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <text x="118" y="234" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">1</text>
+    <rect x="126" y="222" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="142" y="222" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="158" y="222" width="16" height="16" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <text x="166" y="234" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">1</text>
+    <rect x="174" y="222" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="190" y="222" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="206" y="222" width="16" height="16" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <text x="214" y="234" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">1</text>
+    <rect x="222" y="222" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="238" y="222" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="254" y="222" width="16" height="16" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <text x="262" y="234" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">1</text>
+    <rect x="270" y="222" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="286" y="222" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="302" y="222" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <text x="54" y="250" text-anchor="end" font-size="12" fill="currentColor">6</text>
+    <rect x="62" y="238" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="78" y="238" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="94" y="238" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="110" y="238" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="126" y="238" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="142" y="238" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="158" y="238" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="174" y="238" width="16" height="16" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <text x="182" y="250" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">1</text>
+    <rect x="190" y="238" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="206" y="238" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="222" y="238" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="238" y="238" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="254" y="238" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="270" y="238" width="16" height="16" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <text x="278" y="250" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">1</text>
+    <rect x="286" y="238" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="302" y="238" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <text x="54" y="266" text-anchor="end" font-size="12" fill="currentColor">7</text>
+    <rect x="62" y="254" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="78" y="254" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="94" y="254" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="110" y="254" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="126" y="254" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="142" y="254" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="158" y="254" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="174" y="254" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="190" y="254" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="206" y="254" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="222" y="254" width="16" height="16" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <text x="230" y="266" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">1</text>
+    <rect x="238" y="254" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="254" y="254" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="270" y="254" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="286" y="254" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="302" y="254" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <text x="54" y="282" text-anchor="end" font-size="12" fill="currentColor">8</text>
+    <rect x="62" y="270" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="78" y="270" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="94" y="270" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="110" y="270" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="126" y="270" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="142" y="270" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="158" y="270" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="174" y="270" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="190" y="270" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="206" y="270" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="222" y="270" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="238" y="270" width="16" height="16" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <text x="246" y="282" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">1</text>
+    <rect x="254" y="270" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="270" y="270" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="286" y="270" width="16" height="16" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <text x="294" y="282" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">1</text>
+    <rect x="302" y="270" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <text x="54" y="298" text-anchor="end" font-size="12" fill="currentColor">9</text>
+    <rect x="62" y="286" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="78" y="286" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="94" y="286" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="110" y="286" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="126" y="286" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="142" y="286" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="158" y="286" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="174" y="286" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="190" y="286" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="206" y="286" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="222" y="286" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="238" y="286" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="254" y="286" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="270" y="286" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="286" y="286" width="16" height="16" fill="none" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <rect x="302" y="286" width="16" height="16" fill="var(--vp-c-brand-soft)" stroke="var(--vp-c-divider)" stroke-width="1" />
+    <text x="310" y="298" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">1</text>
+    <path d="M62 156L62 304" fill="none" stroke="currentColor" stroke-width="2" />
+    <path d="M126 156L126 304" fill="none" stroke="currentColor" stroke-width="2" />
+    <path d="M190 156L190 304" fill="none" stroke="currentColor" stroke-width="2" />
+    <path d="M254 156L254 304" fill="none" stroke="currentColor" stroke-width="2" />
+    <path d="M318 156L318 304" fill="none" stroke="currentColor" stroke-width="2" />
+    <text x="170" y="324" text-anchor="middle" font-size="13" fill="currentColor">S: 9 rows (pixels) × 16 columns (4 entries per</text>
+    <text x="170" y="342" text-anchor="middle" font-size="13" fill="currentColor">position), 16 ones; blank cells are 0</text>
+  </svg>
+  <figcaption>A smaller case than the text's 16 × 36 matrix, built with the same index rule. Each column holds a single 1 in the row of the pixel its window entry covers; a window entry on padding would be a column of zeros.</figcaption>
+</figure>
+
 ## 3. One selection matrix for every channel {#shared-selection}
 
 Every channel of every image uses the same windows, so the same $S$ applies to each channel separately. With channels-first rows (see [Images as Tensors](./01-images-as-tensors#layout)), reshaping the batch from $[B, C \cdot HW]$ to $[B \cdot C, HW]$ puts each channel of each image in its own row, without copying. One product then takes the patches of all of them:
