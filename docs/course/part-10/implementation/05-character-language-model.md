@@ -36,7 +36,7 @@ Tools: as before, no new crate. The outputs were recorded with Rust 1.99.1 on an
 
 ## The text and its status {#lm-text}
 
-The text is the beginning of the Declaration of Independence adopted by the Continental Congress on 4 July 1776, from the National Archives' transcription, [*Declaration of Independence: A Transcription*](https://www.archives.gov/founding-docs/declaration-transcript). The National Archives notes that this transcription follows the 1823 engraving and that its spelling and punctuation reflect the original, so you will see "hath shewn", "compleat" and "Brittish".
+The text is the beginning of the Declaration of Independence adopted by the Continental Congress on 4 July 1776, from the National Archives' transcription, [*Declaration of Independence: A Transcription*](https://www.archives.gov/founding-docs/declaration-transcript). The National Archives notes that this is a transcription of the Stone Engraving of the parchment Declaration and that "the spelling and punctuation reflect the original", so you will see "hath shewn" and "compleat".
 
 **Public-domain status.** The document was published in 1776. The Cornell University Library chart [*Copyright Term and the Public Domain in the United States*](https://guides.library.cornell.edu/copyright/publicdomain) (Peter B. Hirtle, updated 1 January 2026) lists works published in the United States "Before 1931" as "None. In the public domain due to copyright expiration". (The National Archives' own public-domain notice on its download page concerns its *images* of the documents, so this lesson does not rely on it for the text.)
 
@@ -747,8 +747,8 @@ sampled (temperature 0.8, seed 4): "He has nverent and of them feopesendes infor
 ## Read the result {#lm-read}
 
 - **Baselines.** Guessing uniformly among 60 characters costs $\ln60=4.0943$. Knowing only character frequencies (unigram) brings that to 3.0427, and knowing the previous character (bigram) to 2.6357.
-- **The model.** 12,380 parameters. The validation loss passes the bigram baseline by step 200 (2.4867) and is lowest at step 400, at 2.3927 (perplexity 10.94): the model uses more than the previous character, which only attention over the context provides here.
-- **Overfitting.** After step 400 the validation loss rises, to 2.4545 at step 800, while the batch loss keeps falling, from 1.8988 to 1.6379. The model is memorizing training sentences. With 5,338 training characters this is expected; the final validation number is worse than the best one, and choosing step 400 *because* of this curve would make the validation set part of training ([Theory 7 §4](/course/part-10/theory/07-training-language-models#split)).
+- **The model.** 12,380 parameters. The validation loss passes the bigram baseline by step 200 (2.4867), and also a bigram with tuned smoothing (2.5212, [Theory 7 §3](/course/part-10/theory/07-training-language-models#perplexity)) and is lowest at step 400, at 2.3927 (perplexity 10.94): the model uses more than the previous character, which only attention over the context provides here.
+- **Overfitting.** After step 400 the validation loss rises, to 2.4545 at step 800, while the batch loss, noisy from batch to batch (1.8988, 1.9045, 1.9132, 1.6972, 1.6379 at steps 400 to 800), ends lower. The model is memorizing training sentences. With 5,338 training characters this is expected; the final validation number is worse than the best one, and choosing step 400 *because* of this curve would make the validation set part of training ([Theory 7 §4](/course/part-10/theory/07-training-language-models#split)).
 - **Greedy text.** "He has se to them ane to the peoples to the powers of the powers of …": real words from the text, then a loop. Once "of the powers" is the most likely continuation of itself, greedy decoding repeats it forever.
 - **Sampled text.** Word-sized pieces separated by spaces, "and", "of", "of Governmed." followed by a newline (as every grievance line ends), and many invented words. That is what 6 KB of text and a 12,000-parameter model can learn.
 
@@ -766,7 +766,7 @@ This is one seed and one split. The experiments vary them.
 
 **A relative data path.** `std::fs::read_to_string("data/declaration.txt")` works under `cargo test` (which runs in the package directory) but `cargo run` from the workspace root fails with `Error: Os { code: 2, kind: NotFound, message: "No such file or directory" }`. Build the path from `CARGO_MANIFEST_DIR`, as the example does.
 
-**Not trimming the text.** Without `trim_end`, a copy that ends with an extra newline has one more training character than the published file, the split moves by one character, and every number in the output changes. The data test pins the trimmed length at 5,932.
+**Not trimming the text.** Without `trim_end`, even the byte-exact published file reads as 5,933 characters, because its last line ends with a newline: the final newline becomes part of the text, the split moves, and every number in the output changes. A copy with extra trailing newlines would move it further. Trimming gives 5,932 whatever newlines end the file, and the data test pins that length.
 
 **Running the example without `--release`.** It works and prints the same output, after about six minutes instead of twelve seconds.
 

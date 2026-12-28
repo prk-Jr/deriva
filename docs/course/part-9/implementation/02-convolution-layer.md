@@ -72,7 +72,7 @@ The layer stores its window, the number of input channels and filters, the selec
 | `let &[rows, filters] = weight.shape() else { .. }` | A slice pattern that destructures a rank-2 shape or returns an error. | [Control flow and patterns](/course/theory/08-rust-building-blocks#rust-control-and-patterns) |
 | `pub(crate) fn check_rows` | The width check that pooling will reuse; visible inside the crate only. | [Visibility and documentation](/course/theory/08-rust-building-blocks#_7-visibility-and-documentation) |
 
-**Why check the width first.** The batch size is read from the input's first axis, so a wrong width still makes the first `reshape` fail, but with `ReshapeMismatch { from: [2, 16], to: [4, 16] }`, shapes that the caller never wrote. The check reports `NnError::Shape` with the layer's name and the row width it expected. It also protects against a tempting simplification: computing the batch size as "total numbers ÷ numbers per image" would make that reshape succeed for a wrong width (two one-channel $4 	imes 4$ images have as many numbers as one two-channel image) and silently mix images.
+**Why check the width first.** The batch size is read from the input's first axis, so a wrong width still makes the first `reshape` fail, but with `ReshapeMismatch { from: [2, 16], to: [4, 16] }`, shapes that the caller never wrote. The check reports `NnError::Shape` with the layer's name and the row width it expected. It also protects against a tempting simplification: computing the batch size as "total numbers ÷ numbers per image" would make that reshape succeed for a wrong width (two one-channel $4 \times 4$ images have as many numbers as one two-channel image) and silently mix images.
 
 **Alternatives not chosen.**
 
@@ -373,7 +373,7 @@ The row sums of the image gradient's columns tell the same story as the filter: 
 
 ## Step 4 — The tests {#conv-step-tests}
 
-`tests/conv.rs` compares the layer with a convolution written as seven nested loops, which shares no code with the layer. The geometries cover unequal sides, more than one channel, more filters than channels, a step of 2 with a remainder, and padding; the weights come from `mixed`, so no filter is symmetric and a flipped or transposed filter would be caught. The other tests check gradients by finite differences, the [single-bright-pixel test](/course/part-9/theory/02-convolution#flip), parameter sharing, reproducible initialisation, every error, and how NaN spreads.
+`tests/conv.rs` compares the layer with a convolution written as seven nested loops, which shares only `Window::output_height` and `output_width` with the layer: the windows, padding and sums are its own. (A wrong output size in `Window` would therefore slip past it; the [checkpoint's bug A](/course/part-9/practice/checkpoint#bug-a) shows exactly that.) The geometries cover unequal sides, more than one channel, more filters than channels, a step of 2 with a remainder, and padding; the weights come from `mixed`, so no filter is symmetric and a flipped or transposed filter would be caught. The other tests check gradients by finite differences, the [single-bright-pixel test](/course/part-9/theory/02-convolution#flip), parameter sharing, reproducible initialisation, every error, and how NaN spreads.
 
 | Primitive or library | Why here | Theory |
 | --- | --- | --- |

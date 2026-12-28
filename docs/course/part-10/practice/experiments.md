@@ -217,7 +217,7 @@ context | best printed validation loss | at step | validation loss at step 800
 64      | 2.3960                       | 400     | 2.4731
 ```
 
-**Interpretation.** In this run the *shortest* context did best. Two cautions before concluding anything. First, the validation windows differ: with context 8 the tail is cut into 73 windows of 8, and even the bigram baseline on those targets differs slightly (2.6295 instead of 2.6357). Second, a short context gives a different training signal: fewer positions per window and shorter dependencies. What the run does show is that this text is too small for longer contexts to pay off. Time each run yourself; [Theory 7 §6](/course/part-10/theory/07-training-language-models#cost) predicts which steps grow fastest with the context. Our timings were taken while other programs loaded the machine, so they are not reported.
+**Interpretation.** In this run the *shortest* context did best. Two cautions before concluding anything. First, the validation windows differ: with context 8 the tail is cut into 74 windows of 8, and even the bigram baseline on those targets differs slightly (2.6295 instead of 2.6357). Second, a short context gives a different training signal: fewer positions per window and shorter dependencies. What the run does show is that this text is too small for longer contexts to pay off. Time each run yourself; [Theory 7 §6](/course/part-10/theory/07-training-language-models#cost) predicts which steps grow fastest with the context. Our timings were taken while other programs loaded the machine, so they are not reported.
 
 ## 7. Temperature {#temperature}
 
@@ -253,4 +253,4 @@ best printed validation loss 2.4868 at step 300; 2.5282 at step 800
 greedy: "He has thase thase thase thase the ore the the the the pe pe perererere operiserintind of of the the the the the ser tof pe pe "
 ```
 
-**Interpretation.** Without codes the best validation loss (2.4868) is worse than with them (2.3927) but still better than the bigram baseline (2.6357): the causal mask leaks enough order for some use of context ([Theory 5 §5](/course/part-10/theory/05-positional-information#causal-leak)), as on the k-back task.
+**Interpretation.** Without codes the best validation loss (2.4868) is worse than with them (2.3927) but still better than the add-one bigram (2.6357) and a bigram with tuned smoothing (2.5212, [Theory 7 §3](/course/part-10/theory/07-training-language-models#perplexity)). That does not show the model used order. The residual connection carries the current character, and attention without codes can add an unordered summary of the visible characters (which ones occurred, and how often); together they can beat a predictor that sees only the current character. As on the k-back task ([Theory 5 §5](/course/part-10/theory/05-positional-information#causal-leak)), this run gives no evidence about how much order the causal mask leaks.

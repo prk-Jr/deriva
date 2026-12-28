@@ -134,7 +134,7 @@ workspace = true
 
 | Primitive or library | Why here | Theory |
 | --- | --- | --- |
-| Private fields, getters, `#[derive(Clone, Copy, PartialEq, Eq)]` | A `Window` can only come from `new`, so its output size always matches its other sizes. Copying four integers is as cheap as borrowing them. | [Rust used for windows](/course/part-9/theory/02-convolution#rust-window) |
+| Private fields, getters, `#[derive(Clone, Copy, PartialEq, Eq)]` | A `Window` can only come from `new`, so its output size always matches its other sizes. Copying seven `usize` fields (56 bytes on a 64-bit machine) is about as cheap as borrowing them. | [Rust used for windows](/course/part-9/theory/02-convolution#rust-window) |
 | `checked_sub`, `?` on `Option`, `then_some` | `source` returns `None` for the top-left padding (a subtraction that would go below 0) and for the bottom-right padding (an index past the end). | [Rust used for windows](/course/part-9/theory/02-convolution#rust-window) |
 | `checked_mul`, `checked_add` and `element_count` | Sizes come from callers; refuse a padding or a matrix size that does not fit in `usize` instead of wrapping around. | [`usize` and overflow](/course/part-3/theory/02-tensor-shapes-and-dimensions#usize) |
 | `NnError::Zero`, `NnError::InvalidSetting` | Report a zero size, a zero step, and a window larger than the padded image with Part IV's error type. | [Handling failure](/course/theory/08-rust-building-blocks#_5-handling-failure-result-enum-and) |

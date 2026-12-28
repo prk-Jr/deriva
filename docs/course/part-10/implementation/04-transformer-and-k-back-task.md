@@ -807,7 +807,7 @@ attention weights for tokens [0, 5, 4, 0, 1, 5, 1, 7, 3, 7] (row = position):
 - **Start.** The initial test loss (2.6425 with codes) is *above* guessing ($\ln 8=2.0794$): random weights make confident wrong predictions.
 - **Learning.** By step 150 the test loss is 0.0065; at step 300 it is 0.0012 and every one of the 1,400 scored test positions is right. Test and batch losses agree because both are fresh sequences; there is nothing to overfit to.
 - **The pattern.** From row 3 on, each row's largest weight sits three columns to the left of the diagonal: row 4 puts 0.89 on position 1, row 7 puts 0.80 on position 4, row 9 puts 0.85 on position 6. That is the lookup the task requires. The weights are not one-hot: neighbours get 0.01 to 0.21, and the value projection and MLP turn a mostly-right mixture into the right answer. Rows 0 to 2 are never scored, so their pattern is whatever training left there. Row 0 must put weight 1 on itself; the mask allows nothing else.
-- **Without codes.** The test loss stalls at 1.4810 and accuracy is 523 of 1,400 (37%): better than guessing (12.5%), as [Theory 5 §5](/course/part-10/theory/05-positional-information#causal-leak) predicts from the mask's leak, but far from solved. The attention rows are close to uniform averages over the visible positions, with no diagonal.
+- **Without codes.** The test loss stalls at 1.4810 and accuracy is 523 of 1,400 (37%). That beats guessing (12.5%) but not an order-blind rule: guessing the most frequent token among positions $0,\dots,t-1$ scores 519 of 1,400 on this test set, and the best order-blind loss is about 1.345 ([Theory 5 §5](/course/part-10/theory/05-positional-information#causal-leak)). The mask separates past from future, so the answer is among the visible tokens; the run does not show that the model learned their order. The attention rows are close to uniform averages over the visible positions, with no diagonal, which is what counting the visible tokens needs.
 
 This is one seed and one run. Other seeds will take a different number of steps; the experiments below vary them.
 
@@ -822,14 +822,14 @@ This is one seed and one run. Other seeds will take a different number of steps;
 
 **Scoring every position.** Calling `model.loss(tokens, targets, 0)` scores positions 0 to 2 against the placeholder target 0. Nothing fails; the model learns to predict 0 at those positions, and the reported loss mixes in an easy, meaningless task. Pass `first = K`.
 
-**Swapping weight and data seeds.** If the training batches and the test set come from the same `Random` stream, test sequences repeat training sequences and the test loss is no longer evidence. The example uses seed 2 for training data and seed 3 for test data.
+**Reusing a data seed.** If the training batches and the test set come from two generators created with the same seed, they produce the same sequences, so the test set repeats training batches and the test loss is no longer evidence. Drawing both from one continuing stream would not repeat them. The example uses seed 2 for training data and seed 3 for test data.
 
 ## Completion criteria
 
 - [ ] `cargo test -p deriva-attention --test model` passes all 7 tests.
 - [ ] My run reaches 1400/1400, and on macOS matches the output above.
 - [ ] I can point to the diagonal three to the left in the printed weights and explain why it is there.
-- [ ] I can explain why the no-positions model is better than guessing but far from perfect.
+- [ ] I can explain why the no-positions model is better than guessing, and why matching an order-blind baseline means it did not need order.
 
 ## Next
 

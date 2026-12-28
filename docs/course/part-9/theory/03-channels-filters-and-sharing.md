@@ -33,7 +33,7 @@ $$
 Y[o_y, o_x] = b + \sum_{c=0}^{C-1} \sum_{d_y=0}^{k-1} \sum_{d_x=0}^{k-1} K[c, d_y, d_x]\; X[c,\; o_y s + d_y - p,\; o_x s + d_x - p].
 $$
 
-One filter therefore produces one feature map, whatever $C$ is. A filter can combine evidence across channels: in the capstone's second layer, it can respond where the first layer's "horizontal bar" map and "vertical bar" map are both active, which is a cross.
+One filter therefore produces one feature map, whatever $C$ is. A filter can combine evidence across channels: in the capstone's second layer, it can respond where the first layer's "horizontal bar" map and "vertical bar" map are both active, which is a plus sign (`+`, the course's `Plus` shape).
 
 ## 2. Many filters out {#filters-out}
 

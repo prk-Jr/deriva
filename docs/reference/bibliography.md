@@ -119,5 +119,5 @@ Primary sources checked for the Part VI additions on 2026-11-30.
 
 ### Data and its status (pages fetched 2026-12-26)
 
-- U.S. National Archives, *Declaration of Independence: A Transcription.* https://www.archives.gov/founding-docs/declaration-transcript (states the transcription follows the 1823 engraving, spelling and punctuation as the original).
+- U.S. National Archives, *Declaration of Independence: A Transcription.* https://www.archives.gov/founding-docs/declaration-transcript (states that it is a transcription of the Stone Engraving of the parchment Declaration and that "the spelling and punctuation reflect the original").
 - P. B. Hirtle, *Copyright Term and the Public Domain in the United States*, Cornell University Library (chart "Last updated 1 January, 2026"). https://guides.library.cornell.edu/copyright/publicdomain — row: published in the U.S. "Before 1931": "None. In the public domain due to copyright expiration".

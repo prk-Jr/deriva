@@ -45,7 +45,7 @@ Fixed in the code, and not tuned after looking at the results:
 1. Generate $B$ once, all entries uniform in $[-1, 1)$, from `Random::new(2024)`. Then, from the same generator, generate one $A$ per target density $0, 0.01, 0.05, 0.1, 0.25, 0.5, 1$: each entry is kept with that probability and otherwise zero. The values use many significant bits, so almost every product and sum rounds.
 2. For each $A$: convert to CSR, multiply, and compare with `A.matmul(&B)` using `f64::to_bits` on every entry. Also convert back to dense and compare with $A$.
 3. Print the stored count, the CSR and dense byte counts, and the multiply-add counts $k \cdot 64$ and $64 \cdot 256 \cdot 64$. These are exact and go in the checked output.
-4. Only with the argument `time`, and only in a release build, time the dense product, the CSR product and the conversion: one warm-up, then 15 runs each, reporting median, minimum and maximum. Run the whole program three times. Times never go in a checked output block. [Reproducible measurements](/course/part-8/research-foundations/reproducible-measurements#record-what-ran)
+4. Only with the argument `time`, time the dense product, the CSR product and the conversion: one warm-up, then 15 runs each, reporting median, minimum and maximum. The code does not check the build profile, so it is your job to run the timing only with `--release`; a debug build's times measure unoptimized code. Run the whole program three times. Times never go in a checked output block. [Reproducible measurements](/course/part-8/research-foundations/reproducible-measurements#record-what-ran)
 
 ## What you will build {#sparse-build}
 

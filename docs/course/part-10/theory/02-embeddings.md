@@ -48,7 +48,7 @@ $$\underbrace{\begin{bmatrix}0&0&1\\1&0&0\\0&0&1\end{bmatrix}}_{X:\ \text{tokens
 \underbrace{\begin{bmatrix}1&2\\3&4\\5&6\end{bmatrix}}_{E}
 =\begin{bmatrix}5&6\\1&2\\5&6\end{bmatrix}.$$
 
-So an embedding layer is a [linear layer](/course/part-3/theory/08-matrix-multiplication#linear-layer) with no bias whose input is one-hot. The same trick selects *any* rows of *any* matrix, which the implementation uses three times: for token embeddings, for scoring only some positions of the logits ([Implementation lesson 4](../implementation/04-transformer-and-k-back-task)), and in the checkpoint. The function is called `select_rows`.
+So an embedding layer is a [linear layer](/course/part-3/theory/08-matrix-multiplication#linear-layer) with no bias whose input is one-hot. The same trick selects *any* rows of *any* matrix, which the implementation uses three times: for token embeddings, for scoring only some positions of the logits ([Implementation lesson 4](../implementation/04-transformer-and-k-back-task)), and for the scored logits of the [learned-positions experiment](../practice/experiments#learned-positions). The function is called `select_rows`.
 
 ## 3. The gradient of a lookup {#gradient}
 

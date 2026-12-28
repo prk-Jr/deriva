@@ -64,7 +64,7 @@ It is lower triangular. With it, row $i$ of $AV$ is a weighted average of $v_0,\
 
 The guarantee is exact, not approximate: changing a later token must leave every earlier output **bit-identical**. The tests check precisely that, with `assert_eq!` on the raw numbers.
 
-The mask also breaks [attention's blindness to order](./03-attention#order-blind): position $i$ sees $i+1$ keys, so positions are no longer interchangeable. [Theory lesson 5](./05-positional-information#causal-leak) measures how much order information that alone gives.
+The mask also breaks [attention's blindness to order](./03-attention#order-blind): position $i$ sees $i+1$ keys, so positions are no longer interchangeable. [Theory lesson 5](./05-positional-information#causal-leak) tests whether our model uses that order information without codes.
 
 ## 5. Four ways to mask {#masking-methods}
 
@@ -86,7 +86,7 @@ Multiplying the shifted score by $M_{ij}$ *before* the exponential turns every m
 | --- | --- | --- | --- | --- |
 | $[0, 1000]$ | $[1, 0]$ | $[1, 0]$ | NaN | $[1, 0]$ |
 | $[0, 10^{12}]$ | $[1, 0]$ | wrong: masked entry dominates | NaN | $[1, 0]$ |
-| no allowed entry | NaN | uniform over masked entries | NaN | error |
+| no allowed entry | NaN | the same constant added to every entry, so the mask is ignored: plain softmax of the scores | NaN | error |
 
 Watch it happen in the Attention Explorer below. Step through scores, scaled scores, the row-maximum shift and the weights: the shift leaves the weights as they were, every allowed exponential stays at most 1, and with the causal mask on each masked entry becomes $e^0\cdot 0 = 0$. The *Large scores* example shows what the shift saves you from, and typing `NaN` into $Q$ shows a whole row turn NaN, as the next section explains. The instrument has its [own page](/visual-lab/attention-explorer).
 
@@ -96,7 +96,7 @@ Watch it happen in the Attention Explorer below. Step through scores, scaled sco
 
 The course rule is that a NaN in the input must give NaN in the values and the gradients, never a plausible number ([Activation Functions](/course/part-4/theory/03-activation-functions#non-finite)). The maximum over allowed entries propagates NaN, so an allowed NaN makes $s-m$ NaN for the whole row. A *masked* NaN is multiplied by 0 before the exponential, and $\text{NaN}\cdot0$ is NaN, so it reaches the row sum and the whole row becomes NaN too. That is deliberate. A NaN score means something upstream is broken, and hiding it behind a mask would let the model train on garbage elsewhere.
 
-An infinite score behaves the same way: $+\infty$ allowed gives $\infty-\infty$; masked gives $\pm\infty\cdot0$. Both are NaN, so the row is visibly broken. Other rows are unaffected, because each row has its own maximum and its own sum. The test `nan_anywhere_in_a_row_makes_that_row_nan` checks values and gradients for an allowed and a masked NaN.
+Infinite scores mostly behave the same way: an allowed $+\infty$ becomes the maximum and gives $\infty-\infty$; a masked $\pm\infty$ gives $\pm\infty\cdot0$. Both are NaN, so the row is visibly broken. An allowed $-\infty$ is different: if another allowed score is finite, the maximum is finite, $-\infty-m=-\infty$ and $e^{-\infty}=0$, so it simply gets weight exactly 0 and gradient 0. With scores $[[0.5, 0.25], [-\infty, 2.0]]$ and the causal mask, row 1 is $[0, 1]$ and every gradient is 0. Only if *every* allowed score of a row is $-\infty$ does the maximum become $-\infty$ and the row NaN. Other rows are unaffected, because each row has its own maximum and its own sum. The test `nan_anywhere_in_a_row_makes_that_row_nan` checks values and gradients for an allowed and a masked NaN.
 
 ## 7. Rust used here {#rust-softmax}
 
@@ -110,7 +110,7 @@ An infinite score behaves the same way: $+\infty$ allowed gives $\infty-\infty$;
 - The shift can be a constant: its derivative is multiplied by $\partial a/\partial c=0$, so the gradient is unchanged and ties never matter.
 - The softmax gradient is $a_i(g_i-\sum_j a_jg_j)$; exactly-zero weights give exactly-zero gradients.
 - The causal mask is lower triangular; it makes output row $t$ depend only on inputs $0,\dots,t$, exactly, so later changes leave earlier outputs bit-identical.
-- Deriva masks by taking the maximum over allowed entries and multiplying by the mask before and after the exponential: no infinities, no magic constant, exact zeros, an error for an empty row, and NaN or infinity anywhere in a row makes that row NaN.
+- Deriva masks by taking the maximum over allowed entries and multiplying by the mask before and after the exponential: no infinities, no magic constant, exact zeros, an error for an empty row, and NaN, $+\infty$ or a masked infinity in a row makes that row NaN (an allowed $-\infty$ just gets weight 0).
 
 ## Common misconceptions
 
