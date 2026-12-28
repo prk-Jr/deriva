@@ -32,6 +32,7 @@ const INSTRUMENTS = [
   'tensor-explorer',
   'neural-network-playground',
   'cpu-gpu-execution-inspector',
+  'convolution-explorer',
   'attention-explorer',
 ]
 

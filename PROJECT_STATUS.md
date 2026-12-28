@@ -21,7 +21,7 @@ Deriva is a product, a deep-learning engine in Rust, and this repository holds t
 | VIII · Research & Advanced Topics | **Published** | 4 research foundations, 5 advanced theory, 2 implementation experiments and the Iris capstone, 1 projects guide | CPU selector and Metal fusion experiments in existing learner crates; the capstone's parser, example and tests in `deriva-engine` |
 
 Also published:
-- **Visual Laboratory:** all eight planned instruments (Function, Derivative and Gradient explorers; Computational Graph Inspector; Backpropagation Animator; Tensor Explorer; Neural Network Playground; CPU/GPU Execution Inspector).
+- **Visual Laboratory:** ten instruments (Function, Derivative and Gradient explorers; Computational Graph Inspector; Backpropagation Animator; Tensor Explorer; Neural Network Playground; CPU/GPU Execution Inspector; Convolution Explorer; Attention Explorer).
 - **Learning Journey:** start, how-to-use, roadmap and progress pages, with opt-in, browser-local completion tracking and no percentages.
 - **Engineering Workshop:** every planned page, including Benchmarking, is published.
 - **Reference Library:** glossary of 486 terms, notation, Rust concepts, algorithms, technology decisions, bibliography.

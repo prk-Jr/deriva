@@ -11,6 +11,7 @@ const EMBEDS: [route: string, figureText: RegExp][] = [
   ['/course/part-4/theory/01-what-is-a-neuron', /hidden units/i],
   ['/course/part-5/theory/01-how-a-cpu-works', /elements/i],
   ['/course/part-6/theory/03-threads-and-thread-blocks', /Device/],
+  ['/course/part-9/theory/02-convolution', /Feature map/],
   ['/course/part-10/theory/04-softmax-stability-and-masking', /Attention, step by step/],
 ]
 
@@ -42,6 +43,15 @@ test('Part V offers CPU threads only; Part VI adds GPU blocks', async ({ page, c
   await open(page, '/course/part-6/theory/03-threads-and-thread-blocks')
   const partVI = page.locator('.vp-doc figure.lab').first()
   await expect(partVI.getByRole('combobox').first()).toContainText('GPU blocks')
+})
+
+test('the convolution lesson leaves the selection matrix and pooling for later', async ({ page, consoleProblems }) => {
+  void consoleProblems
+  await open(page, '/course/part-9/theory/02-convolution')
+  const figure = page.locator('.vp-doc figure.lab').first()
+  await expect(figure).toContainText('Feature map')
+  await expect(figure).not.toContainText('selection-matrix')
+  await expect(figure).not.toContainText('Average pooling')
 })
 
 test('the masking lesson shows attention without the sampling temperature', async ({ page, consoleProblems }) => {
