@@ -44,6 +44,8 @@ cargo run --release --quiet -p deriva-cli -- generate runs/lm.model --prompt "He
 cargo run --release --quiet -p deriva-cli -- --help
 ```
 
+Without Rust: each [GitHub release](https://github.com/prk-Jr/deriva/releases) has the `deriva` program prebuilt for macOS (Apple Silicon and Intel), Linux (x86-64 and ARM64, glibc 2.35 or newer) and Windows, with `iris.csv` to try it on and `SHA256SUMS` to check the download ([decision 0024](../research/decisions/0024-release-binaries.md)). The macOS binaries are not notarized; if macOS refuses to open the program, run `xattr -d com.apple.quarantine ./deriva` once.
+
 `Cargo.lock` records the dependency versions this product was last tested with.
 
 ## Build it yourself

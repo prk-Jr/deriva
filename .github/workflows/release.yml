@@ -1,0 +1,185 @@
+name: Release
+
+# Builds the `deriva` command-line program for five platforms, tests each
+# archive, and on a version tag (v0.1.0, …) attaches them to a *draft*
+# GitHub release for the owner to check and publish. Nothing is published to
+# crates.io (decision 0024).
+#
+# Pull requests that change the release files run the build, test and smoke
+# jobs without releasing anything, so the workflow is proven before a tag.
+# Not a required check.
+on:
+  push:
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/release.yml'
+      - '.github/release/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: never
+  # Smaller binaries without touching the generated deriva/Cargo.toml.
+  CARGO_PROFILE_RELEASE_STRIP: symbols
+  CARGO_PROFILE_RELEASE_LTO: thin
+
+jobs:
+  notices:
+    name: Third-party licence notices
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: deriva
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install stable Rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+      - name: Fetch every target's dependencies
+        run: cargo fetch --locked
+      - name: Collect the notices of the crates compiled into deriva
+        run: python3 -I ../.github/release/third-party-licenses.py > THIRD-PARTY-LICENSES.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: notices
+          path: deriva/THIRD-PARTY-LICENSES.txt
+          if-no-files-found: error
+
+  build:
+    name: Build ${{ matrix.target }}
+    needs: notices
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: aarch64-apple-darwin, os: macos-15 }
+          - { target: x86_64-apple-darwin, os: macos-15-intel }
+          # The oldest supported Ubuntu sets the glibc floor: 2.35.
+          - { target: x86_64-unknown-linux-gnu, os: ubuntu-22.04 }
+          - { target: aarch64-unknown-linux-gnu, os: ubuntu-22.04-arm }
+          - { target: x86_64-pc-windows-msvc, os: windows-2025 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+        working-directory: deriva
+    env:
+      TARGET: ${{ matrix.target }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install stable Rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustc --version
+      - name: Cache Cargo downloads and build output
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            deriva/target
+          key: release-${{ matrix.target }}-${{ hashFiles('deriva/Cargo.lock', 'deriva/**/*.rs', 'deriva/**/Cargo.toml') }}
+          restore-keys: release-${{ matrix.target }}-
+      # The Engine check runs every test on Linux. These are the crates whose
+      # behaviour depends on the platform (files, paths, line endings, exit
+      # codes), run where the binary will be used.
+      - name: Test the data, umbrella and CLI crates on this platform
+        run: cargo test --locked -p deriva-io -p deriva -p deriva-cli
+      - name: Build the release binary
+        run: cargo build --locked --release -p deriva-cli
+      - name: Name the archive
+        id: name
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then version="${GITHUB_REF_NAME#v}"; else version=dev; fi
+          echo "dir=deriva-$version-$TARGET" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: notices
+          path: notices
+      - name: Assemble the archive folder
+        working-directory: .
+        run: |
+          dir="${{ steps.name.outputs.dir }}"
+          mkdir "$dir"
+          exe=deriva; [[ "$TARGET" == *windows* ]] && exe=deriva.exe
+          cp "deriva/target/release/$exe" "$dir/"
+          cp deriva/crates/deriva-engine/data/iris.csv LICENSE-MIT LICENSE-APACHE \
+             .github/release/README.txt notices/THIRD-PARTY-LICENSES.txt "$dir/"
+      - name: Smoke-test the program in the archive folder
+        working-directory: ${{ steps.name.outputs.dir }}
+        run: |
+          bash ../.github/release/smoke.sh
+          rm -f out.txt err.txt ./*.model shapes.txt
+      - name: Pack
+        working-directory: .
+        run: |
+          dir="${{ steps.name.outputs.dir }}"
+          if [[ "$TARGET" == *windows* ]]; then
+            7z a -tzip "$dir.zip" "$dir" > /dev/null
+          else
+            tar -czf "$dir.tar.gz" "$dir"
+          fi
+      # Packed first: upload-artifact drops the executable bit of loose files.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: archive-${{ matrix.target }}
+          path: |
+            deriva-*.tar.gz
+            deriva-*.zip
+          if-no-files-found: error
+
+  release:
+    name: Draft the GitHub release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The tag matches the product's version
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' deriva/Cargo.toml | head -1)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "tag $GITHUB_REF_NAME does not match deriva/Cargo.toml version $version"; exit 1
+          fi
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: archive-*
+          path: dist
+          merge-multiple: true
+      - name: Checksums and draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist
+          count=$(find . -maxdepth 1 -name 'deriva-*' | wc -l)
+          [ "$count" -eq 5 ] || { echo "expected 5 archives, found $count"; exit 1; }
+          sha256sum deriva-* > SHA256SUMS
+          sed "s/VERSION/${GITHUB_REF_NAME#v}/g" ../.github/release/notes.md > notes.md
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --draft --verify-tag --title "Deriva $GITHUB_REF_NAME" \
+            --notes-file notes.md --generate-notes \
+            deriva-* SHA256SUMS

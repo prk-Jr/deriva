@@ -40,6 +40,7 @@ Changes reach `main` only through pull requests with signed commits; the owner m
 | `lessons.yml` | Verify lesson code on macOS (weekly) | schedule or manual dispatch | `verify:code`, comparing the `Output of (macOS):` blocks too |
 | `docs.yml` | build and deploy | pushes to `main` | `npm test`, `product:check`, build, link check, GitHub Pages deployment |
 | `gpu.yml` | GPU tests on lavapipe (Vulkan on the CPU) | pull requests and pushes that touch `deriva/` | the opt-in GPU tests of `deriva-gpu` and `deriva-engine` on Mesa's software Vulkan driver (not a required check) |
+| `release.yml` | Build ×5, then Draft the GitHub release | `v*` tags; pull requests that change the release files (build, test and smoke only) | `deriva-cli` for macOS arm64/x86-64, Linux x86-64/arm64 and Windows; the `deriva-io`, `deriva` and `deriva-cli` tests on each; a smoke test of each packed archive; on a tag, a **draft** release with `SHA256SUMS` for the owner to publish (decision 0024; not a required check) |
 | `links.yml` | Check external links | weekly (Mondays) and manual dispatch | `check:external`; refused, down or unreachable sites are listed but do not fail the run |
 
 `main` requires the Site, Browser tests, Engine and Verify lesson code (all parts) checks, with the branch up to date before merging; force pushes and deletion are blocked. `lessons.yml` cancels an older run on the same ref, so a manual dispatch on `main` cancels a push run that is still going. GitHub's macOS runners sometimes fail with "job was not acquired"; re-run the job.
@@ -57,7 +58,8 @@ What exists:
 - `docs/scripts/check-external-links.mjs` (`check:external`): every external URL and `#anchor` in the Markdown, weekly in `links.yml`.
 - `docs/tests/e2e/`: Playwright smoke, lab-control, progress, accessibility (axe), embedded-instrument and every-page tests. `E2E_PORT` (default 4173) lets two runs share a machine.
 - `docs/glossary/`: five section pages (`a-c` … `s-z`); the index redirects old `/glossary/#term` links.
-- `research/decisions/0001–0023`: decision records.
+- `research/decisions/0001–0024`: decision records.
+- `.github/release/`: the release archive README, release notes template, smoke test and third-party licence script used by `release.yml`.
 - Part IV evidence: `authoring/work/additions/part-4/{COMPLETION,REPORT,REVIEW,implementation-evidence,mutation-evidence,coordinator-evidence}.md` plus raw captures (git-ignored). Preserve these for the final review.
 - Part V evidence: `authoring/work/additions/part-5/` includes completion/review, runtime/mutation logs, benchmark raw/derived data and explicit source/binary provenance limitations (git-ignored). Preserve it.
 - Part VI evidence is retained locally in the ignored authoring scratch directory. The public findings page records the tested Metal stack and measured results.

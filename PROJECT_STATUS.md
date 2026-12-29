@@ -1,6 +1,6 @@
 # Project Status
 
-**Last updated:** 2026-12-29 (Part XI and figures for Parts IV–X)
+**Last updated:** 2026-12-29 (Part XI, figures for Parts IV–X, release binaries)
 **Continue from:** [`authoring/HANDOFF.md`](authoring/HANDOFF.md)
 
 ## Scope of this repository
@@ -281,6 +281,7 @@ Part IX adds 6 theory lessons, 5 implementation lessons and practice pages (exer
 
 - **Figures (#53).** 21 inline SVG figures for the theory pages of Parts IV, V, VII, VIII, IX and X (which had none), from the neuron and training loop to the attention head and the language model's loss; charts use only recorded numbers, and an independent review recomputed every value. The lesson word counter no longer counts SVG text.
 - **Part XI.** 4 theory lessons, 5 implementation lessons and practice pages for three new crates (decision 0023): `deriva-io` (strict CSV, image and text loaders; one versioned container, `DRVAIO`, for MLP, CNN and transformer model files, with sizes checked before allocation), `deriva` (an umbrella crate with a prelude) and `deriva-cli` (the `deriva` program: train, predict, generate and inspect for all three model types, standard-library argument parsing, exit codes 0/1/2). Run with its defaults, the program reproduces Part VIII (27/30), Part IX (0.900 seen, 0.835 unseen) and Part X (loss 2.4545, the same generated text) through files and new processes. No earlier crate or lesson changed and no dependency was added. Verified on Apple M3: `verify:code` for all eleven parts (63 lessons), `verify:practice` (15 pages), the Part XI checkpoint bugs, and mutation testing (deriva-io 74 of 75 mutants killed, deriva-cli 19 of 20; both survivors explained). 33 glossary terms were added.
+- **Release binaries (decision 0024).** `release.yml` builds the `deriva` program for macOS (arm64, x86-64), Linux (x86-64, arm64; glibc 2.35+) and Windows on native runners, runs the `deriva-io`, `deriva` and `deriva-cli` tests on each, smoke-tests every packed archive, and on a `v*` tag creates a draft GitHub release with `SHA256SUMS` and third-party licence notices. Not published to crates.io (the name `deriva` is taken; `deriva-ml` is reserved in the decision if that changes).
 
 ## Known limitations and open decisions
 
