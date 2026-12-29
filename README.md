@@ -23,7 +23,7 @@ The same thing without Cargo: `cd docs && npm install && npm run dev`. `cargo bu
 
 Then open **Learning Journey** and follow the lessons in order.
 
-To build the engine as you go, you need Rust 1.85 or newer for Parts I–V and 1.87 or newer from Part VI (the GPU crate), installed with [rustup](https://rustup.rs/). You build it in your own project, outside this clone: step 0 of the [first implementation lesson](docs/course/implementation/01-numerical-derivatives.md) creates it with `cargo new --lib deriva`, and step 1 turns it into a workspace. The finished product is [`deriva/`](deriva/): the same engine, generated from the lessons, so you can run it, read it, or compare with your own when you are stuck. Build your own first.
+To build the engine as you go, you need Rust 1.85 or newer for Parts I–V and 1.87 or newer from Part VI (the GPU crate), installed with [rustup](https://rustup.rs/). You build it in your own project, outside this clone: step 0 of the [first implementation lesson](docs/course/implementation/01-numerical-derivatives.md) creates it with `cargo new --lib deriva`, and step 1 turns it into a workspace. The finished product is [`deriva/`](deriva/): the same engine, generated from the lessons, so you can run it, read it, or compare with your own when you are stuck. Build your own first. To try the finished `deriva` program without Rust, download it for your platform from the [releases](https://github.com/prk-Jr/deriva/releases).
 
 ## Where to start
 

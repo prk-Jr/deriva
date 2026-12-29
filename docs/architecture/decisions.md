@@ -47,3 +47,5 @@ Every significant technology or design decision is written down with its context
 <!--@include: ../../research/decisions/0022-convolution-from-selection-matrices.md-->
 
 <!--@include: ../../research/decisions/0023-shipping-deriva.md-->
+
+<!--@include: ../../research/decisions/0024-release-binaries.md-->
