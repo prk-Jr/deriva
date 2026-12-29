@@ -212,11 +212,15 @@ fn usage_errors_say_what_is_wrong() {
         ("train-tabular d.csv", "train-tabular needs --out"),
         (
             "train-tabular --out m.bin",
-            "train-tabular takes 1 argument(s) (DATA), found 0",
+            "train-tabular takes 1 argument (DATA), found 0",
         ),
         (
             "predict-tabular m.bin a.csv b.csv",
-            "predict-tabular takes 2 argument(s) (MODEL DATA), found 3",
+            "predict-tabular takes 2 arguments (MODEL DATA), found 3",
+        ),
+        (
+            "make-shapes extra --out s",
+            "make-shapes takes no arguments, found 1",
         ),
         ("train-tabular d.csv --out", "--out needs a value"),
         (
@@ -241,11 +245,11 @@ fn usage_errors_say_what_is_wrong() {
         ),
         (
             "make-shapes --out s --columns 5-2",
-            "--columns: \"5-2\" is not FIRST-LAST, such as 0-2",
+            "--columns: in \"5-2\", FIRST must not exceed LAST",
         ),
         (
             "make-shapes --out s --columns 3-2",
-            "--columns: \"3-2\" is not FIRST-LAST, such as 0-2",
+            "--columns: in \"3-2\", FIRST must not exceed LAST",
         ),
         (
             "make-shapes --out s --columns 3",
@@ -291,6 +295,13 @@ fn usage_errors_say_what_is_wrong() {
     ];
     for (line, expected) in cases {
         assert_eq!(usage(line), expected, "{line}");
+    }
+    // An empty prompt is caught here, before the model file is read.
+    let mut line = words("generate l.bin --prompt");
+    line.push(OsString::from(""));
+    match parse(&line) {
+        Err(CliError::Usage(message)) => assert_eq!(message, "--prompt must not be empty"),
+        other => panic!("an empty prompt gave {other:?}"),
     }
 }
 

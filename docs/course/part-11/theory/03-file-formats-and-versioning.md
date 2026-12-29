@@ -155,7 +155,7 @@ What is *not* saved: optimizer state, the random generator's position, training 
 - **"Text formats are always lossy for floating point."** Only if numbers are printed with too few digits. Rust's default formatting round-trips in the course's tests.
 - **"Same predictions means the model was saved correctly."** Predictions are argmaxes, which hide small changes. Compare the scores, bit for bit.
 
-## Knowledge check
+## Knowledge check {#knowledge-check}
 
 **Conceptual.** Why does the text-model format not need to store the layer-norm epsilon, and what must happen if a future version changes it?
 

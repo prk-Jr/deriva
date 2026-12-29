@@ -353,7 +353,7 @@ The Part I slope prints as `6.000000` because the central difference of a parabo
 
 1. **A glob clash.** In a scratch example, write `use deriva::io::*;` and `use deriva::nn::*;`, then use `error::DataError::Empty`. The compiler answers ``error[E0659]: `error` is ambiguous`` with the note "ambiguous because of multiple glob imports of a name in the same module". Why does the prelude, which also comes from several crates, not have this problem?
 2. **Documentation.** Run `cargo doc -p deriva --open` and follow the module table to `deriva::nn::Dataset`. Whose documentation do you see?
-3. **Dependency tree.** Run `cargo tree -p deriva --depth 1`. How many direct dependencies does it list, and which large third-party crate appears one level further down?
+3. **Dependency tree.** Run `cargo tree -p deriva --depth 1`. How many direct dependencies does it list? Then run `cargo tree -p deriva --depth 2 --no-dedupe`. Which third-party crates appear one level further down, and under which course crates? You should find `rayon` under `deriva-cpu`, and `pollster` and the large `wgpu` under `deriva-gpu`. Without `--no-dedupe`, Cargo lists a crate's dependencies only where the crate first appears and marks later appearances with `(*)`. `deriva-gpu` first appears inside `deriva-engine`, where its dependencies would be at depth 3, below the limit, so `wgpu` is not shown at all.
 
 ## Common mistakes and debugging {#l3-mistakes}
 

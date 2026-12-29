@@ -57,6 +57,31 @@ pub fn write(path: &Path, bytes: &[u8]) -> Result<(), CliError> {
     })
 }
 
+/// Checks, before any training, that a model could be saved at `path`: its
+/// folder exists and `path` is not itself a folder. Nothing is created, so a
+/// command that fails later leaves no file behind.
+pub fn check_out(path: &Path) -> Result<(), CliError> {
+    if path.is_dir() {
+        return Err(CliError::Unusable(format!(
+            "{}: is a folder, not a file",
+            path.display()
+        )));
+    }
+    // `m.bin` has the empty path as its parent: the current folder.
+    let folder = match path.parent() {
+        Some(parent) if !parent.as_os_str().is_empty() => parent,
+        _ => Path::new("."),
+    };
+    if !folder.is_dir() {
+        return Err(CliError::Unusable(format!(
+            "{}: {} is not an existing folder",
+            path.display(),
+            folder.display()
+        )));
+    }
+    Ok(())
+}
+
 /// Attaches a path to a data error.
 pub fn data(path: &Path) -> impl Fn(DataError) -> CliError + '_ {
     move |source| CliError::Data {

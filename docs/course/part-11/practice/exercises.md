@@ -55,7 +55,7 @@ For `deriva predict-tabular m.bin d.csv`, which of these leave only the summary 
 Predict the status of each command, then check with `echo $?`: `deriva`, `deriva --help`, `deriva inspect nothing.bin`, `deriva generate x --length 0 --prompt a`, `deriva make-shapes --out runs/s.txt --columns 2-9`.
 
 ::: details Answer
-2 (no command), 0 (help), 1 (missing file), 2 (`--length must be at least 1`), 1. The last one parses (2-9 is a valid range), but Part IX's `shape_images` refuses column 9, because the shape would leave the image. That is a failure of the command, not of its spelling.
+2 (no command), 0 (help), 1 (missing file), 2 (`--length must be at least 1`), 1. The last one parses (2-9 is a valid range), but Part IX's `shape_images` refuses column 9, because the shape would leave the image (`deriva: --columns 2-9: last left column (the shape would leave the image) cannot be 9`). That is a failure of the command, not of its spelling.
 :::
 
 ### 7. A table with a header {#ex-header-run}

@@ -376,12 +376,14 @@ fn sort(grammar: &Grammar, words: &[OsString]) -> Result<Option<Matches>, CliErr
         matches.options.push((name, value));
     }
     let expected = grammar.positionals.len();
-    if matches.positionals.len() != expected {
-        let names = grammar.positionals.join(" ");
-        let found = matches.positionals.len();
-        return Err(usage(format!(
-            "{command} takes {expected} argument(s) ({names}), found {found}"
-        )));
+    let found = matches.positionals.len();
+    if found != expected {
+        let takes = match expected {
+            0 => "no arguments".to_string(),
+            1 => format!("1 argument ({})", grammar.positionals[0]),
+            n => format!("{n} arguments ({})", grammar.positionals.join(" ")),
+        };
+        return Err(usage(format!("{command} takes {takes}, found {found}")));
     }
     Ok(Some(matches))
 }
@@ -472,6 +474,9 @@ fn generate(m: &Matches) -> Result<Command, CliError> {
     let prompt = m
         .text("prompt")?
         .ok_or_else(|| usage("generate needs --prompt".to_string()))?;
+    if prompt.is_empty() {
+        return Err(usage("--prompt must not be empty".to_string()));
+    }
     let length = at_most("length", m.count("length", 120)?, MAX_LENGTH)?;
     let greedy = m.has("greedy");
     if greedy && (m.has("seed") || m.has("temperature")) {
@@ -522,7 +527,9 @@ fn columns(text: Option<String>) -> Result<(usize, usize), CliError> {
         last.parse().map_err(|_| bad())?,
     );
     if first > last {
-        return Err(bad());
+        return Err(usage(format!(
+            "--columns: in {text:?}, FIRST must not exceed LAST"
+        )));
     }
     Ok((first, last))
 }

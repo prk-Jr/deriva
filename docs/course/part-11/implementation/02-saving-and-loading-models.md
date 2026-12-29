@@ -91,7 +91,7 @@ The CNN uses the same "build, then overwrite" approach, so the code that reads p
 
 ## Step 1 — Cargo.toml {#l2-cargo}
 
-Replace the manifest. It adds `deriva-engine` for the Part VII archive and `deriva-vision` for the CNN layers. The engine needs Rust 1.87, so this crate does too ([Theory 1 §7](../theory/01-crates-workspaces-and-api-surfaces#msrv)). The engine depends on the GPU crate and so on `wgpu`, which every program that uses `deriva-io` now compiles. In this workspace that costs nothing extra, since the GPU crate is built anyway. A project that wanted the file formats without GPU code would have to split the engine. This trade-off of reuse against weight is recorded in the decision for this part.
+Replace the manifest. It adds `deriva-engine` for the Part VII archive and `deriva-vision` for the CNN layers. The engine needs Rust 1.87, so this crate does too ([Theory 1 §7](../theory/01-crates-workspaces-and-api-surfaces#msrv)). The engine depends on the GPU crate and so on `wgpu`, which every program that uses `deriva-io` now compiles. In this workspace that costs nothing extra, since the GPU crate is built anyway. A project that wanted the file formats without GPU code would have to split the engine. This trade-off of reuse against weight is recorded in [decision 0023](/architecture/decisions#_0023-ship-deriva-as-an-umbrella-crate-versioned-data-and-model-files-and-a-standard-library-command-line-program).
 
 ::: code-group
 
@@ -2799,7 +2799,7 @@ The sizes follow from the payload table. The image file holds 1,316 parameter nu
 
 ## Experiments {#l2-experiments}
 
-1. **One flipped bit.** Load the image model's bytes, flip one bit of the last weight (`bytes[len - 1] ^= 1`), load it again and compare the scores. Which check notices, and which does not? What would a checksum add ([Theory 3 §5](../theory/03-file-formats-and-versioning#untrusted))?
+1. **One flipped bit.** Come back to this after [Shipping All Three Models](./05-shipping-all-three-models), which saves a trained CNN as `runs/shapes.model`. Copy it, flip the lowest bit of the copy's last byte (`bytes[len - 1] ^= 1`, in a three-line Rust program), and run `predict-images` with both files on `runs/shapes-seen.txt`. Which check notices, and which does not? What would a checksum add ([Theory 3 §5](../theory/03-file-formats-and-versioning#untrusted))? For comparison, on macOS: the loader accepts the copy, because its size and descriptions are unchanged and every bit pattern is a valid `f64`. The last 8 bytes are the last parameter, the output bias of `tee` (0.1395). Its last byte is the high byte of a little-endian `f64`, holding the sign and the top exponent bits, so the flip clears one exponent bit and divides the bias by $2^{16} = 65{,}536$, to 0.0000021. No prediction changes (180 of 200 are still correct); only the loss moves, from 0.2672 to 0.2686. A model can be damaged and still look healthy. (The example's untrained CNN is a poor test: its last bias is exactly 0, and the same flip turns it into about $7 \times 10^{-304}$, which changes nothing visible.)
 2. **A wider MLP.** Change the example's MLP to `[4, 32, 3]`. Predict the new tabular file size from the payload table before running.
 3. **Order matters.** In a scratch copy of `tabular.rs`, write the standard deviations before the means in `to_bytes` (but not in `from_bytes`). Which tests fail?
 

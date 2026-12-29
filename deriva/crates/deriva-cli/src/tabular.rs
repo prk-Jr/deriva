@@ -11,7 +11,7 @@ use deriva::nn::metrics::predictions;
 use deriva::prelude::*;
 
 use crate::count_correct;
-use crate::files::{archive, data, load, read_text, write};
+use crate::files::{archive, check_out, data, load, read_text, write};
 use crate::{CliError, TabularSettings};
 
 /// Trains on `data` and reports each step on `out`. One row in five, at
@@ -109,6 +109,7 @@ pub fn train_command(
     settings: &TabularSettings,
     out: &mut dyn Write,
 ) -> Result<(), CliError> {
+    check_out(model_path)?;
     let table =
         parse_table(&read_text(data_path)?, header, Columns::Labeled).map_err(data(data_path))?;
     let classes = table.classes();
