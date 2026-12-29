@@ -380,6 +380,29 @@ export const parts: readonly Part[] = [
     ],
     checkpoint: { title: 'Part X Checkpoint', link: '/course/part-10/practice/checkpoint' },
   },
+  {
+    id: 'XI',
+    title: 'Shipping Deriva',
+    release: 'After 1.0',
+    goal: 'Turn the engine into a product: one crate to depend on, files that store data and models, and a command-line program for every model type.',
+    groups: [
+      theory(
+        { title: 'Crates, Workspaces and API Surfaces', link: '/course/part-11/theory/01-crates-workspaces-and-api-surfaces' },
+        { title: 'Command-Line Programs', link: '/course/part-11/theory/02-command-line-programs' },
+        { title: 'File Formats and Versioning', link: '/course/part-11/theory/03-file-formats-and-versioning' },
+        { title: 'Loading and Validating Data', link: '/course/part-11/theory/04-loading-and-validating-data' },
+      ),
+      implementation(
+        { title: 'Loading Data', link: '/course/part-11/implementation/01-loading-data' },
+        { title: 'Saving and Loading Models', link: '/course/part-11/implementation/02-saving-and-loading-models' },
+        { title: 'The Umbrella Crate', link: '/course/part-11/implementation/03-the-umbrella-crate' },
+        { title: 'The Command-Line Program', link: '/course/part-11/implementation/04-the-command-line-program' },
+        { title: 'Shipping All Three Models', link: '/course/part-11/implementation/05-shipping-all-three-models' },
+      ),
+      practice(exercises('Part XI Exercises', '/course/part-11/practice/exercises'), experiments('Part XI Experiments', '/course/part-11/practice/experiments')),
+    ],
+    checkpoint: { title: 'Part XI Checkpoint', link: '/course/part-11/practice/checkpoint' },
+  },
 ]
 
 export const visualLab: Section = {

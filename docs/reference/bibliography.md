@@ -121,3 +121,14 @@ Primary sources checked for the Part VI additions on 2026-11-30.
 
 - U.S. National Archives, *Declaration of Independence: A Transcription.* https://www.archives.gov/founding-docs/declaration-transcript (states that it is a transcription of the Stone Engraving of the parchment Declaration and that "the spelling and punctuation reflect the original").
 - P. B. Hirtle, *Copyright Term and the Public Domain in the United States*, Cornell University Library (chart "Last updated 1 January, 2026"). https://guides.library.cornell.edu/copyright/publicdomain — row: published in the U.S. "Before 1931": "None. In the public domain due to copyright expiration".
+
+## Part XI sources
+
+- T. Preston-Werner. *Semantic Versioning 2.0.0.* https://semver.org/spec/v2.0.0.html — summary rules for MAJOR, MINOR and PATCH; rule 4: "Major version zero (0.y.z) is for initial development. Anything MAY change at any time."
+- The Cargo Book, *SemVer Compatibility.* https://doc.rust-lang.org/cargo/reference/semver.html — "only changes in the left-most non-zero component are considered incompatible"; adding enum variants without `non_exhaustive` is a major change.
+- The Cargo Book, *Environment Variables.* https://doc.rust-lang.org/cargo/reference/environment-variables.html — `CARGO_BIN_EXE_<name>`: "The absolute path to a binary target's executable", set for integration tests and benchmarks.
+- Y. Shafranovich (October 2005). *Common Format and MIME Type for Comma-Separated Values (CSV) Files.* RFC 4180. https://www.rfc-editor.org/rfc/rfc4180
+- The Open Group Base Specifications Issue 8, IEEE Std 1003.1-2024, §12.2 *Utility Syntax Guidelines*, Guideline 10. https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap12.html
+- W3C (24 June 2025). *Portable Network Graphics (PNG) Specification (Third Edition).* W3C Recommendation. https://www.w3.org/TR/png-3/ — §5.2 signature; §5.4 critical and ancillary chunks.
+- Rust standard library documentation: `std::env::args` (panics on non-Unicode arguments), `std::process::ExitCode`, `std::io::stdout` (line-buffered when connected to a terminal), `std::io::stderr` ("This handle is not buffered"), `std::fmt` (no locale). https://doc.rust-lang.org/std/
+- clap 4.6.10 documentation, `clap::error::Error::exit` and `exit_code` (status 2 for errors printed to stderr, 0 otherwise). https://docs.rs/clap/latest/clap/error/struct.Error.html

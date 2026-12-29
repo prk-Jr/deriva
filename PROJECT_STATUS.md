@@ -1,6 +1,6 @@
 # Project Status
 
-**Last updated:** 2026-12-28 (instruments, content reviews and walkthroughs of the new material)
+**Last updated:** 2026-12-29 (Part XI and figures for Parts IV–X)
 **Continue from:** [`authoring/HANDOFF.md`](authoring/HANDOFF.md)
 
 ## Scope of this repository
@@ -24,7 +24,7 @@ Also published:
 - **Visual Laboratory:** ten instruments (Function, Derivative and Gradient explorers; Computational Graph Inspector; Backpropagation Animator; Tensor Explorer; Neural Network Playground; CPU/GPU Execution Inspector; Convolution Explorer; Attention Explorer).
 - **Learning Journey:** start, how-to-use, roadmap and progress pages, with opt-in, browser-local completion tracking and no percentages.
 - **Engineering Workshop:** every planned page, including Benchmarking, is published.
-- **Reference Library:** glossary of 486 terms, notation, Rust concepts, algorithms, technology decisions, bibliography.
+- **Reference Library:** glossary of 519 terms, notation, Rust concepts, algorithms, technology decisions, bibliography.
 - **Research Journal:** questions, experiments, findings, future investigations.
 - **Decision records:** 0001–0018.
 
@@ -276,6 +276,11 @@ Part IX adds 6 theory lessons, 5 implementation lessons and practice pages (exer
 - **Content reviews (#51).** Independent reviewers reproduced every recorded output, test count and capstone seed of Parts IX and X and the four Part VIII experiments, and confirmed 25 problems in the prose, all fixed. The most important: the Part X k-back result without position codes matches an order-blind rule (519 of 1,400), so it shows the mask restricts answers to visible tokens, not that order leaks through it.
 - **Learner walkthroughs.** Agents followed the Part IX and X implementation lessons and practice pages literally from per-part snapshots; every command, output and count matched. Ten followability fixes were made, among them the overlapping-pooling experiment's printing calls, the attention output projection's parameter index (6), `--no-fail-fast` for lesson 2's experiments, and checkpoint counts that exclude the learner's own checkpoint files.
 - **Reference pages.** Notation, Rust Concepts, Algorithms and Technology Decisions gained Part IX and Part X sections (about 120 rows), rebuilt from the published pages after the authors' hand-off files were lost with a temporary folder.
+
+## Part XI: Shipping Deriva and figures for Parts IV–X (2026-12-29)
+
+- **Figures (#53).** 21 inline SVG figures for the theory pages of Parts IV, V, VII, VIII, IX and X (which had none), from the neuron and training loop to the attention head and the language model's loss; charts use only recorded numbers, and an independent review recomputed every value. The lesson word counter no longer counts SVG text.
+- **Part XI.** 4 theory lessons, 5 implementation lessons and practice pages for three new crates (decision 0023): `deriva-io` (strict CSV, image and text loaders; one versioned container, `DRVAIO`, for MLP, CNN and transformer model files, with sizes checked before allocation), `deriva` (an umbrella crate with a prelude) and `deriva-cli` (the `deriva` program: train, predict, generate and inspect for all three model types, standard-library argument parsing, exit codes 0/1/2). Run with its defaults, the program reproduces Part VIII (27/30), Part IX (0.900 seen, 0.835 unseen) and Part X (loss 2.4545, the same generated text) through files and new processes. No earlier crate or lesson changed and no dependency was added. Verified on Apple M3: `verify:code` for all eleven parts (63 lessons), `verify:practice` (15 pages), the Part XI checkpoint bugs, and mutation testing (deriva-io 74 of 75 mutants killed, deriva-cli 19 of 20; both survivors explained). 33 glossary terms were added.
 
 ## Known limitations and open decisions
 

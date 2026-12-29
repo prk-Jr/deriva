@@ -1,0 +1,18 @@
+[package]
+name = "deriva-io"
+description = "Data files and versioned model files for Deriva."
+version.workspace = true
+edition.workspace = true
+rust-version = "1.87"
+license.workspace = true
+
+# Models come from Parts IV, VII, IX and X; the MLP archive is Part VII's.
+[dependencies]
+deriva-attention = { path = "../deriva-attention" }
+deriva-engine = { path = "../deriva-engine" }
+deriva-nn = { path = "../deriva-nn" }
+deriva-tensor = { path = "../deriva-tensor" }
+deriva-vision = { path = "../deriva-vision" }
+
+[lints]
+workspace = true

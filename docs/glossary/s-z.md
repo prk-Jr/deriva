@@ -124,6 +124,15 @@ next: false
 - **Related.** [Attention](/glossary/a-c#attention).
 - **Introduced in.** [Attention](/course/part-10/theory/03-attention#soft-lookup).
 
+### Semantic versioning
+[s-z]
+
+- **Definition.** A versioning scheme MAJOR.MINOR.PATCH in which MAJOR changes for incompatible API changes, MINOR for compatible additions and PATCH for compatible fixes.
+- **Intuition.** The version number tells you whether upgrading can break your code.
+- **Programming.** Cargo treats the left-most non-zero component as major, so `0.1` → `0.2` is breaking.
+- **Related.** [Breaking change](/glossary/a-c#breaking-change).
+- **Introduced in.** [Part XI theory](/course/part-11/theory/01-crates-workspaces-and-api-surfaces#semver).
+
 ### Send
 
 - **Definition.** A Rust auto trait indicating safe transfer of ownership between threads.
@@ -342,6 +351,24 @@ next: false
 - **Related.** [Accuracy](/glossary/a-c#accuracy), [Held-out data](/glossary/g-m#held-out-data).
 - **Introduced in.** [Evaluating on Held-Out Data](/course/part-8/research-foundations/held-out-evaluation#heldout-granularity).
 
+### Standard error stream
+[s-z]
+
+- **Definition.** Stream 2 of a process (often just "standard error"; not the statistical [standard error](/glossary/s-z#standard-error)), for messages about the run such as errors and summaries.
+- **Intuition.** The channel for people, kept apart from the results.
+- **Programming.** `deriva` writes errors and prediction summaries there; Rust's `stderr` is not buffered.
+- **Related.** [Standard output stream](/glossary/s-z#standard-output-stream), [Redirection](/glossary/n-r#redirection).
+- **Introduced in.** [Part XI theory](/course/part-11/theory/02-command-line-programs#streams).
+
+### Standard output stream
+[s-z]
+
+- **Definition.** Stream 1 of a process, for its results.
+- **Intuition.** What you would save to a file or pipe to the next program.
+- **Programming.** `predict-tabular` writes one class per line there and nothing else.
+- **Related.** [Standard error stream](/glossary/s-z#standard-error-stream), [Broken pipe](/glossary/a-c#broken-pipe).
+- **Introduced in.** [Part XI theory](/course/part-11/theory/02-command-line-programs#streams).
+
 ### Standardization
 
 - **Definition.** Centering and scaling features using statistics fitted on training data.
@@ -400,6 +427,15 @@ next: false
 - **Related.** [Held-out data](/glossary/g-m#held-out-data), [Cross-validation](/glossary/a-c#cross-validation).
 - **Introduced in.** [Evaluating on Held-Out Data](/course/part-8/research-foundations/held-out-evaluation#heldout-stratification).
 
+### Strict validation
+[s-z]
+
+- **Definition.** Accepting exactly what a format allows and rejecting everything else, instead of skipping or repairing input.
+- **Intuition.** A wrong row is reported, never quietly dropped or guessed.
+- **Programming.** `parse_table` refuses NaN, quotes, wrong field counts and blank lines between rows, naming the line and field.
+- **Related.** [Fail fast](/glossary/d-f#fail-fast), [Untrusted input](/glossary/s-z#untrusted-input).
+- **Introduced in.** [Part XI theory](/course/part-11/theory/04-loading-and-validating-data#strict).
+
 ### Stride
 
 - **Definition.** The storage distance, in elements, between neighbours along an axis.
@@ -422,6 +458,15 @@ next: false
 - **Intuition.** "The same as that one, except …"
 - **Programming.** `DescentSettings { max_steps: 10, ..base }`.
 - **Introduced in.** [Gradient Descent](/course/implementation/03-gradient-descent#step-2-—-the-implementation-descent-rs).
+
+### Subcommand
+[s-z]
+
+- **Definition.** The first argument of a program that does several related things, selecting which one.
+- **Intuition.** The verb: `cargo build`, `deriva train-text`.
+- **Programming.** `deriva` has eight subcommands, each with its own grammar of positionals and options.
+- **Related.** [Command-line argument](/glossary/a-c#command-line-argument).
+- **Introduced in.** [Part XI theory](/course/part-11/theory/02-command-line-programs#vocabulary).
 
 ### Subgradient
 
@@ -579,6 +624,15 @@ next: false
 - **Related.** [Validation set](#validation-set).
 - **Introduced in.** [Part IV theory](/course/part-4/theory/07-training-and-evaluation#data-splits).
 
+### Text normalization
+[s-z]
+
+- **Definition.** Rewriting text into a canonical form before use so that equivalent inputs give identical results.
+- **Intuition.** The same text saved by two editors should give the same tokens.
+- **Programming.** `Corpus::from_bytes` turns `\r\n` into `\n` and removes trailing whitespace.
+- **Related.** [Tokenization](/glossary/s-z#tokenization), [Vocabulary](/glossary/s-z#vocabulary).
+- **Introduced in.** [Part XI theory](/course/part-11/theory/04-loading-and-validating-data#corpus).
+
 ### Thread
 
 - **Definition.** A schedulable sequence of execution with its own execution state.
@@ -664,6 +718,15 @@ next: false
 - **Programming.** Fit preprocessing statistics here before transforming held-out sets.
 - **Related.** [Validation set](#validation-set).
 - **Introduced in.** [Part IV theory](/course/part-4/theory/07-training-and-evaluation#data-splits).
+
+### Training–serving skew {#training-serving-skew}
+[s-z]
+
+- **Definition.** A difference between how data is prepared for training and how it is prepared when the model is used.
+- **Intuition.** The model learned centimetres and is shown millimetres.
+- **Programming.** A tabular model file stores the scaler's statistics so `predict` scales raw rows exactly as in training; the Part XI experiments measure the effect of a units change.
+- **Related.** [Standardization](/glossary/s-z#standardization), [Data leakage](/glossary/d-f#data-leakage).
+- **Introduced in.** [Part XI theory](/course/part-11/theory/04-loading-and-validating-data#statistics-travel).
 
 ### Trait
 
@@ -759,6 +822,15 @@ next: false
 - **Programming.** `type Method = fn(fn(f64) -> f64, f64, f64) -> Result<f64, DerivativeError>;` in the integration tests.
 - **Introduced in.** [Numerical Derivatives in Rust, step 5](/course/implementation/01-numerical-derivatives#step-5-—-integration-tests).
 
+### Umbrella crate
+[s-z]
+
+- **Definition.** A crate with no code of its own that depends on several crates and re-exports them under one name.
+- **Intuition.** One dependency that brings the whole family.
+- **Programming.** `deriva` re-exports every course crate as a module and provides `deriva::prelude`.
+- **Related.** [Re-export](/glossary/n-r#re-export), [Prelude](/glossary/n-r#prelude).
+- **Introduced in.** [Part XI theory](/course/part-11/theory/01-crates-workspaces-and-api-surfaces#umbrella).
+
 ### Underfitting
 
 - **Definition.** Failure to capture relevant training structure.
@@ -818,12 +890,30 @@ next: false
 - **Related.** [Vector](#vector), [norm](/glossary/n-r#norm).
 - **Introduced in.** [Gradients](/course/theory/05-gradients#vectors).
 
+### Untrusted input
+[s-z]
+
+- **Definition.** Data whose origin or integrity cannot be relied on, so that a program must check it before acting on it.
+- **Intuition.** A file may be cut short, corrupted or crafted.
+- **Programming.** Deriva's loaders check the header, bound every size, compare claimed sizes with the bytes present and only then build a model.
+- **Related.** [Length prefix](/glossary/g-m#length-prefix), [Strict validation](/glossary/s-z#strict-validation).
+- **Introduced in.** [Part XI theory](/course/part-11/theory/03-file-formats-and-versioning#untrusted).
+
 ### Upstream gradient
 
 - **Definition.** The derivative of the final output with respect to a node, as received from its users.
 - **Intuition.** Everything above, summarised in one number.
 - **Related.** [Adjoint](/glossary/a-c#adjoint).
 - **Introduced in.** [The Chain Rule in Computational Graphs](/course/part-2/theory/06-the-chain-rule-in-computational-graphs#local-derivative).
+
+### Usage error
+[s-z]
+
+- **Definition.** A mistake in a command line itself, such as an unknown option, a missing value or a wrong number of arguments.
+- **Intuition.** The program was called wrongly, so it does nothing.
+- **Programming.** `deriva` finds usage errors while parsing, before reading any file, and exits with status 2.
+- **Related.** [Exit status](/glossary/d-f#exit-status).
+- **Introduced in.** [Part XI theory](/course/part-11/theory/02-command-line-programs#usage-errors).
 
 ### Use count
 

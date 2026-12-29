@@ -122,6 +122,6 @@ describe('snapshot', () => {
   it('refuses a non-empty output directory and unknown parts', () => {
     const out = join(scratch, 'through-iii')
     assert.match(run(['snapshot', '--through', 'I', '--out', out]).out, /is not empty/)
-    assert.match(run(['snapshot', '--through', 'XI', '--out', join(scratch, 'eleven')]).out, /unknown part\(s\): XI/)
+    assert.match(run(['snapshot', '--through', 'XII', '--out', join(scratch, 'twelve')]).out, /unknown part\(s\): XII/)
   })
 })

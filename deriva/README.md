@@ -16,6 +16,9 @@ This folder is the finished product. The [Deriva course](https://prk-jr.github.i
 | `deriva-gpu` | GPU compute through wgpu (Metal on macOS, Vulkan on Linux, Vulkan or DX12 on Windows): checked `f32` transfers and forward kernels | Part VI |
 | `deriva-vision` | Images as tensors, a `Conv2d` layer built from a constant patch-selection matrix, average pooling, seeded synthetic shape images and an MLP-versus-CNN capstone | Part IX |
 | `deriva-attention` | Token embeddings, scaled dot-product attention with masking, layer norm, a transformer block, a k-back task and a character language model | Part X |
+| `deriva-io` | Strict loaders for tabular CSV, image and text data, and versioned model files for the MLP, the CNN and the transformer | Part XI |
+| `deriva` | The umbrella crate: every course crate under one name, with a `prelude` | Part XI |
+| `deriva-cli` | The `deriva` command-line program: train, predict, generate and inspect for all three model types | Part XI |
 | `deriva-engine` | Forward graphs over CPU and GPU backends, loop fusion, last-use memory release, model archives and training dispatch; the Iris capstone | Parts VII–VIII |
 
 ## Run it
@@ -28,6 +31,17 @@ cargo run --quiet -p deriva-autograd --example micrograd_neuron
 cargo run --quiet -p deriva-nn --example nn_xor
 cargo run --quiet -p deriva-engine --example iris_capstone
 cargo test --workspace -- --include-ignored              # also the GPU tests, on a machine with a supported GPU or driver
+```
+
+The `deriva` program trains, saves and uses all three model types from files (built in Part XI):
+
+```bash
+mkdir -p runs
+cargo run --release --quiet -p deriva-cli -- train-tabular crates/deriva-engine/data/iris.csv --out runs/iris.model
+cargo run --release --quiet -p deriva-cli -- predict-tabular runs/iris.model crates/deriva-engine/data/iris.csv
+cargo run --release --quiet -p deriva-cli -- train-text crates/deriva-attention/data/declaration.txt --out runs/lm.model
+cargo run --release --quiet -p deriva-cli -- generate runs/lm.model --prompt "He has " --length 120 --seed 4
+cargo run --release --quiet -p deriva-cli -- --help
 ```
 
 `Cargo.lock` records the dependency versions this product was last tested with.

@@ -7,7 +7,7 @@ Deriva is a product, a deep-learning engine in Rust, built together with the cou
 | **Course** | VitePress, Markdown | `docs/course/`, `docs/glossary/` | All eight parts available |
 | **Visual Laboratory** | Vue 3, SVG | `docs/visual-lab/`, `docs/.vitepress/theme/` | Eight instruments available |
 | **Research Lab** | Markdown | `research/`, `docs/research-notes/` | Journal started |
-| **Product** (the Rust engine) | Rust (stable) | `deriva/`, generated from the lessons; each learner builds their own copy | Seven crates, from numerical derivatives to the execution engine, taught in Parts I–VII, with research experiments and the Iris capstone in Part VIII |
+| **Product** (the Rust engine) | Rust (stable) | `deriva/`, generated from the lessons; each learner builds their own copy | Twelve crates, from numerical derivatives to the execution engine (Parts I–VII), research experiments and the Iris capstone (Part VIII), convolution and attention (Parts IX–X), and data and model files, an umbrella crate and a command-line program (Part XI) |
 
 ## Boundaries
 
@@ -32,7 +32,12 @@ crates/
 ├── deriva-nn/             Part IV: layers, losses, optimizers and training
 ├── deriva-cpu/            Part V: explicit sequential and parallel CPU kernels
 ├── deriva-gpu/            Part VI: f32 compute kernels on Metal
-└── deriva-engine/         Parts VII–VIII: execution, model loading, CPU training dispatch, Iris capstone
+├── deriva-engine/         Parts VII–VIII: execution, model loading, CPU training dispatch, Iris capstone
+├── deriva-vision/         Part IX: convolution, pooling, MLP-versus-CNN capstone
+├── deriva-attention/      Part X: attention, transformer block, character language model
+├── deriva-io/             Part XI: data loaders and model files
+├── deriva/                Part XI: the umbrella crate
+└── deriva-cli/            Part XI: the deriva command-line program
 examples/                  Part I examples package
 ```
 
@@ -47,6 +52,11 @@ Later parts put runnable examples inside each crate's `examples/` directory. Com
 | `deriva-cpu` | CPU execution kernels and parallelism | Part V available |
 | `deriva-gpu` | Explicit GPU transfers, element-wise operations, reductions and matrix multiplication | Part VI available |
 | `deriva-engine` | Forward graphs, CPU fusion, last-use release, model serialization and CPU matmul selection for training; the Iris capstone | Parts VII–VIII available |
+| `deriva-vision` | Images as tensors, convolution as a selection-matrix product, average pooling | Part IX available |
+| `deriva-attention` | Embeddings, scaled dot-product attention with masking, layer norm, transformer blocks | Part X available |
+| `deriva-io` | Strict data loaders and versioned model files for every model type | Part XI available |
+| `deriva` | The umbrella crate and prelude | Part XI available |
+| `deriva-cli` | The `deriva` command-line program | Part XI available |
 
 Future crate boundaries remain subject to evidence from implementation. The [decision records](/architecture/decisions) explain the choices made so far.
 

@@ -209,6 +209,17 @@ Part X reuses several of these letters with other meanings. Each row says which 
 | $C$ (Part X) | "C" | Context window: the number of last tokens fed to the model during generation (32 here) | [Training Language Models §5](/course/part-10/theory/07-training-language-models#generation) |
 | $\tau$, $\operatorname{softmax}(z / \tau)$ | "tau", "soft-max of z over tau" | Sampling temperature: below 1 sharpens the distribution towards greedy, above 1 flattens it towards uniform | [Training Language Models §5](/course/part-10/theory/07-training-language-models#generation) |
 
+## Part XI notation
+
+| Symbol | Read as | Meaning | Introduced in |
+| --- | --- | --- | --- |
+| MAJOR.MINOR.PATCH | "major, minor, patch" | A semantic version; Cargo treats the left-most non-zero part as major | [Crates, Workspaces and API Surfaces §6](/course/part-11/theory/01-crates-workspaces-and-api-surfaces#semver) |
+| `2>&1`, `> file` | "two to one", "to file" | Shell redirections of standard error and standard output, applied left to right | [Command-Line Programs §4](/course/part-11/theory/02-command-line-programs#streams) |
+| `$?` | "dollar question mark" | The exit status of the last command in a POSIX shell | [Command-Line Programs §3](/course/part-11/theory/02-command-line-programs#exit-status) |
+| `DRVAIO\0\0` | "D R V A I O, two zero bytes" | The magic number of Deriva model files | [File Formats and Versioning §1](/course/part-11/theory/03-file-formats-and-versioning#self-describing) |
+| $4d^2 + 4d + 2dh + h + d$ | | Parameter numbers in one transformer block of width $d$ and MLP size $h$ | [Saving and Loading Models, step 8](/course/part-11/implementation/02-saving-and-loading-models#l2-text) |
+| $(x - \mu)/\sigma$ | "x minus mu over sigma" | Standardization with the *training* mean and deviation, stored in a tabular model file | [Loading and Validating Data §6](/course/part-11/theory/04-loading-and-validating-data#statistics-travel) |
+
 ## Reading tips
 
 - Mathematicians use single letters for brevity. Programmers would write `step` where maths writes $h$. Translating each symbol into words is the fastest way to read a formula.

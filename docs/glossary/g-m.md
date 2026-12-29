@@ -456,6 +456,15 @@ next:
 - **Related.** [Weight decay](/glossary/s-z#weight-decay).
 - **Introduced in.** [Part IV theory](/course/part-4/theory/08-overfitting-and-regularization#weight-decay).
 
+### Label mapping
+[g-m]
+
+- **Definition.** The rule that assigns each class name a label number, the index of the network's output for that class.
+- **Intuition.** Which output means "setosa".
+- **Programming.** Tables use the sorted distinct labels (`Table::classes`), image files list their classes, and prediction maps through the trained model's own list.
+- **Related.** [CSV](/glossary/a-c#csv), [One-hot encoding](/glossary/n-r#one-hot-encoding).
+- **Introduced in.** [Part XI theory](/course/part-11/theory/04-loading-and-validating-data#labels).
+
 ### Lane
 
 - **Definition.** The elements met by moving along one axis with all other indices fixed.
@@ -556,6 +565,24 @@ next:
 - **Related.** [Derivative](/glossary/d-f#derivative), [chain rule](/glossary/a-c#chain-rule).
 - **Introduced in.** [The Chain Rule](/course/theory/03-the-chain-rule#leibniz-notation).
 
+### Length prefix
+[g-m]
+
+- **Definition.** A count stored before a variable-length value saying how many bytes or items follow.
+- **Intuition.** Knowing how much to take before taking it.
+- **Programming.** Strings in Deriva model files are a little-endian `u32` byte count followed by UTF-8 bytes; the reader caps the count and checks the bytes exist.
+- **Related.** [Wire format](/glossary/s-z#wire-format), [Untrusted input](/glossary/s-z#untrusted-input).
+- **Introduced in.** [Part XI theory](/course/part-11/theory/03-file-formats-and-versioning#encoding).
+
+### Library target
+[g-m]
+
+- **Definition.** The crate in a Cargo package (at most one, normally `src/lib.rs`) whose public items other crates can use.
+- **Intuition.** Code for other code.
+- **Programming.** `deriva-cli` keeps its logic in its library `deriva_cli` so tests can call `parse` and `run` directly.
+- **Related.** [Binary target](/glossary/a-c#binary-target).
+- **Introduced in.** [Part XI theory](/course/part-11/theory/01-crates-workspaces-and-api-surfaces#targets).
+
 ### Limit
 
 - **Definition.** The value a quantity approaches as its input gets arbitrarily close to some point.
@@ -572,6 +599,15 @@ next:
 - **Programming.** Patch extraction and average pooling are linear, so they are products with constant matrices.
 - **Related.** [im2col](#im2col).
 - **Introduced in.** [Convolution as Matrix Multiplication](/course/part-9/theory/04-convolution-as-matrix-multiplication#linear).
+
+### Little-endian
+[g-m]
+
+- **Definition.** A byte order that stores the least significant byte of a multi-byte number first.
+- **Intuition.** Writing a number's digits starting from the ones.
+- **Programming.** `u32::to_le_bytes` and `f64::from_le_bytes`; every multi-byte value in Deriva's model files is little-endian.
+- **Related.** [Wire format](/glossary/s-z#wire-format).
+- **Introduced in.** [Part XI theory](/course/part-11/theory/03-file-formats-and-versioning#encoding).
 
 ### Load balance
 
@@ -783,6 +819,15 @@ next:
 - **Programming.** The last chunk may be shorter and must be weighted by its actual size in reports.
 - **Related.** [Batch](/glossary/a-c#batch).
 - **Introduced in.** [Part IV theory](/course/part-4/theory/07-training-and-evaluation#training-loop).
+
+### Minimum supported Rust version
+[g-m]
+
+- **Definition.** The oldest Rust compiler a crate promises to build with, declared as `rust-version` (MSRV).
+- **Intuition.** A floor, not the version you build with.
+- **Programming.** `deriva-io`, `deriva` and `deriva-cli` declare 1.87 because the engine and GPU crates they depend on do.
+- **Related.** [Edition](/glossary/d-f#edition), [Dependency graph](/glossary/d-f#dependency-graph).
+- **Introduced in.** [Part XI theory](/course/part-11/theory/01-crates-workspaces-and-api-surfaces#msrv).
 
 ### Mixed precision
 

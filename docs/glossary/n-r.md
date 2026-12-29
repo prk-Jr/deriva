@@ -392,6 +392,15 @@ next:
 - **Related.** [Layer normalization](/glossary/g-m#layer-normalization), [residual connection](#residual-connection).
 - **Introduced in.** [The Transformer Block](/course/part-10/theory/06-the-transformer-block#pre-norm).
 
+### Prelude
+[n-r]
+
+- **Definition.** A module of commonly used names meant to be imported all at once with a glob, `use crate::prelude::*`.
+- **Intuition.** The short list of things almost every program needs.
+- **Programming.** `deriva::prelude` lists about 40 items one by one; ambiguous names such as Part II's `Value` stay in their modules.
+- **Related.** [Re-export](/glossary/n-r#re-export), [Umbrella crate](/glossary/s-z#umbrella-crate).
+- **Introduced in.** [Part XI theory](/course/part-11/theory/01-crates-workspaces-and-api-surfaces#prelude).
+
 ### Primitive operation
 
 - **Definition.** An operation simple enough that its derivative is known.
@@ -429,6 +438,15 @@ next:
 - **Programming.** Random stores u64 state; the teaching generator is not cryptographic.
 - **Related.** [Seed](/glossary/s-z#seed).
 - **Introduced in.** [Part IV theory](/course/part-4/theory/09-weight-initialization#randomness).
+
+### Public API
+[n-r]
+
+- **Definition.** Everything another crate can name and use: public items reachable through public paths, their public fields and methods, and the traits they implement.
+- **Intuition.** The promises a crate makes; everything else may change freely.
+- **Programming.** Part IV's `Standardizer` keeps its statistics outside its public API, which is why `deriva-io` has its own `Scaler`.
+- **Related.** [Breaking change](/glossary/a-c#breaking-change), [Semantic versioning](/glossary/s-z#semantic-versioning).
+- **Introduced in.** [Part XI theory](/course/part-11/theory/01-crates-workspaces-and-api-surfaces#api-surface).
 
 ### Pure function
 
@@ -508,6 +526,15 @@ next:
 - **Related.** [Weak](/glossary/s-z#weak), [Smart pointer](/glossary/s-z#smart-pointer).
 - **Introduced in.** [Computational Graphs](/course/part-2/theory/03-computational-graphs#rc).
 
+### Re-export
+[n-r]
+
+- **Definition.** Making an item available under a second path with `pub use`, without copying it.
+- **Intuition.** A second address for the same house.
+- **Programming.** `pub use deriva_nn as nn;` makes `deriva::nn::Dataset` the same type as `deriva_nn::Dataset`.
+- **Related.** [Umbrella crate](/glossary/s-z#umbrella-crate), [Prelude](/glossary/n-r#prelude).
+- **Introduced in.** [Part XI theory](/course/part-11/theory/01-crates-workspaces-and-api-surfaces#umbrella).
+
 ### Real numbers
 
 - **Definition.** All numbers on the continuous number line, including negatives, fractions and irrational numbers such as $\pi$. Written $\mathbb{R}$.
@@ -523,6 +550,15 @@ next:
 - **Programming.** The capstone's second convolution sees $8 \times 8$.
 - **Related.** [Convolution stride](/glossary/a-c#convolution-stride).
 - **Introduced in.** [Convolution and Cross-Correlation](/course/part-9/theory/02-convolution#receptive-field).
+
+### Redirection
+[n-r]
+
+- **Definition.** A shell instruction that connects one of a command's standard streams to a file or to another stream.
+- **Intuition.** Choosing where a program's output and messages go.
+- **Programming.** `> file` redirects standard output, `2>&1` points standard error where standard output currently goes; redirections apply left to right.
+- **Related.** [Standard output stream](/glossary/s-z#standard-output-stream), [Standard error stream](/glossary/s-z#standard-error-stream).
+- **Introduced in.** [Part XI theory](/course/part-11/theory/02-command-line-programs#streams).
 
 ### Reduction
 
@@ -671,6 +707,15 @@ next:
 - **Programming.** Minimum $0$ at $(1, 1)$.
 - **Related.** [Gradient descent](/glossary/g-m#gradient-descent).
 - **Introduced in.** [Gradient Descent](/course/implementation/03-gradient-descent#step-3-—-integration-tests).
+
+### Round trip
+[n-r]
+
+- **Definition.** Writing a value in a format and reading it back; a format round-trips if the result equals the original.
+- **Intuition.** Out and back without change.
+- **Programming.** Deriva tests bit-identical model outputs and byte-identical re-saved files for all three model kinds, and bit-identical pixels for image files.
+- **Related.** [Serialization](/glossary/s-z#serialization).
+- **Introduced in.** [Part XI theory](/course/part-11/theory/03-file-formats-and-versioning#round-trip).
 
 ### Rounding error
 

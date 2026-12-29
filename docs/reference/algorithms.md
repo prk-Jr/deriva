@@ -130,3 +130,14 @@ The selection matrix grows with the square of the pixel count; it is a teaching 
 | Temperature sampling | Weights $\exp((s - \max)/\tau)$, largest exactly 1; inverse-CDF draw with the seeded `Random` | [Training Language Models §5](/course/part-10/theory/07-training-language-models#generation), [A Character Language Model](/course/part-10/implementation/05-character-language-model#lm-language) |
 
 Attention's score and weighting steps cost $T^2 d$ multiply-adds each per block, against terms linear in $T$ for the projections and MLP ([The cost of attention](/course/part-10/theory/07-training-language-models#cost)).
+
+## Part XI algorithms
+
+| Algorithm | Key choice | Lesson |
+| --- | --- | --- |
+| Strict CSV row reading | First row decides the shape; every row checked for field count, quotes, finite numbers, non-empty label; first error reported with line and field | [Loading and Validating Data §2](/course/part-11/theory/04-loading-and-validating-data#strict), [Loading Data, step 3](/course/part-11/implementation/01-loading-data#l1-csv) |
+| Sorted label mapping | Distinct labels sorted, so numbering is independent of row order; prediction maps through the model's list | [Loading and Validating Data §3](/course/part-11/theory/04-loading-and-validating-data#labels), [Loading Data, step 3](/course/part-11/implementation/01-loading-data#l1-csv) |
+| Ordered validation of untrusted model files | Header, bounded reads, capped and checked sizes, claimed size against remaining bytes, finite numbers, fitting pieces, no trailing bytes, then build | [File Formats and Versioning §5](/course/part-11/theory/03-file-formats-and-versioning#untrusted), [Saving and Loading Models](/course/part-11/implementation/02-saving-and-loading-models#l2-image) |
+| CNN architecture planning | Walk the layer list tracking image or flat shape; check each layer, count parameters and window-matrix entries with checked arithmetic | [Saving and Loading Models, step 7](/course/part-11/implementation/02-saving-and-loading-models#l2-image) |
+| Build-then-overwrite loading | Build the architecture with throwaway weights, then `set_value` every parameter after a shape check | [Saving and Loading Models](/course/part-11/implementation/02-saving-and-loading-models#l2-rebuild) |
+| Two-stage argument parsing | Sort words into positionals and options against a grammar table, then convert values; all before any file is read | [Command-Line Programs §2](/course/part-11/theory/02-command-line-programs#usage-errors), [The Command-Line Program, step 3](/course/part-11/implementation/04-the-command-line-program#l4-args) |

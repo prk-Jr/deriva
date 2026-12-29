@@ -29,6 +29,11 @@ Every technology the course uses or has considered, its status, and the reason. 
 | BLAS | Optimized linear algebra | Not linked in Part V; safe inspectable methods teach the mechanisms first | A separately controlled native-library comparison |
 | CUDA ecosystem | NVIDIA GPU computing | Discussed in Part VI | A separate NVIDIA implementation and hardware verification |
 | VitePress 2 | Newer site generator | Waiting: alpha when this was decided | When stable |
+| `clap` | Generated argument parsing, help text, typo suggestions, shell completions | Not adopted in Part XI: a standard-library parser (`args.rs`, 519 lines, about 400 of code) covers 8 subcommands, and every rule has a test ([Command-Line Programs §8](/course/part-11/theory/02-command-line-programs#clap)) | If the program grows many more options, or needs completions |
+| `csv` | Full RFC 4180 reading (quoting), streaming, Serde rows | Not adopted: tables are small unquoted numbers with a label; quotes are refused with a clear error ([Loading Data](/course/part-11/implementation/01-loading-data#l1-why-not-csv)) | If quoted fields or files larger than memory are needed |
+| `serde` with `bincode` (or similar) | Derived binary serialization | Not adopted: earlier crates' types do not derive it, the layout is documented by hand, and validation would still be written ([Saving and Loading Models, step 2](/course/part-11/implementation/02-saving-and-loading-models#l2-archive)) | If many more model kinds or fields appear |
+| A checksum (CRC-32) in model files | Detection of accidental corruption that keeps sizes valid | Not adopted ([File Formats and Versioning §5](/course/part-11/theory/03-file-formats-and-versioning#untrusted)) | Together with a format version 2 |
+| Cargo features in the umbrella crate | Optional parts, such as building without the GPU | Not adopted: the engine, needed for model files, always depends on the GPU crate | If the engine is split |
 
 ## Part II decisions
 
