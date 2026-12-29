@@ -7,7 +7,7 @@ use deriva::nn::metrics::confusion_matrix;
 use deriva::prelude::*;
 use deriva::vision::shapes::{SIDE, shape_images};
 
-use crate::files::{archive, data, load, read_text, write};
+use crate::files::{archive, check_out, data, load, read_text, write};
 use crate::{CliError, ImageSettings, count_correct};
 
 /// The Part IX shapes, in label order.
@@ -25,7 +25,16 @@ pub fn make_shapes_command(
     (first, last): (usize, usize),
     out: &mut dyn Write,
 ) -> Result<(), CliError> {
-    let images = shape_images(per_class, first..=last, NOISE, &mut Random::new(seed))?;
+    // The only setting `shape_images` can refuse here is the range.
+    let name_the_option = |error: NnError| match error {
+        NnError::InvalidSetting { .. } => {
+            CliError::Unusable(format!("--columns {first}-{last}: {error}"))
+        }
+        other => CliError::Network(other),
+    };
+    let mut random = Random::new(seed);
+    let images =
+        shape_images(per_class, first..=last, NOISE, &mut random).map_err(name_the_option)?;
     let classes = SHAPES.map(String::from).to_vec();
     let set = ImageSet::new(SIDE, SIDE, classes, images).expect("shape images fit the format");
     write(path, set.to_text().as_bytes())?;
@@ -89,6 +98,7 @@ pub fn train_command(
     settings: &ImageSettings,
     out: &mut dyn Write,
 ) -> Result<(), CliError> {
+    check_out(model_path)?;
     let set = read_images(&read_text(data_path)?).map_err(data(data_path))?;
     writeln!(
         out,

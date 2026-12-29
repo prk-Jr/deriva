@@ -4,7 +4,7 @@ title: Part XI Experiments
 
 # Part XI Experiments
 
-Experiments with the finished program. Each has a question, a prediction to write down first, what to change, how to run it, and reference results measured on an Apple M3 with macOS and Rust 1.99.1. Training digits can differ on other platforms. Use the workspace after [Shipping All Three Models](../implementation/05-shipping-all-three-models), run from its root, and keep the `runs/` folder from that lesson. The commands use `deriva` as shorthand for `cargo run --release --quiet -p deriva-cli --`; define it once per shell with `deriva() { cargo run --release --quiet -p deriva-cli -- "$@"; }`. They are written for `sh` or `bash`. In zsh, `2>&1 >/dev/null | head` also copies standard output into the pipe (zsh's `MULTIOS` option), so run them with `sh -c '…'` there.
+Experiments with the finished program. Each has a question, a prediction to write down first, what to change, how to run it, and reference results measured on an Apple M3 with macOS and Rust 1.99.1. Training digits can differ on other platforms. Use the workspace after [Shipping All Three Models](../implementation/05-shipping-all-three-models), run from its root, and keep the `runs/` folder from that lesson. The commands use `deriva` as shorthand for `cargo run --release --quiet -p deriva-cli --`; define it once per shell with `deriva() { cargo run --release --quiet -p deriva-cli -- "$@"; }`. They are written for `sh` or `bash`. In zsh, `2>&1 >/dev/null | head` also copies standard output into the pipe (zsh's `MULTIOS` option), so run `unsetopt multios` once in that shell first. (Running the lines with `sh -c '…'` does not work here: a new `sh` does not know the `deriva` function.)
 
 ## 1. Was the capstone's split unlucky? {#exp-split}
 

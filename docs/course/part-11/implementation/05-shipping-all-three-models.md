@@ -68,7 +68,7 @@ saved runs/iris.model (698 bytes)
 
 :::
 
-Compare with the capstone's output: the split (120 and 30 rows), every loss and accuracy, and the final 27 of 30 are the same. The program read the CSV with `parse_table`, sorted the classes into the capstone's order, split, scaled and trained exactly as the capstone does. The file is 698 bytes: the capstone's 559-byte Part VII archive plus class names and scaling statistics, as [Theory 3](../theory/03-file-formats-and-versioning#round-trip) computes.
+Compare with the capstone's output: the split (120 and 30 rows), every loss and accuracy, and the final 27 of 30 are the same. The program read the CSV with `parse_table`, sorted the classes into the capstone's order, split, scaled and trained exactly as the capstone does. The file is 698 bytes: the capstone's 559-byte Part VII archive plus class names and scaling statistics, as [Theory 3's knowledge check](../theory/03-file-formats-and-versioning#knowledge-check) computes.
 
 What is in the file:
 
@@ -340,7 +340,7 @@ exit status 2
 
 :::
 
-Every message starts with the program's name and names the file or option involved. The data-file message gives the line, and nothing was written: `runs/x.model` does not exist.
+Every message above starts with the program's name and names the file or option involved. The data-file message gives the line, and nothing was written: `runs/x.model` does not exist.
 
 ## What the program shows {#l5-summary}
 
@@ -363,11 +363,11 @@ These numbers are macOS numbers; on another platform both columns change togethe
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| `deriva: runs/iris.model: No such file or directory (os error 2)` | The `runs/` folder is missing, or the command ran from another directory. | Run from the workspace root after `mkdir -p runs`. |
+| `deriva: runs/iris.model: runs is not an existing folder` from a training command, or `deriva: runs/iris.model: No such file or directory (os error 2)` from `predict-tabular` or `inspect` | The `runs/` folder is missing, or the command ran from another directory. | Run from the workspace root after `mkdir -p runs`. |
 | Training is far slower than described | A debug build: `--release` is missing. | Add `--release` after `cargo run`. |
 | Digits differ from this page on Linux | The platform's maths library. | Expected; compare with your own run of the earlier lesson, which differs the same way. |
 | `cargo run` prints `Compiling …` lines into a recorded output | `--quiet` is missing. | Add `--quiet`. |
-| With `2>&1 >/dev/null`, the predictions appear too (in zsh, piped into `head`) | zsh's `MULTIOS` option writes to every redirection target ([Theory 2 §4](../theory/02-command-line-programs#streams)). | Run the line with `sh -c '…'`. |
+| With `2>&1 >/dev/null`, the predictions appear too (in zsh, piped into `head`) | zsh's `MULTIOS` option writes to every redirection target ([Theory 2 §4](../theory/02-command-line-programs#streams)). | Run `unsetopt multios` first, or run the line with `sh -c '…'`. |
 
 ## Completion criteria {#l5-completion}
 

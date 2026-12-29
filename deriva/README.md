@@ -1,6 +1,6 @@
 # Deriva
 
-Deriva is a small deep-learning engine written in Rust, from first principles. It goes from numerical derivatives to reverse-mode automatic differentiation, tensors, neural networks, parallel CPU kernels, Metal GPU kernels and an execution engine that trains and saves models. Its last program trains a classifier on the Iris dataset, saves it and reloads it with bit-identical predictions.
+Deriva is a small deep-learning engine written in Rust, from first principles. It goes from numerical derivatives to reverse-mode automatic differentiation, tensors, neural networks, parallel CPU kernels, GPU kernels through wgpu (Metal, Vulkan or DX12) and an execution engine that trains and saves models, then on to a convolutional network for images and a small transformer that generates text. It ends with strict loaders for data files, versioned model files for all three kinds of model, and `deriva`, a command-line program that trains, saves, inspects and uses them from files, reproducing the earlier parts' results exactly.
 
 This folder is the finished product. The [Deriva course](https://prk-jr.github.io/deriva/) teaches you to build it yourself, one complete file at a time, and explains every concept, primitive and design decision along the way.
 
@@ -52,10 +52,10 @@ Without Rust: each [GitHub release](https://github.com/prk-Jr/deriva/releases) h
 
 The course is designed for you to type each file in your own project, outside this clone ([Numerical Derivatives, Step 0](../docs/course/implementation/01-numerical-derivatives.md#step-0--create-your-learner-project-create-learner-project)). Use this folder to compare when you are stuck, or to check a finished part.
 
-Later parts replace earlier files (Part VII replaces Part III's `autograd.rs` and `backward.rs`, for example), so the finished product can differ from what you should have mid-course. To get the product as it stands after a given part, write a snapshot from the lessons. It needs only Node, from the course's `docs/` folder:
+Later parts replace earlier files (Part VII replaces Part III's `autograd.rs` and `backward.rs`, for example), so the finished product can differ from what you should have mid-course. To get the product as it stands after a given part, write a snapshot from the lessons. It needs only Node, and runs from the course's `docs/` folder (the commands below start from this folder):
 
 ```bash
-cd docs
+cd ../docs
 npm run product:snapshot -- --through III --out ../../deriva-after-part-3
 ```
 

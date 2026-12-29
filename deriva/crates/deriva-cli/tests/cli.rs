@@ -93,6 +93,10 @@ fn usage_errors_exit_with_2_and_point_to_help() {
         fails(&["train-tabular", "x.csv", "--out"], 2),
         "deriva: --out needs a value\nRun 'deriva --help' for usage.\n"
     );
+    assert_eq!(
+        fails(&["generate", "missing.bin", "--prompt", ""], 2),
+        "deriva: --prompt must not be empty\nRun 'deriva --help' for usage.\n"
+    );
 }
 
 #[test]
@@ -124,6 +128,40 @@ fn failures_exit_with_1_and_name_the_file() {
         fails(&["predict-tabular", &junk, &csv], 1),
         format!("deriva: {junk}: not a Deriva model file\n")
     );
+}
+
+#[test]
+fn an_unusable_out_path_fails_before_training() {
+    let scratch = Scratch::new("out");
+    let csv = scratch.path("rows.csv");
+    fs::write(&csv, table(20)).unwrap();
+    let nowhere = scratch.path("nodir/m.bin");
+    let folder = scratch.path("nodir");
+    assert_eq!(
+        fails(&["train-tabular", &csv, "--out", &nowhere], 1),
+        format!("deriva: {nowhere}: {folder} is not an existing folder\n")
+    );
+    assert!(!Path::new(&folder).exists(), "nothing is created");
+    let dir = scratch.path("models");
+    fs::create_dir(&dir).unwrap();
+    for command in ["train-tabular", "train-images", "train-text"] {
+        assert_eq!(
+            fails(&[command, &csv, "--out", &dir], 1),
+            format!("deriva: {dir}: is a folder, not a file\n"),
+            "{command}"
+        );
+    }
+    // A bare file name is saved in the current folder, which exists: the
+    // command gets as far as reading the data.
+    fs::write(scratch.path("few.csv"), table(4)).unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_deriva"))
+        .args(["train-tabular", "few.csv", "--out", "m.bin"])
+        .current_dir(&scratch.0)
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(1));
+    assert!(text(&output.stderr).starts_with("deriva: 4 rows; "));
+    assert!(!Path::new(&scratch.path("m.bin")).exists());
 }
 
 #[test]
@@ -228,6 +266,12 @@ fn image_models_train_predict_and_reload() {
             .unwrap()
             .starts_with("deriva-images 1\nsize 8 8\nclasses plus cross ell tee\n")
     );
+    let wide = scratch.path("wide.txt");
+    assert_eq!(
+        fails(&["make-shapes", "--out", &wide, "--columns", "2-9"], 1),
+        "deriva: --columns 2-9: last left column (the shape would leave the image) cannot be 9\n"
+    );
+    assert!(!Path::new(&wide).exists());
     let report = ok(&["train-images", &train, "--out", &model, "--epochs", "2"]);
     assert!(
         report

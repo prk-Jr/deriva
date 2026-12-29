@@ -242,12 +242,13 @@ impl From<ModelError> for CliError {
 
 ## Step 3 — src/args.rs {#l4-args}
 
-The parser turns the words after `deriva` into one `Command` value, before anything reads a file ([Theory 2 §2](../theory/02-command-line-programs#usage-errors)). It works in two stages:
+The parser turns the words after `deriva` into one `Command` value, before anything reads a file ([Theory 2 §2](../theory/02-command-line-programs#usage-errors)).
+
+First, `parse` looks at the first word. `help`, `--help`, `-h`, `--version` and `-V` must stand alone (`deriva help me` is a usage error). Any other first word must be a known subcommand. That check comes before sorting, so `deriva bogus --help` reports the unknown command (status 2) instead of printing help. The rest of the words then go through two stages:
 
 1. **Sorting.** `GRAMMARS` describes every subcommand: its positionals and its options, each marked as taking a value or not. `sort` walks the words. A word starting with `--` must be one of the subcommand's options; it may not appear twice, and if it takes a value the next word is its value. `--` alone ends the options. `--help` or `-h` means "print the help", but only where an option could stand: before `--`, and not as another option's value. So `deriva inspect -- --help` inspects a file named `--help`, and `deriva generate m --prompt --help` continues the text "--help". Every other word is a positional, and their number must match.
-Before sorting, `parse` looks at the first word. `help`, `--help`, `-h`, `--version` and `-V` must stand alone (`deriva help me` is a usage error). Any other first word must be a known subcommand. That check comes before sorting, so `deriva bogus --help` reports the unknown command (status 2) instead of printing help.
 
-2. **Converting.** `parse` turns the sorted words into settings: numbers through `FromStr`, counts that must be at least 1, ranges such as `--columns 3-5`, limits such as `--length` up to 10,000, and the rule that `--greedy` takes no `--seed` or `--temperature`.
+2. **Converting.** `parse` turns the sorted words into settings: numbers through `FromStr`, counts that must be at least 1, ranges such as `--columns 3-5`, limits such as `--length` up to 10,000, a `--prompt` that is not empty, and the rule that `--greedy` takes no `--seed` or `--temperature`.
 
 The settings structs and their `Default` implementations hold the defaults from the table above, so the parser fills in only what the user changed, with struct update syntax (`..tabular`).
 
@@ -647,12 +648,14 @@ fn sort(grammar: &Grammar, words: &[OsString]) -> Result<Option<Matches>, CliErr
         matches.options.push((name, value));
     }
     let expected = grammar.positionals.len();
-    if matches.positionals.len() != expected {
-        let names = grammar.positionals.join(" ");
-        let found = matches.positionals.len();
-        return Err(usage(format!(
-            "{command} takes {expected} argument(s) ({names}), found {found}"
-        )));
+    let found = matches.positionals.len();
+    if found != expected {
+        let takes = match expected {
+            0 => "no arguments".to_string(),
+            1 => format!("1 argument ({})", grammar.positionals[0]),
+            n => format!("{n} arguments ({})", grammar.positionals.join(" ")),
+        };
+        return Err(usage(format!("{command} takes {takes}, found {found}")));
     }
     Ok(Some(matches))
 }
@@ -743,6 +746,9 @@ fn generate(m: &Matches) -> Result<Command, CliError> {
     let prompt = m
         .text("prompt")?
         .ok_or_else(|| usage("generate needs --prompt".to_string()))?;
+    if prompt.is_empty() {
+        return Err(usage("--prompt must not be empty".to_string()));
+    }
     let length = at_most("length", m.count("length", 120)?, MAX_LENGTH)?;
     let greedy = m.has("greedy");
     if greedy && (m.has("seed") || m.has("temperature")) {
@@ -793,7 +799,9 @@ fn columns(text: Option<String>) -> Result<(usize, usize), CliError> {
         last.parse().map_err(|_| bad())?,
     );
     if first > last {
-        return Err(bad());
+        return Err(usage(format!(
+            "--columns: in {text:?}, FIRST must not exceed LAST"
+        )));
     }
     Ok((first, last))
 }
@@ -803,7 +811,7 @@ fn columns(text: Option<String>) -> Result<(usize, usize), CliError> {
 
 ## Step 4 — src/files.rs {#l4-files}
 
-Small helpers that attach the path to every file error, so messages read `iris.csv: line 2, field 4: …` or `m.bin: the file ends too early`. `read_text` reports invalid UTF-8 with its line, like `Corpus`. `load` takes a model kind's `from_bytes` as a function pointer, so the same three lines load any model. Every read goes through `read_at_most` with a limit of 64 MiB, twice the largest model file the format allows ([Theory 3 §5](../theory/03-file-formats-and-versioning#untrusted)). It reads one byte more than the limit through `Read::take`, so `deriva inspect /dev/zero`, a file that never ends, is refused after 64 MiB instead of filling the memory.
+Small helpers that attach the path to every file error, so messages read `iris.csv: line 2, field 4: …` or `m.bin: the file ends too early`. `read_text` reports invalid UTF-8 with its line, like `Corpus`. `load` takes a model kind's `from_bytes` as a function pointer, so the same three lines load any model. Every read goes through `read_at_most` with a limit of 64 MiB, twice the largest model file the format allows ([Theory 3 §5](../theory/03-file-formats-and-versioning#untrusted)). It reads one byte more than the limit through `Read::take`, so `deriva inspect /dev/zero`, a file that never ends, is refused after 64 MiB instead of filling the memory. `check_out` runs first in every training command. Training can take minutes, and only then is the model written, so a `--out` path whose folder does not exist, or that names a folder, would otherwise fail after all that work. The check opens nothing and creates nothing: a command that fails later must still leave no model behind. It cannot promise that the write will succeed (the folder may be read-only, or be removed during training), but it catches the common mistakes.
 
 | Primitive or library | Why here | Theory |
 | --- | --- | --- |
@@ -873,6 +881,31 @@ pub fn write(path: &Path, bytes: &[u8]) -> Result<(), CliError> {
     })
 }
 
+/// Checks, before any training, that a model could be saved at `path`: its
+/// folder exists and `path` is not itself a folder. Nothing is created, so a
+/// command that fails later leaves no file behind.
+pub fn check_out(path: &Path) -> Result<(), CliError> {
+    if path.is_dir() {
+        return Err(CliError::Unusable(format!(
+            "{}: is a folder, not a file",
+            path.display()
+        )));
+    }
+    // `m.bin` has the empty path as its parent: the current folder.
+    let folder = match path.parent() {
+        Some(parent) if !parent.as_os_str().is_empty() => parent,
+        _ => Path::new("."),
+    };
+    if !folder.is_dir() {
+        return Err(CliError::Unusable(format!(
+            "{}: {} is not an existing folder",
+            path.display(),
+            folder.display()
+        )));
+    }
+    Ok(())
+}
+
 /// Attaches a path to a data error.
 pub fn data(path: &Path) -> impl Fn(DataError) -> CliError + '_ {
     move |source| CliError::Data {
@@ -928,7 +961,7 @@ use deriva::nn::metrics::predictions;
 use deriva::prelude::*;
 
 use crate::count_correct;
-use crate::files::{archive, data, load, read_text, write};
+use crate::files::{archive, check_out, data, load, read_text, write};
 use crate::{CliError, TabularSettings};
 
 /// Trains on `data` and reports each step on `out`. One row in five, at
@@ -1026,6 +1059,7 @@ pub fn train_command(
     settings: &TabularSettings,
     out: &mut dyn Write,
 ) -> Result<(), CliError> {
+    check_out(model_path)?;
     let table =
         parse_table(&read_text(data_path)?, header, Columns::Labeled).map_err(data(data_path))?;
     let classes = table.classes();
@@ -1329,7 +1363,7 @@ fn main() -> ExitCode {
 
 ## Step 8 — tests/args.rs {#l4-args-tests}
 
-The parser's tests need no process. They cover help and version everywhere, the defaults (checked against the earlier lessons' settings), options in any order, every command with and without options, a prompt that starts with `--`, where `--help` counts and where it does not, and 24 usage errors with their exact messages.
+The parser's tests need no process. They cover help and version everywhere, the defaults (checked against the earlier lessons' settings), options in any order, every command with and without options, a prompt that starts with `--`, where `--help` counts and where it does not, and 26 usage errors with their exact messages, among them an empty prompt.
 
 ::: code-group
 
@@ -1548,11 +1582,15 @@ fn usage_errors_say_what_is_wrong() {
         ("train-tabular d.csv", "train-tabular needs --out"),
         (
             "train-tabular --out m.bin",
-            "train-tabular takes 1 argument(s) (DATA), found 0",
+            "train-tabular takes 1 argument (DATA), found 0",
         ),
         (
             "predict-tabular m.bin a.csv b.csv",
-            "predict-tabular takes 2 argument(s) (MODEL DATA), found 3",
+            "predict-tabular takes 2 arguments (MODEL DATA), found 3",
+        ),
+        (
+            "make-shapes extra --out s",
+            "make-shapes takes no arguments, found 1",
         ),
         ("train-tabular d.csv --out", "--out needs a value"),
         (
@@ -1577,11 +1615,11 @@ fn usage_errors_say_what_is_wrong() {
         ),
         (
             "make-shapes --out s --columns 5-2",
-            "--columns: \"5-2\" is not FIRST-LAST, such as 0-2",
+            "--columns: in \"5-2\", FIRST must not exceed LAST",
         ),
         (
             "make-shapes --out s --columns 3-2",
-            "--columns: \"3-2\" is not FIRST-LAST, such as 0-2",
+            "--columns: in \"3-2\", FIRST must not exceed LAST",
         ),
         (
             "make-shapes --out s --columns 3",
@@ -1627,6 +1665,13 @@ fn usage_errors_say_what_is_wrong() {
     ];
     for (line, expected) in cases {
         assert_eq!(usage(line), expected, "{line}");
+    }
+    // An empty prompt is caught here, before the model file is read.
+    let mut line = words("generate l.bin --prompt");
+    line.push(OsString::from(""));
+    match parse(&line) {
+        Err(CliError::Usage(message)) => assert_eq!(message, "--prompt must not be empty"),
+        other => panic!("an empty prompt gave {other:?}"),
     }
 }
 
@@ -1675,7 +1720,7 @@ Exit status: 0 on success, 1 if a command fails, 2 for a usage error.
 
 :::
 
-Then run the parser's tests (7 tests):
+Then run the parser's tests (8 tests):
 
 ::: code-group
 
@@ -1721,7 +1766,7 @@ use deriva::nn::metrics::confusion_matrix;
 use deriva::prelude::*;
 use deriva::vision::shapes::{SIDE, shape_images};
 
-use crate::files::{archive, data, load, read_text, write};
+use crate::files::{archive, check_out, data, load, read_text, write};
 use crate::{CliError, ImageSettings, count_correct};
 
 /// The Part IX shapes, in label order.
@@ -1739,7 +1784,16 @@ pub fn make_shapes_command(
     (first, last): (usize, usize),
     out: &mut dyn Write,
 ) -> Result<(), CliError> {
-    let images = shape_images(per_class, first..=last, NOISE, &mut Random::new(seed))?;
+    // The only setting `shape_images` can refuse here is the range.
+    let name_the_option = |error: NnError| match error {
+        NnError::InvalidSetting { .. } => {
+            CliError::Unusable(format!("--columns {first}-{last}: {error}"))
+        }
+        other => CliError::Network(other),
+    };
+    let mut random = Random::new(seed);
+    let images =
+        shape_images(per_class, first..=last, NOISE, &mut random).map_err(name_the_option)?;
     let classes = SHAPES.map(String::from).to_vec();
     let set = ImageSet::new(SIDE, SIDE, classes, images).expect("shape images fit the format");
     write(path, set.to_text().as_bytes())?;
@@ -1803,6 +1857,7 @@ pub fn train_command(
     settings: &ImageSettings,
     out: &mut dyn Write,
 ) -> Result<(), CliError> {
+    check_out(model_path)?;
     let set = read_images(&read_text(data_path)?).map_err(data(data_path))?;
     writeln!(
         out,
@@ -1928,7 +1983,7 @@ use std::path::Path;
 
 use deriva::prelude::*;
 
-use crate::files::{archive, data, load, read, write};
+use crate::files::{archive, check_out, data, load, read, write};
 use crate::{CliError, Sampling, TextSettings};
 
 type Batch = Vec<(Vec<usize>, Vec<usize>)>;
@@ -2014,6 +2069,7 @@ pub fn train_command(
     settings: &TextSettings,
     out: &mut dyn Write,
 ) -> Result<(), CliError> {
+    check_out(model_path)?;
     let needed = characters_needed(settings.context);
     let corpus = Corpus::from_bytes(&read(corpus_path)?, needed).map_err(data(corpus_path))?;
     let model = train(&corpus, settings, out)?;
@@ -2262,7 +2318,7 @@ fn inspect(path: &Path, out: &mut dyn Write) -> Result<(), CliError> {
 
 ## Step 12 — tests/cli.rs {#l4-cli-tests}
 
-These tests start the real program through `CARGO_BIN_EXE_deriva` ([Theory 2 §7](../theory/02-command-line-programs#testing)). Each test works in its own folder under the system's temporary directory, removed by `Drop` even when the test fails. They check help and version (status 0, standard output), usage errors (status 2, nothing on standard output, the hint on standard error) and failures (status 1, the file named, no model left behind). Each kind of model is trained for one or two epochs or steps on tiny data, then used and inspected, with its error cases. An image file without labels is classified but not scored, and refused for training. On Unix, `inspect /dev/zero` checks the file-size limit. The last test closes the reading end of a pipe and checks that the program still exits with 0 and says nothing.
+These tests start the real program through `CARGO_BIN_EXE_deriva` ([Theory 2 §7](../theory/02-command-line-programs#testing)). Each test works in its own folder under the system's temporary directory, removed by `Drop` even when the test fails. They check help and version (status 0, standard output), usage errors (status 2, nothing on standard output, the hint on standard error) and failures (status 1, the file named, no model left behind). A `--out` path whose folder is missing, or that is itself a folder, is refused before training. Each kind of model is trained for one or two epochs or steps on tiny data, then used and inspected, with its error cases. An image file without labels is classified but not scored, and refused for training. On Unix, `inspect /dev/zero` checks the file-size limit. The last test closes the reading end of a pipe and checks that the program still exits with 0 and says nothing.
 
 ::: code-group
 
@@ -2362,6 +2418,10 @@ fn usage_errors_exit_with_2_and_point_to_help() {
         fails(&["train-tabular", "x.csv", "--out"], 2),
         "deriva: --out needs a value\nRun 'deriva --help' for usage.\n"
     );
+    assert_eq!(
+        fails(&["generate", "missing.bin", "--prompt", ""], 2),
+        "deriva: --prompt must not be empty\nRun 'deriva --help' for usage.\n"
+    );
 }
 
 #[test]
@@ -2393,6 +2453,40 @@ fn failures_exit_with_1_and_name_the_file() {
         fails(&["predict-tabular", &junk, &csv], 1),
         format!("deriva: {junk}: not a Deriva model file\n")
     );
+}
+
+#[test]
+fn an_unusable_out_path_fails_before_training() {
+    let scratch = Scratch::new("out");
+    let csv = scratch.path("rows.csv");
+    fs::write(&csv, table(20)).unwrap();
+    let nowhere = scratch.path("nodir/m.bin");
+    let folder = scratch.path("nodir");
+    assert_eq!(
+        fails(&["train-tabular", &csv, "--out", &nowhere], 1),
+        format!("deriva: {nowhere}: {folder} is not an existing folder\n")
+    );
+    assert!(!Path::new(&folder).exists(), "nothing is created");
+    let dir = scratch.path("models");
+    fs::create_dir(&dir).unwrap();
+    for command in ["train-tabular", "train-images", "train-text"] {
+        assert_eq!(
+            fails(&[command, &csv, "--out", &dir], 1),
+            format!("deriva: {dir}: is a folder, not a file\n"),
+            "{command}"
+        );
+    }
+    // A bare file name is saved in the current folder, which exists: the
+    // command gets as far as reading the data.
+    fs::write(scratch.path("few.csv"), table(4)).unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_deriva"))
+        .args(["train-tabular", "few.csv", "--out", "m.bin"])
+        .current_dir(&scratch.0)
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(1));
+    assert!(text(&output.stderr).starts_with("deriva: 4 rows; "));
+    assert!(!Path::new(&scratch.path("m.bin")).exists());
 }
 
 #[test]
@@ -2497,6 +2591,12 @@ fn image_models_train_predict_and_reload() {
             .unwrap()
             .starts_with("deriva-images 1\nsize 8 8\nclasses plus cross ell tee\n")
     );
+    let wide = scratch.path("wide.txt");
+    assert_eq!(
+        fails(&["make-shapes", "--out", &wide, "--columns", "2-9"], 1),
+        "deriva: --columns 2-9: last left column (the shape would leave the image) cannot be 9\n"
+    );
+    assert!(!Path::new(&wide).exists());
     let report = ok(&["train-images", &train, "--out", &model, "--epochs", "2"]);
     assert!(
         report
@@ -2792,7 +2892,7 @@ fn files_above_the_limit_are_refused() {
 cargo test -p deriva-cli
 ```
 
-All 20 tests pass in a few seconds; the debug-mode training runs are tiny on purpose.
+All 21 tests pass in a few seconds; the debug-mode training runs are tiny on purpose.
 
 One error, as the user sees it. The `2>&1` sends the message to the output the lesson records, and `echo` shows the status:
 

@@ -5,7 +5,7 @@ use std::path::Path;
 
 use deriva::prelude::*;
 
-use crate::files::{archive, data, load, read, write};
+use crate::files::{archive, check_out, data, load, read, write};
 use crate::{CliError, Sampling, TextSettings};
 
 type Batch = Vec<(Vec<usize>, Vec<usize>)>;
@@ -91,6 +91,7 @@ pub fn train_command(
     settings: &TextSettings,
     out: &mut dyn Write,
 ) -> Result<(), CliError> {
+    check_out(model_path)?;
     let needed = characters_needed(settings.context);
     let corpus = Corpus::from_bytes(&read(corpus_path)?, needed).map_err(data(corpus_path))?;
     let model = train(&corpus, settings, out)?;
