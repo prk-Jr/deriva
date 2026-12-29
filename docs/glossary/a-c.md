@@ -282,6 +282,15 @@ next:
 - **Related.** [Reverse mode](/glossary/n-r#reverse-mode), [Topological order](/glossary/s-z#topological-order).
 - **Introduced in.** [Backpropagation](/course/part-2/theory/07-backpropagation#algorithm).
 
+### Backward compatibility
+[a-c]
+
+- **Definition.** The property that a newer reader can read data written by older writers.
+- **Intuition.** Upgrading the program must not make yesterday's files useless.
+- **Programming.** Deriva keeps it by refusing unknown format versions and, when a version 2 exists, keeping the version 1 reader.
+- **Related.** [Forward compatibility](/glossary/d-f#forward-compatibility), [Format version](/glossary/d-f#format-version).
+- **Introduced in.** [Part XI theory](/course/part-11/theory/03-file-formats-and-versioning#compatibility).
+
 ### Backward pass
 
 - **Definition.** The sweep from output to inputs that fills in gradients.
@@ -368,6 +377,15 @@ next:
 - **Related.** [Unigram model](/glossary/s-z#unigram-model), [perplexity](/glossary/n-r#perplexity).
 - **Introduced in.** [Sequences and Tokens](/course/part-10/theory/01-sequences-and-tokens#why-not-mlp).
 
+### Binary target
+[a-c]
+
+- **Definition.** A crate in a Cargo package that compiles to an executable program with a `main` function.
+- **Intuition.** The part of a package you run, as opposed to the part other code uses.
+- **Programming.** `deriva-cli` declares `[[bin]] name = "deriva"`, so its executable is called `deriva`; integration tests find it through `CARGO_BIN_EXE_deriva`.
+- **Related.** [Library target](/glossary/g-m#library-target), [Crate](/glossary/a-c#crate), [Package](/glossary/n-r#package).
+- **Introduced in.** [Part XI theory](/course/part-11/theory/01-crates-workspaces-and-api-surfaces#targets).
+
 ### Binary16
 
 - **Definition.** The IEEE 754 16-bit format: 1 sign bit, 5 exponent bits, 10 stored fraction bits (11 significant bits); also called half precision.
@@ -424,6 +442,15 @@ next:
 - **Related.** [Subgroup](/glossary/s-z#subgroup).
 - **Introduced in.** [CPU vs GPU Architecture](/course/part-6/theory/01-cpu-vs-gpu-architecture#execution-resources).
 
+### Breaking change
+[a-c]
+
+- **Definition.** A change to a public API after which some code that compiled against the old version no longer compiles or behaves differently.
+- **Intuition.** Anything that forces users to edit their code when they upgrade.
+- **Programming.** Removing a public item, changing a signature, or adding a variant to a public enum that is not `#[non_exhaustive]`.
+- **Related.** [Semantic versioning](/glossary/s-z#semantic-versioning), [Public API](/glossary/n-r#public-api).
+- **Introduced in.** [Part XI theory](/course/part-11/theory/01-crates-workspaces-and-api-surfaces#semver).
+
 ### Broadcasting
 
 - **Definition.** Combining tensors of different shapes by repeating along axes of size 1 or missing axes.
@@ -432,6 +459,15 @@ next:
 - **Programming.** `broadcast_shapes`, `Tensor::broadcast_to`.
 - **Related.** [Zero stride](/glossary/s-z#zero-stride), [shape](/glossary/s-z#shape).
 - **Introduced in.** [Broadcasting](/course/part-3/theory/05-broadcasting#rule).
+
+### Broken pipe
+[a-c]
+
+- **Definition.** The error a program gets when it writes to a pipe whose reading end has been closed (EPIPE on Unix).
+- **Intuition.** The next program in the pipeline stopped listening, as `head` does after its lines.
+- **Programming.** Rust ignores SIGPIPE, so the write returns `ErrorKind::BrokenPipe`; `println!` would panic, so `deriva` writes with `writeln!` and treats the error as success.
+- **Related.** [Standard output stream](/glossary/s-z#standard-output-stream), [Exit status](/glossary/d-f#exit-status).
+- **Introduced in.** [Part XI theory](/course/part-11/theory/02-command-line-programs#broken-pipe).
 
 ### Buffer mapping
 
@@ -657,6 +693,24 @@ next:
 - **Related.** [Command buffer](#command-buffer).
 - **Introduced in.** [GPU Execution Model](/course/part-6/theory/02-gpu-execution-model#host-commands).
 
+### Command-line argument
+[a-c]
+
+- **Definition.** One of the strings a process receives when it starts, after the shell has split the command line.
+- **Intuition.** The words you type after a program's name.
+- **Programming.** `std::env::args_os()` returns them as `OsString`, which keeps arguments that are not valid UTF-8; `std::env::args()` panics on those.
+- **Related.** [Subcommand](/glossary/s-z#subcommand), [Command-line option](/glossary/a-c#command-line-option).
+- **Introduced in.** [Part XI theory](/course/part-11/theory/02-command-line-programs#process).
+
+### Command-line option
+[a-c]
+
+- **Definition.** A command-line argument identified by a name such as `--out` (not Rust's `Option` type), either followed by a value or acting as an on/off switch.
+- **Intuition.** Named settings that can come in any order.
+- **Programming.** `deriva`'s grammar marks each option as taking a value or not; `--` ends the options.
+- **Related.** [Command-line argument](/glossary/a-c#command-line-argument), [Subcommand](/glossary/s-z#subcommand).
+- **Introduced in.** [Part XI theory](/course/part-11/theory/02-command-line-programs#vocabulary).
+
 ### Compressed sparse row
 
 - **Definition.** A row-oriented storage format for sparse matrices, commonly abbreviated CSR.
@@ -874,6 +928,15 @@ next:
 - **Programming.** Shuffle indices once with a seed, cut them into folds and build each part with `Dataset::subset`.
 - **Related.** [Held-out data](/glossary/g-m#held-out-data), [Test set](/glossary/s-z#test-set).
 - **Introduced in.** [Evaluating on Held-Out Data](/course/part-8/research-foundations/held-out-evaluation#heldout-cross-validation).
+
+### CSV
+[a-c]
+
+- **Definition.** Comma-separated values: a text format for tables with one record per line and fields separated by commas, documented in RFC 4180.
+- **Intuition.** A spreadsheet saved as plain text.
+- **Programming.** `deriva_io::parse_table` reads numbers followed by a label, accepts `\n` and `\r\n` and an optional header, and refuses quoted fields.
+- **Related.** [Strict validation](/glossary/s-z#strict-validation), [Label mapping](/glossary/g-m#label-mapping).
+- **Introduced in.** [Part XI theory](/course/part-11/theory/04-loading-and-validating-data#csv).
 
 ### Curvature
 

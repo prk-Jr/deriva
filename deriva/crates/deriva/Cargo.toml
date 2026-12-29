@@ -1,0 +1,24 @@
+[package]
+name = "deriva"
+description = "The Deriva deep-learning engine under one name: every course crate, re-exported."
+version.workspace = true
+edition.workspace = true
+# deriva-engine and deriva-gpu need Rust 1.87, so everything that uses them does.
+rust-version = "1.87"
+license.workspace = true
+
+# One path dependency per course crate. Nothing here adds code of its own.
+[dependencies]
+deriva-attention = { path = "../deriva-attention" }
+deriva-autograd = { path = "../deriva-autograd" }
+deriva-core = { path = "../deriva-core" }
+deriva-cpu = { path = "../deriva-cpu" }
+deriva-engine = { path = "../deriva-engine" }
+deriva-gpu = { path = "../deriva-gpu" }
+deriva-io = { path = "../deriva-io" }
+deriva-nn = { path = "../deriva-nn" }
+deriva-tensor = { path = "../deriva-tensor" }
+deriva-vision = { path = "../deriva-vision" }
+
+[lints]
+workspace = true

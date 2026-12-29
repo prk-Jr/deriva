@@ -52,7 +52,7 @@ Every topic in Deriva follows the same eight steps, so you always know what come
 
 ## What you will build
 
-Deriva, a deep-learning engine in nine Rust crates. Each part of the course builds one; the finished product is in the repository's [`deriva/`](https://github.com/prk-Jr/deriva/tree/main/deriva) folder.
+Deriva, a deep-learning engine in twelve Rust crates. Each part of the course adds one, and Part XI adds three that turn the engine into a product; the finished product is in the repository's [`deriva/`](https://github.com/prk-Jr/deriva/tree/main/deriva) folder.
 
 | Crate | What it does | Part |
 | --- | --- | --- |
@@ -61,8 +61,11 @@ Deriva, a deep-learning engine in nine Rust crates. Each part of the course buil
 | `deriva-tensor` | Tensors with strided views, broadcasting, reductions, matrix products and autograd | [III](/course/part-3/implementation/01-building-a-tensor-type) |
 | `deriva-nn` | Layers, activations, losses, optimizers, training and evaluation | [IV](/course/part-4/implementation/01-linear-layer) |
 | `deriva-cpu` | Sequential, scoped-thread and Rayon kernels with reproducible reductions | [V](/course/part-5/implementation/01-sequential-tensor-operations) |
-| `deriva-gpu` | Metal compute through wgpu: checked transfers and forward kernels | [VI](/course/part-6/implementation/01-gpu-device-initialization) |
+| `deriva-gpu` | GPU compute through wgpu (Metal, Vulkan or DX12): checked transfers and forward kernels | [VI](/course/part-6/implementation/01-gpu-device-initialization) |
 | `deriva-engine` | Forward graphs over CPU and GPU, fusion, memory release, model archives; the Iris capstone | [VII](/course/part-7/implementation/02-graph-execution)–[VIII](/course/part-8/implementation-experiments/iris-capstone) |
+| `deriva-vision` | Convolution from a constant patch-selection matrix, pooling, and an MLP-versus-CNN capstone | [IX](/course/part-9/implementation/01-patches-as-a-matrix) |
+| `deriva-attention` | Embeddings, masked scaled dot-product attention, a transformer block and a character language model | [X](/course/part-10/implementation/01-tokens-and-embeddings) |
+| `deriva-io`, `deriva`, `deriva-cli` | Data and model files for all three model types, one crate to depend on, and the `deriva` command-line program | [XI](/course/part-11/implementation/01-loading-data) |
 
 ## What exists today
 

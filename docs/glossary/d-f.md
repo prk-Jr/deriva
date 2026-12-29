@@ -82,6 +82,16 @@ next:
 - **Related.** [Layer](/glossary/g-m#layer).
 - **Introduced in.** [Part IV theory](/course/part-4/theory/01-what-is-a-neuron#layer-preview).
 
+### Dependency graph
+[d-f]
+
+- **Definition.** The directed graph whose nodes are crates and whose edges point from each crate to the crates it depends on.
+- **Intuition.** Who needs whom; Cargo builds the crates nobody else waits for last.
+- **Mathematics.** Cargo requires it to be a [directed acyclic graph](/glossary/d-f#directed-acyclic-graph) and builds it in [topological order](/glossary/s-z#topological-order).
+- **Programming.** `cargo tree` prints it. Part XI adds `deriva-io` → engine, vision, attention; `deriva` → every crate; `deriva-cli` → `deriva`.
+- **Related.** [Crate](/glossary/a-c#crate), [Umbrella crate](/glossary/s-z#umbrella-crate).
+- **Introduced in.** [Part XI theory](/course/part-11/theory/01-crates-workspaces-and-api-surfaces#graph).
+
 ### Depth-first search
 
 - **Definition.** A traversal that follows one route as deep as possible before another.
@@ -346,6 +356,15 @@ next:
 - **Related.** [Backend](/glossary/a-c#backend).
 - **Introduced in.** [Part VII theory](/course/part-7/theory/01-execution-engines#engine-roles).
 
+### Exit status
+[d-f]
+
+- **Definition.** The small integer a process returns to whoever started it when it ends.
+- **Intuition.** A one-number answer to "did it work?": 0 for yes.
+- **Programming.** `fn main() -> ExitCode`; `deriva` returns 0 on success, 1 when a command fails and 2 for a usage error.
+- **Related.** [Usage error](/glossary/s-z#usage-error), [Standard error stream](/glossary/s-z#standard-error-stream).
+- **Introduced in.** [Part XI theory](/course/part-11/theory/02-command-line-programs#exit-status).
+
 ### Experiment artifact
 
 - **Definition.** A retained source, binary, input, command, environment record or observation that supports rerunning or auditing an experiment.
@@ -369,6 +388,15 @@ next:
 - **Mathematics.** The fully expanded product rule has $n$ terms with $n$ factors each before simplification.
 - **Related.** [Symbolic differentiation](/glossary/s-z#symbolic-differentiation).
 - **Introduced in.** [Numerical vs Symbolic vs Automatic Differentiation](/course/part-2/theory/02-numerical-vs-symbolic-vs-automatic-differentiation#expression-swell).
+
+### Fail fast
+[d-f]
+
+- **Definition.** Stopping at the first problem and reporting it, instead of continuing or collecting every problem.
+- **Intuition.** Fix the first error, which often causes the rest, then run again.
+- **Programming.** Deriva's readers return the first invalid line as a `DataError` with its line and field.
+- **Related.** [Strict validation](/glossary/s-z#strict-validation).
+- **Introduced in.** [Part XI theory](/course/part-11/theory/04-loading-and-validating-data#fail-fast).
 
 ### False sharing
 
@@ -429,6 +457,15 @@ next:
 - **Related.** [Multilayer perceptron](/glossary/g-m#multilayer-perceptron).
 - **Introduced in.** [Part IV theory](/course/part-4/theory/04-layers-and-networks#architecture).
 
+### File header
+[d-f]
+
+- **Definition.** Fixed fields at the start of a file that identify its family, layout version and contents before any payload.
+- **Intuition.** The label on the box, read before opening it.
+- **Programming.** Deriva model files start with 11 bytes: the magic `DRVAIO\0\0`, a little-endian `u16` version and a kind byte.
+- **Related.** [Magic number](/glossary/g-m#magic-number), [Format version](/glossary/d-f#format-version).
+- **Introduced in.** [Part XI theory](/course/part-11/theory/03-file-formats-and-versioning#self-describing).
+
 ### Filter
 
 - **Definition.** A small grid of weights, one $k \times k$ grid per input channel, slid over an image by a convolutional layer.
@@ -468,6 +505,24 @@ next:
 - **Mathematics.** A matrix product needs about $2mnk$.
 - **Related.** [Matrix multiplication](/glossary/g-m#matrix-multiplication).
 - **Introduced in.** [Matrix Multiplication](/course/part-3/theory/08-matrix-multiplication#cost).
+
+### Format version
+[d-f]
+
+- **Definition.** A number stored in a file that selects how the rest of it is to be interpreted, including computation details the file does not store.
+- **Intuition.** The edition of the rulebook the file was written with.
+- **Programming.** Version 1 of Deriva's text-model file implies Part X's layer-norm epsilon of 1e-5; changing it requires a new version.
+- **Related.** [Backward compatibility](/glossary/a-c#backward-compatibility), [Forward compatibility](/glossary/d-f#forward-compatibility).
+- **Introduced in.** [Part XI theory](/course/part-11/theory/03-file-formats-and-versioning#version-meaning).
+
+### Forward compatibility
+[d-f]
+
+- **Definition.** The property that an older reader can read, or at least safely reject, data written by newer writers.
+- **Intuition.** Old programs must not misread new files.
+- **Programming.** Deriva gets the "safely reject" form by refusing unknown versions; PNG's skippable ancillary chunks are an example of the "read" form.
+- **Related.** [Backward compatibility](/glossary/a-c#backward-compatibility).
+- **Introduced in.** [Part XI theory](/course/part-11/theory/03-file-formats-and-versioning#compatibility).
 
 ### Forward difference
 

@@ -487,6 +487,76 @@
           ]
         }
       }
+    },
+    {
+      "name": "Part XI (bugs A–F)",
+      "page": "course/part-11/practice/checkpoint.md",
+      "throughPart": "XI",
+      "cargoArgs": [
+        "-p",
+        "deriva-io",
+        "-p",
+        "deriva-cli"
+      ],
+      "docTests": false,
+      "bugs": {
+        "A": {
+          "file": "crates/deriva-io/src/images.rs",
+          "find": "reader.push(row, index + 4)?;",
+          "replace": "reader.push(row, index + 3)?;",
+          "fails": [
+            "every_row_must_agree_with_the_first",
+            "headers_are_checked_line_by_line"
+          ]
+        },
+        "B": {
+          "file": "crates/deriva-io/src/archive.rs",
+          "find": "if value > limit {",
+          "replace": "if value >= limit {",
+          "fails": [
+            "a_huge_declared_model_is_refused_without_building_it",
+            "a_huge_declared_network_is_refused_without_building_it",
+            "a_model_needing_huge_attention_matrices_is_refused",
+            "a_reader_gives_back_what_the_writer_wrote",
+            "every_read_is_checked"
+          ]
+        },
+        "C": {
+          "file": "crates/deriva-io/src/scale.rs",
+          "find": "{ 1.0 } else { std }",
+          "replace": "{ 0.0 } else { std }",
+          "fails": [
+            "the_scaler_matches_part_four_bit_for_bit"
+          ]
+        },
+        "D": {
+          "file": "crates/deriva-io/src/text_model.rs",
+          "find": "        reader.parameters(&model.parameters())?;\n        reader.finish()?;\n",
+          "replace": "        reader.parameters(&model.parameters())?;\n",
+          "fails": [
+            "damaged_files_are_refused"
+          ]
+        },
+        "E": {
+          "file": "crates/deriva-cli/src/error.rs",
+          "find": "Self::Usage(_) => 2,",
+          "replace": "Self::Usage(_) => 1,",
+          "fails": [
+            "only_usage_errors_exit_with_2",
+            "usage_errors_exit_with_2_and_point_to_help"
+          ]
+        },
+        "F": {
+          "file": "crates/deriva-io/src/images.rs",
+          "find": "text.push_str(&value.to_string());",
+          "replace": "text.push_str(&format!(\"{value:.6}\"));",
+          "fails": [
+            "noisy_values_survive_a_round_trip",
+            "reading_the_text_gives_back_the_same_bits",
+            "the_text_starts_with_a_versioned_header"
+          ]
+        }
+      }
     }
   ]
 }

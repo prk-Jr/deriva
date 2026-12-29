@@ -1,0 +1,20 @@
+[package]
+name = "deriva-cli"
+description = "The deriva command: train, save and use Deriva models from a terminal."
+version.workspace = true
+edition.workspace = true
+rust-version = "1.87"
+license.workspace = true
+
+# The program is named `deriva`. Its library holds everything testable;
+# `cargo doc` skips the binary, whose name equals the umbrella library's.
+[[bin]]
+name = "deriva"
+path = "src/main.rs"
+doc = false
+
+[dependencies]
+deriva = { path = "../deriva" }
+
+[lints]
+workspace = true
