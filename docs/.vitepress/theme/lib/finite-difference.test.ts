@@ -12,11 +12,13 @@ import { describe, it } from 'node:test'
 import {
   EXAMPLE_FUNCTIONS,
   centralDifference,
+  compactTick,
   findFunction,
   forwardDifference,
   lineAcross,
   niceTicks,
   sampleCurve,
+  viewWindow,
 } from './finite-difference.ts'
 
 const square = (x: number): number => x * x
@@ -144,6 +146,43 @@ describe('plot helpers', () => {
     assert.deepEqual(niceTicks(0, 1, 5), [0, 0.2, 0.4, 0.6, 0.8, 1])
     assert.deepEqual(niceTicks(-3, 3, 6), [-3, -2, -1, 0, 1, 2, 3])
     assert.deepEqual(niceTicks(1, 1, 5), [])
+  })
+
+  it('labels ticks compactly, with at most six characters for huge or tiny values', () => {
+    assert.equal(compactTick(0), '0')
+    assert.equal(compactTick(-2.5), '-2.5')
+    assert.equal(compactTick(10000), '10000')
+    assert.equal(compactTick(1e47), '1e47')
+    assert.equal(compactTick(1.5e44), '1.5e44')
+    assert.equal(compactTick(-2e5), '-2e5')
+    assert.equal(compactTick(0.0002), '2e-4')
+    assert.equal(compactTick(123456789), '1.23e8')
+    for (const t of niceTicks(0, Math.exp(108), 6)) assert.ok(compactTick(t).length <= 6, compactTick(t))
+  })
+
+  it('keeps the usual window, widens it a little, or centres on a far point', () => {
+    const near = (a: number[], b: number[]): void => a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) < 1e-12, `${a} vs ${b}`))
+    near(viewWindow([-3, 3], 1), [-3.48, 3.48])
+    near(viewWindow([-3, 3], 5), [-3.64, 5.64])
+    near(viewWindow([-3, 3], 100), [96.52, 103.48])
+    near(viewWindow([-3, 3], -100), [-103.48, -96.52])
+  })
+
+  it('does not centre on a far point outside the domain, so the curve stays in view', () => {
+    const sqrt = findFunction('sqrt')
+    for (const x of [-50, -100]) {
+      const [lo, hi] = viewWindow(sqrt.xRange, x, Number.isFinite(sqrt.f(x)))
+      assert.ok(lo < x && hi > sqrt.xRange[1], `${x}: [${lo}, ${hi}]`)
+      assert.ok(sampleCurve(sqrt.f, lo, hi, 200).flat().length > 0)
+    }
+  })
+
+  it('a far point on eˣ is drawn with the curve around it, not squashed against the axis', () => {
+    const exp = findFunction('exp')
+    const [lo, hi] = viewWindow(exp.xRange, 100)
+    const ys = sampleCurve(exp.f, lo, hi, 200).flat().map((p) => p.y)
+    const share = (exp.f(100) - Math.min(...ys)) / (Math.max(...ys) - Math.min(...ys))
+    assert.ok(share > 0.01 && share < 0.5, `f(100) sits at ${share} of the y-range`)
   })
 
   it('draws a line through a point with the requested slope', () => {

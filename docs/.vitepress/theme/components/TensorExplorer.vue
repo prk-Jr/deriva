@@ -89,8 +89,8 @@ const aligned = computed(() => {
       <label class="lab-field"><span>Base shape</span>
         <select v-model.number="shapeIndex"><option v-for="(s, i) in SHAPES" :key="i" :value="i">{{ tuple(s) }}</option></select>
       </label>
-      <label class="lab-field"><span>Slice dimension</span>
-        <select v-model.number="dim"><option v-for="(_, d) in base.shape" :key="d" :value="d">{{ d }}</option></select>
+      <label class="lab-field"><span>Slice dimension of the base tensor</span>
+        <select v-model.number="dim"><option v-for="(n, d) in base.shape" :key="d" :value="d">{{ d }} (size {{ n }})</option></select>
       </label>
       <label class="lab-field"><span>start</span><input v-model.number="start" type="number" min="0" :max="base.shape[dim] - 1" /></label>
       <label class="lab-field"><span>end (not included)</span><input v-model.number="end" type="number" min="1" :max="base.shape[dim]" /></label>
@@ -100,6 +100,9 @@ const aligned = computed(() => {
       <button type="button" class="lab-button" :aria-pressed="swapped" :disabled="rank < 2" @click="swapped = !swapped">Transpose last two dimensions</button>
       <button type="button" class="lab-button" @click="swapped = false; fullRange()">Reset view</button>
     </div>
+    <p v-if="swapped && rank >= 2" data-testid="slice-order">
+      The slice is applied to the base tensor first, then the transpose swaps the last two dimensions: base dimension {{ rank - 2 }} is view dimension {{ rank - 1 }}, and base dimension {{ rank - 1 }} is view dimension {{ rank - 2 }}.
+    </p>
     <p v-if="!result.ok" class="lab-error" role="alert">{{ result.error }}. The base tensor is shown instead.</p>
     <div class="lab-split">
       <div>

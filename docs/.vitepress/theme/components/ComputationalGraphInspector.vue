@@ -7,12 +7,20 @@ import GraphView from './GraphView.vue'
 import SnapshotPicker from './SnapshotPicker.vue'
 
 type InspectorStage = 'A' | 'B' | 'C'
+const props = withDefaults(
+  defineProps<{
+    /** Offer only these stages, for a lesson that comes before gradients are taught. */
+    stages?: InspectorStage[]
+  }>(),
+  { stages: () => ['A', 'B', 'C'] },
+)
 const uid = useId()
 const { example, snapshot, errors, openFile } = useSnapshot()
-const stage = ref<InspectorStage>('A')
+const first = (): InspectorStage => props.stages[0] ?? 'A'
+const stage = ref<InspectorStage>(first())
 const selected = ref<string | null>(null)
 watch(snapshot, () => {
-  stage.value = 'A'
+  stage.value = first()
   selected.value = null
 })
 
@@ -31,11 +39,12 @@ const detail = computed(() => snapshot.value?.nodes.find((n) => n.id === selecte
 const detailInputs = computed(() =>
   detail.value?.inputs.map((id) => `${id} = ${formatNumber(snapshot.value?.nodes.find((n) => n.id === id)?.value ?? NaN)}`).join(', '),
 )
-const STAGES: readonly { id: InspectorStage; title: string }[] = [
+const ALL_STAGES: readonly { id: InspectorStage; title: string }[] = [
   { id: 'A', title: 'A: Forward values' },
   { id: 'B', title: 'B: Gradient fields' },
   { id: 'C', title: 'C: Seed the output' },
 ]
+const STAGES = computed(() => ALL_STAGES.filter((s) => props.stages.includes(s.id)))
 </script>
 
 <template>

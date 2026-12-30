@@ -7,9 +7,14 @@
  * Home and End move between cells. In "toggle" mode a click, Enter or Space
  * switches a pixel between 0 and 1 (focus alone changes nothing). In "select"
  * mode focusing or clicking a cell selects it.
+ *
+ * Cell text is fitted to the measured cell width (fitCellText), so a large
+ * value reads 9e6 rather than a clipped "00000". The full value is the
+ * cell's accessible name and tooltip.
  */
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { Grid } from '../lib/convolution.ts'
+import { fitCellText, fullCellText } from '../lib/controls.ts'
 
 const props = withDefaults(
   defineProps<{
@@ -21,9 +26,8 @@ const props = withDefaults(
     marked?: ReadonlySet<string>
     /** Selected real cell (select mode). */
     current?: readonly [number, number] | null
-    format?: (v: number) => string
   }>(),
-  { padding: 0, marked: () => new Set<string>(), current: null, format: (v: number) => String(v) },
+  { padding: 0, marked: () => new Set<string>(), current: null },
 )
 const emit = defineEmits<{ toggle: [row: number, column: number]; select: [row: number, column: number] }>()
 
@@ -46,6 +50,33 @@ const cells = computed<Cell[]>(() => {
   }
   return out
 })
+
+// ----- fitting the text ----------------------------------------------------
+/** Characters that fit in one cell; 5 until the grid has been measured. */
+const maxChars = ref(5)
+const root = ref<HTMLElement | null>(null)
+let observer: ResizeObserver | undefined
+function measure(): void {
+  const grid = root.value
+  const cell = grid?.querySelector<HTMLElement>('.vg-cell')
+  if (!grid || !cell) return
+  const font = Number.parseFloat(getComputedStyle(cell).fontSize) || 11
+  // Monospace digits are about 0.6 em wide; keep 3 px for the border.
+  maxChars.value = Math.max(1, Math.floor((cell.getBoundingClientRect().width - 3) / (font * 0.6)))
+}
+onMounted(() => {
+  measure()
+  observer = new ResizeObserver(measure)
+  if (root.value) observer.observe(root.value)
+})
+onBeforeUnmount(() => observer?.disconnect())
+watch(side, () => requestAnimationFrame(measure))
+const text = (v: number): string => fitCellText(v, maxChars.value)
+/** Cell style: the magnitude tint, and a smaller font when even the shortest form is too long (-4e-2 in a 4-character cell). */
+function cellStyle(v: number): Record<string, string> {
+  const length = text(v).length
+  return length > maxChars.value ? { ...tint(v), '--fit': (maxChars.value / length).toFixed(3) } : tint(v)
+}
 
 const active = ref(0)
 const indexOf = (r: number, c: number): number => r * columns.value + c
@@ -99,7 +130,7 @@ function tint(v: number): Record<string, string> {
 
 <template>
   <div
-    class="vg" role="group" :aria-label="`${label} (arrow keys move between cells)`"
+    ref="root" class="vg" role="group" :aria-label="`${label} (arrow keys move between cells)`"
     :style="{ gridTemplateColumns: `repeat(${side}, minmax(0, 1fr))`, maxWidth: `${side * 2.4}rem` }"
   >
     <template v-for="cell in cells" :key="cell.key">
@@ -107,13 +138,14 @@ function tint(v: number): Record<string, string> {
         v-if="cell.real" type="button" class="vg-cell"
         :ref="(el) => { if (el) buttons.set(indexOf(cell.r, cell.c), el as HTMLButtonElement) }"
         :class="{ 'vg-marked': marked.has(cell.key), 'vg-current': isCurrent(cell), 'vg-nan': !Number.isFinite(cell.v) }"
-        :style="tint(cell.v)"
+        :style="cellStyle(cell.v)"
         :tabindex="indexOf(cell.r, cell.c) === active ? 0 : -1"
         :aria-pressed="mode === 'toggle' ? cell.v !== 0 : undefined"
         :aria-current="mode === 'select' && isCurrent(cell) ? 'true' : undefined"
-        :aria-label="`${label} row ${cell.r}, column ${cell.c}: ${format(cell.v)}`"
+        :aria-label="`${label} row ${cell.r}, column ${cell.c}: ${fullCellText(cell.v)}`"
+        :title="fullCellText(cell.v)"
         @click="onClick(cell)" @focus="onFocus(cell)" @keydown="move($event, cell.r, cell.c)"
-      >{{ format(cell.v) }}</button>
+      >{{ text(cell.v) }}</button>
       <span v-else class="vg-cell vg-pad" :class="{ 'vg-marked': marked.has(cell.key) }" aria-hidden="true">0</span>
     </template>
   </div>
@@ -124,7 +156,7 @@ function tint(v: number): Record<string, string> {
 .vg-cell {
   display: flex; align-items: center; justify-content: center; aspect-ratio: 1; min-width: 0; padding: 0;
   border: 1px solid var(--vp-c-divider); border-radius: 3px; background: var(--vp-c-bg);
-  font-family: var(--vp-font-family-mono); font-size: 0.7rem; line-height: 1; color: var(--vp-c-text-1);
+  font-family: var(--vp-font-family-mono); font-size: calc(0.7rem * var(--fit, 1)); line-height: 1; color: var(--vp-c-text-1);
   overflow: hidden; transition: background 150ms;
 }
 /* Padding: dashed, muted and not a button, so it reads as "not data" without colour. */
@@ -132,5 +164,5 @@ function tint(v: number): Record<string, string> {
 .vg-marked { box-shadow: inset 0 0 0 2px var(--deriva-viz-tangent); font-weight: 700; }
 .vg-current { outline: 2px solid var(--deriva-viz-point); outline-offset: 0; font-weight: 700; }
 .vg-nan { color: var(--vp-c-danger-1); }
-@media (max-width: 520px) { .vg-cell { font-size: 0.62rem; } }
+@media (max-width: 520px) { .vg-cell { font-size: calc(0.62rem * var(--fit, 1)); } }
 </style>

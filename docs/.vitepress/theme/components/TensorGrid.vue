@@ -12,6 +12,8 @@ const blocks = computed(() => {
   return Array.from({ length: all.length / size }, (_, b) => all.slice(b * size, (b + 1) * size))
 })
 
+// Selection follows a click or keyboard focus, never the mouse pointer
+// alone: hovering only previews a cell (see .tg-cell:hover).
 // Roving tabindex: one cell per grid is in the tab order; arrow keys, Home
 // and End move between cells. A 4 x 3 grid is one tab stop, not twelve.
 const blockSize = computed(() => blocks.value[0]?.length ?? 0)
@@ -50,7 +52,6 @@ function moveFrom(event: KeyboardEvent, from: number): void {
           :class="{ 'tg-on': marked === offsetOf(view, index) }" :aria-label="`index [${index.join(', ')}], memory ${offsetOf(view, index)}`"
           @click="emit('pick', offsetOf(view, index), index)"
           @focus="active = b * blockSize + j; emit('pick', offsetOf(view, index), index)"
-          @mouseenter="emit('pick', offsetOf(view, index), index)"
           @keydown="moveFrom($event, b * blockSize + j)"
         >{{ offsetOf(view, index) }}</button>
       </div>
@@ -63,5 +64,6 @@ function moveFrom(event: KeyboardEvent, from: number): void {
 .tg-name { font-family: var(--vp-font-family-mono); color: var(--vp-c-text-2); }
 .tg-grid { display: grid; gap: 2px; width: max-content; }
 .tg-cell { height: 2.1rem; border: 1px solid var(--vp-c-divider); border-radius: 4px; background: var(--vp-c-bg); font-family: var(--vp-font-family-mono); color: var(--vp-c-text-1); }
+.tg-cell:hover:not(.tg-on) { border-color: var(--vp-c-brand-1); }
 .tg-on { border: 2px solid var(--deriva-viz-point); background: var(--vp-c-brand-soft); font-weight: 700; }
 </style>

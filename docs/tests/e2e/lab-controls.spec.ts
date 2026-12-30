@@ -74,6 +74,17 @@ test.describe('Derivative Explorer', () => {
     await expect(page.getByRole('alert')).toContainText('at most 100')
   })
 
+  test('a typed x far outside the domain of √x keeps the curve in view without errors', async ({ page, consoleProblems }) => {
+    void consoleProblems
+    await page.locator('figure select').first().selectOption('sqrt')
+    for (const x of ['-50', '-100']) {
+      await typeValue(page, 'Point x', x)
+      await expect(page.getByLabel('Point x', { exact: true })).toHaveValue(x)
+      await expect(page.locator('figure svg [d*="NaN"], figure svg [y1="NaN"], figure svg [x1="NaN"], figure svg [cy="NaN"]')).toHaveCount(0)
+      await expect(page.locator('figure svg path.dx-curve')).not.toHaveCount(0)
+    }
+  })
+
   test('Enter and blur on unedited text keep a long typed value', async ({ page, consoleProblems }) => {
     void consoleProblems
     const h = page.getByLabel('Step h', { exact: true })
@@ -168,6 +179,185 @@ test.describe('Convolution Explorer', () => {
     await expect(page.getByRole('alert')).toContainText('between -1e6 and 1e6')
     await expect(page.locator('.lab-panel').first()).toContainText('sum = 4')
     // The map's values stay finite (the error message itself mentions Infinity).
-    await expect(page.getByRole('group', { name: /^Feature map/ })).not.toContainText('Infinity')
+    await expect(page.getByRole('group', { name: /^Feature map/ })).not.toContainText(/Infinity|∞/)
   })
+})
+
+test('Gradient Explorer pins a diverged point to the plot edge and says it left the plot', async ({ page, consoleProblems }) => {
+  void consoleProblems
+  await open(page, '/visual-lab/gradient-explorer')
+  const figure = page.locator('figure.lab').first()
+  await typeValue(page, 'Learning rate η', '0.4')
+  const step = figure.getByRole('button', { name: 'Step', exact: true })
+  await step.focus()
+  for (let i = 0; i < 40; i += 1) await page.keyboard.press('Enter')
+  await expect(figure.getByTestId('left-plot')).toBeVisible()
+  await expect(figure.getByTestId('left-plot')).toContainText('left the plot')
+  await expect(figure.locator('p[aria-live]')).toContainText('left the plot')
+  // The marker stays inside the plot area, so it is visible and focusable.
+  const point = figure.locator('circle[role="button"]')
+  await expect(point).toHaveAttribute('aria-label', /outside the plot/)
+  const [cx, cy] = await point.evaluate((c) => [Number(c.getAttribute('cx')), Number(c.getAttribute('cy'))])
+  expect(cx).toBeGreaterThanOrEqual(44)
+  expect(cx).toBeLessThanOrEqual(600 - 12)
+  expect(cy).toBeGreaterThanOrEqual(12)
+  expect(cy).toBeLessThanOrEqual(430 - 32)
+  // Step stops applying but keeps keyboard focus.
+  await expect(step).toHaveAttribute('aria-disabled', 'true')
+  await expect(step).toBeFocused()
+  // Reset brings the point back inside the plot.
+  await figure.getByRole('button', { name: 'Reset' }).click()
+  await expect(figure.getByTestId('left-plot')).toHaveCount(0)
+})
+
+test.describe('tensor grids select on click or keyboard, never on hover', () => {
+  test('the view grid', async ({ page, consoleProblems }) => {
+    void consoleProblems
+    await open(page, '/visual-lab/tensor-explorer')
+    const figure = page.locator('figure.lab').first()
+    const grid = figure.getByRole('group', { name: /^View elements/ })
+    const element = figure.locator('table').first().locator('tr').last()
+    await grid.getByRole('button', { name: 'index [2, 1], memory 9' }).click()
+    await expect(element).toContainText('element [2, 1]')
+    await grid.getByRole('button', { name: 'index [0, 3], memory 3' }).hover()
+    await grid.getByRole('button', { name: 'index [1, 2], memory 6' }).hover()
+    await expect(element).toContainText('element [2, 1]')
+    // Keyboard moves the selection.
+    await grid.getByRole('button', { name: 'index [2, 1], memory 9' }).focus()
+    await page.keyboard.press('ArrowRight')
+    await expect(element).toContainText('element [2, 2]')
+  })
+
+  test('the broadcasting result grid', async ({ page, consoleProblems }) => {
+    void consoleProblems
+    await open(page, '/visual-lab/tensor-explorer')
+    const figure = page.locator('figure.lab').first()
+    const result = figure.getByRole('group', { name: /^Result/ })
+    const reads = figure.locator('p').filter({ hasText: /Result element \[/ })
+    await result.getByRole('button', { name: 'index [2, 3], memory 11' }).click()
+    await expect(reads).toContainText('[2, 3]')
+    await result.getByRole('button', { name: 'index [0, 0], memory 0' }).hover()
+    await expect(reads).toContainText('[2, 3]')
+  })
+
+  test('the slice dimension is labelled as a dimension of the base tensor', async ({ page, consoleProblems }) => {
+    void consoleProblems
+    await open(page, '/visual-lab/tensor-explorer')
+    const figure = page.locator('figure.lab').first()
+    await expect(figure.getByRole('combobox', { name: 'Slice dimension of the base tensor' })).toBeVisible()
+    await figure.getByRole('button', { name: 'Transpose last two dimensions' }).click()
+    await expect(figure.getByTestId('slice-order')).toContainText('applied to the base tensor first')
+  })
+})
+
+test.describe('Play keeps keyboard focus when it reaches the end', () => {
+  const playButton = (page: import('@playwright/test').Page) => page.locator('figure.lab').first().getByRole('button', { name: /^(Play|Pause)$/ })
+  async function playToEnd(page: import('@playwright/test').Page): Promise<void> {
+    const play = playButton(page)
+    await play.focus()
+    await page.keyboard.press('Enter')
+    await expect(play).toHaveText('Pause')
+    await expect(play).toHaveAttribute('aria-disabled', 'true', { timeout: 20_000 })
+    await expect(play).toHaveText('Play')
+    await expect(play).toBeFocused()
+    // A further press does nothing.
+    await page.keyboard.press('Enter')
+    await expect(play).toHaveText('Play')
+  }
+  async function pressNext(page: import('@playwright/test').Page, times: number): Promise<void> {
+    const next = page.locator('figure.lab').first().getByRole('button', { name: 'Next' })
+    await next.focus()
+    for (let i = 0; i < times; i += 1) await page.keyboard.press('Enter')
+  }
+
+  test('CPU/GPU Execution Inspector', async ({ page, consoleProblems }) => {
+    void consoleProblems
+    await open(page, '/visual-lab/cpu-gpu-execution-inspector')
+    await pressNext(page, 3)
+    await playToEnd(page)
+  })
+
+  test('Backpropagation Animator', async ({ page, consoleProblems }) => {
+    void consoleProblems
+    await open(page, '/visual-lab/backpropagation-animator')
+    await expect(page.locator('figure.lab svg').first()).toBeVisible()
+    await pressNext(page, 4)
+    await playToEnd(page)
+  })
+
+  test('Convolution Explorer', async ({ page, consoleProblems }) => {
+    void consoleProblems
+    await open(page, '/visual-lab/convolution-explorer')
+    await pressNext(page, 33)
+    await playToEnd(page)
+  })
+
+  test('Gradient Explorer', async ({ page, consoleProblems }) => {
+    void consoleProblems
+    await open(page, '/visual-lab/gradient-explorer')
+    await typeValue(page, 'Learning rate η', '0.4')
+    await playToEnd(page)
+  })
+
+  test('Neural Network Playground', async ({ page, consoleProblems }) => {
+    void consoleProblems
+    await open(page, '/visual-lab/neural-network-playground')
+    const hundred = page.getByRole('button', { name: '100 steps' })
+    for (let i = 0; i < 29; i += 1) await hundred.click()
+    await expect(page.locator('p').filter({ hasText: /Step \d+: loss/ })).toContainText('Step 2900:')
+    await playToEnd(page)
+  })
+})
+
+test('Backpropagation Animator hides playback for a snapshot with no backward steps', async ({ page, consoleProblems }) => {
+  void consoleProblems
+  await open(page, '/visual-lab/backpropagation-animator')
+  const figure = page.locator('figure.lab').first()
+  await expect(figure.getByRole('group', { name: 'Playback' })).toBeVisible()
+  const snapshot = {
+    format: 'deriva-graph-snapshot', version: 1, graph_id: 'd = (a * b) + a', stage: 'forward',
+    nodes: [
+      { id: 'a', op: 'input', label: 'a', inputs: [], value: 2, grad: null },
+      { id: 'b', op: 'input', label: 'b', inputs: [], value: 3, grad: null },
+      { id: 'n0', op: 'mul', label: '×', inputs: ['a', 'b'], value: 6, grad: null },
+      { id: 'd', op: 'add', label: '+', inputs: ['n0', 'a'], value: 8, grad: null },
+    ],
+    steps: [], metadata: { source: 'test' },
+  }
+  await figure.locator('input[type=file]').setInputFiles({ name: 'forward.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(snapshot)) })
+  await expect(figure).toContainText('This snapshot has no backward steps')
+  await expect(figure.getByRole('group', { name: 'Playback' })).toHaveCount(0)
+  await expect(figure).not.toContainText('Step 0 of 0')
+  await expect(figure).not.toContainText('Press Next')
+})
+
+test('Convolution Explorer fits large values into their cells and keeps the full value', async ({ page, consoleProblems }) => {
+  void consoleProblems
+  await open(page, '/visual-lab/convolution-explorer')
+  const figure = page.locator('figure.lab').first()
+  for (let i = 0; i < 9; i += 1) {
+    const box = figure.locator('.cx-weight').nth(i)
+    await box.fill('1e6')
+    await box.press('Enter')
+  }
+  await figure.getByRole('combobox', { name: /^Padding/ }).selectOption('2')
+  const map = figure.getByRole('group', { name: /^Feature map/ })
+  await expect(map.getByRole('button', { name: /: 9000000$/ }).first()).toHaveText('9e6')
+  await expect(map.getByRole('button', { name: /: 9000000$/ }).first()).toHaveAttribute('title', '9000000')
+  const clipped = (): Promise<(string | null)[]> =>
+    figure.locator('.vg-cell').evaluateAll((cells) => cells.filter((c) => c.scrollWidth > c.clientWidth + 1).map((c) => c.textContent))
+  expect(await clipped()).toEqual([])
+  // Small negative values have no short form; they shrink instead of clipping, and never read as 0.
+  for (const weight of ['-0.04', '-0.004']) {
+    for (let i = 0; i < 9; i += 1) {
+      const box = figure.locator('.cx-weight').nth(i)
+      await box.fill(weight)
+      await box.press('Enter')
+    }
+    await expect(map.getByRole('button', { name: /: -0\./ }).first()).toBeVisible()
+    const falseZeros = await map.getByRole('button').evaluateAll((cells) =>
+      cells.filter((c) => Number(c.getAttribute('aria-label')?.split(': ').pop()) !== 0 && c.textContent?.trim() === '0').length)
+    expect(falseZeros).toBe(0)
+    expect(await clipped()).toEqual([])
+  }
 })

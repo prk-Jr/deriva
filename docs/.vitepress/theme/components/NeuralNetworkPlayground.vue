@@ -6,6 +6,18 @@ import { DEFAULTS, accuracy, createNetwork, loss, makeDataset, predict, trainSte
 import { usePlayer } from '../lib/use-player.ts'
 import NumberControl from './NumberControl.vue'
 
+const props = withDefaults(
+  defineProps<{
+    /**
+     * "network" shows only the seeded, untrained network and its predictions,
+     * for a lesson that comes before training and the loss are taught.
+     * "full" adds the learning rate, training buttons and the loss curve.
+     */
+    reveal?: 'network' | 'full'
+  }>(),
+  { reveal: 'full' },
+)
+const training = computed(() => props.reveal === 'full')
 const uid = useId()
 const dataset = ref<DatasetId>('xor')
 const hidden = ref<number>(DEFAULTS.hidden)
@@ -16,6 +28,8 @@ const network = shallowRef(createNetwork(hidden.value, seed.value))
 const losses = shallowRef<readonly number[]>([loss(network.value, data.value)])
 const steps = computed(() => losses.value.length - 1)
 const MAX_STEPS = 3000
+/** No further training applies. Buttons use aria-disabled, so keyboard focus stays on them. */
+const finished = computed(() => steps.value >= MAX_STEPS)
 
 function train(count: number): boolean {
   let net = network.value
@@ -84,18 +98,21 @@ const current = computed(() => losses.value[losses.value.length - 1])
         <select v-model="dataset"><option value="xor">XOR (4 points)</option><option value="rings">Disc and ring (80 points)</option></select>
       </label>
       <label class="lab-field"><span>hidden units = <output>{{ hidden }}</output></span><input v-model.number="hidden" type="range" min="1" max="8" step="1" aria-label="Hidden units" /></label>
-      <NumberControl v-model="rate" label="Learning rate" scale="log" :min="-2" :max="1" :typed-max="100" />
+      <NumberControl v-if="training" v-model="rate" label="Learning rate" scale="log" :min="-2" :max="1" :typed-max="100" />
       <label class="lab-field"><span>seed</span>
         <select v-model.number="seed"><option v-for="s in 5" :key="s" :value="s">{{ s }}</option></select>
       </label>
     </div>
-    <div class="lab-buttons">
-      <button type="button" class="lab-button" :disabled="steps >= MAX_STEPS" @click="pause(); train(1)">Step</button>
-      <button type="button" class="lab-button" :disabled="steps >= MAX_STEPS" @click="pause(); train(100)">100 steps</button>
-      <button type="button" class="lab-button" :disabled="!playing && steps >= MAX_STEPS" @click="toggle">{{ playing ? 'Pause' : 'Play' }}</button>
+    <div v-if="training" class="lab-buttons">
+      <button type="button" class="lab-button" :aria-disabled="finished" @click="finished || (pause(), train(1))">Step</button>
+      <button type="button" class="lab-button" :aria-disabled="finished" @click="finished || (pause(), train(100))">100 steps</button>
+      <button type="button" class="lab-button" :aria-disabled="!playing && finished" @click="!playing && finished || toggle()">{{ playing ? 'Pause' : 'Play' }}</button>
       <button type="button" class="lab-button" @click="reset">Reset</button>
     </div>
-    <p :aria-live="playing ? 'off' : 'polite'">
+    <p v-if="!training" aria-live="polite">
+      Seeded, untrained weights (seed {{ seed }}): the network classifies <span class="lab-mono">{{ Math.round(accuracy(network, data) * data.length) }}/{{ data.length }}</span> points correctly.
+    </p>
+    <p v-else :aria-live="playing ? 'off' : 'polite'">
       Step {{ steps }}: loss <span class="lab-mono">{{ current.toFixed(5) }}</span>, correctly classified <span class="lab-mono">{{ Math.round(accuracy(network, data) * data.length) }}/{{ data.length }}</span>.
       <template v-if="steps >= MAX_STEPS">The playground stops at {{ MAX_STEPS }} steps.</template>
     </p>
@@ -126,7 +143,7 @@ const current = computed(() => losses.value[losses.value.length - 1])
         </svg>
         <div class="lab-legend"><span style="--key: var(--lab-class1)">positive weight (solid)</span><span style="--key: var(--lab-class0)">negative weight (dashed)</span></div>
       </div>
-      <div>
+      <div v-if="training">
         <p class="lab-heading">Loss</p>
         <svg :viewBox="`0 0 ${CW} ${CH}`" role="img" :aria-label="`Loss curve, currently ${formatNumber(current)} after ${steps} steps`">
           <rect :width="CW" :height="CH" rx="8" class="lab-bg" />
@@ -137,7 +154,10 @@ const current = computed(() => losses.value[losses.value.length - 1])
         </svg>
       </div>
     </div>
-    <figcaption :id="`${uid}-c`">
+    <figcaption v-if="!training" :id="`${uid}-c`">
+      The seeded weights before any training. Changing a setting rebuilds the network from its seed, so the same seed always gives the same weights. The decision map shows the rounded class the network predicts; a fainter colour means the prediction is closer to 0.5.
+    </figcaption>
+    <figcaption v-else :id="`${uid}-c`">
       Full-batch gradient descent on the mean binary cross-entropy. Changing any setting starts again from the seeded weights, so every run can be repeated. The decision map shows the rounded class; a fainter colour means the prediction is closer to 0.5.
     </figcaption>
   </figure>

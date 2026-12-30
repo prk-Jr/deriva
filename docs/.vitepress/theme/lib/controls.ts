@@ -32,6 +32,41 @@ export function formatControlValue(value: number, significant = 4): string {
   return `${trimmed}e${Number(exponent)}`
 }
 
+/**
+ * Text for a small grid cell that holds at most `maxChars` characters.
+ *
+ * The preferred form keeps two decimals (one from 10 up), as in 0.25 or
+ * 12.5. If that is too long, decimals are dropped (492.5 becomes 493), then
+ * an exponent form with fewer digits is used (9000000 becomes 9e6). A
+ * non-zero value is never shown as 0: 0.004 becomes 4e-3. When nothing fits,
+ * the shortest exponent form is returned. Infinities use the ∞ sign.
+ */
+export function fitCellText(value: number, maxChars: number): string {
+  if (Number.isNaN(value)) return 'NaN'
+  if (!Number.isFinite(value)) return value > 0 ? '∞' : '-∞'
+  const fits = (s: string): boolean => s.length <= maxChars
+  const fixed = (decimals: number): string => String(Number(value.toFixed(decimals)) + 0)
+  const preferred = Math.abs(value) >= 10 ? 1 : 2
+  for (let d = preferred; d >= 0; d -= 1) {
+    const s = fixed(d)
+    if (value !== 0 && Number(s) === 0) break
+    if (fits(s)) return s
+  }
+  let shortest = ''
+  for (let digits = 3; digits >= 1; digits -= 1) {
+    const [mantissa, exponent] = value.toExponential(digits - 1).split('e')
+    const trimmed = mantissa.includes('.') ? mantissa.replace(/\.?0+$/, '') : mantissa
+    shortest = `${trimmed}e${Number(exponent)}`
+    if (fits(shortest)) return shortest
+  }
+  return shortest
+}
+
+/** The full value of a cell for its accessible name and tooltip: up to 12 significant digits. */
+export function fullCellText(value: number): string {
+  return Number.isFinite(value) ? String(Number(value.toPrecision(12)) + 0) : String(value)
+}
+
 /** Number of slider positions for a log slider from 10^minExp to 10^maxExp. */
 export function logStopCount(minExp: number, maxExp: number): number {
   return (maxExp - minExp) * 9 + 1

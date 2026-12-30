@@ -1,7 +1,7 @@
 /** Tests for the CPU/GPU execution model. */
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { buildTimeline, partition, type Frame, type ModelConfig } from './execution-model.ts'
+import { buildTimeline, launchTail, partition, type Frame, type ModelConfig } from './execution-model.ts'
 
 const texts = (frame: Frame, label: RegExp): string[] =>
   (frame.rows.find((r) => label.test(r.label))?.cells ?? []).map((c) => c.text)
@@ -51,14 +51,36 @@ describe('timelines', () => {
     assert.equal(count('gpu'), 2)
   })
 
-  it('a block of 8 sums with 3 tree steps and the last block idles its spare threads', () => {
+  it('a block of 8 sums with 3 tree steps and spare threads load 0 instead of idling', () => {
     const frames = buildTimeline({ device: 'gpu', operation: 'reduction', elements: 10, workers: 8 })
     const steps = frames.filter((f) => f.title.startsWith('Tree step'))
     assert.deepEqual(steps.map((f) => f.title), ['Tree step: stride 4', 'Tree step: stride 2', 'Tree step: stride 1'])
     assert.deepEqual(texts(steps[0], /^Block 0/), ['6', '8', '10', '12', '', '', '', ''])
     const load = frames.find((f) => f.title.startsWith('Load')) as Frame
-    assert.equal(load.rows.flatMap((r) => r.cells).filter((c) => c.state === 'idle').length, 6)
+    const loaded = load.rows.filter((r) => r.place === 'worker').flatMap((r) => r.cells)
+    assert.equal(loaded.length, 16)
+    assert.ok(loaded.every((c) => c.state === 'active'))
+    assert.deepEqual(texts(load, /^Block 1/), ['9', '10', '0', '0', '0', '0', '0', '0'])
+    const states = (f: Frame): string[] => f.rows.filter((r) => r.place === 'worker').flatMap((r) => r.cells.map((c) => c.state))
+    assert.ok(frames.every((f) => !states(f).includes('idle')), 'no reduction frame draws a thread idle')
     assert.deepEqual(texts(last(frames), /Host memory: block sums/), ['36', '19'])
+  })
+
+  it('the launch frame tells element-wise tail threads to skip and reduction tail threads to load 0', () => {
+    const launch = (operation: 'elementwise' | 'reduction', elements: number): string =>
+      (buildTimeline({ device: 'gpu', operation, elements, workers: 8 }).find((f) => f.title.startsWith('Launch')) as Frame).detail
+    assert.match(launch('elementwise', 10), /index is 10 or more must skip reading and writing/)
+    assert.doesNotMatch(launch('reduction', 10), /skip|no work/)
+    assert.match(launch('reduction', 10), /load 0, the identity of \+, and reach every barrier/)
+    assert.match(launch('reduction', 16), /every thread has an element/)
+    assert.equal(launchTail({ operation: 'elementwise', elements: 1, workers: 1 }, 1), 'Here every thread has an element.')
+  })
+
+  it('element-wise tail threads stay idle while they compute', () => {
+    const frames = buildTimeline({ device: 'gpu', operation: 'elementwise', elements: 10, workers: 8 })
+    const compute = frames.find((f) => f.phase === 'compute') as Frame
+    const block1 = compute.rows.find((r) => /^Block 1/.test(r.label))?.cells ?? []
+    assert.deepEqual(block1.map((c) => c.state), ['active', 'active', 'idle', 'idle', 'idle', 'idle', 'idle', 'idle'])
   })
 
   it('earlier frames are not changed by later ones', () => {

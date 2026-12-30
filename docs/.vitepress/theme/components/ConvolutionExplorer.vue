@@ -174,12 +174,6 @@ const selectedValue = computed(() => grid.value[sel.value[0]]?.[sel.value[1]] ??
 const columns = computed(() => selectionColumns(g.value, sel.value[0], sel.value[1]))
 
 // ----- display ---------------------------------------------------------------
-/** Short text for a grid cell: at most two decimals. */
-function cellText(v: number): string {
-  if (!Number.isFinite(v)) return String(v)
-  const rounded = Math.abs(v) >= 10 ? Number(v.toFixed(1)) : Number(v.toFixed(2))
-  return String(rounded + 0)
-}
 const paren = (v: number): string => (v < 0 ? `(${show(v)})` : show(v))
 const span = (a: number, b: number): string => (a === b ? `${a}` : `${a}–${b}`)
 const regionText = computed(() => {
@@ -219,7 +213,7 @@ const summary = computed(() => {
         <p class="lab-heading">Input, 8 × 8 (press a pixel to switch it between 0 and 1)</p>
         <ValueGrid
           :values="image" label="Input pixel" mode="toggle" :padding="padding" :marked="inputMarked"
-          :format="cellText" @toggle="togglePixel"
+          @toggle="togglePixel"
         />
         <p v-if="padding > 0" class="cx-note">Dashed cells are padding: zeros added around the image, not data.</p>
       </div>
@@ -258,7 +252,7 @@ const summary = computed(() => {
     <div class="lab-buttons" role="group" aria-label="Sliding window">
       <button type="button" class="lab-button" :aria-disabled="position === 0" @click="position === 0 || go(0)">Restart</button>
       <button type="button" class="lab-button" :aria-disabled="position === 0" @click="position === 0 || go(position - 1)">Previous</button>
-      <button type="button" class="lab-button" :disabled="!playing && position >= total - 1" @click="playing ? pause() : play()">{{ playing ? 'Pause' : 'Play' }}</button>
+      <button type="button" class="lab-button" :aria-disabled="!playing && position >= total - 1" @click="playing ? pause() : position >= total - 1 || play()">{{ playing ? 'Pause' : 'Play' }}</button>
       <button type="button" class="lab-button" :aria-disabled="position >= total - 1" @click="position >= total - 1 || go(position + 1)">Next</button>
     </div>
     <p class="cx-note">Position {{ position + 1 }} of {{ total }} ({{ stage === 'pool' ? 'pooled output' : 'feature map' }}).</p>
@@ -270,7 +264,7 @@ const summary = computed(() => {
       <div>
         <p class="lab-heading">Feature map, {{ g.outHeight }} × {{ g.outWidth }}</p>
         <ValueGrid
-          :values="map" label="Feature map" mode="select" :current="mapCurrent" :marked="mapMarked" :format="cellText"
+          :values="map" label="Feature map" mode="select" :current="mapCurrent" :marked="mapMarked"
           @select="(r, c) => select('map', r, c)"
         />
       </div>
@@ -316,7 +310,7 @@ const summary = computed(() => {
       <div v-if="pooled" class="lab-split">
         <div>
           <p class="lab-heading">Pooled output, {{ pooled.length }} × {{ pooled[0]?.length ?? 0 }}</p>
-          <ValueGrid :values="pooled" label="Pooled output" mode="select" :current="poolCurrent" :format="cellText" @select="(r, c) => select('pool', r, c)" />
+          <ValueGrid :values="pooled" label="Pooled output" mode="select" :current="poolCurrent" @select="(r, c) => select('pool', r, c)" />
         </div>
         <div class="lab-panel">
           <template v-if="stage === 'pool'">

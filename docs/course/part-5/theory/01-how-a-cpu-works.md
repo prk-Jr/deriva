@@ -54,7 +54,7 @@ The tensor wrapper must first respect logical order. A transposed or broadcast t
 
 ## 4. Inspect at the right level {#inspect}
 
-Open the [CPU/GPU Execution Inspector](/visual-lab/cpu-gpu-execution-inspector). Select CPU and element-wise work, then begin with one worker. Trace one element from input to its output. The diagram assigns work; it does not show real instructions, caches, registers or measured execution. Keep its values visible as you later add workers. The [sequential lesson](../implementation/01-sequential-tensor-operations) supplies the runnable reference; correctness comes before changing execution strategy.
+Open the [CPU/GPU Execution Inspector](/visual-lab/cpu-gpu-execution-inspector). Select CPU and element-wise work, then begin with one worker. Trace one element from input to its output. The diagram assigns work; it does not show real instructions, caches, registers or measured execution. Changing any control restarts the diagram from its first step, so write down the one-worker outputs before you add workers, then check that every run with more workers ends with the same values. The [sequential lesson](../implementation/01-sequential-tensor-operations) supplies the runnable reference; correctness comes before changing execution strategy.
 
 <CpuGpuExecutionInspector cpu-only />
 

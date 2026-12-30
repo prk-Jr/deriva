@@ -11,15 +11,17 @@
  *   - "full":     adds the tangent, the exact derivative, the central
  *                 difference and the error of each estimate.
  */
-import { computed, onBeforeUnmount, ref, useId, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import {
   EXAMPLE_FUNCTIONS,
   centralDifference,
+  compactTick,
   findFunction,
   forwardDifference,
   lineAcross,
   niceTicks,
   sampleCurve,
+  viewWindow,
   type Estimate,
   type Point,
 } from '../lib/finite-difference.ts'
@@ -73,19 +75,18 @@ const central = computed<Estimate>(() => centralDifference(fn.value.f, x.value, 
 
 // ----- view window -----------------------------------------------------
 // The window depends only on the function, so axes stay still while the
-// learner drags x or h. A typed x outside the function's usual range widens
-// the window to include it.
+// learner drags x or h. A typed x just outside the function's usual range
+// widens the window; one far outside gets a window centred on it, so the
+// y-range fits the curve near the point (see viewWindow).
 const view = computed(() => {
-  const lo = Math.min(fn.value.xRange[0], x.value)
-  const hi = Math.max(fn.value.xRange[1], x.value)
-  const pad = (hi - lo) * 0.08
-  const xMin = lo - pad
-  const xMax = hi + pad
+  const [xMin, xMax] = viewWindow(fn.value.xRange, x.value, Number.isFinite(fn.value.f(x.value)))
   const ys = sampleCurve(fn.value.f, xMin, xMax, 200)
     .flat()
     .map((p) => p.y)
-  let yMin = Math.min(...ys)
-  let yMax = Math.max(...ys)
+    .filter(Number.isFinite)
+  // An empty window (no defined point) still needs a finite y-range.
+  let yMin = ys.length ? Math.min(...ys) : -1
+  let yMax = ys.length ? Math.max(...ys) : 1
   if (yMax - yMin < 1e-9) {
     yMin -= 1
     yMax += 1
@@ -96,15 +97,33 @@ const view = computed(() => {
 
 const W = 640
 const H = 400
-const M = { left: 44, right: 16, top: 16, bottom: 32 }
+const xTicks = computed(() => niceTicks(view.value.xMin, view.value.xMax, 8))
+const yTicks = computed(() => niceTicks(view.value.yMin, view.value.yMax, 6))
+/** Phones enlarge the axis labels (see the style block), so the margin must grow with them. */
+const narrow = ref(false)
+onMounted(() => {
+  const query = window.matchMedia('(max-width: 520px)')
+  const update = (): void => { narrow.value = query.matches }
+  update()
+  query.addEventListener('change', update)
+  onBeforeUnmount(() => query.removeEventListener('change', update))
+})
+/** The left margin fits the longest y label (monospace digits are about 0.62 em wide). */
+const M = computed(() => {
+  const chars = Math.max(1, ...yTicks.value.map((t) => compactTick(t).length))
+  const font = narrow.value ? 24 : 13
+  return { left: Math.max(44, Math.ceil(chars * font * 0.62) + 14), right: 16, top: 16, bottom: 32 }
+})
 
 function sx(v: number): number {
   const { xMin, xMax } = view.value
-  return M.left + ((v - xMin) / (xMax - xMin)) * (W - M.left - M.right)
+  const m = M.value
+  return m.left + ((v - xMin) / (xMax - xMin)) * (W - m.left - m.right)
 }
 function sy(v: number): number {
   const { yMin, yMax } = view.value
-  return H - M.bottom - ((v - yMin) / (yMax - yMin)) * (H - M.top - M.bottom)
+  const m = M.value
+  return H - m.bottom - ((v - yMin) / (yMax - yMin)) * (H - m.top - m.bottom)
 }
 
 const curvePaths = computed(() =>
@@ -115,8 +134,6 @@ const curvePaths = computed(() =>
   ),
 )
 
-const xTicks = computed(() => niceTicks(view.value.xMin, view.value.xMax, 8))
-const yTicks = computed(() => niceTicks(view.value.yMin, view.value.yMax, 6))
 const xAxisY = computed(() => sy(Math.min(Math.max(0, view.value.yMin), view.value.yMax)))
 const yAxisX = computed(() => sx(Math.min(Math.max(0, view.value.xMin), view.value.xMax)))
 
@@ -235,10 +252,10 @@ const xStep = computed(() => {
         <line :x1="M.left" :x2="W - M.right" :y1="xAxisY" :y2="xAxisY" />
         <line :y1="M.top" :y2="H - M.bottom" :x1="yAxisX" :x2="yAxisX" />
         <text v-for="t in xTicks" :key="`tx${t}`" :x="sx(t)" :y="H - M.bottom + 20" text-anchor="middle">
-          {{ t }}
+          {{ compactTick(t) }}
         </text>
         <text v-for="t in yTicks" :key="`ty${t}`" :x="M.left - 8" :y="sy(t) + 4" text-anchor="end">
-          {{ t }}
+          {{ compactTick(t) }}
         </text>
       </g>
 
@@ -306,8 +323,18 @@ const xStep = computed(() => {
 
     <figcaption :id="`${uid}-caption`" class="dx-caption">
       <slot>
-        Drag the sliders. All numbers are computed in your browser with the same formulas
-        and validation rules as the Rust code you build in the implementation lesson.
+        <template v-if="reveal === 'function'">
+          Drag the slider or type a value for x. The point moves along the curve, and f(x) is
+          computed in your browser.
+        </template>
+        <template v-else-if="reveal === 'secant'">
+          Drag the sliders or type values. The forward secant joins (x, f(x)) and (x + h, f(x + h));
+          its slope is the estimate in the table.
+        </template>
+        <template v-else>
+          Drag the sliders. All numbers are computed in your browser with the same formulas
+          and validation rules as the Rust code you build in the implementation lesson.
+        </template>
       </slot>
     </figcaption>
     <p class="dx-sr" aria-live="polite">{{ summary }}</p>

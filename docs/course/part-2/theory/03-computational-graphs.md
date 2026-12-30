@@ -65,7 +65,7 @@ Computing values from leaves to root is the **forward pass**. Our engine builds 
 
 In stage A, follow the arrows into the multiplication and addition nodes. Compare their displayed values with the forward pass above.
 
-<ComputationalGraphInspector />
+<ComputationalGraphInspector :stages="['A']" />
 
 ## 3. Ownership: the problem a graph poses {#ownership}
 
