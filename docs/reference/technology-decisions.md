@@ -34,6 +34,9 @@ Every technology the course uses or has considered, its status, and the reason. 
 | `serde` with `bincode` (or similar) | Derived binary serialization | Not adopted: earlier crates' types do not derive it, the layout is documented by hand, and validation would still be written ([Saving and Loading Models, step 2](/course/part-11/implementation/02-saving-and-loading-models#l2-archive)) | If many more model kinds or fields appear |
 | A checksum (CRC-32) in model files | Detection of accidental corruption that keeps sizes valid | Not adopted ([File Formats and Versioning §5](/course/part-11/theory/03-file-formats-and-versioning#untrusted)) | Together with a format version 2 |
 | Cargo features in the umbrella crate | Optional parts, such as building without the GPU | Not adopted: the engine, needed for model files, always depends on the GPU crate | If the engine is split |
+| A public custom-operation trait in `deriva-tensor` | Operations added by other crates without reprinting the tensor files | Not adopted in Part XII. The closed `Op` enum keeps every rule in one exhaustive `match` ([Theory 1 §1](/course/part-12/theory/01-square-roots-maxima-and-gathers#t1-why)) | If later parts need many more operations |
+| Rate setters on Part IV's optimizers | Bit-exact scheduled rates | Not adopted. They would reprint three Part IV files, and step rescaling is exact up to rounding ([Theory 2 §4](/course/part-12/theory/02-learning-rate-schedules#t2-rescale)) | If an optimizer's state comes to depend on its rate |
+| Storing running statistics in model files | Saving batch-normalized models with `deriva-io` | Not adopted. Part XI's format stores parameters only ([Theory 5 §8](/course/part-12/theory/05-batch-normalization#t5-state)) | Together with a model-file format version 2 |
 
 ## Part II decisions
 

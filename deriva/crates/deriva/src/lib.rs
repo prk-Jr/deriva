@@ -16,6 +16,7 @@
 //! | [`vision`] | `deriva-vision` | convolution and pooling | IX |
 //! | [`attention`] | `deriva-attention` | attention and transformers | X |
 //! | [`io`] | `deriva-io` | data files and model files | XI |
+//! | [`train`] | `deriva-train` | schedules, clipping, dropout, batch normalization | XII |
 //!
 //! The [`prelude`] re-exports the names most programs need:
 //!
@@ -37,6 +38,7 @@ pub use deriva_gpu as gpu;
 pub use deriva_io as io;
 pub use deriva_nn as nn;
 pub use deriva_tensor as tensor;
+pub use deriva_train as train;
 pub use deriva_vision as vision;
 
 /// The types and functions most programs use, for `use deriva::prelude::*`.
@@ -58,5 +60,9 @@ pub mod prelude {
         Sequential, Sgd, SgdSettings, cross_entropy, evaluate, train_epoch,
     };
     pub use deriva_tensor::{Tensor, TensorError, Var};
+    pub use deriva_train::{
+        BatchNorm, BatchNormSettings, Dropout, LrSchedule, Mode, Phase, Schedule, Scheduled,
+        clip_gradient_norm, fit_with_mode,
+    };
     pub use deriva_vision::{AvgPool2d, Conv2d, Window};
 }

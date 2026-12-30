@@ -403,6 +403,31 @@ export const parts: readonly Part[] = [
     ],
     checkpoint: { title: 'Part XI Checkpoint', link: '/course/part-11/practice/checkpoint' },
   },
+  {
+    id: 'XII',
+    title: 'Training Better Networks',
+    release: 'After 1.0',
+    goal: 'Train deeper and more reliably: learning-rate schedules, gradient clipping, dropout with explicit training and evaluation modes, batch normalization, and three new differentiable operations, sqrt, max and gather.',
+    groups: [
+      theory(
+        { title: 'Square Roots, Maxima and Gathers', link: '/course/part-12/theory/01-square-roots-maxima-and-gathers' },
+        { title: 'Learning-Rate Schedules', link: '/course/part-12/theory/02-learning-rate-schedules' },
+        { title: 'Exploding Gradients and Clipping', link: '/course/part-12/theory/03-exploding-gradients-and-clipping' },
+        { title: 'Dropout and Training Modes', link: '/course/part-12/theory/04-dropout-and-training-modes' },
+        { title: 'Batch Normalization', link: '/course/part-12/theory/05-batch-normalization' },
+      ),
+      implementation(
+        { title: 'New Autograd Operations', link: '/course/part-12/implementation/01-new-autograd-operations' },
+        { title: 'Losses from the New Operations', link: '/course/part-12/implementation/02-losses-from-the-new-operations' },
+        { title: 'Schedules and Clipping', link: '/course/part-12/implementation/03-schedules-and-clipping' },
+        { title: 'Training Modes and Dropout', link: '/course/part-12/implementation/04-training-modes-and-dropout' },
+        { title: 'Batch Normalization in Code', link: '/course/part-12/implementation/05-batch-normalization' },
+        { title: 'Measuring the Techniques', link: '/course/part-12/implementation/06-measuring-the-techniques' },
+      ),
+      practice(exercises('Part XII Exercises', '/course/part-12/practice/exercises'), experiments('Part XII Experiments', '/course/part-12/practice/experiments')),
+    ],
+    checkpoint: { title: 'Part XII Checkpoint', link: '/course/part-12/practice/checkpoint' },
+  },
 ]
 
 export const visualLab: Section = {

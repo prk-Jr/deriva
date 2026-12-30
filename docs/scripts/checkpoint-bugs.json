@@ -557,6 +557,72 @@
           ]
         }
       }
+    },
+    {
+      "name": "Part XII (bugs A–F)",
+      "page": "course/part-12/practice/checkpoint.md",
+      "throughPart": "XII",
+      "cargoArgs": [
+        "-p",
+        "deriva-tensor",
+        "-p",
+        "deriva-train"
+      ],
+      "docTests": false,
+      "bugs": {
+        "A": {
+          "file": "crates/deriva-tensor/src/ops.rs",
+          "find": "*sum += extra;",
+          "replace": "*sum = extra;",
+          "fails": [
+            "gather_accumulates_repeated_indices_and_leaves_unused_rows_at_zero",
+            "gather_matches_finite_differences_with_repeated_indices",
+            "ops::tests::gather_copies_slices_and_scatter_add_sums_them_back"
+          ]
+        },
+        "B": {
+          "file": "crates/deriva-tensor/src/backward.rs",
+          "find": "    } else if a == b {\n        0.5\n",
+          "replace": "    } else if a == b {\n        1.0\n",
+          "fails": [
+            "maximum_splits_a_tie_in_half_and_keeps_nan_visible"
+          ]
+        },
+        "C": {
+          "file": "crates/deriva-tensor/src/backward.rs",
+          "find": "g / (2.0 * y.abs())",
+          "replace": "g / (2.0 * y)",
+          "fails": [
+            "sqrt_slope_at_zero_is_infinite_for_both_zeros_and_nan_for_a_zero_gradient"
+          ]
+        },
+        "D": {
+          "file": "crates/deriva-train/src/schedule.rs",
+          "find": "return (step + 1) as f64 / self.warmup as f64;",
+          "replace": "return step as f64 / self.warmup as f64;",
+          "fails": [
+            "the_wrapper_counts_steps_and_reports_the_factor_and_norm",
+            "warmup_rises_linearly_from_one_over_w_then_starts_the_schedule_at_zero"
+          ]
+        },
+        "E": {
+          "file": "crates/deriva-train/src/batch_norm.rs",
+          "find": ".mul_scalar(n as f64 / (n - 1) as f64);",
+          "replace": ".mul_scalar(1.0);",
+          "fails": [
+            "running_statistics_move_by_the_momentum_with_an_unbiased_variance"
+          ]
+        },
+        "F": {
+          "file": "crates/deriva-train/src/dropout.rs",
+          "find": "if random.uniform() < keep { scale } else { 0.0 }",
+          "replace": "if random.uniform() < keep { 1.0 } else { 0.0 }",
+          "fails": [
+            "the_mean_is_preserved_on_average",
+            "training_keeps_scaled_survivors_and_zeros_and_the_gradient_follows_the_mask"
+          ]
+        }
+      }
     }
   ]
 }

@@ -220,6 +220,21 @@ Part X reuses several of these letters with other meanings. Each row says which 
 | $4d^2 + 4d + 2dh + h + d$ | | Parameter numbers in one transformer block of width $d$ and MLP size $h$ | [Saving and Loading Models, step 8](/course/part-11/implementation/02-saving-and-loading-models#l2-text) |
 | $(x - \mu)/\sigma$ | "x minus mu over sigma" | Standardization with the *training* mean and deviation, stored in a tabular model file | [Loading and Validating Data §6](/course/part-11/theory/04-loading-and-validating-data#statistics-travel) |
 
+## Part XII notation
+
+| Symbol | Read as | Meaning | Introduced in |
+| --- | --- | --- | --- |
+| $\eta_t = \eta_0 f(t)$ | "eta t equals eta zero times f of t" | The learning rate at update $t$ (counted from 0), as a multiplier of the base rate | [Learning-Rate Schedules §1](/course/part-12/theory/02-learning-rate-schedules#t2-why) |
+| $\lfloor t/s\rfloor$ | "floor of t over s" | The whole number of completed blocks of $s$ steps | [Learning-Rate Schedules §2](/course/part-12/theory/02-learning-rate-schedules#t2-formulas) |
+| $\lVert g\rVert$ | "norm of g" | The global gradient norm, over every element of every parameter's gradient | [Exploding Gradients and Clipping §2](/course/part-12/theory/03-exploding-gradients-and-clipping#t3-global-norm) |
+| $g\cdot\min(1, c/\lVert g\rVert)$ | "g times the smaller of 1 and c over the norm" | Clipping by norm with limit $c$ | [Exploding Gradients and Clipping §2](/course/part-12/theory/03-exploding-gradients-and-clipping#t3-global-norm) |
+| $\mathbb{E}[\cdot]$ | "expected value of" | The average over the randomness, here over dropout masks | [Dropout and Training Modes §2](/course/part-12/theory/04-dropout-and-training-modes#t4-inverted) |
+| $m_i \in \{0, 1\}$, $1/(1-p)$ | "mask i", "one over one minus p" | A dropout mask element and the inverted-dropout scale | [Dropout and Training Modes §2](/course/part-12/theory/04-dropout-and-training-modes#t4-inverted) |
+| $\mu_j, \sigma_j^2$ | "mu j, sigma j squared" | A column's mean and variance over the batch, in batch normalization | [Batch Normalization §2](/course/part-12/theory/05-batch-normalization#t5-formula) |
+| $\hat\mu_j, \hat\sigma^2_j$ | "mu hat, sigma hat squared" | Running statistics, used in evaluation | [Batch Normalization §4](/course/part-12/theory/05-batch-normalization#t5-running) |
+| $B/(B-1)$ | "B over B minus one" | Bessel's correction | [Batch Normalization §4](/course/part-12/theory/05-batch-normalization#t5-running) |
+| $i\cdot C + y_i$ | "i times C plus y i" | The flat position of row $i$'s label entry in a $[B, C]$ matrix | [Square Roots, Maxima and Gathers §5](/course/part-12/theory/01-square-roots-maxima-and-gathers#t1-pick) |
+
 ## Reading tips
 
 - Mathematicians use single letters for brevity. Programmers would write `step` where maths writes $h$. Translating each symbol into words is the fastest way to read a formula.

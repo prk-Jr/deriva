@@ -146,6 +146,14 @@ next:
 - **Related.** [Directed acyclic graph](/glossary/d-f#directed-acyclic-graph).
 - **Introduced in.** [Part VII theory](/course/part-7/theory/02-dynamic-vs-static-computational-graphs#ordered-plan).
 
+### Orphan rule
+
+- **Definition.** Rust's rule that a crate may implement a trait for a type only if it defines the trait or the type.
+- **Intuition.** No two crates can give conflicting answers to the same question.
+- **Programming.** `deriva-train` may write `impl RescalableRate for deriva_nn::Sgd {}` because it owns `RescalableRate`.
+- **Related.** [Marker trait](/glossary/g-m#marker-trait).
+- **Introduced in.** [Part XII theory](/course/part-12/theory/02-learning-rate-schedules#t2-rust).
+
 ### Output
 
 - **Definition.** The value a function produces for a given input.
@@ -393,7 +401,6 @@ next:
 - **Introduced in.** [The Transformer Block](/course/part-10/theory/06-the-transformer-block#pre-norm).
 
 ### Prelude
-[n-r]
 
 - **Definition.** A module of commonly used names meant to be imported all at once with a glob, `use crate::prelude::*`.
 - **Intuition.** The short list of things almost every program needs.
@@ -440,7 +447,6 @@ next:
 - **Introduced in.** [Part IV theory](/course/part-4/theory/09-weight-initialization#randomness).
 
 ### Public API
-[n-r]
 
 - **Definition.** Everything another crate can name and use: public items reachable through public paths, their public fields and methods, and the traits they implement.
 - **Intuition.** The promises a crate makes; everything else may change freely.
@@ -527,7 +533,6 @@ next:
 - **Introduced in.** [Computational Graphs](/course/part-2/theory/03-computational-graphs#rc).
 
 ### Re-export
-[n-r]
 
 - **Definition.** Making an item available under a second path with `pub use`, without copying it.
 - **Intuition.** A second address for the same house.
@@ -552,7 +557,6 @@ next:
 - **Introduced in.** [Convolution and Cross-Correlation](/course/part-9/theory/02-convolution#receptive-field).
 
 ### Redirection
-[n-r]
 
 - **Definition.** A shell instruction that connects one of a command's standard streams to a file or to another stream.
 - **Intuition.** Choosing where a program's output and messages go.
@@ -709,7 +713,6 @@ next:
 - **Introduced in.** [Gradient Descent](/course/implementation/03-gradient-descent#step-3-—-integration-tests).
 
 ### Round trip
-[n-r]
 
 - **Definition.** Writing a value in a format and reading it back; a format round-trips if the result equals the original.
 - **Intuition.** Out and back without change.
@@ -733,3 +736,12 @@ next:
 - **Programming.** Deriva's default.
 - **Related.** [Column-major order](/glossary/a-c#column-major-order), [stride](/glossary/s-z#stride).
 - **Introduced in.** [Memory Layout and Strides](/course/part-3/theory/03-memory-layout-and-strides#row-major).
+
+### Running statistics
+
+- **Definition.** Moving averages of batch means and variances, kept by batch normalization for use in evaluation.
+- **Intuition.** A memory of how the training data were spread.
+- **Mathematics.** $\hat\mu \leftarrow (1-m)\hat\mu + m\mu_B$, and likewise for the variance with Bessel's correction.
+- **Programming.** `deriva_train::RunningStats`, a shared handle with `snapshot` and `restore`. It is not in `parameters()`.
+- **Related.** [Batch normalization](/glossary/a-c#batch-normalization), [Bessel's correction](/glossary/a-c#bessel-s-correction).
+- **Introduced in.** [Part XII theory](/course/part-12/theory/05-batch-normalization#t5-running).

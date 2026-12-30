@@ -1,6 +1,6 @@
 # Deriva — handoff for the next session
 
-**Checkpoint:** 2026-12-29, after Part XI (Shipping Deriva: data loading, versioned model files, the `deriva` umbrella crate and the `deriva` command-line program for all three model types), 21 figures for the theory pages of Parts IV–X (#53), and before them Parts IX and X, four Part VIII experiments, GPU backends beyond Metal and the Convolution and Attention Explorers (#45–#52). All eleven parts and the Visual Laboratory's ten instruments are available at [prk-jr.github.io/deriva](https://prk-jr.github.io/deriva/).
+**Checkpoint:** 2026-12-30, after Part XII (Training Better Networks: new `sqrt`, `max` and `gather` operations, learning-rate schedules, gradient clipping, dropout with training modes and batch normalization), the Visual Lab learner walkthrough and its fixes (#57), and Part XI (Shipping Deriva: data loading, versioned model files, the `deriva` umbrella crate and the `deriva` command-line program for all three model types), 21 figures for the theory pages of Parts IV–X (#53), and before them Parts IX and X, four Part VIII experiments, GPU backends beyond Metal and the Convolution and Attention Explorers (#45–#52). All twelve parts and the Visual Laboratory's ten instruments are available at [prk-jr.github.io/deriva](https://prk-jr.github.io/deriva/).
 
 This file lets a new Claude Code thread, or OpenAI Codex, continue without the previous conversation. It adds no rules of its own. The guardrails below are collected from `AGENTS.md`, `PRD.md`, `authoring/SPEC.md` and decisions the owner made during the work, with their source given.
 
@@ -10,19 +10,19 @@ This file lets a new Claude Code thread, or OpenAI Codex, continue without the p
 
 ## 1. State at this checkpoint
 
-Figures measured on the Part XI branch (2026-12-29). Earlier records remain in `PROJECT_STATUS.md`.
+Figures measured on the Part XII branch (2026-12-30). Earlier records remain in `PROJECT_STATUS.md`.
 
 | Check | Result |
 | --- | --- |
-| `cd docs && npm test` | 176 passed, 0 failed |
-| Pages build and link check with `DOCS_BASE=/deriva/` | 225 HTML pages, 60,705 checked links, zero problems |
-| `npm run test:e2e` (Playwright) | 606 tests listed in 6 files: every built page once in the light theme (status, console, TeX, overflow and axe WCAG 2.2 AA), plus key pages and instruments in both themes |
+| `cd docs && npm test` | 189 passed, 0 failed |
+| Pages build and link check with `DOCS_BASE=/deriva/` | 239 HTML pages, 67,812 checked links, zero problems |
+| `npm run test:e2e` (Playwright) | 662 tests listed in 6 files: every built page once in the light theme (status, console, TeX, overflow and axe WCAG 2.2 AA), plus key pages and instruments in both themes |
 | `npm run check:external` (weekly CI) | 158 external URLs: 140 ok, 0 broken, 18 refused by publishers (not counted as failures) |
 | Learner walkthroughs | Every implementation lesson of Parts I–X, and every practice page, followed literally from an empty folder or a per-part snapshot, including the Metal tests on Apple M3; every command, recorded output and test count matched (fixes in #38 and #39). Part XI had an independent review that re-ran its commands and outputs, but no separate learner walkthrough yet |
-| Cumulative I–XI replay (`verify:code`, macOS, 2026-12-29) | 63 lesson files, 83 final outputs and 22 milestone outputs (21 milestones) matched; Linux CI runs the same replay and compares every output not marked `Output of (macOS)` |
-| `verify:practice` | 14 practice pages with code verified |
+| Cumulative I–XII replay (`verify:code`, macOS, 2026-12-30) | 69 lesson files, 93 final outputs and 26 milestone outputs matched; Linux CI runs the same replay and compares every output not marked `Output of (macOS)` |
+| `verify:practice` | 17 practice pages with code verified |
 | Apple M3 Metal (2026-12-02 record) | 422 workspace tests passed with ignored tests enabled, including the Part VI–VIII hardware cases |
-| Curriculum | 185 of 185 items available, in eleven parts |
+| Curriculum | 199 of 199 items available, in twelve parts |
 
 Environment: macOS on Apple Silicon, Rust 1.99.1 and Node 24 locally; Ubuntu runners and Node 22 in GitHub Actions.
 
@@ -35,7 +35,7 @@ Changes reach `main` only through pull requests with signed commits; the owner m
 | `ci.yml` | Site | pull requests and pushes to `main` | `npm test`, `product:check`, build with `DOCS_BASE=/deriva/`, `check:links` |
 | `ci.yml` | Engine (fmt, clippy, tests) | pull requests and pushes to `main` | `cargo fetch --locked`, then `deriva/scripts/check.sh` |
 | `ci.yml` | Browser tests | pull requests and pushes to `main` | Playwright and axe suites in `docs/tests/e2e/` against the built site, including `every-page.spec.ts` |
-| `lessons.yml` | Verify lesson code (all parts) | pull requests, pushes to `main`, weekly and manual runs | `verify:code` for Parts I–XI on Linux, then `verify:practice` |
+| `lessons.yml` | Verify lesson code (all parts) | pull requests, pushes to `main`, weekly and manual runs | `verify:code` for Parts I–XII on Linux, then `verify:practice` |
 | `lessons.yml` | Verify checkpoint bugs (Parts I–III) | pull requests, pushes to `main`, weekly and manual runs | `checkpoints:check` |
 | `lessons.yml` | Verify lesson code on macOS (weekly) | schedule or manual dispatch | `verify:code`, comparing the `Output of (macOS):` blocks too |
 | `docs.yml` | build and deploy | pushes to `main` | `npm test`, `product:check`, build, link check, GitHub Pages deployment |
@@ -47,7 +47,7 @@ Changes reach `main` only through pull requests with signed commits; the owner m
 
 What exists:
 
-- `docs/`: the site. The course is in `docs/course/` (Part I at `theory/`, `implementation/`, `practice/`; Parts II–XI at `part-2/` through `part-11/`). The Visual Lab is in `docs/visual-lab/` with components in `docs/.vitepress/theme/`.
+- `docs/`: the site. The course is in `docs/course/` (Part I at `theory/`, `implementation/`, `practice/`; Parts II–XII at `part-2/` through `part-12/`). The Visual Lab is in `docs/visual-lab/` with components in `docs/.vitepress/theme/`.
 - `docs/.vitepress/curriculum.ts`: the single source for sidebar, roadmap and progress pages. An item with a `link` is available; without one it is Upcoming.
 - `docs/scripts/lesson-files.mjs`: the shared parser for lesson file blocks, output blocks and milestones (`lessonPlan`, `finalFiles`).
 - `docs/scripts/verify-lesson-code.mjs` (`verify:code`): extracts every complete file from the implementation lessons, in course order, into one temporary project; runs the checks after each lesson and at each milestone; diffs every `Output of:` block.
@@ -58,7 +58,7 @@ What exists:
 - `docs/scripts/check-external-links.mjs` (`check:external`): every external URL and `#anchor` in the Markdown, weekly in `links.yml`.
 - `docs/tests/e2e/`: Playwright smoke, lab-control, progress, accessibility (axe), embedded-instrument and every-page tests. `E2E_PORT` (default 4173) lets two runs share a machine.
 - `docs/glossary/`: five section pages (`a-c` … `s-z`); the index redirects old `/glossary/#term` links.
-- `research/decisions/0001–0024`: decision records.
+- `research/decisions/0001–0025`: decision records.
 - `.github/release/`: the release archive README, release notes template, smoke test and third-party licence script used by `release.yml`.
 - Part IV evidence: `authoring/work/additions/part-4/{COMPLETION,REPORT,REVIEW,implementation-evidence,mutation-evidence,coordinator-evidence}.md` plus raw captures (git-ignored). Preserve these for the final review.
 - Part V evidence: `authoring/work/additions/part-5/` includes completion/review, runtime/mutation logs, benchmark raw/derived data and explicit source/binary provenance limitations (git-ignored). Preserve it.
@@ -117,6 +117,8 @@ All 11 Part VIII manifest pages are available. Its experiments keep the current 
 **Part VII is complete.** The forward graph runs supported operations over the CPU reference, Part V kernels or checked Metal `f32` kernels. CPU `f64` training dispatch selects only the forward matmul and both backward products. Model archives contain the architecture and parameters. A fresh optimizer starts a different continuation in the demonstrated Adam fixture. See [decision 0014](../research/decisions/0014-systems-execution.md).
 
 **Part XI is complete.** It turns the course's engine into a usable product: four theory pages (crates and API surfaces, command-line programs, file formats and versioning, loading and validating data), five implementation lessons and practice pages. It adds three crates, so the product has twelve: `deriva-io` (CSV, image and text loaders, and a versioned `DRVAIO` model container), `deriva` (an umbrella crate with a prelude) and `deriva-cli` (the `deriva` binary with `train-tabular`, `predict-tabular`, `make-shapes`, `train-images`, `predict-images`, `train-text`, `generate` and `inspect`; exit codes 0, 1 and 2). Model files are size-checked and their shapes capped before anything is allocated. An independent review found nine problems, including a training run piped to `head` that exited 0 without saving its model; all nine were fixed in the lessons and re-verified. See [decision 0023](../research/decisions/0023-shipping-deriva.md).
+
+**Part XII is complete.** Five theory pages, six implementation lessons and practice pages. Its first lesson reprints `deriva-tensor`'s `ops.rs`, `autograd.rs` and `backward.rs` from Part VII with additions only (`sqrt`, `maximum`, `max_axis`, `gather`, `scatter_add`, `Var::set_grad`); this is the first part since Part VII to replace tensor files, approved by the owner. The new crate `deriva-train` adds schedules (applied by rescaling each optimizer step, so no Part IV file changes), global-norm clipping, a shared training/evaluation mode, inverted dropout and batch normalization; the umbrella crate exports it. Its experiments each reproduce the earlier part's published numbers before comparing anything. See [decision 0025](../research/decisions/0025-training-better-networks.md).
 
 **Implementation depth.** Explain the reasons for each file's primitives and libraries and give concrete trade-offs for alternatives. The 13 audited Part IV/V implementation lessons have been revised to the Part VI standard. The independent review checked all 66 complete-file appearances and verified all 105 fences against originals authenticated by the archived SHA-256 manifest.
 

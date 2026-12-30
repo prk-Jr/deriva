@@ -18,6 +18,7 @@ deriva-gpu = { path = "../deriva-gpu" }
 deriva-io = { path = "../deriva-io" }
 deriva-nn = { path = "../deriva-nn" }
 deriva-tensor = { path = "../deriva-tensor" }
+deriva-train = { path = "../deriva-train" }
 deriva-vision = { path = "../deriva-vision" }
 
 [lints]

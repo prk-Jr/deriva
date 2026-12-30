@@ -52,7 +52,7 @@ Every topic in Deriva follows the same eight steps, so you always know what come
 
 ## What you will build
 
-Deriva, a deep-learning engine in twelve Rust crates. Each part of the course adds one, and Part XI adds three that turn the engine into a product; the finished product is in the repository's [`deriva/`](https://github.com/prk-Jr/deriva/tree/main/deriva) folder.
+Deriva, a deep-learning engine in thirteen Rust crates. Each part of the course adds one, Part XI adds three that turn the engine into a product, and Part XII adds better training; the finished product is in the repository's [`deriva/`](https://github.com/prk-Jr/deriva/tree/main/deriva) folder.
 
 | Crate | What it does | Part |
 | --- | --- | --- |
@@ -66,6 +66,7 @@ Deriva, a deep-learning engine in twelve Rust crates. Each part of the course ad
 | `deriva-vision` | Convolution from a constant patch-selection matrix, pooling, and an MLP-versus-CNN capstone | [IX](/course/part-9/implementation/01-patches-as-a-matrix) |
 | `deriva-attention` | Embeddings, masked scaled dot-product attention, a transformer block and a character language model | [X](/course/part-10/implementation/01-tokens-and-embeddings) |
 | `deriva-io`, `deriva`, `deriva-cli` | Data and model files for all three model types, one crate to depend on, and the `deriva` command-line program | [XI](/course/part-11/implementation/01-loading-data) |
+| `deriva-train` | Learning-rate schedules, gradient clipping, dropout with training modes, and batch normalization, on new `sqrt`, `max` and `gather` operations | [XII](/course/part-12/implementation/01-new-autograd-operations) |
 
 ## What exists today
 

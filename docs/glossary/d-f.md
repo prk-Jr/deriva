@@ -83,7 +83,6 @@ next:
 - **Introduced in.** [Part IV theory](/course/part-4/theory/01-what-is-a-neuron#layer-preview).
 
 ### Dependency graph
-[d-f]
 
 - **Definition.** The directed graph whose nodes are crates and whose edges point from each crate to the crates it depends on.
 - **Intuition.** Who needs whom; Cargo builds the crates nobody else waits for last.
@@ -214,13 +213,21 @@ next:
 - **Related.** [Vector](/glossary/s-z#vector), [norm](/glossary/n-r#norm).
 - **Introduced in.** [Gradients](/course/theory/05-gradients#vectors).
 
+### Drop guard
+
+- **Definition.** A value whose destructor (`Drop`) undoes a temporary change, so the change is undone on every way out of a scope, including early returns and panics.
+- **Intuition.** A promise kept by the language rather than by remembering to call cleanup code.
+- **Programming.** `Mode::training(f)` stores the previous phase in a `Restore` guard. Part VII's `RestoreKernel` does the same for the matmul kernel.
+- **Related.** [Interior mutability](/glossary/g-m#interior-mutability), [Training mode](/glossary/s-z#training-mode).
+- **Introduced in.** [Part XII theory](/course/part-12/theory/04-dropout-and-training-modes#t4-rust).
+
 ### Dropout
 
 - **Definition.** A regularization technique that randomly removes activation contributions during training.
 - **Intuition.** Require a model to work with changing subsets of its signals.
 - **Mathematics.** Training-time sampling needs a corresponding inference convention.
-- **Programming.** Discussed only; this part has no train/eval mode for dropout.
-- **Related.** [Regularization](/glossary/n-r#regularization).
+- **Programming.** Part IV discusses it only. `deriva_train::Dropout` (Part XII) implements inverted dropout with an explicit [training mode](/glossary/s-z#training-mode).
+- **Related.** [Regularization](/glossary/n-r#regularization), [Inverted dropout](/glossary/g-m#inverted-dropout).
 - **Introduced in.** [Part IV theory](/course/part-4/theory/08-overfitting-and-regularization#alternatives).
 
 ### Dual number
@@ -341,6 +348,14 @@ next:
 - **Related.** [Result](/glossary/n-r#result).
 - **Introduced in.** [Gradients](/course/theory/05-gradients#error-source).
 
+### Evaluation mode
+
+- **Definition.** The phase in which mode-dependent layers behave deterministically for prediction: dropout passes values through, and batch normalization uses its running statistics without changing them.
+- **Intuition.** Use the model, don't train it.
+- **Programming.** `Phase::Eval`. A new `deriva_train::Mode` starts in it, and `Mode::evaluating(f)` runs `f` in it.
+- **Related.** [Training mode](/glossary/s-z#training-mode), [Dropout](/glossary/d-f#dropout), [Batch normalization](/glossary/a-c#batch-normalization).
+- **Introduced in.** [Part XII theory](/course/part-12/theory/04-dropout-and-training-modes#t4-mode).
+
 ### Evaluation trace
 
 - **Definition.** The list of primitive operations a program performs, with values. Also called a Wengert list.
@@ -357,7 +372,6 @@ next:
 - **Introduced in.** [Part VII theory](/course/part-7/theory/01-execution-engines#engine-roles).
 
 ### Exit status
-[d-f]
 
 - **Definition.** The small integer a process returns to whoever started it when it ends.
 - **Intuition.** A one-number answer to "did it work?": 0 for yes.
@@ -390,7 +404,6 @@ next:
 - **Introduced in.** [Numerical vs Symbolic vs Automatic Differentiation](/course/part-2/theory/02-numerical-vs-symbolic-vs-automatic-differentiation#expression-swell).
 
 ### Fail fast
-[d-f]
 
 - **Definition.** Stopping at the first problem and reporting it, instead of continuing or collecting every problem.
 - **Intuition.** Fix the first error, which often causes the rest, then run again.
@@ -458,7 +471,6 @@ next:
 - **Introduced in.** [Part IV theory](/course/part-4/theory/04-layers-and-networks#architecture).
 
 ### File header
-[d-f]
 
 - **Definition.** Fixed fields at the start of a file that identify its family, layout version and contents before any payload.
 - **Intuition.** The label on the box, read before opening it.
@@ -507,7 +519,6 @@ next:
 - **Introduced in.** [Matrix Multiplication](/course/part-3/theory/08-matrix-multiplication#cost).
 
 ### Format version
-[d-f]
 
 - **Definition.** A number stored in a file that selects how the rest of it is to be interpreted, including computation details the file does not store.
 - **Intuition.** The edition of the rulebook the file was written with.
@@ -516,7 +527,6 @@ next:
 - **Introduced in.** [Part XI theory](/course/part-11/theory/03-file-formats-and-versioning#version-meaning).
 
 ### Forward compatibility
-[d-f]
 
 - **Definition.** The property that an older reader can read, or at least safely reject, data written by newer writers.
 - **Intuition.** Old programs must not misread new files.

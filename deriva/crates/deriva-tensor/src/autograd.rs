@@ -103,6 +103,25 @@ impl Var {
         self.node.grad.replace(None);
     }
 
+    /// Replaces the accumulated gradient, for example to clip it before an
+    /// optimizer step.
+    ///
+    /// # Errors
+    ///
+    /// [`TensorError::ShapeMismatch`] unless `grad` has this variable's shape.
+    pub fn set_grad(&self, grad: Tensor) -> Result<(), TensorError> {
+        let shape = self.shape();
+        if grad.shape() != shape {
+            return Err(TensorError::ShapeMismatch {
+                op: "set_grad",
+                left: shape,
+                right: grad.shape().to_vec(),
+            });
+        }
+        self.node.grad.replace(Some(grad.to_contiguous()));
+        Ok(())
+    }
+
     /// Replaces a leaf's value, for example after an optimizer step.
     ///
     /// Graphs built earlier keep the values they were computed with.
@@ -252,6 +271,62 @@ impl Var {
     pub fn relu(&self) -> Var {
         let x = self.value();
         Self::computed(x.relu(), Op::Relu(x), self.alone())
+    }
+
+    /// The square root of every element. Its slope `1 / (2 sqrt(x))` is
+    /// infinite at 0 (also for `-0.0`) and NaN for negative elements.
+    pub fn sqrt(&self) -> Var {
+        let value = self.value().sqrt();
+        Self::computed(value.clone(), Op::Sqrt(value), self.alone())
+    }
+
+    /// The larger of each pair of matching elements, with broadcasting. At a
+    /// tie each side receives half of the gradient.
+    ///
+    /// # Errors
+    ///
+    /// As [`Tensor::maximum`].
+    pub fn maximum(&self, other: &Var) -> Result<Var, TensorError> {
+        let (a, b) = (self.value(), other.value());
+        let value = a.maximum(&b)?;
+        Ok(Self::computed(value, Op::Maximum(a, b), self.and(other)))
+    }
+
+    /// The maximum along one axis. `keep_dim` leaves that axis with length 1.
+    /// The gradient goes to the largest element of each lane; `k` tied
+    /// largest elements receive `1/k` of it each.
+    ///
+    /// # Errors
+    ///
+    /// As [`Tensor::max_axis`].
+    pub fn max_axis(&self, axis: usize, keep_dim: bool) -> Result<Var, TensorError> {
+        let x = self.value();
+        let kept = x.max_axis(axis, true)?;
+        let value = if keep_dim {
+            kept.clone()
+        } else {
+            let mut shape = x.shape().to_vec();
+            shape.remove(axis);
+            kept.reshape(&shape)?
+        };
+        Ok(Self::computed(
+            value,
+            Op::MaxAxis(x, kept, axis),
+            self.alone(),
+        ))
+    }
+
+    /// The slices at `indices` along `axis`, in that order; see
+    /// [`Tensor::gather`]. The gradient of a slice chosen several times is the
+    /// sum of the gradients of its copies.
+    ///
+    /// # Errors
+    ///
+    /// As [`Tensor::gather`].
+    pub fn gather(&self, axis: usize, indices: &[usize]) -> Result<Var, TensorError> {
+        let value = self.value().gather(axis, indices)?;
+        let op = Op::Gather(axis, indices.to_vec());
+        Ok(Self::computed(value, op, self.alone()))
     }
 
     /// The sum of all elements, as a scalar.

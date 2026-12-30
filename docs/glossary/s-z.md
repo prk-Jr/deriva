@@ -59,6 +59,15 @@ next: false
 - **Related.** [Attention](/glossary/a-c#attention).
 - **Introduced in.** [Attention](/course/part-10/theory/03-attention#scaling).
 
+### Scatter-add
+
+- **Definition.** The operation that adds slices of one tensor into chosen positions of a zero tensor, accumulating where positions repeat. It is the backward pass of gather.
+- **Intuition.** Send each gradient back to the row it was copied from, adding where several copies came from one row.
+- **Mathematics.** $\partial L/\partial X_r = \sum_{k: \text{idx}_k = r} G_k$.
+- **Programming.** `Tensor::scatter_add(axis, &indices, &shape)`, used by `Op::Gather`'s rule.
+- **Related.** [Gather](/glossary/g-m#gather).
+- **Introduced in.** [Part XII theory](/course/part-12/theory/01-square-roots-maxima-and-gathers#t1-gather).
+
 ### Scoped kernel selection
 
 - **Definition.** A temporary choice of kernel confined to a Rust call scope.
@@ -125,7 +134,6 @@ next: false
 - **Introduced in.** [Attention](/course/part-10/theory/03-attention#soft-lookup).
 
 ### Semantic versioning
-[s-z]
 
 - **Definition.** A versioning scheme MAJOR.MINOR.PATCH in which MAJOR changes for incompatible API changes, MINOR for compatible additions and PATCH for compatible fixes.
 - **Intuition.** The version number tells you whether upgrading can break your code.
@@ -352,7 +360,6 @@ next: false
 - **Introduced in.** [Evaluating on Held-Out Data](/course/part-8/research-foundations/held-out-evaluation#heldout-granularity).
 
 ### Standard error stream
-[s-z]
 
 - **Definition.** Stream 2 of a process (often just "standard error"; not the statistical [standard error](/glossary/s-z#standard-error)), for messages about the run such as errors and summaries.
 - **Intuition.** The channel for people, kept apart from the results.
@@ -361,7 +368,6 @@ next: false
 - **Introduced in.** [Part XI theory](/course/part-11/theory/02-command-line-programs#streams).
 
 ### Standard output stream
-[s-z]
 
 - **Definition.** Stream 1 of a process, for its results.
 - **Intuition.** What you would save to a file or pipe to the next program.
@@ -393,6 +399,15 @@ next: false
 - **Mathematics.** For a nonzero Euclidean gradient, its unit direction gives the maximum directional derivative $\lVert\nabla f\rVert$. At a zero gradient every directional derivative vanishes for differentiable $f$.
 - **Related.** [Gradient](/glossary/g-m#gradient), [directional derivative](/glossary/d-f#directional-derivative).
 - **Introduced in.** [Gradients](/course/theory/05-gradients#steepest-ascent).
+
+### Step decay
+
+- **Definition.** A learning-rate schedule that multiplies the rate by a fixed factor after every block of steps.
+- **Intuition.** Downshift at regular intervals.
+- **Mathematics.** $f(t) = \gamma^{\lfloor t/s\rfloor}$.
+- **Programming.** `Schedule::Step { every, gamma }`.
+- **Related.** [Learning-rate schedule](/glossary/g-m#learning-rate-schedule), [Cosine annealing](/glossary/a-c#cosine-annealing).
+- **Introduced in.** [Part XII theory](/course/part-12/theory/02-learning-rate-schedules#t2-formulas).
 
 ### Step size
 
@@ -428,7 +443,6 @@ next: false
 - **Introduced in.** [Evaluating on Held-Out Data](/course/part-8/research-foundations/held-out-evaluation#heldout-stratification).
 
 ### Strict validation
-[s-z]
 
 - **Definition.** Accepting exactly what a format allows and rejecting everything else, instead of skipping or repairing input.
 - **Intuition.** A wrong row is reported, never quietly dropped or guessed.
@@ -460,7 +474,6 @@ next: false
 - **Introduced in.** [Gradient Descent](/course/implementation/03-gradient-descent#step-2-—-the-implementation-descent-rs).
 
 ### Subcommand
-[s-z]
 
 - **Definition.** The first argument of a program that does several related things, selecting which one.
 - **Intuition.** The verb: `cargo build`, `deriva train-text`.
@@ -625,7 +638,6 @@ next: false
 - **Introduced in.** [Part IV theory](/course/part-4/theory/07-training-and-evaluation#data-splits).
 
 ### Text normalization
-[s-z]
 
 - **Definition.** Rewriting text into a canonical form before use so that equivalent inputs give identical results.
 - **Intuition.** The same text saved by two editors should give the same tokens.
@@ -710,6 +722,14 @@ next: false
 - **Related.** [Model-only file](/glossary/g-m#model-only-file).
 - **Introduced in.** [Part VII theory](/course/part-7/theory/08-serialization#fresh-optimizer).
 
+### Training mode
+
+- **Definition.** The phase in which mode-dependent layers behave as for training: dropout drops elements, and batch normalization uses and updates batch statistics.
+- **Intuition.** The model is learning, so noise and batch effects are allowed.
+- **Programming.** `Phase::Train`, entered with `Mode::training(f)`. Part IV's `fit` cannot switch it, so `deriva_train::fit_with_mode` does.
+- **Related.** [Evaluation mode](/glossary/d-f#evaluation-mode), [Drop guard](/glossary/d-f#drop-guard).
+- **Introduced in.** [Part XII theory](/course/part-12/theory/04-dropout-and-training-modes#t4-mode).
+
 ### Training set
 
 - **Definition.** Examples used to compute gradients and fit parameters.
@@ -720,7 +740,6 @@ next: false
 - **Introduced in.** [Part IV theory](/course/part-4/theory/07-training-and-evaluation#data-splits).
 
 ### Training–serving skew {#training-serving-skew}
-[s-z]
 
 - **Definition.** A difference between how data is prepared for training and how it is prepared when the model is used.
 - **Intuition.** The model learned centimetres and is shown millimetres.
@@ -823,7 +842,6 @@ next: false
 - **Introduced in.** [Numerical Derivatives in Rust, step 5](/course/implementation/01-numerical-derivatives#step-5-—-integration-tests).
 
 ### Umbrella crate
-[s-z]
 
 - **Definition.** A crate with no code of its own that depends on several crates and re-exports them under one name.
 - **Intuition.** One dependency that brings the whole family.
@@ -891,7 +909,6 @@ next: false
 - **Introduced in.** [Gradients](/course/theory/05-gradients#vectors).
 
 ### Untrusted input
-[s-z]
 
 - **Definition.** Data whose origin or integrity cannot be relied on, so that a program must check it before acting on it.
 - **Intuition.** A file may be cut short, corrupted or crafted.
@@ -907,7 +924,6 @@ next: false
 - **Introduced in.** [The Chain Rule in Computational Graphs](/course/part-2/theory/06-the-chain-rule-in-computational-graphs#local-derivative).
 
 ### Usage error
-[s-z]
 
 - **Definition.** A mistake in a command line itself, such as an unknown option, a missing value or a wrong number of arguments.
 - **Intuition.** The program was called wrongly, so it does nothing.

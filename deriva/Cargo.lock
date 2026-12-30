@@ -269,6 +269,7 @@ dependencies = [
  "deriva-io",
  "deriva-nn",
  "deriva-tensor",
+ "deriva-train",
  "deriva-vision",
 ]
 
@@ -358,6 +359,17 @@ name = "deriva-tensor"
 version = "0.1.0"
 dependencies = [
  "deriva-core",
+]
+
+[[package]]
+name = "deriva-train"
+version = "0.1.0"
+dependencies = [
+ "deriva-attention",
+ "deriva-core",
+ "deriva-nn",
+ "deriva-tensor",
+ "deriva-vision",
 ]
 
 [[package]]
