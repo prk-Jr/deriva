@@ -15,7 +15,7 @@ Here $i_d$ is the index and $s_d$ the stride in dimension $d$. Part III, Tensor 
 ## Guided experiments
 
 1. **Index to position.** With shape $(3, 4)$, predict the position of element $[2, 1]$, then select it. You should find $0 + 2\times4 + 1\times1 = 9$. *(Compare with [what a function is](/course/theory/01-functions#_1-the-idea-a-rule-that-turns-each-input-into-exactly-one-output): one index in, one position out.)*
-2. **Transpose moves nothing.** Press Transpose. The strides change from $(4, 1)$ to $(1, 4)$, the memory cells stay where they are, and the read order becomes `0 4 8 1 …`. The view is no longer contiguous.
+2. **Transpose moves nothing.** Press Transpose. The strides change from $(4, 1)$ to $(1, 4)$, the memory cells stay where they are, and the read order becomes `0 4 8 1 …`. The view is no longer contiguous. The slice controls always refer to the dimensions of the base tensor: the slice is applied first and the transpose afterwards, so while Transpose is pressed, the last two base dimensions appear swapped in the view.
 3. **Rows against columns.** Reset. Slice dimension 0 from 1 to 3: the result is contiguous. Now slice dimension 1 from 1 to 3: it is not. Explain the difference from the read order.
 4. **Skipping.** Slice dimension 1 from 0 to 4 with step 2. Which stride changed, and by what factor?
 5. **Broadcasting.** With $(3, 1)$ and $(1, 4)$, select a result element and see which element of each operand it reads. Each stretched dimension has stride $0$.

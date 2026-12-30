@@ -46,7 +46,7 @@ watch([device, operation, elements, workers], () => go(0))
     <div class="lab-buttons" role="group" aria-label="Playback">
       <button type="button" class="lab-button" :aria-disabled="at === 0" @click="at === 0 || go(0)">Restart</button>
       <button type="button" class="lab-button" :aria-disabled="at === 0" @click="at === 0 || go(at - 1)">Previous</button>
-      <button type="button" class="lab-button" :disabled="!playing && at >= last" @click="playing ? pause() : play()">{{ playing ? 'Pause' : 'Play' }}</button>
+      <button type="button" class="lab-button" :aria-disabled="!playing && at >= last" @click="playing ? pause() : at >= last || play()">{{ playing ? 'Pause' : 'Play' }}</button>
       <button type="button" class="lab-button" :aria-disabled="at >= last" @click="at >= last || go(at + 1)">Next</button>
     </div>
     <div class="lab-panel" :aria-live="playing ? 'off' : 'polite'">

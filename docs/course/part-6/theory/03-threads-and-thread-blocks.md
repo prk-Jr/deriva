@@ -73,7 +73,7 @@ A square or folded grid can include a whole extra group on its last row. Check t
 
 For a simple map, let only invocations with `i < count` load and store. For cooperative work, such as computing sums in workgroup memory, an invocation with no input still initializes its slot to the identity value and reaches every barrier. The two strategies preserve the same logical output bound and have different participation requirements. [Workgroup barrier uniformity](./09-gpu-synchronization#uniformity) explains the difference.
 
-In the [CPU/GPU Execution Inspector](/visual-lab/cpu-gpu-execution-inspector), select GPU element-wise with 10 elements and 8 threads per block. Mark the IDs 0 through 15 and identify the six that must skip reading and writing. Switch to reduction and predict what these positions contribute.
+In the [CPU/GPU Execution Inspector](/visual-lab/cpu-gpu-execution-inspector), select GPU element-wise with 10 elements and 8 threads per block. Step to the launch frame: block 0 holds IDs 0 through 7 and block 1 holds IDs 8 through 15. Block 1 shows elements [8] and [9], then six cells marked idle: those are IDs 10 through 15, which must skip reading and writing. Then switch to reduction and, before pressing Next, predict what these six positions store in shared memory.
 
 <CpuGpuExecutionInspector />
 

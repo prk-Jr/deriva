@@ -9,7 +9,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import {
   allowedMaxima, attention, causalMask, formatEntry, fullMask, maskedSoftmax, parseEntry, rawScores, scaleScores,
-  strongestKeys, unshiftedSoftmax, weightedSum, type Matrix, type Result,
+  strongestKeys, unshiftedFailures, unshiftedSoftmax, weightedSum, type Matrix, type Result,
 } from './attention.ts'
 
 function value<T>(r: Result<T>): T {
@@ -106,6 +106,19 @@ describe('masked softmax', () => {
     close(value(maskedSoftmax(large, fullMask(1, 2))).weights, [[0.1192, 0.8808]])
     assert.ok(value(unshiftedSoftmax(large, fullMask(1, 2)))[0].every(Number.isNaN))
   })
+  it('tells overflow from underflow in the unshifted softmax', () => {
+    const scores = [[1000, 1002], [-2000, -2001], [1, 2], [-2000, 0]]
+    assert.deepEqual(value(unshiftedFailures(scores, fullMask(4, 2))), ['overflow', 'underflow', null, null])
+    // Every unshifted row that fails is NaN, and the shifted weights are finite.
+    const plain = value(unshiftedSoftmax(scores, fullMask(4, 2)))
+    assert.ok(plain[0].every(Number.isNaN) && plain[1].every(Number.isNaN))
+    assert.ok(value(maskedSoftmax(scores, fullMask(4, 2))).weights.flat().every(Number.isFinite))
+    // A masked key does not count: row 1 has one allowed key, which underflows alone.
+    assert.deepEqual(value(unshiftedFailures([[0, 5000], [-2000, 5000]], causalMask(2))), [null, 'overflow'])
+    assert.deepEqual(value(unshiftedFailures([[-2000, 5000]], [[1, 0]])), ['underflow'])
+    assert.deepEqual(value(unshiftedFailures([[NaN, 1]], fullMask(1, 2))), [null])
+  })
+
   it('makes a row NaN for a NaN or infinite score, allowed or masked, and leaves other rows alone', () => {
     const mask = causalMask(2)
     for (const bad of [NaN, Infinity, -Infinity]) {

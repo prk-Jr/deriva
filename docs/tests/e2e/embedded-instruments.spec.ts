@@ -62,3 +62,30 @@ test('the masking lesson shows attention without the sampling temperature', asyn
   await expect(figure).toContainText('Attention weights A')
   await expect(figure).not.toContainText('Temperature')
 })
+
+test('the computational graphs lesson offers stage A only; the lab page offers all three', async ({ page, consoleProblems }) => {
+  void consoleProblems
+  await open(page, '/course/part-2/theory/03-computational-graphs')
+  const lesson = page.locator('.vp-doc figure.lab').first()
+  const stages = lesson.getByRole('group', { name: 'Stage' }).getByRole('button')
+  await expect(stages).toHaveText(['A: Forward values'])
+  await expect(lesson).not.toContainText('Gradient fields')
+  await open(page, '/visual-lab/computational-graph-inspector')
+  await expect(page.locator('.vp-doc figure.lab').first().getByRole('group', { name: 'Stage' }).getByRole('button'))
+    .toHaveText(['A: Forward values', 'B: Gradient fields', 'C: Seed the output'])
+})
+
+test('the neuron lesson shows the untrained network without training or loss', async ({ page, consoleProblems }) => {
+  void consoleProblems
+  await open(page, '/course/part-4/theory/01-what-is-a-neuron')
+  const lesson = page.locator('.vp-doc figure.lab').filter({ hasText: /hidden units/i }).first()
+  await expect(lesson).toContainText('untrained')
+  await expect(lesson.getByRole('button', { name: /^(Play|Step|100 steps)$/ })).toHaveCount(0)
+  await expect(lesson.getByLabel('Learning rate', { exact: true })).toHaveCount(0)
+  await expect(lesson).not.toContainText('Loss')
+  await expect(lesson).not.toContainText('cross-entropy')
+  await open(page, '/visual-lab/neural-network-playground')
+  const full = page.locator('.vp-doc figure.lab').first()
+  await expect(full.getByRole('button', { name: 'Play' })).toBeVisible()
+  await expect(full).toContainText('Loss')
+})

@@ -31,6 +31,8 @@ function advance(): boolean {
   return true
 }
 const { playing, pause, toggle } = usePlayer(advance, 120)
+/** No further step applies. Buttons use aria-disabled, so keyboard focus stays on them. */
+const finished = computed(() => path.value.diverged || steps.value >= MAX_STEPS)
 function reset(): void {
   pause()
   steps.value = 0
@@ -89,6 +91,27 @@ const arrow = computed(() => {
 
 // ----- moving the point ------------------------------------------------
 const clamp = (v: number, [lo, hi]: readonly [number, number]): number => Math.min(hi, Math.max(lo, v))
+/** Inset of a pinned marker from the plot edge, so its outward arrowhead stays inside the figure. */
+const PIN = 10
+/**
+ * Where the current point is drawn. A point that has left the plot (after a
+ * divergent run) is pinned to the plot edge, in the direction it went.
+ */
+const marker = computed(() => {
+  const px = sx(here.value.point.x)
+  const py = sy(here.value.point.y)
+  const inside = px >= M.l && px <= W - M.r && py >= M.t && py <= H - M.b
+  if (inside) return { cx: px, cy: py, outside: false as const }
+  const cx = clamp(px, [M.l + PIN, W - M.r - PIN])
+  const cy = clamp(py, [M.t + PIN, H - M.b - PIN])
+  const dx = Math.sign(px - cx)
+  const dy = Math.sign(py - cy)
+  const angle = (Math.atan2(py - cy, px - cx) * 180) / Math.PI
+  const anchor = dx > 0 ? 'end' : dx < 0 ? 'start' : 'middle'
+  const labelX = dx === 0 ? clamp(cx, [M.l + 50, W - M.r - 50]) : cx - dx * 16
+  const labelY = dy < 0 ? cy + 26 : dy > 0 ? cy - 16 : cy + 4
+  return { cx, cy, outside: true as const, angle, anchor, labelX, labelY }
+})
 /** Drags and arrow keys round to 3 decimals; typed values (`exact`) are kept as typed. */
 function move(x: number, y: number, exact = false): void {
   reset()
@@ -145,20 +168,25 @@ const error = (e: Estimate, exact: number): string => (e.ok ? Math.abs(e.value -
         <polyline :points="pathLine" class="ge-path" />
         <circle v-for="(s, i) in path.steps.slice(-60)" :key="i" :cx="sx(s.point.x)" :cy="sy(s.point.y)" r="2.5" class="ge-dot" />
       </g>
-      <line v-if="arrow" v-bind="arrow" class="ge-arrow" :marker-end="`url(#${uid}-a)`" />
-      <circle :cx="sx(here.point.x)" :cy="sy(here.point.y)" r="9" class="ge-point" tabindex="0" role="button"
-        :aria-label="`Point at x ${formatNumber(here.point.x)}, y ${formatNumber(here.point.y)}. Drag it or use the arrow keys.`"
+      <line v-if="arrow && !marker.outside" v-bind="arrow" class="ge-arrow" :marker-end="`url(#${uid}-a)`" />
+      <g v-if="marker.outside" class="ge-left" data-testid="left-plot">
+        <path d="M0,-6L9,0L0,6z" class="ge-head" :transform="`translate(${marker.cx.toFixed(1)},${marker.cy.toFixed(1)}) rotate(${marker.angle.toFixed(1)}) translate(8,0)`" />
+        <text class="ge-left-label" :x="marker.labelX" :y="marker.labelY" :text-anchor="marker.anchor">left the plot</text>
+      </g>
+      <circle :cx="marker.cx" :cy="marker.cy" r="9" class="ge-point" :class="{ 'ge-point-out': marker.outside }" tabindex="0" role="button"
+        :aria-label="`Point at x ${formatNumber(here.point.x)}, y ${formatNumber(here.point.y)}${marker.outside ? ', outside the plot' : ''}. Drag it or use the arrow keys.`"
         @pointerdown.prevent="grab"
         @keydown.left.prevent="move(here.point.x - 0.1, here.point.y)" @keydown.right.prevent="move(here.point.x + 0.1, here.point.y)"
         @keydown.up.prevent="move(here.point.x, here.point.y + 0.1)" @keydown.down.prevent="move(here.point.x, here.point.y - 0.1)" />
     </svg>
     <div class="lab-buttons">
-      <button type="button" class="lab-button" :disabled="path.diverged || steps >= MAX_STEPS" @click="pause(); advance()">Step</button>
-      <button type="button" class="lab-button" :disabled="!playing && (path.diverged || steps >= MAX_STEPS)" @click="toggle">{{ playing ? 'Pause' : 'Play' }}</button>
+      <button type="button" class="lab-button" :aria-disabled="finished" @click="finished || (pause(), advance())">Step</button>
+      <button type="button" class="lab-button" :aria-disabled="!playing && finished" @click="!playing && finished || toggle()">{{ playing ? 'Pause' : 'Play' }}</button>
       <button type="button" class="lab-button" :aria-disabled="steps === 0" @click="steps === 0 || reset()">Reset</button>
     </div>
     <p :aria-live="playing ? 'off' : 'polite'">
       Step {{ path.steps.length - 1 }}: f = <span class="lab-mono">{{ formatNumber(here.value) }}</span>, |∇f| = <span class="lab-mono">{{ formatNumber(norm(here.grad)) }}</span>.
+      <span v-if="marker.outside">The point has left the plot; its marker is pinned to the edge, in the direction it went.{{ ' ' }}</span>
       <span v-if="path.diverged" class="lab-error">Diverged: the next point is more than a million units away or is not finite.</span>
     </p>
     <div class="lab-scroll">
@@ -171,7 +199,7 @@ const error = (e: Estimate, exact: number): string => (e.ok ? Math.abs(e.value -
       </table>
     </div>
     <figcaption :id="`${uid}-c`">
-      Darker means higher, on a logarithmic scale. Each contour line joins points with equal f. The arrow points along the gradient {{ surface.gradLabel }}, the direction of steepest increase. Its length is compressed so that small gradients stay visible. Because the two axes may be scaled differently, the arrow need not look perpendicular to the contours.
+      Stronger colour means higher, on a logarithmic scale. Each contour line joins points with equal f. The arrow points along the gradient {{ surface.gradLabel }}, the direction of steepest increase. Its length is compressed so that small gradients stay visible. Because the two axes may be scaled differently, the arrow need not look perpendicular to the contours.
     </figcaption>
   </figure>
 </template>
@@ -185,4 +213,6 @@ const error = (e: Estimate, exact: number): string => (e.ok ? Math.abs(e.value -
 .ge-head { fill: var(--deriva-viz-tangent); }
 .ge-point { fill: var(--deriva-viz-point); stroke: var(--deriva-viz-surface); stroke-width: 2; cursor: grab; touch-action: none; }
 .ge-point:focus-visible { stroke: var(--vp-c-text-1); }
+.ge-point-out { fill: var(--deriva-viz-surface); stroke: var(--deriva-viz-point); stroke-width: 2.5; stroke-dasharray: 4 3; }
+.ge-left-label { fill: var(--vp-c-text-1); font-size: 13px; font-weight: 600; paint-order: stroke; stroke: var(--deriva-viz-surface); stroke-width: 3px; }
 </style>

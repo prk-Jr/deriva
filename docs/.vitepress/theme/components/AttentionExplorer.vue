@@ -6,7 +6,7 @@
  * Part X code operation for operation.
  */
 import { computed, ref, useId, watch } from 'vue'
-import { attention, formatEntry, strongestKeys, unshiftedSoftmax } from '../lib/attention.ts'
+import { attention, formatEntry, strongestKeys, unshiftedFailures, unshiftedSoftmax } from '../lib/attention.ts'
 import MatrixInput from './MatrixInput.vue'
 import NumberControl from './NumberControl.vue'
 
@@ -94,19 +94,26 @@ const unshifted = computed(() => {
   const w = unshiftedSoftmax(steps.value.scaled, steps.value.mask)
   return w.ok ? w.value : null
 })
-/** Rows where only the unshifted weights are NaN, and the largest difference elsewhere. */
+/**
+ * Rows where only the unshifted weights are NaN, split by cause (an e^s that
+ * overflows to inf, or a row whose every e^s underflows to 0), and the
+ * largest difference elsewhere.
+ */
 const shiftReport = computed(() => {
   if (!steps.value || !unshifted.value) return null
-  const broken: number[] = []
+  const causes = unshiftedFailures(steps.value.scaled, steps.value.mask)
+  const overflow: number[] = []
+  const underflow: number[] = []
   let largest = 0
   steps.value.weights.forEach((row, i) => {
     const plain = unshifted.value![i]
     if (row.some(Number.isNaN)) return
-    if (plain.some(Number.isNaN)) broken.push(i)
+    if (plain.some(Number.isNaN)) (causes.ok && causes.value[i] === 'underflow' ? underflow : overflow).push(i)
     else row.forEach((w, j) => (largest = Math.max(largest, Math.abs(w - plain[j]))))
   })
-  return { broken, largest }
+  return { broken: overflow.length + underflow.length, overflow, underflow, largest }
 })
+const rowList = (rows: readonly number[]): string => `row${rows.length > 1 ? 's' : ''} ${rows.join(', ')}`
 
 const f = (x: number): string => formatEntry(x)
 const masked = (i: number, j: number): boolean => steps.value !== null && steps.value.mask[i][j] === 0
@@ -268,8 +275,12 @@ const summary = computed(() => {
           </div>
           <div v-if="t.id === 'exp' && shiftReport" class="ae-panel lab-panel">
             <p><strong>The shift does not change the weights.</strong> Softmax ignores a shared shift: e^(s − m) / Σ e^(s − m) = e^s / Σ e^s.</p>
-            <p v-if="shiftReport.broken.length === 0">Without the shift the weights are the same: largest difference {{ shiftReport.largest.toExponential(1) }}, rounding only.</p>
-            <p v-else>Without the shift, row {{ shiftReport.broken.join(', ') }} would be NaN: e^s overflows to inf for s above about 709.78, and inf / inf is NaN. With it the weights are finite.</p>
+            <p v-if="shiftReport.broken === 0">Without the shift the weights are the same: largest difference {{ shiftReport.largest.toExponential(1) }}, rounding only.</p>
+            <template v-else>
+              <p v-if="shiftReport.overflow.length">Without the shift, {{ rowList(shiftReport.overflow) }} would be NaN: e^s overflows to inf for s above about 709.78, and inf / inf is NaN.</p>
+              <p v-if="shiftReport.underflow.length">Without the shift, {{ rowList(shiftReport.underflow) }} would be NaN: every e^s in the row underflows to 0 for s below about −745, and 0 / 0 is NaN.</p>
+              <p>With the shift the largest exponential in each row is exactly 1, so the weights are finite.</p>
+            </template>
           </div>
           <div v-if="t.id === 'weights' && selected" class="ae-note">
             <p>{{ attendsText }}</p>

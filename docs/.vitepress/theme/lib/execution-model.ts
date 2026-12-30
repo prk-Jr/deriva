@@ -120,6 +120,20 @@ function cpuTimeline(c: ModelConfig): Frame[] {
   return frames
 }
 
+/**
+ * What the launch frame says about threads with no element. An element-wise
+ * kernel lets them skip all work; a reduction keeps them participating,
+ * because every thread of a block must reach each barrier.
+ */
+export function launchTail(c: Pick<ModelConfig, 'operation' | 'elements' | 'workers'>, blocks: number): string {
+  const spare = blocks * c.workers - c.elements
+  if (spare === 0) return 'Here every thread has an element.'
+  const who = `Threads whose index is ${c.elements} or more`
+  return c.operation === 'reduction'
+    ? `${who} have no element, but they still take part: they load 0, the identity of +, and reach every barrier.`
+    : `${who} must skip reading and writing.`
+}
+
 function gpuTimeline(c: ModelConfig): Frame[] {
   const input = inputValues(c.elements)
   const blocks = Math.ceil(c.elements / c.workers)
@@ -146,7 +160,8 @@ function gpuTimeline(c: ModelConfig): Frame[] {
           place: 'worker',
           cells: block.map((v, t): Cell => {
             const i = b * c.workers + t
-            const state = mark.worker?.(b, t) ?? (i >= c.elements ? 'idle' : 'ready')
+            // In a reduction every thread takes part, so none is drawn idle.
+            const state = mark.worker?.(b, t) ?? (i >= c.elements && !reduce ? 'idle' : 'ready')
             return { text: reduce ? (v === null ? '' : String(v)) : i < c.elements ? `[${i}]` : 'idle', state }
           }),
         })),
@@ -164,7 +179,7 @@ function gpuTimeline(c: ModelConfig): Frame[] {
   input.forEach((v, i) => { device[i] = v })
   add('transfer', 'Copy the input to device memory', 'Host to device transfer. The kernel can read only device memory.', { input: true, device: true })
   add('prepare', `Launch the kernel: ${blocks} block${blocks === 1 ? '' : 's'} of ${c.workers} threads`,
-    `Number of blocks = ceil(${c.elements} / ${c.workers}) = ${blocks}. Each thread computes its element index as block × ${c.workers} + thread. Threads whose index is ${c.elements} or more must do no work.`)
+    `Number of blocks = ceil(${c.elements} / ${c.workers}) = ${blocks}. Each thread computes its element index as block × ${c.workers} + thread. ${launchTail(c, blocks)}`)
   if (!reduce) {
     input.forEach((v, i) => { out[i] = v * 2 })
     add('compute', 'Every thread doubles one element',
@@ -174,8 +189,8 @@ function gpuTimeline(c: ModelConfig): Frame[] {
     // Threads past the end of the input contribute the identity of +, 0.
     shared.forEach((block, b) => block.forEach((_, t) => { block[t] = exists(b, t) ? input[b * c.workers + t] : 0 }))
     add('compute', 'Load one element per thread into shared memory',
-      'Each block has its own shared memory. Threads past the end of the input store 0, which does not change a sum.',
-      { device: true, worker: run }, everyInput)
+      'Each block has its own shared memory. Threads past the end of the input store 0, which does not change a sum, so every thread is active.',
+      { device: true, worker: () => 'active' }, everyInput)
     for (let stride = c.workers / 2; stride >= 1; stride /= 2) {
       for (const block of shared) {
         for (let t = 0; t < stride; t += 1) block[t] = (block[t] ?? 0) + (block[t + stride] ?? 0)

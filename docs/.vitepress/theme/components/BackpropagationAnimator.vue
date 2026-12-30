@@ -13,6 +13,8 @@ const { example, snapshot, errors, openFile } = useSnapshot()
 const done = ref(0)
 const selected = ref<string | null>(null)
 const total = computed(() => snapshot.value?.steps.length ?? 0)
+/** A loaded snapshot with no backward steps has nothing to play, so playback is hidden. */
+const playable = computed(() => !snapshot.value || total.value > 0)
 
 const { playing, play, pause } = usePlayer(() => {
   if (done.value < total.value) done.value += 1
@@ -73,13 +75,13 @@ const detail = computed(() => snapshot.value?.nodes.find((n) => n.id === selecte
   <figure class="lab" :aria-labelledby="`${uid}-c`">
     <SnapshotPicker v-model:example="example" :errors="errors" @file="openFile" />
     <p v-if="snapshot && total === 0" class="lab-error">This snapshot has no backward steps. Open it in the Computational Graph Inspector instead.</p>
-    <div class="lab-buttons" role="group" aria-label="Playback">
+    <div v-if="playable" class="lab-buttons" role="group" aria-label="Playback">
       <button type="button" class="lab-button" :aria-disabled="done === 0" @click="done === 0 || go(0)">Restart</button>
       <button type="button" class="lab-button" :aria-disabled="done === 0" @click="done === 0 || go(done - 1)">Previous</button>
-      <button type="button" class="lab-button" :disabled="!playing && done >= total" @click="playing ? pause() : play()">{{ playing ? 'Pause' : 'Play' }}</button>
+      <button type="button" class="lab-button" :aria-disabled="!playing && done >= total" @click="playing ? pause() : done >= total || play()">{{ playing ? 'Pause' : 'Play' }}</button>
       <button type="button" class="lab-button" :aria-disabled="done >= total" @click="done >= total || go(done + 1)">Next</button>
     </div>
-    <div class="lab-panel" :aria-live="playing ? 'off' : 'polite'">
+    <div v-if="playable" class="lab-panel" :aria-live="playing ? 'off' : 'polite'">
       <p><b>Step {{ done }} of {{ total }}</b></p>
       <template v-if="!step"><p>The forward values are known and every gradient is 0. Press Next to seed the output.</p></template>
       <template v-else-if="step.kind === 'seed'">

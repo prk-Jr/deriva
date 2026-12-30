@@ -134,6 +134,25 @@ export function unshiftedSoftmax(scores: Matrix, mask: Matrix): Result<number[][
   }))
 }
 
+/**
+ * Why each row of the unshifted softmax fails, or null where it works:
+ * "overflow" when an allowed e^s is Infinity (s above about 709.78), so the
+ * row divides inf by inf; "underflow" when every allowed e^s rounds to 0
+ * (s below about −745), so the row divides 0 by 0. Rows whose scores are
+ * already NaN are null: the shift cannot rescue them either.
+ */
+export type ShiftFailure = 'overflow' | 'underflow' | null
+export function unshiftedFailures(scores: Matrix, mask: Matrix): Result<ShiftFailure[]> {
+  const problem = maskProblem(scores, mask)
+  if (problem) return fail(problem)
+  return ok(scores.map((row, i): ShiftFailure => {
+    if (row.some(Number.isNaN)) return null
+    const exponentials = row.map((s, j) => Math.exp(s * mask[i][j]) * mask[i][j])
+    if (exponentials.some((e) => e === Infinity)) return 'overflow'
+    return exponentials.reduce((sum, e) => sum + e, 0) === 0 ? 'underflow' : null
+  }))
+}
+
 /** A · V: row i is Σ_j A_ij v_j, the weighted average of the value rows. */
 export function weightedSum(weights: Matrix, values: Matrix): Result<number[][]> {
   const problem = matrixProblem('the weights', weights) ?? matrixProblem('V', values)

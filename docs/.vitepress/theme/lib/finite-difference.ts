@@ -207,6 +207,41 @@ export function niceTicks(min: number, max: number, targetCount: number): number
   return ticks
 }
 
+/**
+ * A short axis label. Ordinary numbers keep their digits; very large or very
+ * small ones use at most three significant digits and an exponent without a
+ * plus sign, so 1e47 stays "1e47" rather than "1e+47" or 48 digits.
+ */
+export function compactTick(t: number): string {
+  if (t === 0 || !Number.isFinite(t)) return String(t)
+  const a = Math.abs(t)
+  if (a >= 1e-3 && a < 1e5) return String(t)
+  const [mantissa, exponent] = t.toExponential().split('e')
+  return `${Number(Number(mantissa).toPrecision(3))}e${Number(exponent)}`
+}
+
+/**
+ * The x interval to draw for a point x on a function usually shown over
+ * `usual`. Inside the usual range the window is the usual range. A point just
+ * outside widens it; a point far outside (the widened window would be more
+ * than twice as wide) gets a window of the usual width centred on it, so the
+ * curve near the point is not squashed by values far away. A point outside
+ * the domain (`defined` false) is never centred on, because the window would
+ * hold no curve at all: the widened window shows the curve and how far away
+ * the point is. 8% padding is added on both sides.
+ */
+export function viewWindow(usual: readonly [number, number], x: number, defined = true): [number, number] {
+  const span = usual[1] - usual[0]
+  let lo = Math.min(usual[0], x)
+  let hi = Math.max(usual[1], x)
+  if (defined && hi - lo > 2 * span) {
+    lo = x - span / 2
+    hi = x + span / 2
+  }
+  const pad = (hi - lo) * 0.08
+  return [lo - pad, hi + pad]
+}
+
 /** The two end points of the straight line through `point` with `slope`, across [xMin, xMax]. */
 export function lineAcross(point: Point, slope: number, xMin: number, xMax: number): [Point, Point] {
   return [
