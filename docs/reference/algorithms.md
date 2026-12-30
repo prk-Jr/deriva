@@ -141,3 +141,17 @@ Attention's score and weighting steps cost $T^2 d$ multiply-adds each per block,
 | CNN architecture planning | Walk the layer list tracking image or flat shape; check each layer, count parameters and window-matrix entries with checked arithmetic | [Saving and Loading Models, step 7](/course/part-11/implementation/02-saving-and-loading-models#l2-image) |
 | Build-then-overwrite loading | Build the architecture with throwaway weights, then `set_value` every parameter after a shape check | [Saving and Loading Models](/course/part-11/implementation/02-saving-and-loading-models#l2-rebuild) |
 | Two-stage argument parsing | Sort words into positionals and options against a grammar table, then convert values; all before any file is read | [Command-Line Programs §2](/course/part-11/theory/02-command-line-programs#usage-errors), [The Command-Line Program, step 3](/course/part-11/implementation/04-the-command-line-program#l4-args) |
+
+## Part XII algorithms
+
+| Algorithm | In one line | Where |
+| --- | --- | --- |
+| Gather and scatter-add along an axis | Move the axis to the front, copy (or add) whole slices by index, move it back; repeated indices accumulate | [Theory 1 §5](/course/part-12/theory/01-square-roots-maxima-and-gathers#t1-gather), [New Autograd Operations, step 1](/course/part-12/implementation/01-new-autograd-operations#l1-ops) |
+| Tie-sharing max gradients | Element-wise: half to each side at a tie. Along an axis: $g/k$ to each of $k$ tied maxima. NaN poisons both operands or the whole lane | [Theory 1 §3–4](/course/part-12/theory/01-square-roots-maxima-and-gathers#t1-maximum) |
+| Cross-entropy pick by gather | Flatten $[B, C]$ log-probabilities and gather positions $iC + y_i$ | [Theory 1 §5](/course/part-12/theory/01-square-roots-maxima-and-gathers#t1-pick), [Losses from the New Operations](/course/part-12/implementation/02-losses-from-the-new-operations#l2-loss) |
+| Warmup followed by step or cosine decay | $f(t) = (t+1)/W$, then the main schedule from its own step 0 | [Theory 2 §2](/course/part-12/theory/02-learning-rate-schedules#t2-formulas) |
+| Step rescaling for a scheduled rate | Step at the base rate, then $p \leftarrow p + f(p' - p)$. Exact when state never holds the rate, and skipped when $f = 1$ | [Theory 2 §4](/course/part-12/theory/02-learning-rate-schedules#t2-rescale), [Schedules and Clipping, step 4](/course/part-12/implementation/03-schedules-and-clipping#l3-scheduled) |
+| Overflow-safe global norm and clipping | Scale by the largest magnitude, take the norm, refuse non-finite values, and above the limit compute x / norm × limit (nothing overflows) | [Theory 3 §2, §5](/course/part-12/theory/03-exploding-gradients-and-clipping#t3-overflow) |
+| Inverted dropout | Keep each element with probability $1-p$ and scale by $1/(1-p)$; identity in evaluation | [Theory 4 §2](/course/part-12/theory/04-dropout-and-training-modes#t4-inverted) |
+| Batch normalization with running statistics | Column statistics in training (gradients through them), exponential moving averages with Bessel's correction, running statistics in evaluation | [Theory 5 §2–5](/course/part-12/theory/05-batch-normalization#t5-formula) |
+| Per-channel statistics on channels-first rows | Reshape `[B, C·P]` to `[B·P, C]` by reshape, swap of the last two axes and reshape; normalize columns; undo | [Theory 5 §6](/course/part-12/theory/05-batch-normalization#t5-channels) |

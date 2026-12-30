@@ -6,11 +6,11 @@ The glossary is split into five pages so that each loads quickly:
 
 | Section | Terms |
 | --- | --- |
-| [A–C](/glossary/a-c) | 111 |
-| [D–F](/glossary/d-f) | 69 |
-| [G–M](/glossary/g-m) | 108 |
-| [N–R](/glossary/n-r) | 88 |
-| [S–Z](/glossary/s-z) | 143 |
+| [A–C](/glossary/a-c) | 115 |
+| [D–F](/glossary/d-f) | 71 |
+| [G–M](/glossary/g-m) | 114 |
+| [N–R](/glossary/n-r) | 90 |
+| [S–Z](/glossary/s-z) | 146 |
 
 <script setup>
 // Links to a term on the former single glossary page (/glossary/#term) still

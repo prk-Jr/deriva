@@ -132,3 +132,12 @@ Primary sources checked for the Part VI additions on 2026-11-30.
 - W3C (24 June 2025). *Portable Network Graphics (PNG) Specification (Third Edition).* W3C Recommendation. https://www.w3.org/TR/png-3/ — §5.2 signature; §5.4 critical and ancillary chunks.
 - Rust standard library documentation: `std::env::args` (panics on non-Unicode arguments), `std::process::ExitCode`, `std::io::stdout` (line-buffered when connected to a terminal), `std::io::stderr` ("This handle is not buffered"), `std::fmt` (no locale). https://doc.rust-lang.org/std/
 - clap 4.6.10 documentation, `clap::error::Error::exit` and `exit_code` (status 2 for errors printed to stderr, 0 otherwise). https://docs.rs/clap/latest/clap/error/struct.Error.html
+
+## Part XII sources
+
+- N. Srivastava, G. Hinton, A. Krizhevsky, I. Sutskever and R. Salakhutdinov (2014). *Dropout: A Simple Way to Prevent Neural Networks from Overfitting.* Journal of Machine Learning Research 15(56):1929–1958. https://jmlr.org/papers/v15/srivastava14a.html. Abstract: "This prevents units from co-adapting too much", and at test time "a single unthinned network that has smaller weights".
+- S. Ioffe and C. Szegedy (2015). *Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift.* arXiv:1502.03167. https://arxiv.org/abs/1502.03167
+- S. Santurkar, D. Tsipras, A. Ilyas and A. Madry (2018). *How Does Batch Normalization Help Optimization?* arXiv:1805.11604. https://arxiv.org/abs/1805.11604. Abstract: "such distributional stability of layer inputs has little to do with the success of BatchNorm", and "it makes the optimization landscape significantly smoother".
+- R. Pascanu, T. Mikolov and Y. Bengio (2012). *On the difficulty of training Recurrent Neural Networks.* arXiv:1211.5063. https://arxiv.org/abs/1211.5063. Abstract: "We propose a gradient norm clipping strategy to deal with exploding gradients".
+- P. Goyal et al. (2017). *Accurate, Large Minibatch SGD: Training ImageNet in 1 Hour.* arXiv:1706.02677. https://arxiv.org/abs/1706.02677. Abstract: "a new warmup scheme that overcomes optimization challenges early in training".
+- I. Loshchilov and F. Hutter (2016). *SGDR: Stochastic Gradient Descent with Warm Restarts.* arXiv:1608.03983. https://arxiv.org/abs/1608.03983

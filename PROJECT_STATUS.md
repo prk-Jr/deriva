@@ -1,6 +1,6 @@
 # Project Status
 
-**Last updated:** 2026-12-29 (Part XI, figures for Parts IV–X, release binaries)
+**Last updated:** 2026-12-30 (Part XII, Visual Lab walkthrough fixes)
 **Continue from:** [`authoring/HANDOFF.md`](authoring/HANDOFF.md)
 
 ## Scope of this repository
@@ -24,9 +24,9 @@ Also published:
 - **Visual Laboratory:** ten instruments (Function, Derivative and Gradient explorers; Computational Graph Inspector; Backpropagation Animator; Tensor Explorer; Neural Network Playground; CPU/GPU Execution Inspector; Convolution Explorer; Attention Explorer).
 - **Learning Journey:** start, how-to-use, roadmap and progress pages, with opt-in, browser-local completion tracking and no percentages.
 - **Engineering Workshop:** every planned page, including Benchmarking, is published.
-- **Reference Library:** glossary of 519 terms, notation, Rust concepts, algorithms, technology decisions, bibliography.
+- **Reference Library:** glossary of 536 terms, notation, Rust concepts, algorithms, technology decisions, bibliography.
 - **Research Journal:** questions, experiments, findings, future investigations.
-- **Decision records:** 0001–0018.
+- **Decision records:** 0001–0025.
 
 Curriculum: **140 of 140** planned items are available.
 
@@ -292,6 +292,13 @@ An agent used every instrument and its lesson embeds as a learner would, in both
 - **Progressive reveal.** Two new props hide what a lesson has not taught yet: `:stages="['A']"` on the Computational Graph Inspector (Part II theory 3) and `reveal="network"` on the Neural Network Playground (Part IV theory 1, which shows no training or loss). The Function stage of the Derivative Explorer has its own caption.
 
 Unit tests and browser tests were added for each change.
+
+## Part XII: Training Better Networks (2026-12-30)
+
+- **Pages.** 5 theory lessons (square roots, maxima and gathers; learning-rate schedules; exploding gradients and clipping; dropout and training modes; batch normalization), 6 implementation lessons and practice pages (exercises, experiments, checkpoint with bugs A–F). Decision 0025.
+- **Code.** `deriva-tensor`'s `ops.rs`, `autograd.rs` and `backward.rs` are reprinted from Part VII with additions only: `sqrt`, `maximum`, `max_axis`, `gather`, `scatter_add` and `Var::set_grad`, each with a gradient rule and stated corner conventions. A new crate, `deriva-train`, holds a gather-based cross-entropy, step, cosine and warmup schedules, global-norm clipping, the `Scheduled` wrapper (steps at the base rate, then rescales the change, exact up to rounding), a shared training/evaluation mode handle, inverted dropout, `fit_with_mode` and batch normalization with running statistics. The umbrella crate exports it as `deriva::train`. No new third-party dependency.
+- **Experiments.** Each first reproduces the earlier part's published numbers (Part IX 0.0170 / 0.580 / 0.225 and 0.900 / 0.835, Part X 2.4545). Dropout lowered Part IX's MLP validation loss but not its accuracy over 10 seeds; schedules beat the constant rate on the Part X model (one seed); over 10 seeds, clipping kept every SGD run finite at rate 1.0 (four unclipped runs diverged) but rescued only 3 of 10 at rate 0.3, while batch norm never collapsed at 0.3 and had the best mean accuracy at every rate; batch norm in the Part IX CNN improved accuracy in all five seeds (practice). An independent review found single-seed over-claims, a wrong exercise answer and a clipping overflow; all were fixed and the E2 and E4 claims now rest on ten seeds.
+- **Verification (Apple M3).** `verify:code` for all twelve parts (69 lesson files, 93 final and 26 milestone outputs), `verify:practice` (17 pages), 48 checkpoint bugs, 51 earlier Part VII–XI outputs re-run on the Part XII snapshot, mutation testing (23 of 27 killed, 4 equivalent, plus the two survivors the review found, now killed). 17 glossary terms added.
 
 ## Known limitations and open decisions
 

@@ -1,0 +1,19 @@
+[package]
+name = "deriva-train"
+description = "Learning-rate schedules, gradient clipping, dropout, batch normalization and a gather-based loss for Deriva."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+deriva-nn = { path = "../deriva-nn" }
+deriva-tensor = { path = "../deriva-tensor" }
+
+[dev-dependencies]
+deriva-attention = { path = "../deriva-attention" }
+deriva-core = { path = "../deriva-core" }
+deriva-vision = { path = "../deriva-vision" }
+
+[lints]
+workspace = true

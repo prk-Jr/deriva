@@ -25,7 +25,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 export const docsRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-export const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI']
+export const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII']
 /** Platforms a recorded output can be tied to, mapped to `process.platform`. */
 const PLATFORMS = { macOS: 'darwin', Linux: 'linux', Windows: 'win32' }
 

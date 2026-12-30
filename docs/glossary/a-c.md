@@ -283,7 +283,6 @@ next:
 - **Introduced in.** [Backpropagation](/course/part-2/theory/07-backpropagation#algorithm).
 
 ### Backward compatibility
-[a-c]
 
 - **Definition.** The property that a newer reader can read data written by older writers.
 - **Intuition.** Upgrading the program must not make yesterday's files useless.
@@ -333,6 +332,15 @@ next:
 - **Related.** [Axis](#axis).
 - **Introduced in.** [Scalars, Vectors, Matrices and Tensors](/course/part-3/theory/01-scalars-vectors-matrices-and-tensors#tensor).
 
+### Batch normalization
+
+- **Definition.** A layer that normalizes each feature (column) of a batch to mean 0 and variance 1 over the batch's examples, then applies a learned gain and shift. In evaluation it uses running statistics instead.
+- **Intuition.** Rescale each feature by how the current batch spreads it.
+- **Mathematics.** $Y_{ij} = \gamma_j (X_{ij}-\mu_j)/\sqrt{\sigma_j^2+\varepsilon} + \beta_j$, with $\mu_j, \sigma_j^2$ taken over the rows in training and replaced by running statistics in evaluation.
+- **Programming.** `deriva_train::BatchNorm::new(features, &mode, settings)`. For images, `BatchNorm::channels(c, positions, …)` takes one set of statistics per channel over all pixels.
+- **Related.** [Layer normalization](/glossary/g-m#layer-normalization), [Running statistics](/glossary/n-r#running-statistics), [Training mode](/glossary/s-z#training-mode).
+- **Introduced in.** [Part XII theory](/course/part-12/theory/05-batch-normalization#t5-formula).
+
 ### Benchmark
 
 - **Definition.** A controlled measurement experiment with a declared workload and timing boundary.
@@ -341,6 +349,15 @@ next:
 - **Programming.** Passing timings do not establish correctness.
 - **Related.** [Throughput](/glossary/s-z#throughput).
 - **Introduced in.** [Part V](/workshop/benchmarking#question).
+
+### Bessel's correction
+
+- **Definition.** Multiplying a sample variance computed with divisor $N$ by $N/(N-1)$, which makes it an unbiased estimate of the population variance.
+- **Intuition.** A sample's points sit closer to their own mean than to the true mean, so their spread underestimates the truth a little.
+- **Mathematics.** $\mathbb{E}\big[\tfrac1N\sum(x_i-\bar x)^2\big] = \tfrac{N-1}{N}\sigma^2$.
+- **Programming.** `BatchNorm` normalizes with the batch's own variance (divisor $N$) and multiplies by `n / (n - 1)` only when it updates the running variance.
+- **Related.** [Variance](/glossary/s-z#variance), [Running statistics](/glossary/n-r#running-statistics).
+- **Introduced in.** [Part XII theory](/course/part-12/theory/05-batch-normalization#t5-running).
 
 ### Bfloat16
 
@@ -378,7 +395,6 @@ next:
 - **Introduced in.** [Sequences and Tokens](/course/part-10/theory/01-sequences-and-tokens#why-not-mlp).
 
 ### Binary target
-[a-c]
 
 - **Definition.** A crate in a Cargo package that compiles to an executable program with a `main` function.
 - **Intuition.** The part of a package you run, as opposed to the part other code uses.
@@ -443,7 +459,6 @@ next:
 - **Introduced in.** [CPU vs GPU Architecture](/course/part-6/theory/01-cpu-vs-gpu-architecture#execution-resources).
 
 ### Breaking change
-[a-c]
 
 - **Definition.** A change to a public API after which some code that compiled against the old version no longer compiles or behaves differently.
 - **Intuition.** Anything that forces users to edit their code when they upgrade.
@@ -461,7 +476,6 @@ next:
 - **Introduced in.** [Broadcasting](/course/part-3/theory/05-broadcasting#rule).
 
 ### Broken pipe
-[a-c]
 
 - **Definition.** The error a program gets when it writes to a pipe whose reading end has been closed (EPIPE on Unix).
 - **Intuition.** The next program in the pipeline stopped listening, as `head` does after its lines.
@@ -694,7 +708,6 @@ next:
 - **Introduced in.** [GPU Execution Model](/course/part-6/theory/02-gpu-execution-model#host-commands).
 
 ### Command-line argument
-[a-c]
 
 - **Definition.** One of the strings a process receives when it starts, after the shell has split the command line.
 - **Intuition.** The words you type after a program's name.
@@ -703,7 +716,6 @@ next:
 - **Introduced in.** [Part XI theory](/course/part-11/theory/02-command-line-programs#process).
 
 ### Command-line option
-[a-c]
 
 - **Definition.** A command-line argument identified by a name such as `--out` (not Rust's `Option` type), either followed by a value or acting as an on/off switch.
 - **Intuition.** Named settings that can come in any order.
@@ -862,6 +874,15 @@ next:
 - **Related.** [Thread](/glossary/s-z#thread).
 - **Introduced in.** [Part V](/course/part-5/theory/02-cores-and-threads#cores).
 
+### Corner
+
+- **Definition.** A point where a function is continuous but its one-sided slopes differ, so it has no derivative there.
+- **Intuition.** A kink in the graph: no single tangent line.
+- **Mathematics.** $\max(a, b)$ at $a = b$, $|x|$ and relu at 0. Every slope between the one-sided slopes is a subgradient.
+- **Programming.** Each Deriva rule fixes a convention at its corner (half each for a tie in `maximum`, $g/k$ for $k$ tied maxima in `max_axis`), and tests state it.
+- **Related.** [Subgradient](/glossary/s-z#subgradient), [ReLU](/glossary/n-r#relu).
+- **Introduced in.** [Part XII theory](/course/part-12/theory/01-square-roots-maxima-and-gathers#t1-maximum).
+
 ### Correctly rounded
 
 - **Definition.** An operation whose result is the exact mathematical answer rounded to the nearest representable value.
@@ -869,6 +890,15 @@ next:
 - **Programming.** IEEE 754 requires correct rounding for basic arithmetic and square root. It lists correctly rounded sine and exponential among recommended operations. Rust specifies unspecified precision for `f64::sin` and `f64::exp`.
 - **Related.** [IEEE 754](/glossary/g-m#ieee-754), [rounding error](/glossary/n-r#rounding-error).
 - **Introduced in.** [Floating-Point Precision §3](/course/theory/07-floating-point-precision#_3-why-different-machines-print-different-last-digits).
+
+### Cosine annealing
+
+- **Definition.** A learning-rate schedule whose multiplier falls from 1 to a floor along half a cosine wave over a fixed number of steps.
+- **Intuition.** Slow down gently at first, fastest in the middle, gently again at the end.
+- **Mathematics.** $f(t) = f_{\min} + \tfrac12(1-f_{\min})(1+\cos(\pi t/T))$ for $t < T$, then $f_{\min}$.
+- **Programming.** `Schedule::Cosine { total, floor }` in `deriva_train::LrSchedule`.
+- **Related.** [Learning-rate schedule](/glossary/g-m#learning-rate-schedule), [Step decay](/glossary/s-z#step-decay).
+- **Introduced in.** [Part XII theory](/course/part-12/theory/02-learning-rate-schedules#t2-formulas).
 
 ### CPU
 
@@ -930,7 +960,6 @@ next:
 - **Introduced in.** [Evaluating on Held-Out Data](/course/part-8/research-foundations/held-out-evaluation#heldout-cross-validation).
 
 ### CSV
-[a-c]
 
 - **Definition.** Comma-separated values: a text format for tables with one record per line and fields separated by commas, documented in RFC 4180.
 - **Intuition.** A spreadsheet saved as plain text.

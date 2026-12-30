@@ -28,5 +28,6 @@ Each significant technical decision gets a numbered record: its context, the dec
 | [0022](0022-convolution-from-selection-matrices.md) | Build convolution from constant selection matrices, without new autograd operations (Part IX) | Accepted |
 | [0023](0023-shipping-deriva.md) | Ship Deriva as an umbrella crate, versioned data and model files, and a standard-library command-line program (Part XI) | Accepted |
 | [0024](0024-release-binaries.md) | Release the `deriva` program as GitHub release binaries, not crates.io packages | Accepted |
+| [0025](0025-training-better-networks.md) | Train better networks with a training crate, a shared mode handle and three new autograd operations (Part XII) | Accepted |
 
 The documentation site includes these files on its [Decision records](../../docs/architecture/decisions.md) page.

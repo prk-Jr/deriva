@@ -24,6 +24,10 @@ pub(crate) enum Op {
     SumAxis(usize),
     Reshape,
     Transpose(usize, usize),
+    Sqrt(Tensor),
+    Maximum(Tensor, Tensor),
+    MaxAxis(Tensor, Tensor, usize),
+    Gather(usize, Vec<usize>),
 }
 
 /// The gradient each parent receives, given the gradient `g` of the result.
@@ -59,7 +63,45 @@ fn parent_gradients(node: &Node, g: &Tensor) -> Result<Vec<Tensor>, TensorError>
         }
         Op::Reshape => vec![g.reshape(&parent_shape(0))?],
         Op::Transpose(a, b) => vec![g.transpose(*a, *b)?],
+        Op::Sqrt(result) => vec![g.zip_with(result, "sqrt", |g, y| g / (2.0 * y.abs()))?],
+        Op::Maximum(a, b) => vec![
+            g.try_mul(&a.zip_with(b, "maximum", share_of_maximum)?)?,
+            g.try_mul(&b.zip_with(a, "maximum", share_of_maximum)?)?,
+        ],
+        Op::MaxAxis(x, kept, axis) => {
+            let mask = x.zip_with(kept, "max_axis", is_lane_maximum)?;
+            let ties = mask.sum_axis(*axis, true)?;
+            let each = g.reshape(kept.shape())?.try_div(&ties)?;
+            vec![mask.try_mul(&each)?]
+        }
+        Op::Gather(axis, indices) => vec![g.scatter_add(*axis, indices, &parent_shape(0))?],
     })
+}
+
+/// How much of the gradient of `max(a, b)` goes to `a`: all of it if `a` is
+/// larger, half at a tie, NaN if either is NaN.
+fn share_of_maximum(a: f64, b: f64) -> f64 {
+    if a.is_nan() || b.is_nan() {
+        f64::NAN
+    } else if a > b {
+        1.0
+    } else if a == b {
+        0.5
+    } else {
+        0.0
+    }
+}
+
+/// 1 where `x` equals its lane's maximum `m`, else 0. A NaN maximum makes
+/// the whole lane NaN, so a NaN anywhere in a lane reaches every gradient.
+fn is_lane_maximum(x: f64, m: f64) -> f64 {
+    if m.is_nan() {
+        f64::NAN
+    } else if x == m {
+        1.0
+    } else {
+        0.0
+    }
 }
 
 /// ln is NaN for a negative input, so its slope must be NaN there too.

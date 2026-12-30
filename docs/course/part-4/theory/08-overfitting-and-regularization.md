@@ -71,7 +71,7 @@ The routine restores **model parameters only**, not momentum velocity, Adam aver
 
 A smaller architecture reduces the functions the model can represent, but can also underfit. Gathering more representative training examples can help identify patterns, but duplicated or leaked examples add little trustworthy evidence. Data quality and split design are part of the problem.
 
-**Dropout** randomly removes activation contributions during training and uses a corresponding inference convention. **Data augmentation** creates task-appropriate altered examples. These are useful ideas, but not implemented by this part's `Layer` interface or training loop. Dropout would require distinguishing training and evaluation behavior, unlike the fixed activations here. Mentioning a technique is not claiming the engine supports it.
+**Dropout** randomly removes activation contributions during training and uses a corresponding inference convention. **Data augmentation** creates task-appropriate altered examples. These are useful ideas, but not implemented by this part's `Layer` interface or training loop. Dropout would require distinguishing training and evaluation behavior, unlike the fixed activations here. Mentioning a technique is not claiming the engine supports it. [Part XII](/course/part-12/theory/04-dropout-and-training-modes) later adds dropout, with an explicit training and evaluation mode.
 
 We begin with the explicit SGD penalty and early stopping because they reuse the model and optimizer separation already built. They reveal the roles of objective, update rule and selection criterion without adding hidden execution modes.
 

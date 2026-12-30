@@ -7,7 +7,7 @@ Deriva is a product, a deep-learning engine in Rust, built together with the cou
 | **Course** | VitePress, Markdown | `docs/course/`, `docs/glossary/` | All eight parts available |
 | **Visual Laboratory** | Vue 3, SVG | `docs/visual-lab/`, `docs/.vitepress/theme/` | Eight instruments available |
 | **Research Lab** | Markdown | `research/`, `docs/research-notes/` | Journal started |
-| **Product** (the Rust engine) | Rust (stable) | `deriva/`, generated from the lessons; each learner builds their own copy | Twelve crates, from numerical derivatives to the execution engine (Parts I–VII), research experiments and the Iris capstone (Part VIII), convolution and attention (Parts IX–X), and data and model files, an umbrella crate and a command-line program (Part XI) |
+| **Product** (the Rust engine) | Rust (stable) | `deriva/`, generated from the lessons; each learner builds their own copy | Thirteen crates, from numerical derivatives to the execution engine (Parts I–VII), research experiments and the Iris capstone (Part VIII), convolution and attention (Parts IX–X), and data and model files, an umbrella crate and a command-line program (Part XI), and schedules, clipping, dropout and batch normalization (Part XII) |
 
 ## Boundaries
 
@@ -31,13 +31,14 @@ crates/
 ├── deriva-tensor/         Part III: tensors and tensor autograd
 ├── deriva-nn/             Part IV: layers, losses, optimizers and training
 ├── deriva-cpu/            Part V: explicit sequential and parallel CPU kernels
-├── deriva-gpu/            Part VI: f32 compute kernels on Metal
+├── deriva-gpu/            Part VI: f32 compute kernels (Metal, Vulkan, DX12)
 ├── deriva-engine/         Parts VII–VIII: execution, model loading, CPU training dispatch, Iris capstone
 ├── deriva-vision/         Part IX: convolution, pooling, MLP-versus-CNN capstone
 ├── deriva-attention/      Part X: attention, transformer block, character language model
 ├── deriva-io/             Part XI: data loaders and model files
 ├── deriva/                Part XI: the umbrella crate
-└── deriva-cli/            Part XI: the deriva command-line program
+├── deriva-cli/            Part XI: the deriva command-line program
+└── deriva-train/          Part XII: schedules, clipping, dropout, batch normalization
 examples/                  Part I examples package
 ```
 
@@ -57,6 +58,7 @@ Later parts put runnable examples inside each crate's `examples/` directory. Com
 | `deriva-io` | Strict data loaders and versioned model files for every model type | Part XI available |
 | `deriva` | The umbrella crate and prelude | Part XI available |
 | `deriva-cli` | The `deriva` command-line program | Part XI available |
+| `deriva-train` | Gather-based cross-entropy, learning-rate schedules, gradient clipping, training modes, dropout and batch normalization | Part XII available |
 
 Future crate boundaries remain subject to evidence from implementation. The [decision records](/architecture/decisions) explain the choices made so far.
 

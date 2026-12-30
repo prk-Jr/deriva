@@ -1,6 +1,6 @@
 # Deriva
 
-Deriva is a small deep-learning engine written in Rust, from first principles. It goes from numerical derivatives to reverse-mode automatic differentiation, tensors, neural networks, parallel CPU kernels, GPU kernels through wgpu (Metal, Vulkan or DX12) and an execution engine that trains and saves models, then on to a convolutional network for images and a small transformer that generates text. It ends with strict loaders for data files, versioned model files for all three kinds of model, and `deriva`, a command-line program that trains, saves, inspects and uses them from files, reproducing the earlier parts' results exactly.
+Deriva is a small deep-learning engine written in Rust, from first principles. It goes from numerical derivatives to reverse-mode automatic differentiation, tensors, neural networks, parallel CPU kernels, GPU kernels through wgpu (Metal, Vulkan or DX12) and an execution engine that trains and saves models, then on to a convolutional network for images and a small transformer that generates text. It adds strict loaders for data files, versioned model files for all three kinds of model, and `deriva`, a command-line program that trains, saves, inspects and uses them from files, reproducing the earlier parts' results exactly. It ends with techniques for training better networks: learning-rate schedules, gradient clipping, dropout and batch normalization, with three new differentiable operations (`sqrt`, `max` and `gather`).
 
 This folder is the finished product. The [Deriva course](https://prk-jr.github.io/deriva/) teaches you to build it yourself, one complete file at a time, and explains every concept, primitive and design decision along the way.
 
@@ -19,6 +19,7 @@ This folder is the finished product. The [Deriva course](https://prk-jr.github.i
 | `deriva-io` | Strict loaders for tabular CSV, image and text data, and versioned model files for the MLP, the CNN and the transformer | Part XI |
 | `deriva` | The umbrella crate: every course crate under one name, with a `prelude` | Part XI |
 | `deriva-cli` | The `deriva` command-line program: train, predict, generate and inspect for all three model types | Part XI |
+| `deriva-train` | A gather-based cross-entropy, learning-rate schedules, gradient clipping, training and evaluation modes, dropout and batch normalization | Part XII |
 | `deriva-engine` | Forward graphs over CPU and GPU backends, loop fusion, last-use memory release, model archives and training dispatch; the Iris capstone | Parts VII–VIII |
 
 ## Run it

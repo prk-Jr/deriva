@@ -64,6 +64,15 @@ next:
 - **Related.** [Translation invariance](/glossary/s-z#translation-invariance), [average pooling](/glossary/a-c#average-pooling).
 - **Introduced in.** [Pooling and CNN Architecture](/course/part-9/theory/06-pooling-and-cnn-architecture#global-pooling).
 
+### Global gradient norm
+
+- **Definition.** The Euclidean norm of the gradients of all parameters taken together as one vector.
+- **Intuition.** How long the whole step direction is.
+- **Mathematics.** $\lVert g\rVert = \sqrt{\sum_k g_k^2}$ over every element of every parameter's gradient. It is computed as $s\sqrt{\sum (g_k/s)^2}$ with $s = \max|g_k|$ to avoid overflow.
+- **Programming.** `deriva_train::gradient_norm(&parameters)`.
+- **Related.** [Norm](/glossary/n-r#norm), [Gradient clipping](/glossary/g-m#gradient-clipping).
+- **Introduced in.** [Part XII theory](/course/part-12/theory/03-exploding-gradients-and-clipping#t3-global-norm).
+
 ### GPU
 
 - **Definition.** Graphics processing unit, a processor organized to run many similar computations concurrently.
@@ -105,6 +114,15 @@ next:
 - **Programming.** `tests/gradient_descent.rs` checks each hand-written gradient.
 - **Related.** [Numerical gradient](/glossary/n-r#numerical-gradient).
 - **Introduced in.** [Gradient Descent](/course/implementation/03-gradient-descent#step-3-—-integration-tests).
+
+### Gradient clipping
+
+- **Definition.** Scaling all gradients by one factor when their global norm exceeds a limit, before the optimizer uses them.
+- **Intuition.** Keep the direction, cap the length.
+- **Mathematics.** $g \leftarrow g\cdot\min(1, c/\lVert g\rVert)$.
+- **Programming.** `deriva_train::clip_gradient_norm(&parameters, c)`, or `Scheduled::with_clipping(c)`. A non-finite gradient or norm is an error.
+- **Related.** [Exploding gradient](/glossary/d-f#exploding-gradient), [Global gradient norm](/glossary/g-m#global-gradient-norm).
+- **Introduced in.** [Part XII theory](/course/part-12/theory/03-exploding-gradients-and-clipping#t3-global-norm).
 
 ### Gradient descent
 
@@ -381,6 +399,15 @@ next:
 - **Related.** [Function composition](/glossary/d-f#function-composition).
 - **Introduced in.** [The Chain Rule](/course/theory/03-the-chain-rule#_1-function-composition).
 
+### Inverted dropout
+
+- **Definition.** Dropout that multiplies the surviving elements by $1/(1-p)$ during training, so that evaluation is the identity.
+- **Intuition.** Do the correction while training, so prediction needs to know nothing about dropout.
+- **Mathematics.** $\mathbb{E}[m x/(1-p)] = x$ for $m \sim \text{Bernoulli}(1-p)$.
+- **Programming.** `deriva_train::Dropout::new(p, &mode, seed)`, with its own seeded generator.
+- **Related.** [Dropout](/glossary/d-f#dropout), [Training mode](/glossary/s-z#training-mode).
+- **Introduced in.** [Part XII theory](/course/part-12/theory/04-dropout-and-training-modes#t4-inverted).
+
 ### Invocation
 
 - **Definition.** One execution of a GPU entry point.
@@ -457,7 +484,6 @@ next:
 - **Introduced in.** [Part IV theory](/course/part-4/theory/08-overfitting-and-regularization#weight-decay).
 
 ### Label mapping
-[g-m]
 
 - **Definition.** The rule that assigns each class name a label number, the index of the network's output for that class.
 - **Intuition.** Which output means "setosa".
@@ -557,6 +583,24 @@ next:
 - **Related.** [Gradient descent](#gradient-descent), [curvature](/glossary/a-c#curvature).
 - **Introduced in.** [Gradients](/course/theory/05-gradients#learning-rate).
 
+### Learning-rate schedule
+
+- **Definition.** A rule that sets the learning rate for each optimizer step, usually as a multiplier of a base rate.
+- **Intuition.** Different stride lengths at different stages of the walk.
+- **Mathematics.** $\eta_t = \eta_0 f(t)$, with $t$ counting updates from 0.
+- **Programming.** `deriva_train::LrSchedule`, applied to Part IV's optimizers by `Scheduled`, which rescales each step.
+- **Related.** [Learning rate](/glossary/g-m#learning-rate), [Cosine annealing](/glossary/a-c#cosine-annealing), [Step decay](/glossary/s-z#step-decay), [Learning-rate warmup](/glossary/g-m#learning-rate-warmup).
+- **Introduced in.** [Part XII theory](/course/part-12/theory/02-learning-rate-schedules#t2-why).
+
+### Learning-rate warmup
+
+- **Definition.** A first phase of training in which the learning rate rises from small to its base value. It is not the benchmarking sense of [Warm-up](/glossary/s-z#warm-up).
+- **Intuition.** Take careful steps before the optimizer's estimates have settled.
+- **Mathematics.** $f(t) = (t+1)/W$ for $t < W$. The main schedule then starts at its own step 0.
+- **Programming.** The `warmup` argument of `LrSchedule::new`.
+- **Related.** [Learning-rate schedule](/glossary/g-m#learning-rate-schedule).
+- **Introduced in.** [Part XII theory](/course/part-12/theory/02-learning-rate-schedules#t2-formulas).
+
 ### Leibniz notation
 
 - **Definition.** Writing a derivative as $\frac{dy}{dx}$, naming both variables.
@@ -566,7 +610,6 @@ next:
 - **Introduced in.** [The Chain Rule](/course/theory/03-the-chain-rule#leibniz-notation).
 
 ### Length prefix
-[g-m]
 
 - **Definition.** A count stored before a variable-length value saying how many bytes or items follow.
 - **Intuition.** Knowing how much to take before taking it.
@@ -575,7 +618,6 @@ next:
 - **Introduced in.** [Part XI theory](/course/part-11/theory/03-file-formats-and-versioning#encoding).
 
 ### Library target
-[g-m]
 
 - **Definition.** The crate in a Cargo package (at most one, normally `src/lib.rs`) whose public items other crates can use.
 - **Intuition.** Code for other code.
@@ -601,7 +643,6 @@ next:
 - **Introduced in.** [Convolution as Matrix Multiplication](/course/part-9/theory/04-convolution-as-matrix-multiplication#linear).
 
 ### Little-endian
-[g-m]
 
 - **Definition.** A byte order that stores the least significant byte of a multi-byte number first.
 - **Intuition.** Writing a number's digits starting from the ones.
@@ -693,6 +734,14 @@ next:
 - **Programming.** Check the initial bytes before decoding a version. A matching signature does not authenticate authorship.
 - **Related.** [Wire format](/glossary/s-z#wire-format).
 - **Introduced in.** [Part VII theory](/course/part-7/theory/08-serialization#wire-format).
+
+### Marker trait
+
+- **Definition.** A trait with no methods. Implementing it states a property of the type that the compiler cannot check.
+- **Intuition.** A signed promise attached to a type.
+- **Programming.** `deriva_train::RescalableRate: Optimizer {}` promises that the optimizer's state never contains the learning rate. Rust's `Send` and `Copy` are marker traits too.
+- **Related.** [Orphan rule](/glossary/n-r#orphan-rule).
+- **Introduced in.** [Part XII theory](/course/part-12/theory/02-learning-rate-schedules#t2-rust).
 
 ### Mask
 
@@ -821,7 +870,6 @@ next:
 - **Introduced in.** [Part IV theory](/course/part-4/theory/07-training-and-evaluation#training-loop).
 
 ### Minimum supported Rust version
-[g-m]
 
 - **Definition.** The oldest Rust compiler a crate promises to build with, declared as `rust-version` (MSRV).
 - **Intuition.** A floor, not the version you build with.
