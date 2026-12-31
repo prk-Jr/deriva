@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /** Steps through the execution model in lib/execution-model.ts. It measures nothing. */
 import { computed, ref, useId, watch } from 'vue'
-import { buildTimeline, type Device, type Operation } from '../lib/execution-model.ts'
+import { CELL_STATES, buildTimeline, type Device, type Operation, type Row } from '../lib/execution-model.ts'
 import { usePlayer } from '../lib/use-player.ts'
 
 const props = withDefaults(
@@ -30,6 +30,17 @@ function go(to: number): void {
   pause()
   at.value = Math.min(Math.max(0, to), last.value)
 }
+/** What the bar at the left of each kind of row stands for, for the rows this figure shows. */
+const bars = computed(() => {
+  const gpu = device.value === 'gpu'
+  const meaning: Record<Row['place'], string> = {
+    host: gpu ? 'grey for host (CPU) memory' : 'grey for memory',
+    device: 'violet for device (GPU) memory',
+    worker: !gpu ? 'teal for a thread' : operation.value === 'reduction' ? "teal for a block's shared memory" : 'teal for a block of threads',
+  }
+  const places = new Set(frame.value.rows.map((r) => r.place))
+  return (['host', 'device', 'worker'] as const).filter((p) => places.has(p)).map((p) => ({ place: p, text: meaning[p] }))
+})
 // Flush before rendering: the old position may not exist in the new timeline.
 watch([device, operation, elements, workers], () => go(0))
 </script>
@@ -59,9 +70,13 @@ watch([device, operation, elements, workers], () => go(0))
         <li v-for="(c, i) in row.cells" :key="i" :class="['ex-cell', `ex-s-${c.state}`]" :aria-label="`${c.text || 'empty'}, ${c.state}`">{{ c.text }}</li>
       </ul>
     </div>
-    <div class="lab-legend" aria-hidden="true">
-      <span style="--key: var(--deriva-viz-point)">active (solid border)</span><span style="--key: var(--vp-c-brand-soft)">done</span><span style="--key: var(--vp-c-divider)">idle or empty (dashed)</span>
-    </div>
+    <ul class="ex-key" aria-hidden="true">
+      <li v-for="s in CELL_STATES" :key="s.state"><span :class="['ex-cell', `ex-s-${s.state}`]">{{ s.sample }}</span>{{ s.label }}</li>
+    </ul>
+    <p class="ex-bars">
+      The bar at the left of each row says what the row is:
+      <template v-for="(b, k) in bars" :key="b.place"><span :class="['ex-bar', `ex-${b.place}`]" aria-hidden="true"></span>{{ b.text }}{{ k < bars.length - 1 ? ', ' : '.' }}</template>
+    </p>
     <figcaption :id="`${uid}-c`">A bracketed number such as [3] is an element index. Other numbers are stored values.</figcaption>
   </figure>
 </template>
@@ -73,8 +88,17 @@ watch([device, operation, elements, workers], () => go(0))
 .ex-worker { border-left-color: var(--deriva-viz-curve); }
 .ex-label { font-size: 0.8rem; }
 .ex-cells { display: flex; flex-wrap: wrap; gap: 3px; margin: 0.2rem 0 0 !important; padding: 0 !important; list-style: none !important; }
-.ex-cell { min-width: 2.3rem; min-height: 1.9rem; margin: 0 !important; padding: 0 0.25rem; border: 1px solid var(--vp-c-divider); border-radius: 4px; background: var(--vp-c-bg); font-family: var(--vp-font-family-mono); line-height: 1.8rem !important; text-align: center; transition: background 200ms, border-color 200ms; }
+.ex-cell { position: relative; min-width: 2.3rem; min-height: 1.9rem; margin: 0 !important; padding: 0 0.25rem; border: 1px solid var(--vp-c-divider); border-radius: 4px; background: var(--vp-c-bg); font-family: var(--vp-font-family-mono); line-height: 1.8rem !important; text-align: center; transition: background 200ms, border-color 200ms; }
 .ex-s-active { border: 2px solid var(--deriva-viz-point); font-weight: 700; }
 .ex-s-done { background: var(--vp-c-brand-soft); }
+.ex-s-done::after { content: '✓'; position: absolute; top: 1px; right: 2px; font-size: 0.6rem; line-height: 1; color: var(--vp-c-text-2); }
 .ex-s-idle, .ex-s-empty { border-style: dashed; color: var(--vp-c-text-2); background: transparent; }
+.ex-key { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; margin: 0.5rem 0 !important; padding: 0 !important; list-style: none !important; font-size: 0.8rem; color: var(--vp-c-text-2); }
+.ex-key li { display: flex; align-items: center; margin: 0 !important; }
+.ex-key .ex-cell { display: inline-block; flex: none; margin-right: 0.4rem !important; color: var(--vp-c-text-1); }
+.ex-key .ex-s-idle, .ex-key .ex-s-empty { color: var(--vp-c-text-2); }
+.ex-bars { margin: 0.25rem 0 0.5rem; font-size: 0.8rem; color: var(--vp-c-text-2); }
+.ex-bar { display: inline-block; width: 3px; height: 0.9rem; margin: 0 0.3rem 0 0.15rem; vertical-align: -0.15em; background: var(--deriva-viz-axis); }
+.ex-bar.ex-device { background: var(--deriva-viz-tangent); }
+.ex-bar.ex-worker { background: var(--deriva-viz-curve); }
 </style>

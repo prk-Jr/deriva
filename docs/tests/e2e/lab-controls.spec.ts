@@ -4,6 +4,7 @@
  * sliders stop at round values, and re-confirming unedited text changes
  * nothing.
  */
+import type { Page } from '@playwright/test'
 import { expect, open, test, typeValue } from './fixtures'
 
 test.describe('Derivative Explorer', () => {
@@ -360,4 +361,177 @@ test('Convolution Explorer fits large values into their cells and keeps the full
     expect(falseZeros).toBe(0)
     expect(await clipped()).toEqual([])
   }
+})
+
+test.describe('Attention Explorer matrix boxes', () => {
+  test.beforeEach(async ({ page }) => {
+    await open(page, '/visual-lab/attention-explorer')
+  })
+  const box = (page: Page, name: string, row: number, column: number) =>
+    page.getByRole('textbox', { name: new RegExp(`^${name} row ${row} .*column ${column}$`) })
+
+  // selectOption changes the example without moving focus, so the edited box is
+  // still focused (and uncommitted) when its row or column disappears.
+  for (const [row, column] of [[3, 3], [3, 0], [0, 3]]) {
+    test(`switching to a smaller example while Q[${row}][${column}] is being edited logs no error`, async ({ page, consoleProblems }) => {
+      void consoleProblems
+      const example = page.getByRole('combobox', { name: 'Example' })
+      await example.selectOption({ index: 1 })
+      const edited = box(page, 'Q', row, column)
+      await edited.fill('7')
+      await expect(edited).toBeFocused()
+      await example.selectOption({ index: 0 })
+      await expect(page.getByRole('textbox', { name: /^Q row/ })).toHaveCount(6)
+      await expect(box(page, 'Q', 0, 0)).toHaveValue('1')
+      await page.locator('body').click({ position: { x: 1, y: 1 } })
+      await expect(page.getByRole('alert')).toHaveCount(0)
+    })
+  }
+
+  test('an invalid box keeps its text when another box is committed', async ({ page, consoleProblems }) => {
+    void consoleProblems
+    const bad = box(page, 'Q', 0, 0)
+    await bad.fill('abc')
+    await bad.press('Enter')
+    await expect(bad).toHaveAttribute('aria-invalid', 'true')
+    const good = box(page, 'Q', 1, 1)
+    await good.fill('2')
+    await good.press('Enter')
+    await expect(good).toHaveValue('2')
+    await expect(bad).toHaveValue('abc')
+    await expect(bad).toHaveAttribute('aria-invalid', 'true')
+    await expect(page.getByRole('alert')).toContainText('Enter a number in every box of Q')
+    // Escape restores the last accepted value of that box only.
+    await bad.press('Escape')
+    await expect(bad).toHaveValue('1')
+    await expect(good).toHaveValue('2')
+    await expect(page.getByRole('alert')).toHaveCount(0)
+  })
+
+  test('Reset example clears an invalid box', async ({ page, consoleProblems }) => {
+    void consoleProblems
+    const bad = box(page, 'K', 2, 1)
+    await bad.fill('1e-')
+    await bad.press('Enter')
+    await expect(bad).toHaveAttribute('aria-invalid', 'true')
+    await page.getByRole('button', { name: 'Reset example' }).click()
+    await expect(bad).toHaveValue('1')
+    await expect(bad).toHaveAttribute('aria-invalid', 'false')
+    await expect(page.getByRole('alert')).toHaveCount(0)
+  })
+})
+
+test('Backpropagation Animator says when a contribution comes from the same node used twice', async ({ page, consoleProblems }) => {
+  void consoleProblems
+  await open(page, '/visual-lab/backpropagation-animator')
+  const figure = page.locator('figure.lab').first()
+  const snapshot = {
+    format: 'deriva-graph-snapshot', version: 1, graph_id: 'y = x * x', stage: 'backward',
+    nodes: [
+      { id: 'x', op: 'input', label: 'x', inputs: [], value: 3, grad: 6 },
+      { id: 'y', op: 'mul', label: '×', inputs: ['x', 'x'], value: 9, grad: 1 },
+    ],
+    steps: [
+      { kind: 'seed', node: 'y', grad_after: 1, note: 'dy/dy = 1' },
+      { kind: 'propagate', node: 'y', target: 'x', local_derivative: 3, contribution: 3, grad_after: 3 },
+      { kind: 'propagate', node: 'y', target: 'x', local_derivative: 3, contribution: 3, grad_after: 6 },
+    ],
+    metadata: { source: 'test' },
+  }
+  await figure.locator('input[type=file]').setInputFiles({ name: 'square.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(snapshot)) })
+  await expect(figure).toContainText('Step 0 of 3')
+  const next = figure.getByRole('button', { name: 'Next' })
+  for (let i = 0; i < 3; i += 1) await next.click()
+  await expect(figure).toContainText('Step 3 of 3')
+  await expect(figure).toContainText('the other operand of y')
+  await expect(figure).not.toContainText('another path')
+})
+
+test('Backpropagation Animator still says "another path" for two different nodes', async ({ page, consoleProblems }) => {
+  void consoleProblems
+  await open(page, '/visual-lab/backpropagation-animator')
+  const figure = page.locator('figure.lab').first()
+  // In the first example, d = (a × b) + a, a receives from d and then from n0.
+  const next = figure.getByRole('button', { name: 'Next' })
+  for (let i = 0; i < 4; i += 1) await next.click()
+  await expect(figure).toContainText('Step 4 of 5')
+  await expect(figure).toContainText('from another path')
+})
+
+test('Tensor Explorer mentions stride 0 only when a dimension is stretched', async ({ page, consoleProblems }) => {
+  void consoleProblems
+  await open(page, '/visual-lab/tensor-explorer')
+  const figure = page.locator('figure.lab').first()
+  const sentence = 'A stretched dimension has stride 0'
+  await expect(figure).toContainText(sentence)
+  for (const [a, b] of [['6,6,6', '6,6,6'], ['3', '1,3']]) {
+    await figure.getByLabel('Shape of A').fill(a)
+    await figure.getByLabel('Shape of B').fill(b)
+    await expect(figure.locator('p').filter({ hasText: /Result element \[/ })).toBeVisible()
+    await expect(figure).not.toContainText(sentence)
+  }
+  await figure.getByLabel('Shape of A').fill('3')
+  await figure.getByLabel('Shape of B').fill('2,3')
+  await expect(figure).toContainText(sentence)
+})
+
+test('Neural Network Playground draws weights in colours distinct from the classes, with AA contrast', async ({ page, consoleProblems }) => {
+  void consoleProblems
+  await open(page, '/visual-lab/neural-network-playground')
+  const figure = page.locator('figure.lab').first()
+  await expect(figure.locator('line.nn-pos').first()).toBeAttached()
+  await expect(figure.locator('line.nn-neg').first()).toBeAttached()
+  await expect(figure).toContainText('positive weight (blue, solid)')
+  await expect(figure).toContainText('negative weight (magenta, dashed)')
+  const colours = await figure.evaluate((root) => {
+    const style = (sel: string, prop: string) => getComputedStyle(root.querySelector(sel)!).getPropertyValue(prop)
+    return {
+      pos: style('line.nn-pos', 'stroke'), neg: style('line.nn-neg', 'stroke'),
+      posOpacity: style('line.nn-pos', 'opacity'), negOpacity: style('line.nn-neg', 'opacity'),
+      class1: style('.nn-one', 'fill'), class0: style('.nn-zero', 'fill'),
+      surface: style('.lab-bg', 'fill'), legendBg: getComputedStyle(root).backgroundColor,
+    }
+  })
+  const rgb = (c: string) => (c.match(/\d+(\.\d+)?/g) ?? []).slice(0, 3).map(Number)
+  const luminance = (c: string) => {
+    const [r, g, b] = rgb(c).map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+  }
+  const contrast = (a: string, b: string) => {
+    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+    return (hi + 0.05) / (lo + 0.05)
+  }
+  expect(new Set([colours.pos, colours.neg, colours.class1, colours.class0]).size).toBe(4)
+  expect(colours.posOpacity).toBe('1')
+  expect(colours.negOpacity).toBe('1')
+  for (const weight of [colours.pos, colours.neg]) {
+    expect(contrast(weight, colours.surface)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(weight, colours.legendBg)).toBeGreaterThanOrEqual(4.5)
+  }
+})
+
+test('CPU/GPU Execution Inspector legend lists every cell state and explains the row bars', async ({ page, consoleProblems }) => {
+  void consoleProblems
+  await open(page, '/visual-lab/cpu-gpu-execution-inspector')
+  const figure = page.locator('figure.lab').first()
+  const key = figure.locator('.ex-key li')
+  await expect(key).toHaveCount(5)
+  for (const state of ['active', 'ready', 'done', 'idle', 'empty']) {
+    await expect(key.filter({ hasText: new RegExp(`^\\S*${state}:`) })).toHaveCount(1)
+    await expect(figure.locator(`.ex-key .ex-s-${state}`)).toHaveCount(1)
+  }
+  await expect(figure).toContainText('grey for memory, teal for a thread.')
+  await figure.getByRole('combobox', { name: 'Device' }).selectOption('gpu')
+  await figure.getByRole('button', { name: 'Next' }).click()
+  await expect(figure).toContainText('grey for host (CPU) memory, violet for device (GPU) memory, teal for a block of threads.')
+  await figure.getByRole('combobox', { name: 'Operation' }).selectOption('reduction')
+  await expect(figure).toContainText("violet for device (GPU) memory, teal for a block's shared memory.")
+})
+
+test('the CPU-only inspector in Part V does not mention device memory', async ({ page, consoleProblems }) => {
+  void consoleProblems
+  await open(page, '/course/part-5/theory/01-how-a-cpu-works')
+  const figure = page.locator('figure.lab').filter({ hasText: 'This is a model, not a measurement' }).first()
+  await expect(figure).toContainText('grey for memory, teal for a thread.')
+  await expect(figure).not.toContainText('device (GPU) memory')
 })

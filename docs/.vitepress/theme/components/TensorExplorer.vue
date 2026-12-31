@@ -2,8 +2,8 @@
 /** Shape, strides, views and broadcasting over one flat storage. */
 import { computed, ref, useId, watch } from 'vue'
 import {
-  broadcastShapes, broadcastView, contiguousView, elementCount, isContiguous, offsetOf, parseShape, slice, transpose,
-  visitOrder, type Result, type View,
+  broadcastShapes, broadcastView, contiguousView, elementCount, isContiguous, offsetOf, parseShape, slice, stretchedDimensions,
+  transpose, visitOrder, type Result, type View,
 } from '../lib/tensor.ts'
 import TensorGrid from './TensorGrid.vue'
 
@@ -68,6 +68,12 @@ const views = computed(() =>
         ra: broadcastView(a.value.value, out.value.value), rb: broadcastView(b.value.value, out.value.value),
       }
     : null,
+)
+/** Whether either operand is actually stretched, so a stride 0 is worth explaining. */
+const stretched = computed(() =>
+  a.value.ok && b.value.ok && out.value?.ok
+    ? stretchedDimensions(a.value.value, out.value.value).length + stretchedDimensions(b.value.value, out.value.value).length > 0
+    : false,
 )
 const outIndex = ref<number[]>([])
 const safeIndex = computed(() => {
@@ -148,7 +154,7 @@ const aligned = computed(() => {
     <template v-if="views">
       <p>
         Result element <span class="lab-mono">[{{ safeIndex.join(', ') }}]</span> reads A at memory {{ offsetOf(views.ra, safeIndex) }} and B at memory {{ offsetOf(views.rb, safeIndex) }}.
-        Strides used for reading: A <span class="lab-mono">{{ tuple(views.ra.strides) }}</span>, B <span class="lab-mono">{{ tuple(views.rb.strides) }}</span>. A stretched dimension has stride 0, so the same element is read again.
+        Strides used for reading: A <span class="lab-mono">{{ tuple(views.ra.strides) }}</span>, B <span class="lab-mono">{{ tuple(views.rb.strides) }}</span>.<template v-if="stretched"> A stretched dimension has stride 0, so the same element is read again.</template>
       </p>
       <div class="lab-split">
         <div><p class="lab-heading">A</p><TensorGrid :view="views.a" label="A" :marked="offsetOf(views.ra, safeIndex)" /></div>

@@ -282,6 +282,26 @@ export function replay(snapshot: Snapshot, count: number): ReplayState {
   return { grads, history }
 }
 
+/**
+ * The accumulation note for a propagate step from `node` to `target`, given
+ * the contributions `target` held before it, or null if it held none. An
+ * earlier contribution from `node` itself came through its other operand slot
+ * (`node` uses `target` twice, as in x × x); one from any other node came
+ * through another path.
+ */
+export function accumulationNote(prior: readonly Contribution[], node: string, target: string): string | null {
+  if (prior.length === 0) return null
+  const same = prior.some((c) => c.from === node)
+  const other = prior.some((c) => c.from !== node)
+  const twice = `${node} uses ${target} twice, so each use sends its own contribution`
+  if (same && other) {
+    return `${target} already held contributions from another path and from the other operand of ${node} (${twice}). The new one is added to them and does not replace them.`
+  }
+  return same
+    ? `${target} already held a contribution from the other operand of ${node}: ${twice}. The new one is added to it and does not replace it.`
+    : `${target} already held a contribution from another path. The new one is added to it and does not replace it.`
+}
+
 const close = (a: number, b: number): boolean => Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b))
 
 /**

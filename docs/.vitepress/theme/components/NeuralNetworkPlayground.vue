@@ -141,7 +141,7 @@ const current = computed(() => losses.value[losses.value.length - 1])
           <text v-for="j in hidden" :key="`t${j}`" x="160" :y="hy(j - 1) + 4" text-anchor="middle">h{{ j }}</text>
           <circle cx="260" :cy="AH / 2" r="18" class="nn-unit" /><text x="260" :y="AH / 2 + 4" text-anchor="middle">p</text>
         </svg>
-        <div class="lab-legend"><span style="--key: var(--lab-class1)">positive weight (solid)</span><span style="--key: var(--lab-class0)">negative weight (dashed)</span></div>
+        <div class="lab-legend"><span class="nn-key" style="--key: var(--lab-weight-pos)">positive weight (blue, solid)</span><span class="nn-key nn-key-neg" style="--key: var(--lab-weight-neg)">negative weight (magenta, dashed)</span></div>
       </div>
       <div v-if="training">
         <p class="lab-heading">Loss</p>
@@ -167,8 +167,10 @@ const current = computed(() => losses.value[losses.value.length - 1])
 .nn-one { fill: var(--lab-class1); }
 .nn-zero { fill: var(--lab-class0); }
 .nn-pt { stroke: var(--vp-c-bg); stroke-width: 2; }
-.nn-pos { stroke: var(--lab-class1); opacity: 0.75; }
-.nn-neg { stroke: var(--lab-class0); opacity: 0.75; stroke-dasharray: 6 4; }
+.nn-pos { stroke: var(--lab-weight-pos); }
+.nn-neg { stroke: var(--lab-weight-neg); stroke-dasharray: 6 4; }
+.lab-legend .nn-key::before { width: 1.4rem; height: 0; border-top: 3px solid var(--key); border-radius: 0; background: none; vertical-align: 0.25em; }
+.lab-legend .nn-key-neg::before { border-top-style: dashed; }
 .nn-unit { fill: var(--vp-c-bg); stroke: var(--deriva-viz-axis); stroke-width: 1.5; }
 .nn-axis { stroke: var(--deriva-viz-axis); }
 .nn-curve { fill: none; stroke: var(--deriva-viz-curve); stroke-width: 2; }

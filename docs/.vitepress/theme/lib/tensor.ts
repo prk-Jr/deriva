@@ -113,6 +113,16 @@ export function broadcastShapes(a: readonly number[], b: readonly number[]): Res
   return { ok: true, value: out }
 }
 
+/**
+ * The dimensions of `target` that broadcasting stretches when reading `shape`:
+ * the target size is not 1 and the source dimension is 1 or missing. A missing
+ * dimension of target size 1 is not stretched, although its stride is also 0.
+ */
+export function stretchedDimensions(shape: readonly number[], target: readonly number[]): number[] {
+  const pad = target.length - shape.length
+  return target.flatMap((size, d) => (size !== 1 && (d < pad || shape[d - pad] === 1) ? [d] : []))
+}
+
 /** A view of `shape` read as if it had shape `target`; stretched dimensions get stride 0. */
 export function broadcastView(shape: readonly number[], target: readonly number[]): View {
   const strides = rowMajorStrides(shape)

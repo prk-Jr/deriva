@@ -6,6 +6,8 @@
   --lab-active: var(--deriva-viz-point);
   --lab-class1: var(--deriva-viz-curve);
   --lab-class0: var(--deriva-viz-point);
+  --lab-weight-pos: var(--deriva-viz-positive);
+  --lab-weight-neg: var(--deriva-viz-negative);
   margin: 1.5rem 0;
   padding: 1rem;
   min-width: 0;

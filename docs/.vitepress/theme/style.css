@@ -25,6 +25,9 @@
   --deriva-viz-forward: #b45309;
   --deriva-viz-central: #2563eb;
   --deriva-viz-surface: #fbfaf7;
+  /* Signed weights: distinct from the class colours (curve, point); AA contrast on the surfaces. */
+  --deriva-viz-positive: #1d4ed8;
+  --deriva-viz-negative: #a21caf;
 
   /* Track identity: theory and implementation are visually distinct. */
   --deriva-theory: #7c3aed;
@@ -47,6 +50,8 @@
   --deriva-viz-forward: #fbbf24;
   --deriva-viz-central: #93c5fd;
   --deriva-viz-surface: #1b1b1f;
+  --deriva-viz-positive: #60a5fa;
+  --deriva-viz-negative: #e879f9;
 
   --deriva-theory: #c4b5fd;
   --deriva-theory-soft: rgba(196, 181, 253, 0.12);

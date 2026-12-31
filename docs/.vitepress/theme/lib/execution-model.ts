@@ -9,6 +9,17 @@
 export type Operation = 'elementwise' | 'reduction'
 export type Device = 'cpu' | 'gpu'
 export type CellState = 'empty' | 'idle' | 'ready' | 'active' | 'done'
+/**
+ * Every cell state, in the order the legend lists them, with a sample text and
+ * what tells it apart besides colour.
+ */
+export const CELL_STATES: readonly { readonly state: CellState; readonly sample: string; readonly label: string }[] = [
+  { state: 'active', sample: '3', label: 'active: used in this step (thick border, bold)' },
+  { state: 'ready', sample: '3', label: 'ready: holds a value or an element index, not used in this step (thin border)' },
+  { state: 'done', sample: '3', label: 'done: already processed (shaded, ✓)' },
+  { state: 'idle', sample: 'idle', label: 'idle: a thread with no element (dashed)' },
+  { state: 'empty', sample: '', label: 'empty: no value yet, or no longer needed (dashed, blank)' },
+]
 export type Phase = 'prepare' | 'transfer' | 'compute' | 'combine' | 'done'
 
 export interface Cell {
@@ -160,8 +171,9 @@ function gpuTimeline(c: ModelConfig): Frame[] {
           place: 'worker',
           cells: block.map((v, t): Cell => {
             const i = b * c.workers + t
-            // In a reduction every thread takes part, so none is drawn idle.
-            const state = mark.worker?.(b, t) ?? (i >= c.elements && !reduce ? 'idle' : 'ready')
+            // In a reduction every thread takes part, so none is drawn idle; a
+            // shared-memory slot with no value yet (or no longer) is empty.
+            const state = mark.worker?.(b, t) ?? (reduce ? (v === null ? 'empty' : 'ready') : i >= c.elements ? 'idle' : 'ready')
             return { text: reduce ? (v === null ? '' : String(v)) : i < c.elements ? `[${i}]` : 'idle', state }
           }),
         })),
