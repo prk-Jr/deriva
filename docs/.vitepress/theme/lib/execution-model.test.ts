@@ -1,7 +1,7 @@
 /** Tests for the CPU/GPU execution model. */
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { buildTimeline, launchTail, partition, type Frame, type ModelConfig } from './execution-model.ts'
+import { CELL_STATES, buildTimeline, launchTail, partition, type Frame, type ModelConfig } from './execution-model.ts'
 
 const texts = (frame: Frame, label: RegExp): string[] =>
   (frame.rows.find((r) => label.test(r.label))?.cells ?? []).map((c) => c.text)
@@ -97,5 +97,31 @@ describe('timelines', () => {
     bad({ workers: 0 })
     bad({ elements: 0 })
     bad({ elements: 1.5 })
+  })
+})
+
+describe('legend', () => {
+  it('lists every cell state the figure can show, once', () => {
+    const seen = new Set<string>()
+    for (const device of ['cpu', 'gpu'] as const) {
+      for (const operation of ['elementwise', 'reduction'] as const) {
+        for (let elements = 1; elements <= 16; elements += 1) {
+          for (const workers of [1, 2, 4, 8]) {
+            for (const frame of buildTimeline({ device, operation, elements, workers })) {
+              for (const row of frame.rows) {
+                for (const cell of row.cells) {
+                  seen.add(cell.state)
+                  // The legend says a blank cell is empty, and an empty cell is blank.
+                  assert.equal(cell.text === '', cell.state === 'empty', `${device} ${operation} ${elements}/${workers} ${frame.title}: ${row.label} "${cell.text}" is ${cell.state}`)
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    const listed = CELL_STATES.map((s) => s.state)
+    assert.equal(new Set(listed).size, listed.length)
+    assert.deepEqual([...seen].sort(), [...listed].sort())
   })
 })

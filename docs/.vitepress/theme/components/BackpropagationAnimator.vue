@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /** PRD §5.2 stages D to F: steps through the backward pass of a snapshot. */
 import { computed, ref, useId, watch } from 'vue'
-import { formatNumber, localDerivative, nodeMap, replay } from '../lib/graph-snapshot.ts'
+import { accumulationNote, formatNumber, localDerivative, nodeMap, replay } from '../lib/graph-snapshot.ts'
 import { usePlayer } from '../lib/use-player.ts'
 import { useSnapshot } from '../lib/use-snapshot.ts'
 import GraphView from './GraphView.vue'
@@ -51,6 +51,10 @@ const rule = computed(() => {
   if (!node) return ''
   return localDerivative(node.op, node.inputs.map((id) => nodes.get(id)?.value ?? NaN), slot.value, node.value).rule
 })
+const accumulation = computed(() => {
+  const now = step.value
+  return now?.kind === 'propagate' ? accumulationNote(before.value?.history.get(now.target) ?? [], now.node, now.target) : null
+})
 const flow = computed(() => {
   const now = step.value
   return now?.kind === 'propagate'
@@ -92,7 +96,7 @@ const detail = computed(() => snapshot.value?.nodes.find((n) => n.id === selecte
         <p class="lab-mono">local derivative: {{ rule }}</p>
         <p class="lab-mono">contribution = grad({{ step.node }}) × local = {{ formatNumber(state?.grads.get(step.node) ?? 0) }} × {{ paren(step.local_derivative) }} = {{ formatNumber(step.contribution) }}</p>
         <p class="lab-mono">grad({{ step.target }}) = {{ formatNumber(before?.grads.get(step.target) ?? 0) }} + {{ paren(step.contribution) }} = {{ formatNumber(step.grad_after) }}</p>
-        <p v-if="(before?.history.get(step.target)?.length ?? 0) > 0"><b>Accumulation:</b> {{ step.target }} already held a contribution from another path. The new one is added to it and does not replace it.</p>
+        <p v-if="accumulation"><b>Accumulation:</b> {{ accumulation }}</p>
       </template>
       <p v-if="done === total && total > 0">The backward pass is complete.</p>
     </div>
