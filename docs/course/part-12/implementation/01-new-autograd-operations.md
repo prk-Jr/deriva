@@ -2134,7 +2134,7 @@ and the same for `Maximum`. Paste both files, then build.
 
 **Forgetting the `abs` in the sqrt rule.** With `g / (2.0 * y)`, the gradient at `-0.0` is `-inf`, and `sqrt_slope_at_zero_is_infinite_for_both_zeros_and_nan_for_a_zero_gradient` fails.
 
-**Overwriting instead of adding in `scatter_add`.** With `*sum = extra`, a row chosen twice receives only the last gradient. `gather_accumulates_repeated_indices_and_leaves_unused_rows_at_zero` reports the table gradient.
+**Overwriting instead of adding in `scatter_add`.** With `*sum = extra`, a row chosen twice receives only the last gradient. `cargo test -p deriva-tensor` stops at the first failing test binary, the unit tests, where `ops::tests::gather_copies_slices_and_scatter_add_sums_them_back` fails. Run `cargo test -p deriva-tensor --test new_operations` (or add `--no-fail-fast`) to see that `gather_accumulates_repeated_indices_and_leaves_unused_rows_at_zero` and `gather_matches_finite_differences_with_repeated_indices` fail too; the first reports the table gradient.
 
 ## Completion criteria {#l1-completion}
 

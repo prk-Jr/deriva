@@ -1,6 +1,6 @@
 # Project Status
 
-**Last updated:** 2026-12-30 (Part XII, Visual Lab walkthrough fixes)
+**Last updated:** 2026-12-31 (Part XII walkthrough fixes)
 **Continue from:** [`authoring/HANDOFF.md`](authoring/HANDOFF.md)
 
 ## Scope of this repository
@@ -299,6 +299,10 @@ Unit tests and browser tests were added for each change.
 - **Code.** `deriva-tensor`'s `ops.rs`, `autograd.rs` and `backward.rs` are reprinted from Part VII with additions only: `sqrt`, `maximum`, `max_axis`, `gather`, `scatter_add` and `Var::set_grad`, each with a gradient rule and stated corner conventions. A new crate, `deriva-train`, holds a gather-based cross-entropy, step, cosine and warmup schedules, global-norm clipping, the `Scheduled` wrapper (steps at the base rate, then rescales the change, exact up to rounding), a shared training/evaluation mode handle, inverted dropout, `fit_with_mode` and batch normalization with running statistics. The umbrella crate exports it as `deriva::train`. No new third-party dependency.
 - **Experiments.** Each first reproduces the earlier part's published numbers (Part IX 0.0170 / 0.580 / 0.225 and 0.900 / 0.835, Part X 2.4545). Dropout lowered Part IX's MLP validation loss but not its accuracy over 10 seeds; schedules beat the constant rate on the Part X model (one seed); over 10 seeds, clipping kept every SGD run finite at rate 1.0 (four unclipped runs diverged) but rescued only 3 of 10 at rate 0.3, while batch norm never collapsed at 0.3 and had the best mean accuracy at every rate; batch norm in the Part IX CNN improved accuracy in all five seeds (practice). An independent review found single-seed over-claims, a wrong exercise answer and a clipping overflow; all were fixed and the E2 and E4 claims now rest on ten seeds.
 - **Verification (Apple M3).** `verify:code` for all twelve parts (69 lesson files, 93 final and 26 milestone outputs), `verify:practice` (17 pages), 48 checkpoint bugs, 51 earlier Part VII–XI outputs re-run on the Part XII snapshot, mutation testing (23 of 27 killed, 4 equivalent, plus the two survivors the review found, now killed). 17 glossary terms added.
+
+## Part XII learner walkthrough (2026-12-31)
+
+An agent followed the Part XII lessons and practice pages literally from the Part XI snapshot; every command, output and ten-seed claim reproduced. 7 findings and 11 nits were fixed: the checkpoint's debug command gains `--no-fail-fast` and a note to move the section 2 file aside; `errors_match_part_iv_in_the_same_order` gains a case (`[3]`) that makes the "swap the checks" experiment fail a test; lesson 6 says its dropout training loss was measured with dropout active (0.3132 in evaluation mode, E7) and no longer asserts seed variation or a clipping mechanism it did not measure; experiment E2-batch now asks for batch sizes 32–300 and records measured results. Verified on Apple M3: `verify:code` for all twelve parts, `verify:practice`, `checkpoints:check`, build, link check and the Part XII browser sweep.
 
 ## Known limitations and open decisions
 

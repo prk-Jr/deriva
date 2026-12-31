@@ -165,7 +165,7 @@ The tests check four things:
 
 - the values agree within four units in the last place, and the gradients are identical;
 - finite differences agree with the gradient;
-- the errors are Part IV's, in Part IV's order;
+- the errors are Part IV's, in Part IV's order (the labels `[3]` for two rows are both too few and out of range, so they show which check runs first);
 - a maximum kept in the graph changes the gradient by less than $10^{-15}$.
 
 | Primitive or library | Why here |
@@ -236,7 +236,9 @@ fn gradient_matches_finite_differences() {
 #[test]
 fn errors_match_part_iv_in_the_same_order() {
     let x = Var::new(logits(2, 3, 3));
-    let cases: [&[usize]; 3] = [&[0], &[0, 3], &[]];
+    // `[3]` has both a wrong count and an out-of-range label, so it
+    // fixes which check comes first.
+    let cases: [&[usize]; 4] = [&[0], &[3], &[0, 3], &[]];
     for labels in cases {
         assert_eq!(
             cross_entropy(&x, labels).err(),
