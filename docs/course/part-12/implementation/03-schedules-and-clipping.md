@@ -1221,7 +1221,7 @@ scheduled SGD with clipping at 1, base rate 1:
 
 :::
 
-Follow the first three steps by hand:
+Follow three of the steps by hand:
 
 - **Step 0.** The gradient $(3, 4)$ has norm 5, so it is clipped to $(0.6, 0.8)$. The factor is $1/2$, so the point moves by half of that, to $(2.7, 3.6)$.
 - **Step 1.** The norm is 4.5. The clipped gradient is again $(0.6, 0.8)$, and the factor is now 1.
@@ -1237,7 +1237,7 @@ Follow the first three steps by hand:
 
 **A warmup off by one.** With `step as f64 / warmup as f64`, step 0 gets factor 0 and the first update does nothing. `warmup_rises_linearly_from_one_over_w_then_starts_the_schedule_at_zero` reports `left: [0.0, 0.25, 0.5, 0.75, 1.0, 1.0, 0.5, 0.5]`, and `the_wrapper_counts_steps_and_reports_the_factor_and_norm` fails too.
 
-**Multiplying by the inverse ratio.** `g.map(|x| x * (max_norm / norm))` is mathematically the same, but `clipping_keeps_the_direction_and_sets_the_length` then reports `0.6000000000000001`. **Dividing by a precomputed ratio**, `x / (norm / max_norm)`, gives exact $0.6$ and $0.8$ here, but `extreme_limits_never_silently_zero_finite_gradients` fails: the ratio overflows to infinity and the gradients become zeros.
+**Multiplying by the inverse ratio.** `g.map(|x| x * (max_norm / norm))` is mathematically the same, but `clipping_keeps_the_direction_and_sets_the_length` then reports `0.6000000000000001`, and `extreme_limits_never_silently_zero_finite_gradients` fails too, because for extreme limits the ratio `max_norm / norm` underflows, losing digits or becoming zero, before it multiplies. **Dividing by a precomputed ratio**, `x / (norm / max_norm)`, gives exact $0.6$ and $0.8$ here, but `extreme_limits_never_silently_zero_finite_gradients` fails: the ratio overflows to infinity and the gradients become zeros.
 
 ## Completion criteria {#l3-completion}
 

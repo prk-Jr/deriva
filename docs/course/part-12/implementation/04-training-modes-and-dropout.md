@@ -863,13 +863,13 @@ The training digits depend on the platform's `exp` and `ln`, so this output is c
 
 ## Experiments {#l4-experiments}
 
-- **Forget the switch.** Replace `fit_with_mode` with Part IV's `fit` in the example. Predict both lines before you run it.
+- **Forget the switch.** Replace `fit_with_mode` with Part IV's `fit` in the example. It takes no mode and its settings are `FitSettings { epochs: 200, batch_size: 30, patience: None }`. Leave the `Mode` in its default phase. Predict both lines before you run it.
 - **A rate close to 1.** Try `Dropout::new(0.95, …)`. What happens to the training loss, and why does the scale $1/(1-p) = 20$ matter?
 - **Two models, one mode.** Build two networks with the same `Mode`. Switch it inside one training loop and watch the other.
 
 ## Common mistakes and debugging {#l4-mistakes}
 
-**Forgetting the scale.** Without `* scale`, training outputs are smaller on average than evaluation outputs. `training_keeps_scaled_survivors_and_zeros_and_the_gradient_follows_the_mask` fails, because survivors are 1, not 2. `the_mean_is_preserved_on_average` also fails, with a mean near 0.7.
+**Forgetting the scale.** If the mask uses `1.0` instead of `scale` for survivors, training outputs are smaller on average than evaluation outputs. `training_keeps_scaled_survivors_and_zeros_and_the_gradient_follows_the_mask` fails, because survivors are 1, not 2. `the_mean_is_preserved_on_average` also fails, with a mean near 0.7.
 
 **Restoring the phase after `run()` instead of in `Drop`.** `let out = run(); self.phase.set(previous); out` works until the closure panics. Then `the_phase_is_restored_after_an_error_and_after_a_panic` finds the mode stuck in `Train`.
 

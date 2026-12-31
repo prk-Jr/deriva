@@ -34,13 +34,27 @@ Over these ten seeds, mean validation loss falls steadily with the rate, and mea
 
 ## E2-batch. Batch statistics and batch size {#e2-batch}
 
-**Question.** E2 showed a batch-normalized network's training-mode accuracy rising with the batch size. Between which of the measured sizes does it first exceed 0.70, close to the evaluation-mode accuracy?
+**Question.** E2 showed a batch-normalized network's training-mode accuracy rising with the batch size: 0.503, 0.627, 0.680 and 0.723 at batch sizes 2, 8, 32 and 300, against 0.720 in evaluation mode at every size. Between 32 and 300, does training mode reach the evaluation-mode accuracy smoothly, and where?
 
-**Prediction.** Which of the sizes 2, 8, 32 and 300 is the first above 0.70?
+**Prediction.** The training-mode accuracy at batch sizes 50, 64, 75, 100, 150 and 200. Is it monotone in the batch size?
 
-**What to change.** In `train_normalization`, extend the list `[2, 8, 32, 300]`. Keep the snapshot and restore of the running statistics around each training-mode batch.
+**What to change.** In `train_normalization`, replace the list `[2, 8, 32, 300]` with `[32, 50, 64, 75, 100, 150, 200, 300]`. Keep the snapshot and restore of the running statistics around each training-mode batch. The 300 validation examples are cut into chunks of the batch size, so a size that does not divide 300 leaves a smaller last batch (12 rows at 32, 44 at 64, 100 at 200).
 
-**Reference results.** The lesson's run gave 0.503, 0.627, 0.680 and 0.723 at batch sizes 2, 8, 32 and 300, and 0.720 in evaluation mode at every size. So training mode first exceeds 0.70 between batch sizes 32 (0.680) and 300 (0.723). Sizes in between were not measured. Extend the list to narrow it down. Batch size 1 is an error in training mode, because a column of one value has no variance.
+**Reference results:**
+
+```text
+batch norm, rate 0.1: validation accuracy by batch size
+  batch  32: evaluation mode 0.720, training mode 0.680
+  batch  50: evaluation mode 0.720, training mode 0.720
+  batch  64: evaluation mode 0.720, training mode 0.713
+  batch  75: evaluation mode 0.720, training mode 0.717
+  batch 100: evaluation mode 0.720, training mode 0.710
+  batch 150: evaluation mode 0.720, training mode 0.723
+  batch 200: evaluation mode 0.720, training mode 0.690
+  batch 300: evaluation mode 0.720, training mode 0.723
+```
+
+From batch size 50 on, training mode stays within 0.01 of the evaluation-mode 0.720, except at 200 (0.690). It is not monotone. The last 100 rows form the same batch at sizes 100 and 200, so the drop from 0.710 to 0.690 (6 examples) comes entirely from normalizing the first 200 rows as one batch instead of two. Why that does worse was not measured. This is one model seed and one shuffle of the validation set. Batch size 1 is an error in training mode, because a column of one value has no variance.
 
 ## E5. Batch normalization in Part IX's CNN {#e5-cnn}
 
@@ -95,7 +109,7 @@ V   256: gather median 13.0 us (min 12.7, max 13.3); one-hot median 178.7 us (mi
 V  1024: gather median 18.8 us (min 17.8, max 19.0); one-hot median 697.5 us (min 691.7, max 702.6)
 ```
 
-The one-hot product grows roughly in proportion to $V$, as its $TVd$ cost predicts. Gather grows much more slowly. Its backward pass still allocates a zero table of $Vd$ numbers, which is why it is not constant. Timings depend on the machine and its load. Repeat them on yours.
+At the larger vocabularies the one-hot product grows roughly in proportion to $V$, as its $TVd$ cost predicts (about 4 times per 4 times $V$ from 256 to 1024). At small $V$ other costs weigh more: from 16 to 64 it grows only 1.7 to 2.1 times. Gather grows much more slowly. Its backward pass still allocates a zero table of $Vd$ numbers, which is why it is not constant. Timings depend on the machine and its load. Repeat them on yours.
 
 ## E7. Dropout without the scale {#e7-unscaled}
 

@@ -121,7 +121,7 @@ For a feature layer, $P = 1$ and the reshapes do nothing. The minimum in trainin
 
 Ioffe and Szegedy (2015) introduced batch normalization as a way of "reducing internal covariate shift": keeping the distribution of each layer's inputs stable while earlier layers change. Santurkar et al. (2018) argued that this "distributional stability ... has little to do with the success" of batch normalization, and that it instead makes the optimization landscape "significantly smoother". The question is still studied.
 
-This course makes no claim about the mechanism. What lesson 6 measured on one deep spirals network is that batch normalization kept 65% validation accuracy at a learning rate (0.3) where the same network without it collapsed to predicting a single class. Layer normalization at the same places reached 43%.
+This course makes no claim about the mechanism. What lesson 6 measured on one deep spirals network is that batch normalization kept 65% validation accuracy at a learning rate (0.3) where the same network without it collapsed to predicting a single class. Layer normalization at the same places reached 43%. That was one seed. Over model seeds 1 to 10, batch normalization never collapsed to a single class at rate 0.3 (it reached 62–74%), while layer normalization collapsed in 7 of the 10 and the unnormalized network in all 10.
 
 ## 8. State that is not a parameter {#t5-state}
 

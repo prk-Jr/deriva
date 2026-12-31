@@ -29,10 +29,11 @@ Answer in your own words, then compare with the reference points.
 7. Training uses the batch's statistics and updates running averages, and evaluation uses the running averages. One row has no variance ($B - 1 = 0$) ([theory 5 §4–5](../theory/05-batch-normalization#t5-running)).
 8. **Held:**
    - E1: a higher training loss with dropout, and no help at unseen positions. Unpredicted: validation loss fell while accuracy fell too.
-   - E2: the normalized networks tolerated high rates better, though this held for batch norm only. Layer norm collapsed at 0.3 in 7 of 10 seeds.
    - E3: cosine ended below the constant rate.
 
-   **Only partly held:** E4. On seed 7, clipping changed no outcome. Over ten seeds it prevented all four divergences at rate 1.0 and rescued three seeds at 0.3, but no clipped run at 1.0 learned ([lesson 6](../implementation/06-measuring-the-techniques)).
+   **Only partly held:**
+   - E2: the normalized networks tolerated high rates better, but only batch norm did. Layer norm collapsed at 0.3 in 7 of 10 seeds.
+   - E4: on seed 7, clipping changed no outcome. Over ten seeds it prevented all four divergences at rate 1.0 and rescued three seeds at 0.3, but no clipped run at 1.0 learned ([lesson 6](../implementation/06-measuring-the-techniques)).
 :::
 
 ## 2. Implement: an element-wise minimum {#implement}
@@ -116,7 +117,7 @@ fn nan_reaches_both_sides_and_broadcasting_sums_back() {
 
 ## 3. Debug: which tests fail? {#debug}
 
-Each change below is one edit to the lesson code. For each one, predict which tests of `cargo test -p deriva-tensor -p deriva-train` fail, then make the change, run, and undo it. The answers list the failing tests the course recorded (`npm run checkpoints:check` re-checks them).
+Work on a scratch copy of your project. The answers count the lessons' tests only: move your section 2 file (`crates/deriva-tensor/tests/checkpoint_minimum.rs`) aside first, or expect extra failures in it (bug B also fails its `a_tie_gives_half_to_each_side_like_the_central_difference`). Each change below is one edit to the lesson code. For each one, predict which tests of `cargo test -p deriva-tensor -p deriva-train --no-fail-fast` fail, then make the change, run, and undo it. Without `--no-fail-fast`, Cargo stops at the first test binary with a failure and hides the rest of the answer. The answers list the failing tests the course recorded (`npm run checkpoints:check` re-checks them).
 
 | Bug | File | Change |
 | --- | --- | --- |

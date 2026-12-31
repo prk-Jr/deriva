@@ -58,7 +58,9 @@ fn gradient_matches_finite_differences() {
 #[test]
 fn errors_match_part_iv_in_the_same_order() {
     let x = Var::new(logits(2, 3, 3));
-    let cases: [&[usize]; 3] = [&[0], &[0, 3], &[]];
+    // `[3]` has both a wrong count and an out-of-range label, so it
+    // fixes which check comes first.
+    let cases: [&[usize]; 4] = [&[0], &[3], &[0, 3], &[]];
     for labels in cases {
         assert_eq!(
             cross_entropy(&x, labels).err(),

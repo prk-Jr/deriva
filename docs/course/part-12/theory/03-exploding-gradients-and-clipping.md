@@ -89,7 +89,7 @@ None of these is what anyone wants. Deriva returns an error for a non-finite ele
 
 ## 7. What clipping cannot fix {#t3-limits}
 
-Clipping bounds the length of each step. It does not make a bad direction good, and it does not repair a network whose layers have stopped passing a useful signal. Lesson 6 trained a six-layer relu network with SGD at learning rates 0.3 and 1.0, over ten model seeds. At rate 1.0, four unclipped runs diverged to a non-finite loss within 30 updates; clipped, all ten stayed finite, but every one of them ended predicting a single class. At rate 0.3, every unclipped run ended predicting a single class; clipping partly rescued three seeds of ten (about 51–55% accuracy). Batch normalization at rate 0.3 reached 62–74% on all ten seeds. Clipping is a guard against catastrophic steps, not a cure for an unstable network.
+Clipping bounds the length of each step. It does not make a bad direction good. Lesson 6 trained a six-layer relu network with SGD at learning rates 0.3 and 1.0, over ten model seeds. At rate 1.0, four unclipped runs diverged to a non-finite loss within 30 updates; clipped, all ten stayed finite, but every one of them ended predicting a single class. At rate 0.3, every unclipped run ended predicting a single class; clipping partly rescued three seeds of ten (about 51–55% accuracy). Batch normalization at rate 0.3 reached 62–74% on all ten seeds. Why normalization did more was not measured; one possible reason is that a bounded step cannot repair a network whose layers have stopped passing a useful signal. Clipping is a guard against catastrophic steps, not a cure for an unstable network.
 
 ## 8. Rust: why `Var` needed `set_grad` {#t3-set-grad}
 

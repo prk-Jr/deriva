@@ -211,9 +211,9 @@ rate 0.5 evaluated in training mode, twice: seen accuracy 0.560, then 0.540
 **What it shows:**
 
 - **The anchor holds.** Rate 0 prints Part IX's numbers exactly.
-- **Dropout regularizes.** The training loss rises from 0.0170 to 0.6451 as the rate goes from 0 to 0.5.
+- **Dropout regularizes.** The training loss rises from 0.0170 to 0.6451 as the rate goes from 0 to 0.5. That loss is the last epoch's, measured inside `mode.training`, so dropout is active in it. In evaluation mode the same rate-0.5 network has a training loss of 0.3132 (practice experiment [E7](/course/part-12/practice/experiments#e7-unscaled)), still well above rate 0's.
 - **Loss and accuracy disagree.** Validation loss falls steadily, from 1.3944 to 1.0284, while validation *accuracy* falls too, from 0.625 to 0.550. Choosing a rate by validation loss picks 0.5, and choosing by accuracy picks 0. The selection criterion was not fixed before this run, so both are reported. The lower loss with no better accuracy means the network became less confident in its wrong answers, rather than right more often.
-- **No help at unseen positions,** as predicted. Unseen accuracy stays near the 25% of guessing, while the unseen loss falls.
+- **No help at unseen positions,** as predicted. Unseen accuracy stays near the 25% of guessing, while the unseen loss falls overall (it rises slightly at rate 0.1).
 - **Forgetting evaluation mode** gives two different accuracies, 0.560 and 0.540, for the same network on the same images.
 
 One model seed is one sample. Over model seeds 1 to 10 (practice experiment [E1-seeds](/course/part-12/practice/experiments#e1-seeds)), the mean validation loss fell from 1.490 at rate 0 to 1.106 at rate 0.5. Mean validation accuracy fell from 0.609 to 0.547, and mean unseen accuracy stayed between 0.226 and 0.232. Seed 7 is not a typical seed. Its rate-0.5 validation loss (1.0284) is the lowest of the ten, and its seen-position accuracy rises with dropout (0.580 to 0.610), while the ten-seed mean falls (0.590 to 0.559).
@@ -437,6 +437,7 @@ batch norm, rate 0.1: validation accuracy by batch size
 - **Batch norm degrades most gracefully.** At 0.3 the unnormalized network ends at 0.333, the accuracy of always answering one class, and layer norm reaches 0.433. Batch norm keeps 0.647.
 - **Nothing became non-finite** in this run. The failure at high rates is a network that stops discriminating, not one that blows up.
 - **Layer norm at rate 0.1** did worse than no normalization on this seed (0.610 against 0.687). Over ten seeds that does not hold (below).
+- **Training mode depends on the batch.** With batches of 2, training-mode accuracy is 0.503. Each pair is normalized by its own mean and variance, which are poor estimates. As the batch grows the estimate improves, and at 300 the batch statistics give 0.723. Evaluation mode gives 0.720 at every size, because the running statistics do not depend on the batch.
 
 One seed is one sample, so the same table was run for model seeds 1 to 10 (the example takes the seed as its first argument; seed 7 is among them). The ten-seed summary, measured on the same machine:
 
@@ -453,7 +454,6 @@ no run's loss became non-finite
 ```
 
 Over ten seeds, the seed-7 conclusions that survive are these. Batch norm is the only arm that never collapsed to one class at rate 0.3. Layer norm collapsed there in 7 of 10 seeds, and no normalization in all 10. Batch norm also has the highest mean accuracy at every rate. At rate 0.1, layer norm against no normalization is a coin toss (6 of 10). Why layer norm behaves differently from batch norm here was not measured.
-- **Training mode depends on the batch.** With batches of 2, training-mode accuracy is 0.503. Each pair is normalized by its own mean and variance, which are poor estimates. As the batch grows the estimate improves, and at 300 the batch statistics give 0.723. Evaluation mode gives 0.720 at every size, because the running statistics do not depend on the batch.
 
 ## Step 4 — E3: schedules on the character model {#l6-e3}
 
@@ -654,7 +654,7 @@ constant 0.03          2.3899 2.3823 2.4625 2.4917  (gradient norm, first 100 st
 - **Both schedules beat the constant rate at step 800,** 2.3628 and 2.3889 against 2.4545. Only the cosine arm's result was predicted. Step decay was not.
 - **The constant rate is not monotone.** Its validation loss was lowest at step 400 (2.3927) and rose afterwards.
 - **Warmup alone does as well as warmup plus cosine.** Warmup 80 + constant reaches 2.3612, slightly *below* the cosine arm's 2.3628. Practice experiment [E8](/course/part-12/practice/experiments#e8-warmup) found that cosine *without* warmup also reaches 2.3753. Each change from the constant rate helped by a similar amount, so these runs cannot say which part of a schedule matters here.
-- **One run per arm, one seed each.** Differences in the third decimal are within what a different seed could change. Practice experiment E8 varies the warmup length.
+- **One run per arm, one seed each.** How much a different seed would move these numbers was not measured, so differences in the third decimal cannot rank the arms. Practice experiment E8 varies the warmup length.
 
 ## Step 5 — E4: clipping at rates that are too high {#l6-e4}
 
@@ -864,12 +864,12 @@ seed     0.3 unclipped     0.3 clipped     1.0 unclipped     1.0 clipped
 
 Over ten seeds:
 
-- **Clipping prevents divergence.** At rate 1.0, four unclipped runs became non-finite within 30 updates. All ten clipped runs stayed finite.
+- **Clipping prevented divergence in these runs.** At rate 1.0, four unclipped runs became non-finite within 30 updates. All ten clipped runs stayed finite.
 - **Clipping does not make rate 1.0 work.** Every clipped run still ended predicting a single class.
 - **At rate 0.3 clipping helps on some seeds.** Every unclipped run ended predicting one class. Clipped, three seeds of ten learned all three classes (0.507 to 0.550). The other seven still collapsed.
-- **Normalization did more.** In E2's ten-seed table, batch norm at rate 0.3 reached 0.620 to 0.743 on every seed. Clipping limits the *size* of a step. It does not keep a network's layers passing a useful signal.
+- **Normalization did more.** In E2's ten-seed table, batch norm at rate 0.3 reached 0.620 to 0.743 on every seed. Clipping limits the *size* of a step. A possible reason it did less is that a bounded step does not keep a network's layers passing a useful signal, but that mechanism was not measured.
 
-The prediction was partly right. Clipping did matter for SGD: it prevented every divergence and rescued three seeds at 0.3. But "keeps training finite" turned out to be far from "trains well".
+The prediction was partly right. Clipping did matter for SGD: in these runs it prevented every divergence and rescued three seeds at 0.3. But "keeps training finite" turned out to be far from "trains well".
 
 ## Step 6 — The umbrella crate learns `train` {#l6-umbrella}
 
