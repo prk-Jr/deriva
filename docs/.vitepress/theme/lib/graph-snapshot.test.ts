@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { describe, it } from 'node:test'
 import {
-  OPS, SNAPSHOT_EXAMPLES, checkConsistency, evaluateOp, forwardValues, layoutGraph,
+  OPS, SNAPSHOT_EXAMPLES, accumulationNote, checkConsistency, evaluateOp, forwardValues, layoutGraph,
   localDerivative, outputs, parseSnapshot, replay, ARITY, type Snapshot,
 } from './graph-snapshot.ts'
 
@@ -171,5 +171,28 @@ describe('log outside its domain', () => {
 
   it('has slope +∞ at both zeros: −0 is the same point as 0', () => {
     for (const u of [0, -0]) assert.equal(localDerivative('log', [u], 0, -Infinity).value, Infinity)
+  })
+})
+
+describe('accumulation note', () => {
+  const from = (...nodes: string[]) => nodes.map((n, step) => ({ step, from: n, amount: 1 }))
+  it('says nothing for a first contribution', () => {
+    assert.equal(accumulationNote([], 'y', 'x'), null)
+  })
+  it('names another path when the earlier contribution came from a different node', () => {
+    const note = accumulationNote(from('d'), 'n0', 'a') ?? ''
+    assert.match(note, /^a already held a contribution from another path\. The new one is added to it and does not replace it\.$/)
+  })
+  it('names the other operand when the same node uses the input twice (x × x)', () => {
+    assert.equal(
+      accumulationNote(from('y'), 'y', 'x'),
+      'x already held a contribution from the other operand of y: y uses x twice, so each use sends its own contribution. The new one is added to it and does not replace it.',
+    )
+  })
+  it('names both when an input is used twice by one node and also elsewhere (x × x + x)', () => {
+    assert.equal(
+      accumulationNote(from('s', 'y'), 'y', 'x'),
+      'x already held contributions from another path and from the other operand of y (y uses x twice, so each use sends its own contribution). The new one is added to them and does not replace them.',
+    )
   })
 })

@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import {
+  stretchedDimensions,
   broadcastShapes, broadcastView, contiguousView, indices, isContiguous, offsetOf, parseShape,
   rowMajorStrides, slice, transpose, visitOrder, type Result,
 } from './tensor.ts'
@@ -76,6 +77,15 @@ describe('broadcasting', () => {
     assert.deepEqual(v.strides, [1, 0])
     assert.deepEqual(visitOrder(v), [0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2])
     assert.deepEqual(visitOrder(broadcastView([3], [2, 3])), [0, 1, 2, 0, 1, 2])
+  })
+  it('names only the dimensions that are really stretched', () => {
+    assert.deepEqual(stretchedDimensions([6, 6, 6], [6, 6, 6]), [])
+    assert.deepEqual(stretchedDimensions([3], [1, 3]), [])
+    assert.deepEqual(stretchedDimensions([1], [1]), [])
+    assert.deepEqual(stretchedDimensions([3], [2, 3]), [0])
+    assert.deepEqual(stretchedDimensions([1, 3], [2, 3]), [0])
+    assert.deepEqual(stretchedDimensions([3, 1], [3, 4]), [1])
+    assert.deepEqual(stretchedDimensions([], [2, 3]), [0, 1])
   })
 })
 

@@ -4,7 +4,7 @@
  * parses (a decimal, or NaN / inf / -inf to watch them propagate); otherwise
  * the box is marked invalid with a message, and Escape restores the last value.
  */
-import { computed, ref, useId, watch } from 'vue'
+import { computed, ref, toRaw, useId, watch } from 'vue'
 import { parseEntry } from '../lib/attention.ts'
 
 const props = defineProps<{
@@ -18,17 +18,30 @@ const uid = useId()
 const show = (x: number): string => (Number.isNaN(x) ? 'NaN' : x === Infinity ? 'inf' : x === -Infinity ? '-inf' : String(x))
 const texts = ref<string[][]>([])
 const invalid = ref<Set<string>>(new Set())
+/** The matrix this component last emitted, to tell its own commits from outside changes. */
+let emitted: number[][] | null = null
 watch(
   () => props.modelValue,
   (m) => {
-    texts.value = m.map((row) => row.map(show))
-    invalid.value = new Set()
+    // After one box is committed, the other invalid boxes keep their text until
+    // they are committed or Escaped. Any other change (a new example, Reset)
+    // starts every box afresh.
+    const own = emitted !== null && toRaw(m) === emitted
+    emitted = null
+    texts.value = m.map((row, r) => row.map((x, c) => (own && invalid.value.has(`${r},${c}`) ? texts.value[r][c] : show(x))))
+    if (!own) invalid.value = new Set()
   },
   { immediate: true, deep: true },
 )
 const columns = computed(() => props.modelValue[0]?.length ?? 0)
+/**
+ * A box being edited can lose focus after the matrix has shrunk (a smaller
+ * example was chosen), so its change event may name a box that is gone.
+ */
+const exists = (i: number, c: number): boolean => texts.value[i]?.[c] !== undefined && props.modelValue[i]?.[c] !== undefined
 
 function commit(i: number, c: number): void {
+  if (!exists(i, c)) return
   const key = `${i},${c}`
   const value = parseEntry(texts.value[i][c])
   const next = new Set(invalid.value)
@@ -40,9 +53,11 @@ function commit(i: number, c: number): void {
   next.delete(key)
   invalid.value = next
   if (Object.is(value, props.modelValue[i][c])) return
-  emit('update:modelValue', props.modelValue.map((row, r) => row.map((x, k) => (r === i && k === c ? value : x))))
+  emitted = props.modelValue.map((row, r) => row.map((x, k) => (r === i && k === c ? value : x)))
+  emit('update:modelValue', emitted)
 }
 function revert(i: number, c: number): void {
+  if (!exists(i, c)) return
   texts.value[i][c] = show(props.modelValue[i][c])
   const next = new Set(invalid.value)
   next.delete(`${i},${c}`)
